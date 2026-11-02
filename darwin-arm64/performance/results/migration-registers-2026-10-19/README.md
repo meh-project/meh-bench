@@ -28,7 +28,7 @@ This is a correctness repair; no speed or general memory gain is claimed.
 
 ## Verification
 
-The permanent [regression script](../../../../../tests/toolchain/morestack_migration_test.sh)
+The permanent [regression script](../../../../../meh/tests/toolchain/morestack_migration_test.sh)
 extracts each production Darwin trampoline and supplies a deterministic policy
 that copies exactly `[entrySp, oldTop)` into a separate, poisoned destination.
 It checks saved registers, SP, FP, caller-frame contents, reserve/limit arguments

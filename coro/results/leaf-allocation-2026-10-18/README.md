@@ -68,7 +68,7 @@ this is not a whole-program or general scheduler speed claim.
 [`timing-hires/summary.tsv`](timing-hires/summary.tsv) retains medians, p95 and
 maximum RSS; [`samples.tsv`](timing-hires/samples.tsv) also retains BSD resource
 accounting. An earlier eleven-pair run used eight million iterations and only
-BSD wall timing. Its coarse results are preserved under [`timing/`](timing/),
+BSD wall timing. Its coarse results are preserved under [`timing/`](timing),
 with the original input. The nanosecond benchmark was then added and rebuilt
 before the confirmation; those are distinct collections.
 
@@ -84,7 +84,7 @@ collections.
 Registered fanout and spawnwarm sources are unchanged. Their complete binaries
 are not identical: imported leaf helpers also become eligible, including
 `runtime.baseDigitVal`; addresses and local-label numbering change too. The
-[assembly record](assembly/) retains both numerical functions and the fanout
+[assembly record](assembly) retains both numerical functions and the fanout
 object comparison. Fanout executable size changes 375,104 to 375,120 bytes;
 spawnwarm remains 375,648 bytes.
 
@@ -129,7 +129,7 @@ are one 16 KiB page, not a memory improvement.
 - All **3,194 ordinary executions** pass: 264 coarse numerical, 264 nanosecond
   numerical, 352/480/1,632 lifecycle and 202 targeted lifecycle observations.
 
-[Verification logs](verification/), input copies, hashes, raw timing TSVs,
+[Verification logs](verification), input copies, hashes, raw timing TSVs,
 concatenated stdout/resource logs, and the actual collection scripts are
 retained. Scripts record the private collection paths; adjust `root`, `out` and
 compiler paths for a fresh run. Each collection's validation file counts checked

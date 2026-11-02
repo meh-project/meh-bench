@@ -109,11 +109,11 @@ retain account for 868 / 569 ms. These overlapping cold LLVM-runtime-preparation
 weights are not warm compiler speedups. A cheap impossible-match guard before
 building the skip table is an unimplemented hypothesis. Preserve empty-pattern and
 extreme-offset behaviour and measure direct/LLVM/runtime policy independently.
-Tables are in [cold-profile/](cold-profile/).
+Tables are in [cold-profile/](cold-profile).
 
 ## Reproduction and retention
 
-Use [the shared procedures](../../../../docs/test-inventory.md) and
+Use [the shared procedures](../../../../meh-docs/test-inventory.md) and
 [self-build protocol](../../README.md). `definitions/` retains exact controllers,
 patches and profiler readers; `source-definitions.tsv`, `sources.sha256`,
 `producer.sha256` and `measurements.sha256` authenticate text inputs/results.

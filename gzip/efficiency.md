@@ -192,7 +192,7 @@ The final checkout build takes 10.0% less time on mixed input, 12.5% on
 random input and 16.9–21.5% on periodic inputs, with no repeatable loss found.
 Peak RSS medians are unchanged; each copy helper uses 96 extra stack bytes.
 Native and LLVM differential and streaming/tar suites pass.
-See [inlining and inspection](../../meh/docs/darwin-arm64-backend.md#inlining-and-inspection) for current guidance.
+See [inlining and inspection](../../meh-docs/darwin-arm64-backend.md#inlining-and-inspection) for current guidance.
 
 ## Constant-shift compiler trial
 

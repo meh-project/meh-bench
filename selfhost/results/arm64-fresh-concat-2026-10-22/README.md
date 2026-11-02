@@ -80,7 +80,7 @@ Definitions and all observations remain under `capacity*` and the raw archives.
 
 ## Reproduction and lesson
 
-Use the [shared verification procedures](../../../../docs/test-inventory.md).
+Use the [shared verification procedures](../../../../meh-docs/test-inventory.md).
 `definitions/` preserves original controllers/fixtures; `source-definitions.tsv`,
 `measurements.sha256`, resource/self-host identities and SHA256SUMS authenticate
 text and externally stored raw evidence. The shared

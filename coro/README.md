@@ -210,7 +210,7 @@ Coverage is deliberately explicit:
   failures, even when the program exits successfully.
 - Clear mode scrubs inactive coroutine storage. A separate stats run verifies
   actual scrubbed bytes; it is not included in timing samples. See
-  [coroutine security](../../meh/docs/coroutine-security.md) for its limits.
+  [coroutine security](../../meh-docs/coroutine-security.md) for its limits.
 
 ## Historical results
 

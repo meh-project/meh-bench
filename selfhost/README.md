@@ -1,7 +1,7 @@
 # Compiler self-build measurements
 
 Use these runners to measure complete builds, including assembly and linking.
-The [backend guide](../../meh/docs/darwin-arm64-backend.md) describes current behaviour; [verification procedures](../../meh/docs/test-inventory.md) cover correctness,
+The [backend guide](../../meh-docs/darwin-arm64-backend.md) describes current behaviour; [verification procedures](../../meh-docs/test-inventory.md) cover correctness,
 profiling, resources and future amd64 checks. Individual reports retain exact
 inputs and distributions. Historical comparisons use different predecessors and
 must not be combined into a cumulative gain.

@@ -64,7 +64,7 @@ in this set (+5.7%), while the preceding fifteen-pair check improved it.
 A targeted **101-pair** check of the same binaries then measured median
 5.304 / 5.078 ms and p95 **7.615 / 6.437 ms**, resolving the apparent tail
 regression without excluding any samples. Its p95 is sample 96 of 101; see
-[`tail-confirmation/`](tail-confirmation/).
+[`tail-confirmation/`](tail-confirmation).
 
 ## Earlier observations and LLVM references
 
@@ -145,7 +145,7 @@ lock and publication order for every registered spawn.
 - The preserved frozen compiler built the current compiler. Frozen source
   copies matched the repository and their hashes remained unchanged. Two
   further native generations reached the existing Mach-O-normalised fixpoint;
-  second/third hashes match under [`fixpoint/`](fixpoint/).
+  second/third hashes match under [`fixpoint/`](fixpoint).
 
 The FP edge fixture exposed a pre-existing duplicate C `sqrt` declaration in
 LLVM output. `babfcc5c` fixes identical extern declaration emission; the original

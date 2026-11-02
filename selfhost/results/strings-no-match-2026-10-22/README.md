@@ -88,7 +88,7 @@ in raw evidence. No compiler fix is claimed for that fixture error.
 
 Three-generation static self-host verification reached an identical second/third
 fixpoint, and the resulting compiler passed the reachability fixture check.
-[selfhost/](selfhost/) retains the procedure, diagnostic log and identities.
+[selfhost/](selfhost) retains the procedure, diagnostic log and identities.
 The remaining policy, cancellation and programme controls are prerequisites if
 this experiment is revisited; this report does not establish release acceptance
 for the candidate. No new permanent benchmark/test runner is introduced.
@@ -104,7 +104,7 @@ were independently extracted and authenticated before retiring completed caches
 and duplicate images. Original producers, probe image and observations remain. Restore recorded paths before
 replaying historical manifests.
 
-Follow the [shared procedures](../../../../docs/test-inventory.md). For future
+Follow the [shared procedures](../../../../meh-docs/test-inventory.md). For future
 amd64, reject impossible work before allocating, preserve boundary contracts and
 measure the unaffected/common paths as well as the improved case. This shared
 library idea has no measured amd64 result.

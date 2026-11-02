@@ -77,7 +77,7 @@ the measured commands.
 The initial collection stopped after its two successful preparations because
 the first archive guard compared raw archive bytes, including timestamped
 member names. Compiler content already matched. Those original logs and
-resources remain under [`initial-archive-guard/`](initial-archive-guard/).
+resources remain under [`initial-archive-guard/`](initial-archive-guard).
 After changing the guard to compare every object's bytes, the complete
 collection restarted in a fresh directory. No measured warm sample was lost.
 
@@ -85,7 +85,7 @@ The reusable runner also accepts Apple's archive reader, which lists an index
 member that LLVM's reader omits. A separate check of the actual hashing helper
 confirmed that both readers produce identical hashes for all ten runtime
 objects after excluding archive-index metadata. Invalid sample counts and Bash
-syntax checks passed; evidence is under [`runner-validation/`](runner-validation/).
+syntax checks passed; evidence is under [`runner-validation/`](runner-validation).
 
 The current compiler also passed native three-generation fixpoint,
 [isolated installation, ABI, cache, debug, ASan and TSan checks](../reachability-2026-10-17/README.md).

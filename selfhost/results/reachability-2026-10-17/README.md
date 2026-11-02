@@ -109,7 +109,7 @@ With that matching installation, the existing ASan test passed: safe native
 The TSan test passed eight protected controls on direct and LLVM, detected all
 sixteen races and confirmed that an ordinary direct build was unsanitised.
 Compiler and library identity checks passed. Logs and source/toolchain hashes
-are retained under [`protection/`](protection/).
+are retained under [`protection/`](protection).
 
 The initial standalone ASan attempt failed before compilation because its
 compatible shared libraries were absent. Its original log is retained as

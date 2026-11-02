@@ -118,4 +118,4 @@ strings.
 Archive inventories and extraction verification logs are included beside the
 archives. Each archive contains its own `SHA256SUMS`; the outer manifest covers
 the published report and artifacts. The unchanged original comparison remains
-in the [controlled baseline](../../../../bench/darwin-arm64/performance/results/cpu-decode-confirmation-2026-10-19/README.md).
+in the [controlled baseline](../../../darwin-arm64/performance/results/cpu-decode-confirmation-2026-10-19/README.md).
