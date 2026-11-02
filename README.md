@@ -202,3 +202,24 @@ Its decompression rows deliberately measure different things:
   open and close activity and all destination-file I/O. Streaming gzip uses a
   seeded native IEEE CRC-32 update when supported by the target, with the
   portable fallback retained for other targets.
+
+## Extraction verification
+
+The extraction verified all 6,713 original files and symlinks before removal,
+including permissions, 5,523 byte-identical historical files and 140 unchanged
+archive symlink targets. Summary, median, fixture-selection, wrapper, evidence
+store and checkout-path regressions passed. Temporary evidence stores exercised
+restoration, corruption rejection and traversal rejection. Space-containing
+paths, sibling defaults, explicit overrides, foreign working directories,
+runner listing and acceptance selection passed.
+
+Bounded `hot_loop` preparation passed for native and LLVM backends. Compiler
+C extern tuple-record and interface-tuple coroutine regressions passed using
+relocated fixtures, including address sanitisation and zero-leak assertions.
+The installed compiler reported `v0.74.0-dirty`; these checks do not certify a
+compiler release or replace performance baselines.
+
+The existing `features/bench.meh` check fails because `RunMeasured` lacks its
+`os.` qualifier; the original compiler-repository copy fails identically.
+Other changed Meh sources type-check. Historical patches retain their original
+whitespace, which triggers Git whitespace checks on the initial snapshot.

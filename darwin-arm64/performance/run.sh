@@ -159,7 +159,7 @@ if [[ $mode == prepare ]]; then
 		"$out/compilers/baseline" --version > "$out/baseline-version.txt"
 	fi
 	: > "$out/fixtures.sha256"
-	shasum -a 256 "$script_dir/run.sh" "$script_dir/medians.awk" "$MEH_BENCH_ROOT/selfhost/phase-summary.awk" >> "$out/fixtures.sha256"
+	shasum -a 256 "$MEH_BENCH_ROOT/paths.sh" "$script_dir/run.sh" "$script_dir/medians.awk" "$MEH_BENCH_ROOT/selfhost/phase-summary.awk" >> "$out/fixtures.sha256"
 	: > "$out/prepared-inputs.sha256"
 	for record in fixtures.txt backends.txt cpus.tsv pipelines.tsv host.txt; do
 		shasum -a 256 "$out/$record" >> "$out/prepared-inputs.sha256"
