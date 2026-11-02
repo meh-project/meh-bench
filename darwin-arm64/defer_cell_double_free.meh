@@ -1,0 +1,9 @@
+class DuplicateFreeProbe { fn Read() int64 { ret 1 } }
+fn runDuplicateFree()
+{
+ owner: DuplicateFreeProbe = new DuplicateFreeProbe
+ for index: int64 = 0; index < 1; index += 1 { defer { _ = owner.Read() } }
+ free(owner)
+ free(owner)
+}
+fn main() { runDuplicateFree() }

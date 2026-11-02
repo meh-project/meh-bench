@@ -1,0 +1,329 @@
+diff --git a/mehc/arm64_any.meh b/mehc/arm64_any.meh
+index 7ea1609a..ed041858 100644
+--- a/mehc/arm64_any.meh
++++ b/mehc/arm64_any.meh
+@@ -202,5 +202,5 @@ fn arm64EmitAnyMapAssignment(n:Node, s:Arm64State)
+ fn arm64AnySupport(s:Arm64State) string
+ {
+ 	if !s.anyRuntime { ret "" }
+-	ret ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n_mehany.releaseString:\n  ldr x0, [x0]\n  b _mehfn.strRelease\n.p2align 2\n_mehany.releaseSlot:\n  ldr x9, [x0, #8]\n  ldr x0, [x0]\n  cbz x0, .Lmehany.releaseDone\n  ldr x1, [x9]\n  b _mehfn.release\n.Lmehany.releaseDone:\n  ret\n"
++	ret ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n_mehany.releaseString:\n  ldr x0, [x0]\n  b _mehfn.strRelease\n.p2align 2\n_mehany.releaseSlot:\n  ldr x9, [x0, #8]\n  ldr x0, [x0]\n  cbz x0, Lmehany.releaseDone\n  ldr x1, [x9]\n  b _mehfn.release\nLmehany.releaseDone:\n  ret\n"
+ }
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 43f11617..418e5494 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -243,7 +243,8 @@ class Arm64State
+ 
+ fn arm64Label(s:Arm64State) string
+ {
+-	label = ".Lmeh" + s.nextLabel.str()
++	// Mach-O assembler-local labels stay inside their enclosing function atom.
++	label = "Lmeh" + s.nextLabel.str()
+ 	s.nextLabel = s.nextLabel + 1
+ 	ret label
+ }
+@@ -498,7 +499,7 @@ fn arm64EmitDivZeroGuard(divisor:string, node:Node, s:Arm64State) string
+ {
+ 	if !s.checkedDivision { ret "" }
+ 	if len(node.parts) == 2 and node.parts[1].kind == N.IntLit and node.parts[1].value != 0 { ret "" }
+-	label = ".Lmehdz" + s.nextLabel.str()
++	label = "Lmehdz" + s.nextLabel.str()
+ 	s.nextLabel = s.nextLabel + 1
+ 	ret "  cmp " + divisor + ", #0\n  b.ne " + label + "\n" + arm64TrapAt(node, s, "_mehfn.divZero") + label + ":\n"
+ }
+@@ -3451,7 +3452,7 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 			{
+ 				lengthLoad = "  ldr x2, [x0, #8]\n"
+ 				if s.tsanUserFunction { lengthLoad = "  add x13, x0, #8\n" + arm64TsanReadHook(8, "x13", s) + "  ldr x2, [x13]\n" }
+-				assembly = assembly + "  mov x1, #0\n  ldr x0, [sp, #" + base.str() + "]\n  cbz x0, .Lmehempty" + s.nextLabel.str() + "\n" + lengthLoad + "  b .Lmehlen" + s.nextLabel.str() + "\n.Lmehempty" + s.nextLabel.str() + ":\n  mov x2, #0\n.Lmehlen" + s.nextLabel.str() + ":\n"
++				assembly = assembly + "  mov x1, #0\n  ldr x0, [sp, #" + base.str() + "]\n  cbz x0, Lmehempty" + s.nextLabel.str() + "\n" + lengthLoad + "  b Lmehlen" + s.nextLabel.str() + "\nLmehempty" + s.nextLabel.str() + ":\n  mov x2, #0\nLmehlen" + s.nextLabel.str() + ":\n"
+ 				s.nextLabel = s.nextLabel + 1
+ 			}
+ 			else
+@@ -6535,7 +6536,7 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 	asm = tmp + "/main.s"
+ 	obj = tmp + "/main.o"
+ 	if isDarwinArm64ObjectOnly(o) { obj = outPath }
+-	sourcePieces:[]string = [".section __TEXT,__text,regular,pure_instructions\n"]
++	sourcePieces:[]string = [".subsections_via_symbols\n.section __TEXT,__text,regular,pure_instructions\n"]
+ 	if s.debugInfo { append(sourcePieces, "Lmeh_debug_text_begin:\n") }
+ 	emitStarted = TracePhaseBegin(outPath, "arm64-functions")
+ 	s.stringData = new([]string)
+diff --git a/mehc/arm64_checked_arithmetic.meh b/mehc/arm64_checked_arithmetic.meh
+index 07dd0c5b..e3969aa9 100644
+--- a/mehc/arm64_checked_arithmetic.meh
++++ b/mehc/arm64_checked_arithmetic.meh
+@@ -19,7 +19,7 @@ fn arm64TrapAt(node:Node, s:Arm64State, symbol:string) string
+ // The left operand is in x9, the right operand and result in x0.
+ fn arm64CheckedArithmetic(op:string, node:Node, s:Arm64State) string
+ {
+-	label = ".Lmehov" + s.nextLabel.str()
++	label = "Lmehov" + s.nextLabel.str()
+ 	s.nextLabel += 1
+ 	assembly = ""
+ 	match op
+diff --git a/mehc/arm64_class_lifetimes.meh b/mehc/arm64_class_lifetimes.meh
+index 68d41810..f8790057 100644
+--- a/mehc/arm64_class_lifetimes.meh
++++ b/mehc/arm64_class_lifetimes.meh
+@@ -349,7 +349,7 @@ fn arm64ClassDeallocs(s:Arm64State) string
+ 		if !used { continue }
+ 		symbol = arm64ClassDeallocSymbol(className)
+ 		info = s.structInfos[className]
+-		if !info.isClass { append(pieces, ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  cbnz x0, " + symbol + ".value\n  ret\n" + symbol + ".value:\n") }
++		if !info.isClass { append(pieces, ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  cbnz x0, L" + symbol + ".value\n  ret\nL" + symbol + ".value:\n") }
+ 		if info.isClass { append(pieces, ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n") }
+ 		append(pieces, "  stp x0, x30, [sp, #-16]!\n")
+ 		methodKey = s.methodKeys[className + ".deinit"]
+diff --git a/mehc/arm64_library_record_converters.meh b/mehc/arm64_library_record_converters.meh
+index f04b660f..8ccf67e9 100644
+--- a/mehc/arm64_library_record_converters.meh
++++ b/mehc/arm64_library_record_converters.meh
+@@ -18,7 +18,7 @@ fn arm64LibraryRecordConverter(t:SType, s:Arm64State, toC:bool) string
+ 	assembly = ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  stp x0, x30, [sp, #-32]!\n"
+ 	if toC
+ 	{
+-		assembly += "  str x1, [sp, #16]\n  str x2, [sp, #24]\n  cbz x0, " + symbol + ".zero\n"
++		assembly += "  str x1, [sp, #16]\n  str x2, [sp, #24]\n  cbz x0, L" + symbol + ".zero\n"
+ 	}
+ 	else
+ 	{
+@@ -55,7 +55,7 @@ fn arm64LibraryRecordConverter(t:SType, s:Arm64State, toC:bool) string
+ 			{
+ 				assembly += "  ldr x9, [sp]\n  ldp x0, x1, [x9, #" + cOffset.str() + "]\n  ldr x9, [sp, #16]\n  stp x0, x1, [x9, #" + privateOffset.str() + "]\n"
+ 			}
+-			done = symbol + ".retain." + index.str()
++			done = "L" + symbol + ".retain." + index.str()
+ 			// The pair is already stored in the destination. Retain only its
+ 			// object; ordinary function scratch slots are outside this frame.
+ 			assembly += "  ldr x9, [sp, #24]\n  cbz x9, " + done + "\n  ldr x9, [sp, #16]\n  ldr x0, [x9, #" + interfaceOffset.str() + "]\n  bl _mehfn.retain\n" + done + ":\n"
+@@ -86,7 +86,7 @@ fn arm64LibraryRecordConverter(t:SType, s:Arm64State, toC:bool) string
+ 		assembly += "  ldr x9, [sp, #16]\n  " + store + ", [x9, #" + destinationOffset.str() + "]\n"
+ 		if arm64StringType(ft) or arm64ClassType(ft, s)
+ 		{
+-			done = symbol + ".retain." + index.str()
++			done = "L" + symbol + ".retain." + index.str()
+ 			retain = "_mehfn.strRetain"
+ 			if arm64ClassType(ft, s) { retain = "_mehfn.retain" }
+ 			assembly += "  ldr x9, [sp, #24]\n  cbz x9, " + done + "\n  bl " + retain + "\n" + done + ":\n"
+@@ -94,8 +94,8 @@ fn arm64LibraryRecordConverter(t:SType, s:Arm64State, toC:bool) string
+ 	}
+ 	if toC
+ 	{
+-		assembly += "  b " + symbol + ".done\n" + symbol + ".zero:\n  ldr x1, [sp, #16]\n" + arm64PutInt(layout.size)
+-		assembly += symbol + ".clear:\n  strb wzr, [x1], #1\n  subs x0, x0, #1\n  b.ne " + symbol + ".clear\n" + symbol + ".done:\n"
++		assembly += "  b L" + symbol + ".done\nL" + symbol + ".zero:\n  ldr x1, [sp, #16]\n" + arm64PutInt(layout.size)
++		assembly += "L" + symbol + ".clear:\n  strb wzr, [x1], #1\n  subs x0, x0, #1\n  b.ne L" + symbol + ".clear\nL" + symbol + ".done:\n"
+ 	}
+ 	else { assembly += "  ldr x0, [sp, #16]\n" }
+ 	ret assembly + "  ldr x30, [sp, #8]\n  add sp, sp, #32\n  ret\n"
+diff --git a/mehc/arm64_struct_equality.meh b/mehc/arm64_struct_equality.meh
+index ff061300..3ffb2167 100644
+--- a/mehc/arm64_struct_equality.meh
++++ b/mehc/arm64_struct_equality.meh
+@@ -81,9 +81,9 @@ fn arm64StructEquals(s:Arm64State) string
+ 				else if arm64PlainStructType(t, s) { assembly += "  bl " + arm64StructEqualsSymbol(arm64StructName(t, s)) + "\n  cmp x0, #1\n" }
+ 				else { assembly += "  cmp x0, x1\n" }
+ 			}
+-			assembly += "  b.ne " + symbol + ".false\n"
++			assembly += "  b.ne L" + symbol + ".false\n"
+ 		}
+-		assembly += "  mov x0, #1\n  b " + symbol + ".done\n" + symbol + ".false:\n  mov x0, #0\n" + symbol + ".done:\n  ldr x30, [sp, #16]\n  add sp, sp, #32\n  ret\n"
++		assembly += "  mov x0, #1\n  b L" + symbol + ".done\nL" + symbol + ".false:\n  mov x0, #0\nL" + symbol + ".done:\n  ldr x30, [sp, #16]\n  add sp, sp, #32\n  ret\n"
+ 		append(pieces, assembly)
+ 	}
+ 	ret Join(pieces, "")
+diff --git a/mehc/arm64_struct_values.meh b/mehc/arm64_struct_values.meh
+index cb4e21bb..554d4a61 100644
+--- a/mehc/arm64_struct_values.meh
++++ b/mehc/arm64_struct_values.meh
+@@ -258,12 +258,12 @@ fn arm64StructCopyRoutine(name:string, info:StructInfo, size:int64, s:Arm64State
+ 	symbol = arm64StructCopySymbol(name, tsan)
+ 	frameSize:int64 = 32
+ 	if tsan { frameSize = 48 }
+-	assembly = ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  cbnz x0, " + symbol + ".value\n  ret\n" + symbol + ".value:\n  stp x0, x30, [sp, #-" + frameSize.str() + "]!\n"
++	assembly = ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  cbnz x0, L" + symbol + ".value\n  ret\nL" + symbol + ".value:\n  stp x0, x30, [sp, #-" + frameSize.str() + "]!\n"
+ 	if tsan
+ 	{
+ 		// Slots 0/8/16/24/32 hold source, return address, destination, source PC, and copied word.
+ 		// Nested instrumented helpers receive this same operation PC in x1.
+-		fallback = symbol + ".pc"
++		fallback = "L" + symbol + ".pc"
+ 		assembly += "  cbnz x1, " + fallback + "\n  mov x1, x30\n" + fallback + ":\n  str x1, [sp, #24]\n"
+ 	}
+ 	assembly += arm64PutInt(size) + "  bl _mehfn.runtimeRawAlloc\n  str x0, [sp, #16]\n  ldr x9, [sp]\n"
+diff --git a/mehc/arm64_unions.meh b/mehc/arm64_unions.meh
+index 57bafff7..1ab9f17c 100644
+--- a/mehc/arm64_unions.meh
++++ b/mehc/arm64_unions.meh
+@@ -114,9 +114,9 @@ fn arm64UnionEquals(info:StructInfo, symbol:string, s:Arm64State) string
+ 	}
+ 	for offset = 0; offset < size; offset += 8
+ 	{
+-		assembly += "  ldr x9, [x0, #" + offset.str() + "]\n  ldr x10, [x1, #" + offset.str() + "]\n  cmp x9, x10\n  b.ne " + symbol + ".different\n"
++		assembly += "  ldr x9, [x0, #" + offset.str() + "]\n  ldr x10, [x1, #" + offset.str() + "]\n  cmp x9, x10\n  b.ne L" + symbol + ".different\n"
+ 	}
+-	ret assembly + "  mov x0, #1\n  ret\n" + symbol + ".different:\n  mov x0, #0\n  ret\n"
++	ret assembly + "  mov x0, #1\n  ret\nL" + symbol + ".different:\n  mov x0, #0\n  ret\n"
+ }
+ 
+ // x0 holds a record value and the caller's saved slot owns the union target.
+diff --git a/mehc/arm64_variant_equality.meh b/mehc/arm64_variant_equality.meh
+index 6a240325..97c19e89 100644
+--- a/mehc/arm64_variant_equality.meh
++++ b/mehc/arm64_variant_equality.meh
+@@ -5,15 +5,15 @@
+ fn arm64VariantEquals(info:StructInfo, symbol:string) string
+ {
+ 	if !arm64ScalarVariant(info) { ret arm64ManagedVariantEquals(info, symbol) }
+-	assembly = ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  ldr w11, [x0]\n  ldr w12, [x1]\n  cmp w11, w12\n  b.ne " + symbol + ".false\n"
++	assembly = ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  ldr w11, [x0]\n  ldr w12, [x1]\n  cmp w11, w12\n  b.ne L" + symbol + ".false\n"
+ 	for tag, c = info.variantCases
+ 	{
+-		assembly += arm64PutIntRegister(tag, "x13") + "  cmp w11, w13\n  b.eq " + symbol + ".case." + tag.str() + "\n"
++		assembly += arm64PutIntRegister(tag, "x13") + "  cmp w11, w13\n  b.eq L" + symbol + ".case." + tag.str() + "\n"
+ 	}
+-	assembly += "  b " + symbol + ".false\n"
++	assembly += "  b L" + symbol + ".false\n"
+ 	for tag, c = info.variantCases
+ 	{
+-		assembly += symbol + ".case." + tag.str() + ":\n  add x9, x0, #4\n  add x10, x1, #4\n"
++		assembly += "L" + symbol + ".case." + tag.str() + ":\n  add x9, x0, #4\n  add x10, x1, #4\n"
+ 		for field = c.fields
+ 		{
+ 			if arm64ScalarFloatType(field.typ)
+@@ -29,25 +29,25 @@ fn arm64VariantEquals(info:StructInfo, symbol:string) string
+ 				assembly += "  ldr x11, [x9]\n  ldr x12, [x10]\n  cmp x11, x12\n"
+ 			}
+ 			stride = arm64VariantStride(field.typ).str()
+-			assembly += "  b.ne " + symbol + ".false\n  add x9, x9, #" + stride + "\n  add x10, x10, #" + stride + "\n"
++			assembly += "  b.ne L" + symbol + ".false\n  add x9, x9, #" + stride + "\n  add x10, x10, #" + stride + "\n"
+ 		}
+ 		assembly += "  mov x0, #1\n  ret\n"
+ 	}
+-	ret assembly + symbol + ".false:\n  mov x0, #0\n  ret\n"
++	ret assembly + "L" + symbol + ".false:\n  mov x0, #0\n  ret\n"
+ }
+ 
+ // String comparison calls preserve both operand bases and the return address.
+ fn arm64ManagedVariantEquals(info:StructInfo, symbol:string) string
+ {
+-	assembly = ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  stp x0, x1, [sp, #-32]!\n  str x30, [sp, #16]\n  ldr w11, [x0]\n  ldr w12, [x1]\n  cmp w11, w12\n  b.ne " + symbol + ".false\n"
++	assembly = ".section __TEXT,__text,regular,pure_instructions\n.p2align 2\n" + symbol + ":\n  stp x0, x1, [sp, #-32]!\n  str x30, [sp, #16]\n  ldr w11, [x0]\n  ldr w12, [x1]\n  cmp w11, w12\n  b.ne L" + symbol + ".false\n"
+ 	for tag, c = info.variantCases
+ 	{
+-		assembly += arm64PutIntRegister(tag, "x13") + "  cmp w11, w13\n  b.eq " + symbol + ".case." + tag.str() + "\n"
++		assembly += arm64PutIntRegister(tag, "x13") + "  cmp w11, w13\n  b.eq L" + symbol + ".case." + tag.str() + "\n"
+ 	}
+-	assembly += "  b " + symbol + ".false\n"
++	assembly += "  b L" + symbol + ".false\n"
+ 	for tag, c = info.variantCases
+ 	{
+-		assembly += symbol + ".case." + tag.str() + ":\n"
++		assembly += "L" + symbol + ".case." + tag.str() + ":\n"
+ 		offset:int64 = 4
+ 		for field = c.fields
+ 		{
+@@ -69,10 +69,10 @@ fn arm64ManagedVariantEquals(info:StructInfo, symbol:string) string
+ 				// Interface identity uses its data word, like LLVM's compareValue.
+ 				assembly += "  ldr x11, [x9]\n  ldr x12, [x10]\n  cmp x11, x12\n"
+ 			}
+-			assembly += "  b.ne " + symbol + ".false\n"
++			assembly += "  b.ne L" + symbol + ".false\n"
+ 			offset += arm64VariantStride(field.typ)
+ 		}
+-		assembly += "  b " + symbol + ".true\n"
++		assembly += "  b L" + symbol + ".true\n"
+ 	}
+-	ret assembly + symbol + ".true:\n  mov x0, #1\n  b " + symbol + ".done\n" + symbol + ".false:\n  mov x0, #0\n" + symbol + ".done:\n  ldr x30, [sp, #16]\n  add sp, sp, #32\n  ret\n"
++	ret assembly + "L" + symbol + ".true:\n  mov x0, #1\n  b L" + symbol + ".done\nL" + symbol + ".false:\n  mov x0, #0\nL" + symbol + ".done:\n  ldr x30, [sp, #16]\n  add sp, sp, #32\n  ret\n"
+ }
+diff --git a/mehc/arm64_variant_ownership.meh b/mehc/arm64_variant_ownership.meh
+index 302a4797..a160cd4d 100644
+--- a/mehc/arm64_variant_ownership.meh
++++ b/mehc/arm64_variant_ownership.meh
+@@ -7,9 +7,9 @@ fn arm64VariantPayloadDispatch(info:StructInfo, symbol:string, slot:int64) strin
+ 	assembly = "  ldr x9, [sp, #" + slot.str() + "]\n  ldr w10, [x9]\n"
+ 	for tag, c = info.variantCases
+ 	{
+-		assembly += arm64PutIntRegister(tag, "x11") + "  cmp w10, w11\n  b.eq " + symbol + ".payload." + tag.str() + "\n"
++		assembly += arm64PutIntRegister(tag, "x11") + "  cmp w10, w11\n  b.eq L" + symbol + ".payload." + tag.str() + "\n"
+ 	}
+-	ret assembly + "  b " + symbol + ".payload.done\n"
++	ret assembly + "  b L" + symbol + ".payload.done\n"
+ }
+ 
+ fn arm64VariantPayloadAddress(offset:int64, slot:int64) string
+@@ -22,7 +22,7 @@ fn arm64VariantCopyPayload(info:StructInfo, symbol:string, s:Arm64State, tsan:bo
+ 	assembly = arm64VariantPayloadDispatch(info, symbol, 16)
+ 	for tag, c = info.variantCases
+ 	{
+-		assembly += symbol + ".payload." + tag.str() + ":\n"
++		assembly += "L" + symbol + ".payload." + tag.str() + ":\n"
+ 		offset:int64 = 4
+ 		for field = c.fields
+ 		{
+@@ -30,9 +30,9 @@ fn arm64VariantCopyPayload(info:StructInfo, symbol:string, s:Arm64State, tsan:bo
+ 			if len(operation) > 0 { assembly += arm64VariantPayloadAddress(offset, 16) + "  ldr x0, [x9]\n" + operation }
+ 			offset += arm64VariantStride(field.typ)
+ 		}
+-		assembly += "  b " + symbol + ".payload.done\n"
++		assembly += "  b L" + symbol + ".payload.done\n"
+ 	}
+-	ret assembly + symbol + ".payload.done:\n"
++	ret assembly + "L" + symbol + ".payload.done:\n"
+ }
+ 
+ fn arm64VariantReleasePayload(info:StructInfo, symbol:string, s:Arm64State) string
+@@ -40,7 +40,7 @@ fn arm64VariantReleasePayload(info:StructInfo, symbol:string, s:Arm64State) stri
+ 	assembly = arm64VariantPayloadDispatch(info, symbol, 0)
+ 	for tag, c = info.variantCases
+ 	{
+-		assembly += symbol + ".payload." + tag.str() + ":\n"
++		assembly += "L" + symbol + ".payload." + tag.str() + ":\n"
+ 		offset:int64 = 4
+ 		for field = c.fields
+ 		{
+@@ -53,9 +53,9 @@ fn arm64VariantReleasePayload(info:StructInfo, symbol:string, s:Arm64State) stri
+ 			if len(operation) > 0 { assembly += arm64VariantPayloadAddress(offset, 0) + "  ldr x0, [x9]\n" + operation }
+ 			offset += arm64VariantStride(t)
+ 		}
+-		assembly += "  b " + symbol + ".payload.done\n"
++		assembly += "  b L" + symbol + ".payload.done\n"
+ 	}
+-	ret assembly + symbol + ".payload.done:\n"
++	ret assembly + "L" + symbol + ".payload.done:\n"
+ }
+ 
+ fn arm64VariantZeroPayload(info:StructInfo, s:Arm64State) string
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index 38e86d04..475858c6 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -21,7 +21,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = cacheField(resolvedBackend(o)) + cacheField(llvmBuildIdentity(o)) + cacheField(selectedTarget(o)) + cacheField(sysroot)
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+-	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v1") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
++	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v2") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)
+ 	s = s + cacheField(o.macosVersion)
+diff --git a/tests/toolchain/direct_tsan_test.sh b/tests/toolchain/direct_tsan_test.sh
+index 38dc2828..9458a2de 100755
+--- a/tests/toolchain/direct_tsan_test.sh
++++ b/tests/toolchain/direct_tsan_test.sh
+@@ -194,9 +194,10 @@ run_race()
+ check_bridge_registers()
+ {
+ 	name=$1
+-	"$objdump" --disassemble-symbols=_meh.tsan.read1.bridge "$out/bin/$name" >"$out/$name.bridge.dis" \
++	# The global_scalar fixture reads int64; unused byte-access bridges may be stripped.
++	"$objdump" --disassemble-symbols=_meh.tsan.read8.bridge "$out/bin/$name" >"$out/$name.bridge.dis" \
+ 		|| fail "$name TSan bridge disassembly failed"
+-	grep -Fq '_meh.tsan.read1.bridge' "$out/$name.bridge.dis" || fail "$name TSan bridge symbol is missing"
++	grep -Fq '_meh.tsan.read8.bridge' "$out/$name.bridge.dis" || fail "$name TSan bridge symbol is missing"
+ 	if grep -Eq '(^|[ ,{])([xw]18)([ ,}])' "$out/$name.bridge.dis"; then
+ 		cat "$out/$name.bridge.dis" >&2
+ 		fail "$name TSan bridge uses reserved register 18"

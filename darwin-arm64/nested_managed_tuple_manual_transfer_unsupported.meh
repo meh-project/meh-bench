@@ -1,0 +1,6 @@
+@manual
+fn forward[T](value:take T) { consume(take(value)) }
+
+fn consume[T](value:T) {}
+
+fn main() { value = (("managed", int64(2)), int64(2)); forward(take(value)) }

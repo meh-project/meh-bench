@@ -1,0 +1,17 @@
+@mod entries
+
+class ClassListEntry { value:int64 }
+
+fn Make(value:int64) ClassListEntry
+{
+	entry = new ClassListEntry
+	entry.value = value
+	ret entry
+}
+
+fn Values() []ClassListEntry
+{
+	values = new([]ClassListEntry)
+	append(values, Make(7))
+	ret values
+}

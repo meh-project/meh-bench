@@ -1,0 +1,2 @@
+All sixteen workload outputs match completion/worker/timing/RSS protocols.
+Raw version 2 clock metadata, complete lock reports, identical summary regeneration and tool/source guards verified.

@@ -1,0 +1,26 @@
+fn lengthFresh(value:string) string { ret value }
+fn lengthBorrowed(value:string) borrow(value) string { ret value }
+
+fn main() int64
+{
+	zero:string
+	if len(zero) != 0 or zero.len() != 0 or len("") != 0 { ret 1 }
+	root = "borrowed" + " source"
+	alias = root
+	if len(root) != 15 or alias.len() != 15 { ret 2 }
+	if len("fresh" + " source") != 12 { ret 3 }
+	if ("fresh" + " receiver").len() != 14 { ret 4 }
+	if len(lengthFresh("returned" + " source")) != 15 { ret 5 }
+	if lengthFresh("returned" + " receiver").len() != 17 { ret 6 }
+	if len(lengthBorrowed("borrowed" + " temporary")) != 18 { ret 7 }
+	if lengthBorrowed(root).len() != 15 { ret 8 }
+	if len(lengthFresh("left" + " side")) + lengthFresh("right" + " side").len() != 19 { ret 9 }
+	for i = 0; i < 1000; i += 1
+	{
+		if len(lengthFresh("reused" + " allocation")) != 17 { ret 10 }
+		if root != "borrowed source" or alias != root { ret 11 }
+	}
+	println("string length lifetimes ok")
+	eprintln("string length lifetimes stderr ok")
+	ret 0
+}

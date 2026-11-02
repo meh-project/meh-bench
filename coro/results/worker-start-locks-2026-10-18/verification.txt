@@ -1,0 +1,12 @@
+timing: 704 observations, completion marker present
+timing: summary reproduced exactly
+registered15: 720 observations, completion marker present
+registered15: summary reproduced exactly
+controls51: 816 observations, completion marker present
+controls51: summary reproduced exactly
+controls201: 1608 observations, completion marker present
+controls201: summary reproduced exactly
+input-and-compiler.sha256: all current hashes match
+programs.sha256: all current hashes match
+Three caller objects match byte for byte
+Three targeted safety suites and sixteen deterministic baseline/candidate checks completed

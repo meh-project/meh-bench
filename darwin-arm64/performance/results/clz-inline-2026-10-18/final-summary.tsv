@@ -1,0 +1,3 @@
+variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes
+baseline	18504000	19118000	1490944	1490944
+candidate	9649000	10091000	1507328	1507328

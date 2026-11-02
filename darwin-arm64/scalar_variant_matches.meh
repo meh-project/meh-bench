@@ -1,0 +1,219 @@
+variant MatchNumber
+{
+	Number(value:int64)
+	Empty
+}
+variant MatchPair
+{
+	Pair(first:int64, second:int64)
+	Empty
+}
+variant MatchFloat
+{
+	Value(value:float64)
+	Empty
+}
+variant MatchFloat32
+{
+	Value(value:float32)
+	Empty
+}
+variant MatchNarrow
+{
+	Signed8(value:int8)
+	Signed16(value:int16)
+	Signed32(value:int32)
+	Unsigned8(value:uint8)
+	Unsigned16(value:uint16)
+	Unsigned32(value:uint32)
+	Empty
+}
+variant MatchFlag
+{
+	Value(value:bool)
+	Empty
+}
+mut VariantMatchTrace:int64
+
+fn statementNumber(value:MatchNumber) int64
+{
+	result:int64 = -9
+	match value
+	{
+		Number(number): { result = number }
+		case Empty: { result = -1 }
+		?: { result = -2 }
+	}
+	ret result
+}
+
+fn statementWildcard(value:MatchNumber) int64
+{
+	result:int64 = 0
+	match value
+	{
+		Number(number): { result = number }
+		?: { result = -2 }
+	}
+	ret result
+}
+
+fn borrowedNumber(value:borrow[MatchNumber]) int64
+{
+	match value
+	{
+		Number(number): { ret number }
+		case Empty: { ret -1 }
+		?: { ret -2 }
+	}
+	ret -3
+}
+
+fn returnFromMatch(value:MatchNumber) int64
+{
+	defer { VariantMatchTrace += 1 }
+	match value
+	{
+		Number(number): { ret number + 10 }
+		case Empty: { ret -10 }
+		?: { ret -99 }
+	}
+	ret -100
+}
+
+fn expressionPair(value:MatchPair) int64
+{
+	ret match value
+	{
+		Pair(_, second): second
+		Empty: -1
+		?: -2
+	}
+}
+
+fn expressionWildcard(value:MatchNumber) int64
+{
+	ret match value { Number(number): number; ?: -2 }
+}
+
+fn expressionFloat(value:MatchFloat) float64
+{
+	ret match value { Value(number): number; Empty: -1.5; ?: -2.5 }
+}
+
+fn statementFloat32(value:MatchFloat32) float32
+{
+	result:float32 = 0.0
+	match value
+	{
+		Value(number): { result = number }
+		case Empty: { result = float32(-1.25) }
+	}
+	ret result
+}
+
+fn expressionNarrow(value:MatchNarrow) int64
+{
+	match value
+	{
+		Signed8(number): { ret int64(number) }
+		Signed16(number): { ret int64(number) }
+		Signed32(number): { ret int64(number) }
+		Unsigned8(number): { ret int64(number) }
+		Unsigned16(number): { ret int64(number) }
+		Unsigned32(number): { ret int64(number) }
+		case Empty: { ret -1 }
+	}
+	ret -2
+}
+
+fn expressionFlag(value:MatchFlag) int64
+{
+	ret match value { Value(flag): boolNumber(flag); Empty: -1; ?: -2 }
+}
+
+fn boolNumber(value:bool) int64
+{
+	if value { ret 1 }
+	ret 0
+}
+
+fn scalarDefault(value:int64) int64
+{
+	result:int64 = 0
+	match value
+	{
+		case 1: { result = 11 }
+		default: { result = -11 }
+	}
+	ret result
+}
+
+fn nestedExpression(value:MatchNumber) int64
+{
+	ret 100 + (match value { Number(number): 10 + (match MatchPair.Pair(3, number) { Pair(_, second): second; Empty: 0; ?: -1 }); Empty: 0; ?: -1 })
+}
+
+fn loopMatches() int64
+{
+	total:int64 = 0
+	for index = 0; index < 4; index += 1
+	{
+		match MatchNumber.Number(index)
+		{
+			Number(number):
+			{
+				if number == 0 { continue }
+				if number == 2 { break }
+				total += number
+			}
+			case Empty: { total -= 100 }
+			?: { total -= 200 }
+		}
+	}
+	ret total
+}
+
+@unsafe
+fn main() int64
+{
+	number = MatchNumber.Number(7)
+	empty = MatchNumber.Empty()
+	if statementNumber(number) != 7 or statementNumber(empty) != -1 { ret 1 }
+	if statementNumber(MatchNumber.Number(13)) != 13 { ret 2 }
+	if statementWildcard(number) != 7 or statementWildcard(empty) != -2 { ret 19 }
+	if expressionWildcard(number) != 7 or expressionWildcard(empty) != -2 { ret 20 }
+	if borrowedNumber(number) != 7 { ret 3 }
+	VariantMatchTrace = 0
+	if returnFromMatch(number) != 17 or VariantMatchTrace != 1 { ret 4 }
+	if returnFromMatch(empty) != -10 or VariantMatchTrace != 2 { ret 5 }
+	if expressionPair(MatchPair.Pair(3, 8)) != 8 or expressionPair(MatchPair.Empty()) != -1 { ret 6 }
+	if expressionPair(MatchPair.Pair(5, 14)) != 14 { ret 7 }
+	pairValue = match MatchPair.Pair(5, 16) { Pair(_, second): second; Empty: -1; ?: -2 }
+	if pairValue != 16 { ret 21 }
+	if expressionFloat(MatchFloat.Value(2.75)) != 2.75 or expressionFloat(MatchFloat.Empty()) != -1.5 { ret 8 }
+	floatValue = match MatchFloat.Value(3.125) { Value(number): number; Empty: -1.5; ?: -2.5 }
+	if floatValue != 3.125 { ret 22 }
+	if statementFloat32(MatchFloat32.Value(float32(1.25))) != 1.25 or statementFloat32(MatchFloat32.Empty()) != -1.25 { ret 23 }
+	if expressionNarrow(MatchNarrow.Signed8(int8(-7))) != -7 or expressionNarrow(MatchNarrow.Signed16(int16(-300))) != -300 or expressionNarrow(MatchNarrow.Signed32(int32(-70000))) != -70000 { ret 24 }
+	if expressionNarrow(MatchNarrow.Unsigned8(uint8(250))) != 250 or expressionNarrow(MatchNarrow.Unsigned16(uint16(60000))) != 60000 or expressionNarrow(MatchNarrow.Unsigned32(uint32(4000000000))) != 4000000000 { ret 25 }
+	if expressionFlag(MatchFlag.Value(true)) != 1 or expressionFlag(MatchFlag.Value(false)) != 0 or expressionFlag(MatchFlag.Empty()) != -1 { ret 9 }
+	if scalarDefault(1) != 11 or scalarDefault(99) != -11 { ret 15 }
+	if match 99 { 1: 11; ?: -11 } != -11 { ret 16 }
+	if nestedExpression(number) != 117 { ret 10 }
+	if loopMatches() != 1 { ret 11 }
+	badNumber = MatchNumber.Empty()
+	rawStore32(rawAddr(badNumber), 0, 99)
+	if statementNumber(badNumber) != -2 { ret 17 }
+	if match badNumber { Number(number): number; Empty: -1; ?: -2 } != -2 { ret 18 }
+	values = new(map[string]MatchNumber)
+	values["number"] = MatchNumber.Number(31)
+	values["empty"] = MatchNumber.Empty()
+	loaded, found = values["number"]
+	if !found or statementNumber(loaded) != 31 { ret 12 }
+	loaded, found = values["empty"]
+	if !found or statementNumber(loaded) != -1 { ret 13 }
+	println("scalar variant matches ok")
+	eprintln("scalar variant matches stderr ok")
+	ret 0
+}

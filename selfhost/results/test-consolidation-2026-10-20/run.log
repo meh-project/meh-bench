@@ -1,0 +1,97 @@
+BUILD /Users/orb/src/meh/tests/meh-test: starting
+BUILD /Users/orb/src/meh/tests/meh-test/./fixtures.meh -> /tmp/meh-gzip-differential.uhuOct/native/meh-test: compiling
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/91d4d875/meh_runtime_static.meh -> /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/91d4d875/libmeh_runtime.a: compiling
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/91d4d875/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/91d4d875/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/meh-test
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh -> /tmp/meh-gzip-differential.uhuOct/native/test: compiling
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/33af23c5/meh_runtime_static.meh -> /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/33af23c5/libmeh_runtime.a: compiling
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/33af23c5/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/33af23c5/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/differential.meh
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh -> /tmp/meh-gzip-differential.uhuOct/native/codec-regressions: compiling
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/33af23c5/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/codec_regressions.meh
+gzip length codes ok
+gzip match bounds ok
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh -> /tmp/meh-gzip-differential.uhuOct/native/huffman-secondary: compiling
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/33af23c5/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/huffman_secondary.meh
+secondary Huffman tables ok
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh -> /tmp/meh-gzip-differential.uhuOct/native/stream-tables: compiling
+BUILD /tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/cache/runtime-static/33af23c5/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/stream_tables.meh
+stream tables: 1740 endpoint cases and 4 reserved codes passed
+gzip core [native] passed
+BUILD /Users/orb/src/meh/tests/meh-test: starting
+BUILD /Users/orb/src/meh/tests/meh-test/./fixtures.meh -> /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: compiling
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: generating native object
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: preparing runtime
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: compiling native sources
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: linking
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/meh-test: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/meh-test
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh -> /tmp/meh-gzip-differential.uhuOct/llvm/test: compiling
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/test: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/test: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/test: generating native object
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/test: preparing runtime
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/test: compiling native sources
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/test: linking
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/test: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/differential.meh
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh -> /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: compiling
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: generating native object
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: preparing runtime
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: compiling native sources
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: linking
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/codec_regressions.meh
+gzip length codes ok
+gzip match bounds ok
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh -> /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: compiling
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: generating native object
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: preparing runtime
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: compiling native sources
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: linking
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/huffman_secondary.meh
+secondary Huffman tables ok
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh -> /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: compiling
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: generating native object
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: preparing runtime
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: compiling native sources
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: linking
+BUILD /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/stream_tables.meh
+stream tables: 1740 endpoint cases and 4 reserved codes passed
+gzip core [llvm] passed
+quick match: 4436 cases, both samplers and complete tables passed
+quick match: 4436 cases, both samplers and complete tables passed
+match length: 10341 cases passed, both implementations
+match length: 10341 cases passed, both implementations
+match insert: 3072 guarded ranges and complete tables passed
+match insert: 3072 guarded ranges and complete tables passed
+inflate copy: 17949 guarded and full-window cases passed
+inflate copy: 17949 guarded and full-window cases passed
+inflate copy: 17949 guarded and full-window cases passed
+short stream copy: 14504 guarded output and history cases passed
+short stream copy: 14504 guarded output and history cases passed
+short stream copy: 14504 guarded output and history cases passed
+gzip differential tests ok

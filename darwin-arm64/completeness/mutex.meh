@@ -1,0 +1,11 @@
+fn main() int64
+{
+	value = new(mutex)
+	value.lock()
+	value.unlock()
+	if !value.trylock() { ret 1 }
+	value.unlock()
+	free(value)
+	println("mutex ok")
+	ret 0
+}

@@ -1,0 +1,92 @@
+// bench/strings: string stdlib hotspots — concat, split, replace, byte scan
+// and join — timed in-process with Go-style bestOf calibration. Run with
+// `mehc bench bench/strings/bench.meh`.
+@inc benchmark
+@inc strings
+
+fn benchConcat(b:benchmark.Bench)
+{
+	b.step("concat")
+	per = b.bestOf(fn (n:int64) int64
+	{
+		t0 = nano()
+		s = ""
+		for i = 0; i < n; i += 1
+		{
+			s = s + "x"
+		}
+		ret nano() - t0
+	}, 200)
+	b.stop()
+	println("  concat {}/op", benchmark.FormatDuration(per))
+}
+
+fn benchSplit(b:benchmark.Bench)
+{
+	b.step("split")
+	per = b.bestOf(fn (n:int64) int64
+	{
+		t0 = nano()
+		for i = 0; i < n; i += 1
+		{
+			parts = strings.Split("a,b,c,d,e", ",")
+		}
+		ret nano() - t0
+	}, 200)
+	b.stop()
+	println("  split  {}/op", benchmark.FormatDuration(per))
+}
+
+fn benchReplace(b:benchmark.Bench)
+{
+	b.step("replace")
+	per = b.bestOf(fn (n:int64) int64
+	{
+		t0 = nano()
+		for i = 0; i < n; i += 1
+		{
+			s = strings.Replace("a-b-c-d-e", "-", "+")
+		}
+		ret nano() - t0
+	}, 200)
+	b.stop()
+	println("  replace {}/op", benchmark.FormatDuration(per))
+}
+
+fn benchScan(b:benchmark.Bench)
+{
+	b.step("scan")
+	per = b.bestOf(fn (n:int64) int64
+	{
+		t0 = nano()
+		total = 0
+		for i = 0; i < n; i += 1
+		{
+			bs = strbytes("hello world")
+			for j = 0; j < len(bs); j += 1
+			{
+				total += int(bs[j])
+			}
+		}
+		ret nano() - t0
+	}, 200)
+	b.stop()
+	println("  scan   {}/op", benchmark.FormatDuration(per))
+}
+
+fn benchJoin(b:benchmark.Bench)
+{
+	b.step("join")
+	words = ["a", "b", "c", "d", "e"]
+	per = b.bestOf(fn (n:int64) int64
+	{
+		t0 = nano()
+		for i = 0; i < n; i += 1
+		{
+			s = strings.Join(words, "-")
+		}
+		ret nano() - t0
+	}, 200)
+	b.stop()
+	println("  join   {}/op", benchmark.FormatDuration(per))
+}

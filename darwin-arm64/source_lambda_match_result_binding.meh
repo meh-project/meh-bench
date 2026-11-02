@@ -1,0 +1,25 @@
+fn sourceLambdaMatchPair() int64, error { ret 9, nil }
+
+fn main() int64
+{
+	value: int64 = 3
+	callback = fn () int64
+	{
+		selected: int64 = 0
+		match sourceLambdaMatchPair()
+		{
+			OK(value): selected = value
+			Err(_): nil
+		}
+		ret selected + value
+	}
+	for index = 0; index < 1; index += 1
+	{
+		defer println(value)
+		value = 12
+	}
+	if callback() != 12 { ret 1 }
+	println("source lambda match result binding ok")
+	eprintln("source lambda match result binding stderr ok")
+	ret 0
+}

@@ -1,0 +1,58 @@
+mut DiscardedReceiveDeaths:int64
+mut DiscardedReceiveCalls:int64
+class DiscardedReceiveItem
+{
+	fn deinit() { DiscardedReceiveDeaths += 1 }
+}
+fn discardedChannel(c:chan[DiscardedReceiveItem]) chan[DiscardedReceiveItem]
+{
+	DiscardedReceiveCalls += 1
+	ret c
+}
+fn discardedSender(c:chan[DiscardedReceiveItem])
+{
+	c <- new DiscardedReceiveItem()
+}
+fn main()
+{
+	items = new(chan[DiscardedReceiveItem], 1)
+	strings = new(chan[string], 1)
+	lists = new(chan[[]DiscardedReceiveItem], 1)
+	floats = new(chan[float64], 1)
+	for round = 0; round < 10000; round += 1
+	{
+		items <- new DiscardedReceiveItem()
+		<-discardedChannel(items)
+		if DiscardedReceiveDeaths != round * 2 + 1 { exit(1) }
+		lists <- [new DiscardedReceiveItem()]
+		<-lists
+		if DiscardedReceiveDeaths != round * 2 + 2 { exit(2) }
+		strings <- round.str() + " discarded"
+		<-strings
+		floats <- 42
+		<-floats
+	}
+	if DiscardedReceiveCalls != 10000 { exit(3) }
+	close(items)
+	close(strings)
+	close(lists)
+	close(floats)
+	<-items
+	<-strings
+	<-lists
+	<-floats
+	free(items)
+	free(strings)
+	free(lists)
+	free(floats)
+	unbuffered = new(chan[DiscardedReceiveItem])
+	for round = 0; round < 1000; round += 1
+	{
+		handle = co discardedSender(unbuffered)
+		<-unbuffered
+		wait(handle)
+	}
+	free(unbuffered)
+	if DiscardedReceiveDeaths != 21000 { exit(4) }
+	println("discarded receives ok")
+}

@@ -1,0 +1,20 @@
+building address packed
+checking address packed workers=1 ordinary
+checking address packed workers=1 traced
+checking address packed workers=4 ordinary
+checking address packed workers=4 traced
+building address inline-five
+checking address inline-five workers=1 ordinary
+checking address inline-five workers=1 traced
+checking address inline-five workers=4 ordinary
+checking address inline-five workers=4 traced
+building thread packed
+checking thread packed workers=1 ordinary
+checking thread packed workers=1 traced
+checking thread packed workers=4 ordinary
+checking thread packed workers=4 traced
+building thread inline-five
+checking thread inline-five workers=1 ordinary
+checking thread inline-five workers=1 traced
+checking thread inline-five workers=4 ordinary
+checking thread inline-five workers=4 traced

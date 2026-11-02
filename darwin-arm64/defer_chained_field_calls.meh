@@ -1,0 +1,71 @@
+@auto
+@mod defer_chained_field_probe
+
+mut ChainedCalls: int64 = 0
+mut ChainedArguments: int64 = 0
+mut ChainedTrace: int64 = 0
+
+fn nextChainedArgument(index: int64) int64
+{
+	ChainedArguments += 1
+	ret index
+}
+
+struct ChainedInner
+{
+	callback:fn (int64) int16
+}
+
+class ChainedOwner
+{
+	inner:ChainedInner
+}
+
+fn makeChainedOwner() ChainedOwner
+{
+	base: int16 = int16(30)
+	inner: ChainedInner = new ChainedInner
+	inner.callback = fn (index: int64) int16
+	{
+		ChainedCalls += 1
+		ret base + int16(index)
+	}
+	owner: ChainedOwner = new ChainedOwner
+	owner.inner = inner
+	ret owner
+}
+
+fn captureChained(owner: ChainedOwner)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		captured = owner.inner.callback(nextChainedArgument(index))
+		initial = captured
+		defer {
+			if ChainedCalls != 2 or ChainedArguments != 2 { exit(21) }
+			if label == 0
+			{
+				if initial != int16(30) or captured != int16(51) { exit(22) }
+			}
+			else
+			{
+				if initial != int16(31) or captured != int16(52) { exit(23) }
+			}
+			ChainedTrace = ChainedTrace * 10 + label + 1
+		}
+		defer { captured += int16(1) }
+		captured = int16(50) + int16(label)
+	}
+}
+
+fn main()
+{
+	ChainedCalls = 0
+	ChainedArguments = 0
+	ChainedTrace = 0
+	captureChained(makeChainedOwner())
+	if ChainedCalls != 2 or ChainedArguments != 2 or ChainedTrace != 21 { exit(1) }
+	println("defer chained field call ok")
+	eprintln("defer chained field call stderr ok")
+}

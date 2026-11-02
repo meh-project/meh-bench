@@ -1,0 +1,33 @@
+mut Text:string
+mut Other:string
+
+fn replaceOther() string
+{
+	Other = "replaced " + Other
+	ret "/tail"
+}
+
+fn replaceGlobalStrings(i:int64)
+{
+	Text = "iteration " + i.str()
+	alias = Text
+	Text = Text
+	Text += "!"
+	if alias + "!" != Text { exit(1) }
+	Other = alias
+	Text = Other
+	if Text != alias or Other != alias { exit(2) }
+	Other = i.str()
+	Other += replaceOther()
+	if Other != i.str() + "/tail" { exit(3) }
+}
+
+fn main() int64
+{
+	for i = 0; i < 300000; i += 1 { replaceGlobalStrings(i) }
+	if Text != "iteration 299999" or Other != "299999/tail" { ret 4 }
+	Text = ""
+	Other = ""
+	println("global string lifetimes ok")
+	ret 0
+}

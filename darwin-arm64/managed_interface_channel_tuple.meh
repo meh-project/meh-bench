@@ -1,0 +1,43 @@
+mut ManagedInterfaceChannelDeaths:int64
+
+interface ManagedInterfaceChannelValue { fn value() int64 }
+
+class ManagedInterfaceChannelItem
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn value() int64 { ret self.number }
+	fn deinit() { ManagedInterfaceChannelDeaths += 1 }
+}
+
+fn managedInterfaceChannelValue(number:int64) ManagedInterfaceChannelValue
+{
+	ret new ManagedInterfaceChannelItem(number)
+}
+
+fn managedInterfaceChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn exerciseManagedInterfaceChannel()
+{
+	nilValue:ManagedInterfaceChannelValue = nil
+	channel = managedInterfaceChannel((int64(0), nilValue), 1)
+	select { case channel <- (int64(7), managedInterfaceChannelValue(41)): nil; default: exit(1) }
+	selected = (int64(0), managedInterfaceChannelValue(-1))
+	before = ManagedInterfaceChannelDeaths
+	select { case selected = <-channel: nil; default: exit(2) }
+	if ManagedInterfaceChannelDeaths != before + 1 { exit(3) }
+	code, value = selected
+	if code != 7 or value.value() != 41 { exit(4) }
+	close(channel)
+	free(channel)
+}
+
+fn main()
+{
+	exerciseManagedInterfaceChannel()
+	if ManagedInterfaceChannelDeaths != 2 { println("managed interface channel destruction mismatch: " + ManagedInterfaceChannelDeaths.str()); exit(5) }
+	println("managed interface channel tuple ok: " + ManagedInterfaceChannelDeaths.str())
+}

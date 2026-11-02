@@ -1,0 +1,14 @@
+@mod importedresults
+@inc records
+fn main()
+{
+	value = records.Make(7)
+	other, code = records.Pair(9)
+	if value.leaf.code != 7 or value.leaf.label != "imported" { exit(1) }
+	if other.leaf.code != 9 or other.leaf.label != "imported" or code != 10 { exit(2) }
+	value.leaf.code = 11
+	if other.leaf.code != 9 { exit(3) }
+	changed = records.Change(other)
+	if changed.leaf.code != 10 or changed.leaf.label != "imported" or other.leaf.code != 9 { exit(4) }
+	println("imported struct results ok")
+}

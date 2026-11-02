@@ -1,0 +1,22 @@
+@mod free_list
+mut FreeListDeaths:int64 = 0
+
+class FreeListProbe
+{
+	fn deinit() { FreeListDeaths += 1 }
+}
+
+fn main()
+{
+	numbers:[]int64 = [1, 2]
+	free(numbers)
+	bytesValue:[]uint8 = bytes(4)
+	free(bytesValue)
+	strings:[]string = ["first", "second"]
+	free(strings)
+	probes:[]FreeListProbe = [new FreeListProbe(), new FreeListProbe()]
+	free(probes)
+	if FreeListDeaths != 2 { exit(1) }
+	println("free list ok")
+	eprintln("free list stderr ok")
+}

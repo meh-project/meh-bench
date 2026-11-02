@@ -1,0 +1,75 @@
+interface ParentSource { fn read() int64 }
+mut ParentHolders:int64
+mut ParentProbes:int64
+mut ParentWrappers:int64
+class ParentProbe
+{
+	fn read() int64 { ret 1 }
+	fn deinit() { ParentProbes += 1 }
+}
+class ParentHolder
+{
+	source:ParentSource
+	callback:fn () string
+	fn deinit() { ParentHolders += 1 }
+}
+class ParentWrapper
+{
+	holder:ParentHolder
+	fn deinit() { ParentWrappers += 1 }
+}
+fn parentFactory(label:string) ParentHolder
+{
+	holder = new ParentHolder
+	holder.source = new ParentProbe
+	holder.callback = fn () string { ret label }
+	ret holder
+}
+fn parentNested(label:string) ParentWrapper
+{
+	wrapper = new ParentWrapper
+	wrapper.holder = parentFactory(label)
+	ret wrapper
+}
+fn parentForward(label:string) fn () string { ret parentFactory(label).callback }
+fn parentUse(source:ParentSource) int64 { ret source.read() }
+fn parentCases() int64
+{
+	source = parentFactory("first").source
+	if ParentHolders != 1 or ParentProbes != 0 or source.read() != 1 { ret 1 }
+	callback = parentFactory("dynamic " + 17.str()).callback
+	if ParentHolders != 2 or ParentProbes != 1 or callback() != "dynamic 17" or callback() != "dynamic 17" { ret 2 }
+	if parentFactory("call").source.read() != 1 or ParentHolders != 3 or ParentProbes != 2 { ret 3 }
+	if parentFactory("callback").callback() != "callback" or ParentHolders != 4 or ParentProbes != 3 { ret 4 }
+	if parentUse(parentFactory("argument").source) != 1 or ParentHolders != 5 or ParentProbes != 4 { ret 5 }
+	forwarded = parentForward("returned " + 18.str())
+	if ParentHolders != 6 or ParentProbes != 5 or forwarded() != "returned 18" { ret 6 }
+	nested = parentNested("nested").holder.source
+	if ParentWrappers != 1 or ParentHolders != 7 or ParentProbes != 5 or nested.read() != 1 { ret 7 }
+	nilHolder = new ParentHolder
+	nilHolder.source = nil
+	if nilHolder.source != nil or callback() != "dynamic 17" or forwarded() != "returned 18" { ret 8 }
+	_ = parentFactory("discard interface").source
+	if ParentHolders != 8 or ParentProbes != 6 { ret 9 }
+	_ = parentFactory("discard class")
+	if ParentHolders != 9 or ParentProbes != 7 { ret 10 }
+	ret 0
+}
+fn parentCaptureCase() bool
+{
+	value:ParentSource = new ParentProbe
+	callback = fn () int64 { ret value.read() }
+	value = nil
+	if callback() != 1 or ParentProbes != 9 { ret false }
+	ret callback() == 1 and ParentProbes == 9
+}
+fn main() int64
+{
+	status = parentCases()
+	if status != 0 { ret status }
+	if ParentHolders != 10 or ParentProbes != 9 or ParentWrappers != 1 { ret 11 }
+	if !parentCaptureCase() or ParentProbes != 10 { ret 12 }
+	println("interface parent lifetimes ok")
+	eprintln("interface parent lifetimes stderr ok")
+	ret 0
+}

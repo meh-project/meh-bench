@@ -1,0 +1,12 @@
+@manual
+@mod manual_deferred_unrelated_leak_negative_module
+class ManualUnrelatedLeakOwner { fn Read() int64 { ret 41 } }
+fn runManualUnrelatedLeak()
+{
+	owner:ManualUnrelatedLeakOwner = new ManualUnrelatedLeakOwner
+	other:ManualUnrelatedLeakOwner = new ManualUnrelatedLeakOwner
+	defer { free(owner) }
+	if owner.Read() != 41 { exit(1) }
+	if other.Read() != 41 { exit(2) }
+}
+fn main() { runManualUnrelatedLeak() }

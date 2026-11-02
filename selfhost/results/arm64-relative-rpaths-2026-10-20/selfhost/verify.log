@@ -1,0 +1,8 @@
+==> self-host first build (log: /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/selfhost/stages/first.log)
+timing: self-host first 101s
+==> self-host second build (log: /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/selfhost/stages/second.log)
+timing: self-host second 99s
+==> self-host third build (log: /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/selfhost/stages/third.log)
+timing: self-host third 100s
+ok: second and third builds have identical content (fixpoint)
+timing: self-host gate 300s

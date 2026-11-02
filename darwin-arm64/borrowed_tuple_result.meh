@@ -1,0 +1,21 @@
+@mod borrowed_tuple_result
+mut Destroyed:int64
+class BorrowedTupleResultProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() { Destroyed += 1 } }
+fn borrowPair[T](pair:borrow[T]) borrow(pair) T { ret pair }
+fn namedSource() {
+	pair = (new BorrowedTupleResultProbe(1), "named")
+	borrowed = borrowPair(pair)
+	probe, text = borrowed
+	if probe.value != 1 or text != "named" or Destroyed != 0 { exit(1) }
+}
+fn temporarySource() {
+	borrowed = borrowPair((new BorrowedTupleResultProbe(2), "temporary"))
+	probe, text = borrowed
+	if probe.value != 2 or text != "temporary" or Destroyed != 1 { exit(2) }
+}
+fn main() {
+	namedSource()
+	temporarySource()
+	if Destroyed != 2 { exit(3) }
+	println("borrowed tuple result ok: " + Destroyed.str())
+}

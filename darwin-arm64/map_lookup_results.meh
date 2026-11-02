@@ -1,0 +1,81 @@
+class LookupBox
+{
+	values:map[string]int64
+	fn lookup(key:string) int64
+	{
+		value, found = self.values[key]
+		if !found { ret -1 }
+		ret value
+	}
+}
+
+fn key(value:string) string { ret value }
+fn numbers(values:map[string]int64) map[string]int64 { ret values }
+
+fn main() int64
+{
+	values = new(map[string]int64)
+	values["present"] = 42
+	values["zero"] = 0
+	value, found = values[key("present")]
+	if value != 42 or !found { ret 1 }
+	value, found = values["absent"]
+	if value != 0 or found { ret 2 }
+	value, found = numbers(values)[key("zero")]
+	if value != 0 or !found { ret 3 }
+	_, present = values["present"]
+	if !present { ret 4 }
+	copy, _ = values["present"]
+	if copy != 42 { ret 5 }
+	_, _ = values["absent"]
+	flags = new(map[int64]bool)
+	flags[7] = false
+	flag, exists = flags[7]
+	if flag or !exists { ret 6 }
+	flag, exists = flags[8]
+	if flag or exists { ret 7 }
+	flags[9] = true
+	flag, exists = flags[9]
+	if !flag or !exists { ret 8 }
+	narrow = new(map[int64]int32)
+	narrow[0] = int32(-7)
+	small, smallFound = narrow[0]
+	if small != -7 or !smallFound { ret 9 }
+	texts = new(map[string]string)
+	texts["empty"] = ""
+	text, textFound = texts[key("empty")]
+	if text != "" or !textFound { ret 10 }
+	text, textFound = texts["missing"]
+	if text != "" or textFound { ret 11 }
+	if texts["missing"] != "" { ret 16 }
+	box = new LookupBox
+	box.values = values
+	if box.lookup("present") != 42 or box.lookup("missing") != -1 { ret 12 }
+	objects = new(map[int64]LookupBox)
+	objects[1] = box
+	object, objectFound = objects[1]
+	if !objectFound or object.lookup("present") != 42 { ret 13 }
+	object, objectFound = objects[2]
+	if object != nil or objectFound { ret 14 }
+	errors = new(map[int64]error)
+	errors[1] = error("lookup error")
+	errors[2] = nil
+	err, errorFound = errors[1]
+	if !errorFound or err == nil or err.str() != "lookup error" { ret 17 }
+	err, errorFound = errors[2]
+	if !errorFound or err != nil { ret 18 }
+	err, errorFound = errors[3]
+	if errorFound or err != nil { ret 19 }
+	i = 0
+	for i < 2
+	{
+		loopValue, loopFound = values[key("present")]
+		if loopValue != 42 or !loopFound { ret 15 }
+		i += 1
+	}
+	println("map lookup results ok")
+	eprintln("map lookup results stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

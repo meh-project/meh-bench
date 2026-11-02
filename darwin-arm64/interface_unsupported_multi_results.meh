@@ -1,0 +1,15 @@
+@mod interface_unsupported_multi_results
+
+interface TripleSource { fn triple() int64, int64, int64 }
+
+class TripleBox
+{
+	fn triple() int64, int64, int64 { ret 1, 2, 3 }
+}
+
+fn main()
+{
+	source:TripleSource = new TripleBox
+	first, second, third = source.triple()
+	println(first + second + third)
+}

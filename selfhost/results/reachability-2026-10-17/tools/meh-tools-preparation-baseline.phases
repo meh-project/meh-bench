@@ -1,0 +1,14 @@
+phase span: 2717ms (timestamp extent, not wall-clock build time)
+successful exclusive phases: 2550ms; phase-span remainder: 167ms (unattributed gaps, failed phases, or overlap)
+paired failed phases: 0 (excluded from successful phase totals)
+target event span: 2717ms (path-group diagnostic; groups can overlap, not additive)
+target dependency/source prep (exclusive): 432ms
+target analysis: inclusive=680ms exclusive=248ms (immediate nested children subtracted)
+target IR: inclusive=0ms exclusive=0ms
+runtime-static event span: unavailable
+runtime-static dependency/source prep (exclusive): 0ms
+runtime-static analysis: inclusive=0ms exclusive=0ms (immediate nested children subtracted)
+runtime-static IR: inclusive=0ms exclusive=0ms
+target reachability=118ms validation=24ms direct emission=1533ms assembler=195ms
+target LLVM opt/partition=0ms llc=0ms; native sources=0ms link=0ms finalise=0ms
+runtime-static opt/partition=0ms llc=0ms native sources=0ms link=0ms finalise=0ms

@@ -1,0 +1,5 @@
+BUILD EVIDENCE/cancel-control-cache/runtime-static/darwin-arm64/auto/25e0026f/meh_runtime_static.meh -> EVIDENCE/cancel-control-cache/runtime-static/darwin-arm64/auto/25e0026f/libmeh_runtime.a: compiling
+BUILD EVIDENCE/cancel-control-cache/runtime-static/darwin-arm64/auto/25e0026f/libmeh_runtime.a: linked
+BUILD tests/concurrency/scoped_owner_cancel.meh -> build/run/scoped_owner_cancel: compiling
+error: could not publish produced artifact: errno 2
+1 errors, 0 warnings

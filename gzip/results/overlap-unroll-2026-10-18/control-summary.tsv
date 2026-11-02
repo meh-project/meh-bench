@@ -1,0 +1,5 @@
+input	variant	median_ns	change_pct	p95_ns	median_rss_bytes	max_rss_bytes
+/tmp/meh-compression-corpora/inputs/canterbury/plrabn12.txt	baseline	39991000	0.0	42879000	4014080	4014080
+/tmp/meh-compression-corpora/inputs/canterbury/plrabn12.txt	overlap	39988000	-0.01	42626000	4014080	4014080
+/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input	baseline	90111000	0.0	92700000	11354112	11354112
+/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input	overlap	90145000	0.04	92310000	11354112	11354112

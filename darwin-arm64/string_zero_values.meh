@@ -1,0 +1,43 @@
+class State
+{
+	first:string
+	number:int64
+	problem:error
+	flag:bool
+	last:string
+	fn init()
+	{
+		if self.first == "" and self.last == "" and self.problem == nil and self.number == 0 and !self.flag
+		{
+			self.number = 7
+		}
+	}
+}
+
+fn empty() string
+{
+	value:string
+	ret value
+}
+
+fn main() int64
+{
+	value:string
+	if value != "" or len(value) != 0 or empty() != "" { ret 1 }
+	value += "local"
+	if value != "local" { ret 2 }
+	state = new State
+	if state.number != 7 or state.first != "" or state.last != "" or state.problem != nil or state.flag { ret 3 }
+	alias = state.first
+	state.first += "field"
+	if alias != "" or state.first != "field" or state.last != "" { ret 4 }
+	state.problem = error("expected")
+	if state.problem == nil or state.problem.str() != "expected" { ret 5 }
+	state.problem = nil
+	if state.problem != nil { ret 6 }
+	println("string zero values ok")
+	eprintln("string zero values stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

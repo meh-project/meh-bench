@@ -1,0 +1,1 @@
+meh memory stats: raw_allocs=25390 raw_frees=25420 reuse_hits=9042 chunk_maps=2 direct_maps=2 direct_unmaps=2 lock_acquires=50978 lock_retries=0 retains=0 releases=2 destroys=2

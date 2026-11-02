@@ -1,0 +1,11 @@
+@manual
+@mod manual_deferred_branch_free_negative_module
+mut ManualBranchFreeEnabled:bool = true
+class ManualBranchFreeOwner { fn Read() int64 { ret 41 } }
+fn runManualBranchFree()
+{
+	owner:ManualBranchFreeOwner = new ManualBranchFreeOwner
+	if ManualBranchFreeEnabled { free(owner) }
+	defer { free(owner) }
+}
+fn main() { runManualBranchFree() }

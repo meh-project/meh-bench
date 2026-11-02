@@ -1,0 +1,2 @@
+@mod provider
+fn Pair[T](a:T, b:T) T { ret a }

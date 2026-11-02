@@ -1,0 +1,38 @@
+@mod defer_generic_match_interface_upcast
+
+mut InterfaceMatchDeferTrace: int64 = 0
+
+interface InterfaceMatchDeferReader { fn read() int64 }
+
+class InterfaceMatchDeferValue
+{
+	value:int64
+	fn read() int64 { ret self.value }
+}
+
+fn makeInterfaceMatchDeferValue(value:int64) InterfaceMatchDeferValue
+{
+	result = new InterfaceMatchDeferValue
+	result.value = value
+	ret result
+}
+
+fn identityInterfaceMatch[T](value:T) T { ret value }
+
+fn captureInterfaceMatchDeferredInitializers(reader:InterfaceMatchDeferReader)
+{
+	for index:int64 = 0; index < 2; index += 1
+	{
+		selected = identityInterfaceMatch(match index { 0: reader; ?: makeInterfaceMatchDeferValue(index + 1) })
+		defer { InterfaceMatchDeferTrace = InterfaceMatchDeferTrace * 10 + selected.read() }
+	}
+}
+
+fn main()
+{
+	reader = makeInterfaceMatchDeferValue(5)
+	captureInterfaceMatchDeferredInitializers(reader)
+	if InterfaceMatchDeferTrace != 25 { exit(1) }
+	println("generic interface upcast match defer initializers ok")
+	eprintln("generic interface upcast match defer initializers stderr ok")
+}

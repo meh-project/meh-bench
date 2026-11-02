@@ -1,0 +1,67 @@
+@mod defer_take_nullable_interface_parameter_cells
+
+mut TakeNullableInterfaceDeferDeaths: int64 = 0
+mut TakeNullableInterfaceDeferTrace: string = ""
+
+interface TakeNullableInterfaceDeferValue { fn read() int64 }
+
+class TakeNullableInterfaceDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { TakeNullableInterfaceDeferDeaths += 1 }
+}
+
+@manual
+fn captureTakeNullableInterfaceDefer(value: take[TakeNullableInterfaceDeferValue]?, returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { TakeNullableInterfaceDeferTrace += "nil;" }
+			else if value.read() == 21 { TakeNullableInterfaceDeferTrace += "latest;" }
+			else { exit(1) }
+			value = nil
+		}
+		value = new TakeNullableInterfaceDeferProbe(20 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+@manual
+fn captureNullableInterfaceLocal(returnEarly: bool)
+{
+	value: TakeNullableInterfaceDeferValue? = nil
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { TakeNullableInterfaceDeferTrace += "nil;" }
+			else if value.read() == 31 { TakeNullableInterfaceDeferTrace += "latest;" }
+			else { exit(2) }
+			value = nil
+		}
+		value = new TakeNullableInterfaceDeferProbe(30 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeNullableInterfaceDeferDeaths = 0
+	TakeNullableInterfaceDeferTrace = ""
+	captureTakeNullableInterfaceDefer(nil, false)
+	if TakeNullableInterfaceDeferTrace != "latest;nil;" or TakeNullableInterfaceDeferDeaths != 2 { exit(3) }
+	TakeNullableInterfaceDeferTrace = ""
+	captureTakeNullableInterfaceDefer(new TakeNullableInterfaceDeferProbe(1), true)
+	if TakeNullableInterfaceDeferTrace != "latest;nil;" or TakeNullableInterfaceDeferDeaths != 5 { exit(4) }
+	TakeNullableInterfaceDeferTrace = ""
+	captureNullableInterfaceLocal(false)
+	if TakeNullableInterfaceDeferTrace != "latest;nil;" or TakeNullableInterfaceDeferDeaths != 7 { exit(5) }
+	TakeNullableInterfaceDeferTrace = ""
+	captureNullableInterfaceLocal(true)
+	if TakeNullableInterfaceDeferTrace != "latest;nil;" or TakeNullableInterfaceDeferDeaths != 9 { exit(6) }
+	println("defer take nullable interface parameter cells ok")
+	eprintln("defer take nullable interface parameter cells stderr ok")
+	TakeNullableInterfaceDeferTrace = ""
+}

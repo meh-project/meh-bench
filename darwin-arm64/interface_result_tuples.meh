@@ -1,0 +1,60 @@
+mut TupleDestroyed:int64
+class TupleProbe { fn deinit() { TupleDestroyed += 1 } }
+struct TupleRecord { value:int64; probe:TupleProbe }
+interface TupleSource
+{
+	fn registers(n:int64) int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64
+	fn records(value:borrow[TupleRecord]) TupleRecord, string, error, float64
+}
+class TupleFactory
+{
+	fn registers(n:int64) int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64
+	{
+		ret n, float64(n) + 0.25, n + 1, float64(n) + 1.25, n + 2, float64(n) + 2.25, n + 3, float64(n) + 3.25, n + 4, float64(n) + 4.25, n + 5, float64(n) + 5.25, n + 6, float64(n) + 6.25, n + 7, float64(n) + 7.25
+	}
+	fn records(value:borrow[TupleRecord]) TupleRecord, string, error, float64
+	{
+		ret new TupleRecord{value:value.value, probe:new TupleProbe}, "tuple " + value.value.str(), error("tuple error"), float64(value.value) + 0.5
+	}
+}
+class TupleHolder { source:TupleSource; callback:fn (int64) int64, float64, string }
+fn tupleCallback(n:int64) int64, float64, string { ret n, float64(n) + 0.75, "callback " + n.str() }
+fn tupleArgument(n:int64) int64 { ret n + 1 }
+fn tupleForward(source:TupleSource, n:int64) int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64 { ret source.registers(n) }
+fn tupleIteration(source:TupleSource, holder:TupleHolder, n:int64)
+{
+	a, b, c, d, e, f, g, h, i, j, k, l, m, o, p, q = source.registers(tupleArgument(n))
+	if a != n + 1 or b != float64(n) + 1.25 or c != n + 2 or d != float64(n) + 2.25 or e != n + 3 or f != float64(n) + 3.25 or g != n + 4 or h != float64(n) + 4.25 or i != n + 5 or j != float64(n) + 5.25 or k != n + 6 or l != float64(n) + 6.25 or m != n + 7 or o != float64(n) + 7.25 or p != n + 8 or q != float64(n) + 8.25 { exit(1) }
+	a, b, c, d, e, f, g, h, i, j, k, l, m, o, p, q = holder.source.registers(n)
+	if a != n or b != float64(n) + 0.25 or p != n + 7 or q != float64(n) + 7.25 { exit(2) }
+	callback = tupleCallback
+	x, y, text = callback(n)
+	if x != n or y != float64(n) + 0.75 or text != "callback " + n.str() { exit(3) }
+	x, y, text = (holder.callback)(n + 1)
+	if x != n + 1 or y != float64(n) + 1.75 or text != "callback " + (n + 1).str() { exit(4) }
+	captured = fn () int64, float64, string { ret n, float64(n) + 0.5, "captured " + n.str() }
+	x, y, text = captured()
+	if x != n or y != float64(n) + 0.5 or text != "captured " + n.str() { exit(9) }
+	sources:[]TupleSource = [source]
+	a, b, c, d, e, f, g, h, i, j, k, l, m, o, p, q = sources[0].registers(n)
+	if a != n or b != float64(n) + 0.25 or p != n + 7 or q != float64(n) + 7.25 { exit(10) }
+	a, b, c, d, e, f, g, h, i, j, k, l, m, o, p, q = tupleForward(source, n)
+	if a != n or b != float64(n) + 0.25 or p != n + 7 or q != float64(n) + 7.25 { exit(11) }
+	record, text, problem, y = source.records(new TupleRecord{value:n, probe:new TupleProbe})
+	if record.value != n or text != "tuple " + n.str() or problem == nil or problem.str() != "tuple error" or y != float64(n) + 0.5 { exit(5) }
+	record, text, problem, y = holder.source.records(new TupleRecord{value:n + 1, probe:new TupleProbe})
+	if record.value != n + 1 or y != float64(n) + 1.5 { exit(6) }
+	_, _, _, y = source.records(new TupleRecord{value:n + 2, probe:new TupleProbe})
+	if y != float64(n) + 2.5 { exit(7) }
+}
+fn main()
+{
+	factory = new TupleFactory
+	source:TupleSource = factory
+	holder = new TupleHolder
+	holder.source = factory
+	holder.callback = tupleCallback
+	for n = 0; n < 10000; n += 1 { tupleIteration(source, holder, n) }
+	if TupleDestroyed != 60000 { exit(8) }
+	println("interface result tuples ok")
+}

@@ -1,0 +1,92 @@
+mut PairArgumentDestroyed:int64
+interface PairArgumentSource { fn read() int64 }
+class PairArgumentProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { PairArgumentDestroyed += 1 }
+}
+interface PairArgumentDispatch
+{
+	fn accept(value:PairArgumentSource, expected:int64, unused:int64) int64, float64
+	fn boundary(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, value:PairArgumentSource, tail:int64, fraction:float64) int64, float64
+	fn many(a:PairArgumentSource, b:PairArgumentSource, c:PairArgumentSource, d:PairArgumentSource, tail:int64) int64
+	fn apply(callback:fn (int64) int64, n:int64) int64
+	fn number(value:any) int64
+	fn isNil(value:PairArgumentSource) bool
+}
+class PairArgumentConsumer
+{
+	fn accept(value:PairArgumentSource, expected:int64, unused:int64) int64, float64
+	{
+		if PairArgumentDestroyed != expected { exit(20) }
+		ret value.read(), float64(value.read()) + 0.25
+	}
+	fn boundary(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, value:PairArgumentSource, tail:int64, fraction:float64) int64, float64 { ret a + b * 2 + c * 3 + d * 4 + e * 5 + f * 6 + value.read() * 7 + tail * 8, fraction + 0.5 }
+	fn many(a:PairArgumentSource, b:PairArgumentSource, c:PairArgumentSource, d:PairArgumentSource, tail:int64) int64 { ret a.read() + b.read() * 2 + c.read() * 3 + d.read() * 4 + tail * 5 }
+	fn apply(callback:fn (int64) int64, n:int64) int64 { ret callback(n) }
+	fn number(value:any) int64
+	{
+		values = new(map[string]any)
+		values["number"] = value
+		number, ok = values["number":int64]
+		if !ok { exit(21) }
+		ret number
+	}
+	fn isNil(value:PairArgumentSource) bool { ret value == nil }
+}
+class PairArgumentHolder { source:PairArgumentSource; consumer:PairArgumentDispatch; callback:fn (PairArgumentSource, int64) int64, float64 }
+fn pairArgumentClear(holder:PairArgumentHolder) int64 { holder.source = nil; ret 0 }
+fn pairArgumentClearList(values:[]PairArgumentSource) int64 { values[0] = nil; ret 0 }
+fn pairArgumentMake(n:int64) PairArgumentSource { ret new PairArgumentProbe(n) }
+fn pairArgumentCallback(value:PairArgumentSource, n:int64) int64, float64 { ret value.read() + n, float64(value.read()) + 0.5 }
+fn pairArgumentEight(a:PairArgumentSource, b:PairArgumentSource, c:PairArgumentSource, d:PairArgumentSource, e:PairArgumentSource, f:PairArgumentSource, g:PairArgumentSource, h:PairArgumentSource) int64 { ret a.read() + b.read() * 2 + c.read() * 3 + d.read() * 4 + e.read() * 5 + f.read() * 6 + g.read() * 7 + h.read() * 8 }
+fn pairArgumentNil(value:PairArgumentSource) bool { ret value == nil }
+fn pairArgumentNumber(value:any) int64 { values = new(map[string]any); values["n"] = value; n, ok = values["n":int64]; if !ok { exit(22) }; ret n }
+fn pairArgumentCases(consumer:PairArgumentDispatch, holder:PairArgumentHolder, n:int64)
+{
+	first, second = consumer.accept(new PairArgumentProbe(11), n * 19, 0)
+	if first != 11 or second != 11.25 { exit(1) }
+	holder.source = new PairArgumentProbe(13)
+	first, second = holder.consumer.accept(holder.source, n * 19 + 1, pairArgumentClear(holder))
+	if first != 13 or second != 13.25 { exit(2) }
+	values:[]PairArgumentSource = [new PairArgumentProbe(17)]
+	first, second = consumer.accept(values[0], n * 19 + 2, pairArgumentClearList(values))
+	if first != 17 or second != 17.25 { exit(3) }
+	first, second = holder.consumer.boundary(1, 2, 3, 4, 5, 6, new PairArgumentProbe(7), 8, 0.25)
+	if first != 204 or second != 0.75 { exit(4) }
+	if consumer.many(new PairArgumentProbe(1), new PairArgumentProbe(2), new PairArgumentProbe(3), new PairArgumentProbe(4), 5) != 55 { exit(5) }
+	callback = pairArgumentCallback
+	first, second = callback(new PairArgumentProbe(19), 2)
+	if first != 21 or second != 19.5 { exit(6) }
+	first, second = (holder.callback)(new PairArgumentProbe(23), 3)
+	if first != 26 or second != 23.5 { exit(7) }
+	first, second = consumer.accept(pairArgumentMake(29), n * 19 + 10, 0)
+	if first != 29 or second != 29.25 { exit(8) }
+	eight = pairArgumentEight
+	if eight(new PairArgumentProbe(1), new PairArgumentProbe(2), new PairArgumentProbe(3), new PairArgumentProbe(4), new PairArgumentProbe(5), new PairArgumentProbe(6), new PairArgumentProbe(7), new PairArgumentProbe(8)) != 204 { exit(13) }
+	nilCallback = pairArgumentNil
+	if !nilCallback(nil) { exit(14) }
+	numberCallback = pairArgumentNumber
+	if numberCallback(43) != 43 { exit(15) }
+	offset = n + 1
+	if consumer.apply(fn (value:int64) int64 { ret value + offset }, 31) != n + 32 { exit(9) }
+	if consumer.number(37) != 37 { exit(10) }
+	capturedAny = fn (value:any) int64 { ret offset }
+	if capturedAny(47) != offset { exit(16) }
+	boxed:any = 41
+	if holder.consumer.number(boxed) != 41 or !consumer.isNil(nil) { exit(11) }
+	if PairArgumentDestroyed != (n + 1) * 19 { exit(12) }
+}
+fn main()
+{
+	factory = new PairArgumentConsumer
+	if factory.number(53) != 53 { exit(23) }
+	consumer:PairArgumentDispatch = factory
+	holder = new PairArgumentHolder
+	holder.consumer = factory
+	holder.callback = pairArgumentCallback
+	for n = 0; n < 10000; n += 1 { pairArgumentCases(consumer, holder, n) }
+	println("interface pair arguments ok")
+}

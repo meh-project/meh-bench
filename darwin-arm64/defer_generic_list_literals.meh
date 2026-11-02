@@ -1,0 +1,40 @@
+@mod defer_generic_list_literals
+mut GenericLiteralCalls:int64 = 0
+mut GenericLiteralArguments:int64 = 0
+mut GenericLiteralTrace:string = ""
+
+fn literalArgument(value:int64) int64 { GenericLiteralArguments += 1; ret value }
+fn literalFirst[T](items:[]T) T { GenericLiteralCalls += 1; ret items[0] }
+
+fn captureGenericListLiterals(returnEarly:bool)
+{
+	for index:int64 = 0; index < 3; index += 1
+	{
+		value = literalFirst([literalArgument(index + 1), literalArgument(index + 10)])
+		flag = literalFirst([index == 0, index == 1])
+		narrow = literalFirst([int8(index - 7), int8(index - 6)])
+		defer { GenericLiteralTrace += value.str() + ":" + flag.str() + ":" + narrow.str() + "," }
+		value += 10
+		flag = !flag
+		narrow += int8(1)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	captureGenericListLiterals(false)
+	if GenericLiteralCalls != 9 or GenericLiteralArguments != 6 or GenericLiteralTrace != "13:true:-4,12:true:-5,11:false:-6," { exit(1) }
+	GenericLiteralCalls = 0
+	GenericLiteralArguments = 0
+	GenericLiteralTrace = ""
+	captureGenericListLiterals(true)
+	if GenericLiteralCalls != 6 or GenericLiteralArguments != 4 or GenericLiteralTrace != "12:true:-5,11:false:-6," { exit(2) }
+	contextual:[]int8 = [1, 2]
+	if literalFirst(contextual) != int8(1) { exit(3) }
+	mixed:int8 = literalFirst([int8(3), 4])
+	if mixed != int8(3) { exit(4) }
+	println("defer generic list literals ok")
+	eprintln("defer generic list literals stderr ok")
+	GenericLiteralTrace = ""
+}

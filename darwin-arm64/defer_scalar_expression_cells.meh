@@ -1,0 +1,51 @@
+const ExpressionCellBase: int64 = 7
+mut ExpressionCellOffset: int64 = 3
+mut ExpressionCellTrace: int64 = 0
+
+fn captureExpressionCells()
+{
+	ExpressionCellTrace = 0
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		capturedBool = ((index == 0) or (index == 1)) and true
+		capturedSigned = -((ExpressionCellBase + ExpressionCellOffset) * (index + 1))
+		capturedNarrow = int8((5 + index) * 2)
+		capturedHigh = uint64(0x8000000000000000) + uint64(index)
+		capturedFloat = (1.5 + float64(index)) * 2.0
+		capturedRune = rune(65 + index)
+		capturedComparison = (capturedSigned < 0) and ((index == 0) or (index == 1))
+
+		defer {
+			if !((capturedBool == (label == 1)) and (capturedSigned == 69 + label) and (capturedNarrow == int8(31) + int8(label)) and (capturedHigh == uint64(0x8000000000000101) + uint64(label)) and (capturedFloat == 11.0 + float64(label)) and (capturedRune == rune(91 + label)) and !capturedComparison and (ExpressionCellOffset == 99)) { exit(31) }
+			ExpressionCellTrace = ExpressionCellTrace * 10 + label + 1
+		}
+		defer {
+			capturedBool = !capturedBool
+			capturedSigned -= 1
+			capturedNarrow += int8(1)
+			capturedHigh += uint64(1)
+			capturedFloat += 0.5
+			capturedRune += rune(1)
+			capturedComparison = !capturedComparison
+		}
+
+		capturedBool = label == 0
+		capturedSigned = (ExpressionCellBase * 10) + label
+		capturedNarrow = int8(30) + int8(label)
+		capturedHigh = uint64(0x8000000000000100) + uint64(label)
+		capturedFloat = 10.5 + float64(label)
+		capturedRune = rune(90 + label)
+		capturedComparison = (capturedSigned > 0) and (ExpressionCellOffset == 3)
+	}
+	ExpressionCellOffset = 99
+}
+
+fn main()
+{
+	captureExpressionCells()
+	if ExpressionCellTrace != 21 { exit(1) }
+	ExpressionCellTrace = 0
+	println("defer scalar expression cells ok")
+	eprintln("defer scalar expression cells stderr ok")
+}

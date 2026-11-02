@@ -1,0 +1,3 @@
+cold 1 baseline: building
+cold 1 candidate: building
+/tmp/meh-codegen-overhaul/complete-builder-comparison/cold-1-baseline.runtime-sha256 /tmp/meh-codegen-overhaul/complete-builder-comparison/cold-1-candidate.runtime-sha256 differ: char 1, line 1

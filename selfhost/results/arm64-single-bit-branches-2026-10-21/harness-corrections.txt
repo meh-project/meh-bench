@@ -1,0 +1,10 @@
+Observed tool output from the first range-driver invocation (exit 1, before compilation):
+/tmp/meh-arm64-resume-20261020/bloat-review/check-single-bit-range.sh: line 49: flags[@]: unbound variable
+
+Observed closing output from the next invocation (exit 1, after two successful direct builds):
+candidate build, actual linker capture and semantics passed
+error: mehc: unknown option '--backend'
+1 errors, 0 warnings
+
+The successful LLVM resume and displacement analysis returned exit 0. This file
+records the already observed tool transcript; it is not the original failed log.

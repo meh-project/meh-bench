@@ -1,0 +1,32 @@
+@mod source_lambda_for_header_shadow_loop_defer
+
+mut SourceLambdaForHeaderShadowTrace: int64 = 0
+
+fn runSourceLambdaForHeaderShadowLoopDefer() int64
+{
+	value: int64 = 42
+	callback = fn () int64
+	{
+		total: int64 = 0
+		if true
+		{
+			for value: int64 = 0; value < 2; value += 1 { total += value }
+		}
+		if total != 1 { exit(1) }
+		ret value
+	}
+	for iteration: int64 = 0; iteration < 2; iteration += 1
+	{
+		defer { SourceLambdaForHeaderShadowTrace = SourceLambdaForHeaderShadowTrace * 10 + value }
+		value = 9
+	}
+	ret callback()
+}
+
+fn main() int64
+{
+	if runSourceLambdaForHeaderShadowLoopDefer() != 42 or SourceLambdaForHeaderShadowTrace != 99 { ret 1 }
+	println("source lambda for header shadow loop defer ok")
+	eprintln("source lambda for header shadow loop defer stderr ok")
+	ret 0
+}

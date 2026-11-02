@@ -1,0 +1,20 @@
+class ManagedPairChannelRangeItem {}
+
+fn managedPairRangeChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn main()
+{
+	channel = managedPairRangeChannel((new ManagedPairChannelRangeItem, "seed", int64(0), int64(0), int64(0), int64(0), int64(0), int64(0)), 1)
+	channel.send((new ManagedPairChannelRangeItem, "value", int64(3), int64(4), int64(5), int64(6), int64(7), int64(8)))
+	close(channel)
+	for value = channel
+	{
+		item, label, a, b, c, d, e, f = value
+		if label != "value" or a != 3 or b != 4 or c != 5 or d != 6 or e != 7 or f != 8 { exit(1) }
+	}
+	free(channel)
+	println("managed eight-word channel range probe ok")
+}

@@ -1,0 +1,83 @@
+mut TypedShadowTrace: string = ""
+mut TypedShadowCallbacks: int64 = 0
+mut TypedShadowFinalOuter: int64 = 0
+
+fn siblingTypedShadows()
+{
+	TypedShadowTrace = ""
+	TypedShadowCallbacks = 0
+	outer: int64 = 1
+	defer { outer += 1; TypedShadowCallbacks += 1; TypedShadowTrace += "O" + outer.str() + ";"; TypedShadowFinalOuter = outer }
+	if true
+	{
+		outer: int64 = outer + 10
+		defer { outer += 10; TypedShadowCallbacks += 1; TypedShadowTrace += "I" + outer.str() + ";"; TypedShadowFinalOuter = outer }
+		outer += 2
+	}
+	if true
+	{
+		outer: int64 = outer + 20
+		defer { outer += 20; TypedShadowCallbacks += 1; TypedShadowTrace += "S" + outer.str() + ";"; TypedShadowFinalOuter = outer }
+		outer += 3
+	}
+	for zeroIndex = 0; zeroIndex < 0; zeroIndex += 1
+	{
+		outer: int64 = outer + 30
+		defer { outer += 30; TypedShadowCallbacks += 1; TypedShadowTrace += "Z" + outer.str() + ";"; TypedShadowFinalOuter = outer }
+	}
+}
+
+fn earlyReturnTypedShadows() int64
+{
+	TypedShadowTrace = ""
+	TypedShadowCallbacks = 0
+	outer: int64 = 5
+	for index = 0; index < 3; index += 1
+	{
+		defer { outer += 1; TypedShadowCallbacks += 1; TypedShadowTrace += "P" + outer.str() + ";"; TypedShadowFinalOuter = outer }
+		if true
+		{
+			outer: int64 = outer + index * 10
+			defer { outer += 100; TypedShadowCallbacks += 1; TypedShadowTrace += "L" + outer.str() + ";"; TypedShadowFinalOuter = outer }
+			outer += 2
+		}
+		outer += 1
+		if index == 1
+		{
+			outer = 50
+			ret 77
+		}
+	}
+	ret -1
+}
+
+fn deferredBodyTypedShadow()
+{
+	TypedShadowTrace = ""
+	TypedShadowCallbacks = 0
+	outer: int64 = 3
+	defer { TypedShadowTrace += "P" + outer.str() + ";" }
+	for neverIndex = 0; neverIndex < 0; neverIndex += 1
+	{
+		defer { TypedShadowTrace += "N" }
+	}
+	defer {
+		outer: int64 = outer + 5
+		outer += 2
+		TypedShadowTrace += "D" + outer.str() + ";"
+	}
+	outer = 9
+}
+
+fn main()
+{
+	siblingTypedShadows()
+	if TypedShadowTrace != "S44;I23;O2;" or TypedShadowCallbacks != 3 or TypedShadowFinalOuter != 2 { exit(1) }
+	earlyResult: int64 = earlyReturnTypedShadows()
+	if earlyResult != 77 or TypedShadowTrace != "L118;P51;L107;P52;" or TypedShadowCallbacks != 4 or TypedShadowFinalOuter != 52 { exit(2) }
+	deferredBodyTypedShadow()
+	if TypedShadowTrace != "D16;P9;" { exit(3) }
+	TypedShadowTrace = ""
+	println("typed shadow cells ok")
+	eprintln("typed shadow cells stderr ok")
+}

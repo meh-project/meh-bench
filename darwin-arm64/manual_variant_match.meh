@@ -1,0 +1,30 @@
+mut ManualMatchDeaths:int64
+class ManualMatchProbe { fn deinit() { ManualMatchDeaths += 1 } }
+variant ManualMatchValue
+{
+	Item(value:ManualMatchProbe)
+	Empty
+}
+mut ManualMatchSubject:ManualMatchValue
+
+@manual
+fn inspectManualVariant() int64
+{
+	match ManualMatchSubject
+	{
+		Item(probe): { if probe == nil { ret 1 } }
+		Empty(): nil
+	}
+	ret 0
+}
+
+fn main() int64
+{
+	ManualMatchSubject = ManualMatchValue.Item(new ManualMatchProbe)
+	if inspectManualVariant() != 0 { ret 1 }
+	ManualMatchSubject = ManualMatchValue.Empty()
+	if ManualMatchDeaths != 1 { ret 2 }
+	println("manual variant match ok")
+	eprintln("manual variant match stderr ok")
+	ret 0
+}

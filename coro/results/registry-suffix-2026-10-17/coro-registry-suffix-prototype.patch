@@ -1,0 +1,13 @@
+diff --git a/stdlib/runtime/coro.meh b/tmp/meh-codegen-overhaul/coro-registry-suffix-prototype.meh
+index 04743577..b5a229c3 100644
+--- a/stdlib/runtime/coro.meh
++++ b/tmp/meh-codegen-overhaul/coro-registry-suffix-prototype.meh
+@@ -609,7 +609,7 @@ fn regGrow(need:int64)
+ 	nextCancel = rawAlloc(newCap * 8)
+ 	nextPrev = rawAlloc(newCap * 8)
+ 	nextActive = rawAlloc(newCap * 8)
+-	for i = 0; i < newCap; i += 1
++	for i = cap; i < newCap; i += 1
+ 	{
+ 		rawStorePtr(next, i * 8, uint(0))
+ 		rawStorePtr(nextJoins, i * 8, uint(0))

@@ -1,0 +1,29 @@
+@inc gzip
+@inc io
+@inc os
+
+class Discard
+{
+	fn write(data:[]byte) int64, error { ret len(data), nil }
+}
+
+fn main()
+{
+	args = argv
+	if len(args) != 2 { exit(1) }
+	expected, ok = parseInt(args[1])
+	if ok == false { exit(2) }
+	for i = 0; i < 1800; i += 1
+	{
+		source, e = os.Open(args[0], "r")
+		if e != nil { exit(3) }
+		reader = gzip.NewReader(source)
+		count, e = io.Copy(new Discard, reader)
+		if e != nil or count != expected { exit(4) }
+		e = reader.close()
+		if e != nil { exit(5) }
+		e = source.close()
+		if e != nil { exit(6) }
+	}
+	println("complete")
+}

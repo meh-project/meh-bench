@@ -1,0 +1,28 @@
+@mod defer_generic_result_match_slice
+
+fn genericSliceResultPair[T](value: T, fail: bool) T, error
+{
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+
+fn captureGenericSliceResults()
+{
+	seed:[]int64 = [7, 8]
+	for index: int64 = 0; index < 2; index += 1
+	{
+		values = match genericSliceResultPair(seed, index == 1)
+		{
+			OK(value, _): value[0:1]
+			Err(_): seed[1:2]
+		}
+		defer { println(values[0].str()) }
+	}
+}
+
+fn main()
+{
+	captureGenericSliceResults()
+	println("generic result-match slice defer ok")
+	eprintln("generic result-match slice defer stderr ok")
+}

@@ -1,0 +1,6 @@
+BUILD /Users/orb/src/meh/mehc: starting
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/mehc: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/cache/runtime-static/e1e520bb/meh_runtime_static.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/cache/runtime-static/e1e520bb/libmeh_runtime.a: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/cache/runtime-static/e1e520bb/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/cache/runtime-static/e1e520bb/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

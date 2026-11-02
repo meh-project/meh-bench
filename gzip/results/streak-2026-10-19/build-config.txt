@@ -1,0 +1,6 @@
+baseline=d8b4fecc
+candidate=43671991
+baseline_compiler=/tmp/meh-auto-inline-20261018/hygienic/fixpoint/third
+candidate_compiler=/tmp/meh-buffer-freeze-20261018/fixpoint/second
+pipeline=neon
+flags=-O2 --runtime full --static-runtime --static-stdlib --force

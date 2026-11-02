@@ -1,0 +1,34 @@
+@inc os
+// pingpong: N rendezvous handoffs between two coroutines
+fn Partner(ping:chan[int64], pong:chan[int64])
+{
+	for {
+		x = <-ping
+		if x < 0 { ret }
+		pong <- x + 1
+	}
+}
+
+fn main()
+{
+	n = 1000000
+	ping = new(chan[int64], 1)
+	pong = new(chan[int64], 1)
+	p = co Partner(ping, pong)
+	start = nano()
+	for i=1:n
+	{
+		ping <- i
+		_ = <-pong
+	}
+	ping <- -1
+	wait(p)
+	close(ping)
+	free(ping)
+	free(pong)
+	elapsed = nano() - start
+	os.ProfileStop()
+	println("pingpong {} ok", n)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+}

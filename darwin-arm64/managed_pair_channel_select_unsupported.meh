@@ -1,0 +1,19 @@
+class ManagedPairChannelSelectItem {}
+
+fn managedPairSelectChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn main()
+{
+	channel = managedPairSelectChannel((new ManagedPairChannelSelectItem, "seed", int64(0), int64(0), int64(0), int64(0), int64(0), int64(0)), 1)
+	select { case channel <- (new ManagedPairChannelSelectItem, "value", int64(3), int64(4), int64(5), int64(6), int64(7), int64(8)): nil; default: exit(1) }
+	selected = (new ManagedPairChannelSelectItem, "old", int64(0), int64(0), int64(0), int64(0), int64(0), int64(0))
+	select { case selected = <-channel: nil; default: exit(2) }
+	item, label, a, b, c, d, e, f = selected
+	if label != "value" or a != 3 or b != 4 or c != 5 or d != 6 or e != 7 or f != 8 { exit(3) }
+	close(channel)
+	free(channel)
+	println("managed eight-word channel select probe ok")
+}

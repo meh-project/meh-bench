@@ -1,0 +1,196 @@
+@mod tuple_closure_captures
+
+mut TupleCaptureDestroyed:int64
+class TupleCaptureItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { TupleCaptureDestroyed += 1 }
+}
+
+fn capture[T](sample:T) fn () T
+{
+	ret fn () T { ret sample }
+}
+fn nestedCapture[T](sample:T) fn () T
+{
+	ret fn () T
+	{
+		inner = fn () T { ret sample }
+		ret inner()
+	}
+}
+fn exchange[T](sample:T) fn (T, int64) T
+{
+	ret fn (next:T, marker:int64) T
+	{
+		if marker != 123 { exit(1) }
+		prior = sample
+		sample = next
+		ret prior
+	}
+}
+fn scoredCapture[T](sample:T, tail:int64) fn () int64
+{
+	ret fn () int64
+	{
+		first, second = sample
+		ret first + second + tail
+	}
+}
+
+fn checkScalars()
+{
+	threeCallback = capture((int64(1), int64(2), int64(3)))
+	three = threeCallback()
+	t1, t2, t3 = three
+	if t1 + t2 + t3 != 6 { exit(11) }
+	fourCallback = capture((int64(1), int64(2), int64(3), int64(4)))
+	four = fourCallback()
+	f1, f2, f3, f4 = four
+	if f1 + f2 + f3 + f4 != 10 { exit(12) }
+	sevenCallback = exchange((1, 2, 3, 4, 5, 6, 7))
+	seven = sevenCallback((11, 12, 13, 14, 15, 16, 17), 123)
+	s1, s2, s3, s4, s5, s6, s7 = seven
+	if s1 + s2 + s3 + s4 + s5 + s6 + s7 != 28 { exit(13) }
+	eightCallback = exchange((1, 2, 3, 4, 5, 6, 7, 8))
+	eight = eightCallback((11, 12, 13, 14, 15, 16, 17, 18), 123)
+	e1, e2, e3, e4, e5, e6, e7, e8 = eight
+	if e1 + e2 + e3 + e4 + e5 + e6 + e7 + e8 != 36 { exit(14) }
+	original = (int64(7), float64(1.5))
+	callback = capture(original)
+	original = (int64(9), float64(2.5))
+	copy = callback()
+	first, second = copy
+	if first != 7 or second != 1.5 { exit(2) }
+	wide = (1, 2, 3, 4, 5, 6, 7, 8, 9)
+	wideCallback = nestedCapture(wide)
+	wideCopy = wideCallback()
+	a, b, c, d, e, f, g, h, i = wideCopy
+	if a + b + c + d + e + f + g + h + i != 45 { exit(3) }
+	replace = exchange(wide)
+	before = replace((11, 12, 13, 14, 15, 16, 17, 18, 19), 123)
+	a, b, c, d, e, f, g, h, i = before
+	if a + b + c + d + e + f + g + h + i != 45 { exit(4) }
+	after = replace(wide, 123)
+	a, b, c, d, e, f, g, h, i = after
+	if a + b + c + d + e + f + g + h + i != 135 { exit(5) }
+	score = scoredCapture((int64(20), int64(30)), 40)
+	if score() != 90 { exit(6) }
+}
+
+fn checkManaged()
+{
+	pair = (new TupleCaptureItem(1), "first-" + int64(1).str())
+	callback = nestedCapture(pair)
+	pair = (new TupleCaptureItem(2), "second-" + int64(2).str())
+	copy = callback()
+	item, label = copy
+	if item.value != 1 or label != "first-1" or TupleCaptureDestroyed != 0 { exit(7) }
+	replace = exchange(pair)
+	old = replace((new TupleCaptureItem(3), "third-" + int64(3).str()), 123)
+	previous, previousLabel = old
+	if previous.value != 2 or previousLabel != "second-2" { exit(8) }
+	latest = replace(pair, 123)
+	current, currentLabel = latest
+	if current.value != 3 or currentLabel != "third-3" { exit(9) }
+}
+
+fn pairTask[T](sample:T, out:chan[int64]) fn (T)
+{
+	ret fn (next:T)
+	{
+		first, firstLabel = sample
+		second, secondLabel = next
+		if firstLabel != "four" or secondLabel != "five" { exit(15) }
+		out <- first.value + second.value
+	}
+}
+fn wideTask[T](sample:T, out:chan[int64]) fn (T)
+{
+	ret fn (next:T)
+	{
+		a, b, c, d, e, f, g, h, i = sample
+		j, k, l, m, n, o, p, q, r = next
+		out <- a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p + q + r
+	}
+}
+fn checkCoroutines()
+{
+	out = new(chan[int64])
+	callback = pairTask((new TupleCaptureItem(4), "four"), out)
+	handle = co callback((new TupleCaptureItem(5), "five"))
+	actual = <-out
+	wait(handle)
+	if actual != 9 { exit(16) }
+	wide = (1, 2, 3, 4, 5, 6, 7, 8, 9)
+	wideCallback = wideTask(wide, out)
+	handle = co wideCallback((11, 12, 13, 14, 15, 16, 17, 18, 19))
+	actual = <-out
+	wait(handle)
+	if actual != 180 { exit(17) }
+	free(out)
+}
+
+fn checkPackedStackCallbacks()
+{
+	out = new(chan[int64])
+	callback = fn (a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, left:bool, right:bool)
+	{
+		value = a + b + c + d + e + f + g
+		if left { value += 10 }
+		if right { value += 100 }
+		out <- value
+	}
+	for bits = 0; bits < 4; bits += 1
+	{
+		left = bits % 2 == 1
+		right = bits >= 2
+		handle = co callback(1, 2, 3, 4, 5, 6, 7, left, right)
+		actual = <-out
+		wait(handle)
+		expected = int64(28)
+		if left { expected += 10 }
+		if right { expected += 100 }
+		if actual != expected { eprintln("packed callback: " + actual.str()); exit(19) }
+	}
+	free(out)
+}
+
+interface SplitCaptureReadable { fn read() int64 }
+mut SplitCaptureDeaths:int64
+class SplitCaptureProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { SplitCaptureDeaths += 1 }
+}
+fn checkSplitStackInterface()
+{
+	out = new(chan[int64])
+	value:SplitCaptureReadable = new SplitCaptureProbe(17)
+	callback = fn (a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, item:SplitCaptureReadable)
+	{
+		out <- a + b + c + d + e + f + item.read()
+	}
+	handle = co callback(1, 2, 3, 4, 5, 6, value)
+	actual = <-out
+	wait(handle)
+	if actual != 38 or value.read() != 17 { exit(20) }
+	free(out)
+}
+
+fn main()
+{
+	checkScalars()
+	checkManaged()
+	if TupleCaptureDestroyed != 3 { exit(10) }
+	checkCoroutines()
+	checkPackedStackCallbacks()
+	checkSplitStackInterface()
+	if SplitCaptureDeaths != 1 { exit(21) }
+	if TupleCaptureDestroyed != 5 { eprintln("tuple capture destructors: " + TupleCaptureDestroyed.str()); exit(18) }
+	println("tuple closure captures ok: " + TupleCaptureDestroyed.str())
+	eprintln("tuple closure captures stderr ok")
+}

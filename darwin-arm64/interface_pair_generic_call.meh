@@ -1,0 +1,51 @@
+@mod interface_pair_generic_call
+
+mut InterfacePairDestroyed:int64
+mut InterfacePairReads:int64
+interface InterfacePairReader { fn read() int64 }
+class InterfacePairSource
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { InterfacePairReads += 1; ret self.value }
+	fn deinit() { InterfacePairDestroyed += 1 }
+}
+fn makeInterfacePairReader(value:int64) InterfacePairReader { ret new InterfacePairSource(value) }
+fn inspectInterfacePair[T](pair:T) int64
+{
+	reader, marker = pair
+	if reader == nil { ret marker }
+	ret reader.read() + marker
+}
+fn inspectReverseInterfacePair[T](pair:T) int64
+{
+	marker, reader = pair
+	if reader == nil { ret marker }
+	ret marker + reader.read()
+}
+fn exerciseInterfacePairCalls()
+{
+	reader = makeInterfacePairReader(10)
+	pair = (reader, int64(1))
+	if inspectInterfacePair(pair) != 11 { exit(1) }
+	if reader.read() != 10 { exit(2) }
+	alias = pair
+	pair = (makeInterfacePairReader(20), int64(2))
+	if inspectInterfacePair(alias) != 11 { exit(3) }
+	if inspectInterfacePair((makeInterfacePairReader(30), int64(3))) != 33 { exit(4) }
+	nilReader:InterfacePairReader
+	if inspectInterfacePair((nilReader, int64(7))) != 7 { exit(5) }
+	reversePair = (int64(4), makeInterfacePairReader(40))
+	if inspectReverseInterfacePair(reversePair) != 44 { exit(6) }
+	_, reverseReader = reversePair
+	if reverseReader.read() != 40 { exit(7) }
+	if inspectReverseInterfacePair((int64(8), nilReader)) != 8 { exit(8) }
+}
+fn main()
+{
+	exerciseInterfacePairCalls()
+	if InterfacePairReads != 6 { eprintln("interface pair reads: " + InterfacePairReads.str()); exit(9) }
+	if InterfacePairDestroyed != 4 { eprintln("interface pair destructions: " + InterfacePairDestroyed.str()); exit(10) }
+	println("interface pair generic calls ok: 4")
+	eprintln("interface pair generic calls stderr ok")
+}

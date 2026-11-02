@@ -1,0 +1,10 @@
+fn main() int64
+{
+	snapshotValue:int64 = 3
+	callback = fn () int64 { ret snapshotValue }
+	snapshotValue = 99
+	if callback() != 3 { ret 1 }
+	println("source lambda snapshot control ok")
+	eprintln("source lambda snapshot control stderr ok")
+	ret 0
+}

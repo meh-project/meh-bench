@@ -1,0 +1,7 @@
+profile	recording	files	payload_bytes	archive_sha256
+arm64-cpu-after-local-reads	compiler.trace	179	6825057	1a4ac1956b8711924f6612efa8124e1e02fab20b157efe3797a7214db93dd2ba
+arm64-cpu-after-local-reads	probe.trace	183	4480630	1a4ac1956b8711924f6612efa8124e1e02fab20b157efe3797a7214db93dd2ba
+arm64-cpu-after-member-resolution	compiler.trace	183	6660078	ed87b5ebeeceb5616dc3472602de8361e2fe8cfafbe8f9bf9ef43840a8cd5692
+arm64-cpu-after-member-resolution	probe.trace	184	4460824	ed87b5ebeeceb5616dc3472602de8361e2fe8cfafbe8f9bf9ef43840a8cd5692
+arm64-cpu-after-prefix	compiler.trace	185	7009606	9b05a14cc8b93051f2def0ab5aeb9a103caba1e8b2a284abd423ac6660d37db2
+arm64-cpu-after-prefix	probe.trace	183	4514017	9b05a14cc8b93051f2def0ab5aeb9a103caba1e8b2a284abd423ac6660d37db2

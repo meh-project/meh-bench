@@ -1,0 +1,18 @@
+@mod main
+mut ArgumentCalls:int64 = 0
+mut Trace:int64 = 0
+fn Argument(value:int64) int64 { ArgumentCalls += 1; ret value }
+fn Identity[T](value:T) T { ret value }
+fn main()
+{
+	defer {
+		if ArgumentCalls != 2 or Trace != 21 { exit(3) }
+		println("loop explicit generic result ok")
+		eprintln("loop explicit generic result stderr ok")
+	}
+	for index:int64 = 0; index < 2; index += 1
+	{
+		value = Identity[int64](Argument(index + 1))
+		defer { Trace = Trace * 10 + value }
+	}
+}

@@ -1,0 +1,4 @@
+role	function	entry_frame_bytes
+baseline	arm64ExprValue	3392
+candidate	arm64ExprValue	3408
+candidate	arm64FreshStringConcat	256

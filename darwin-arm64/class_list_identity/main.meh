@@ -1,0 +1,45 @@
+@dot ./entries
+
+class QualifiedListHolder
+{
+	values:[]ClassListEntry
+	fn init() { self.values = new([]entries.ClassListEntry) }
+	fn replace(values:[]ClassListEntry) { self.values = values }
+}
+
+fn identity(values:[]ClassListEntry) []ClassListEntry { ret values }
+fn pair() []ClassListEntry, bool { ret new([]entries.ClassListEntry), true }
+
+fn main() int64
+{
+	holder = new QualifiedListHolder
+	if holder.values == nil or len(holder.values) != 0 { ret 1 }
+	holder.values.append(entries.Make(5))
+	if len(holder.values) != 1 or holder.values[0].value != 5 { ret 2 }
+	holder.replace(entries.Values())
+	if len(holder.values) != 1 or holder.values[0].value != 7 { ret 3 }
+	values:[]ClassListEntry = new([]entries.ClassListEntry)
+	values = identity(holder.values)
+	if len(values) != 1 or values[0].value != 7 { ret 4 }
+	values, ok = pair()
+	if !ok or values == nil or len(values) != 0 { ret 5 }
+	append(values, entries.Make(9))
+	holder.values = identity(values)
+	if holder.values[0].value != 9 { ret 6 }
+	nested:[][]ClassListEntry = new([][]entries.ClassListEntry)
+	append(nested, entries.Values())
+	nested[0].append(entries.Make(11))
+	if len(nested[0]) != 2 or nested[0][1].value != 11 { ret 7 }
+	for i = 0; i < 2; i += 1
+	{
+		loopValues, loopOK = pair()
+		if !loopOK or loopValues == nil { ret 8 }
+		append(loopValues, entries.Make(i))
+		if loopValues[0].value != i { ret 9 }
+	}
+	println("class list identity ok")
+	eprintln("class list identity stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() []float32 { ret new([]float32) }

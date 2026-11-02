@@ -1,0 +1,16 @@
+@unsafe
+fn main()
+{
+	borrowed = "borrowed " + int64(7).str()
+	refs = rawLoad32(rawAddr(borrowed), 0)
+	for i = 0; i < 10000; i += 1
+	{
+		print("{red}{:.0s}{@}", borrowed)
+		eprint("{bold}{:.0s}{@}", format("{}", i))
+		fs = format("{:.0s}", "")
+		print(fs)
+		if rawLoad32(rawAddr(borrowed), 0) != refs { exit(1) }
+	}
+	println("print format memory ok")
+	eprintln("print format memory stderr ok")
+}

@@ -1,0 +1,38 @@
+@mod defer_explicit_interface_spread_type_arguments
+
+mut ExplicitInterfaceSpreadTrace: int64 = 0
+mut ExplicitInterfaceSpreadDeaths: int64 = 0
+
+interface ExplicitInterfaceSpreadValue { fn read() int64 }
+
+class ExplicitInterfaceSpreadProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { ExplicitInterfaceSpreadDeaths += 1 }
+}
+
+fn firstExplicitInterfaceSpread[T](values: ...T) T { ret values[0] }
+
+@manual
+fn captureExplicitInterfaceSpreadValues()
+{
+	for index: int64 = 1; index <= 2; index += 1
+	{
+		selected = firstExplicitInterfaceSpread[ExplicitInterfaceSpreadValue]([new ExplicitInterfaceSpreadProbe(index)]...)
+		defer
+		{
+			ExplicitInterfaceSpreadTrace = ExplicitInterfaceSpreadTrace * 10 + selected.read()
+			selected = nil
+		}
+	}
+}
+
+fn main()
+{
+	captureExplicitInterfaceSpreadValues()
+	if ExplicitInterfaceSpreadTrace != 21 or ExplicitInterfaceSpreadDeaths != 2 { exit(1) }
+	println("defer explicit interface spread type arguments ok")
+	eprintln("defer explicit interface spread type arguments stderr ok")
+}

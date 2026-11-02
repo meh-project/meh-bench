@@ -1,0 +1,31 @@
+interface Stepper { fn advance(delta:int64) int64 }
+class Counter
+{
+	state:int64
+	fn advance(delta:int64) int64
+	{
+		self.state = (self.state * 31 + delta + 17) % 65521
+		ret self.state
+	}
+}
+
+fn run(stepper:Stepper) int64
+{
+	checksum:int64 = 0
+	for i = 0; i < 5000000; i += 1
+	{
+		value = stepper.advance(i % 251)
+		checksum += value
+	}
+	ret checksum
+}
+
+fn main() int64
+{
+	counter = new Counter
+	counter.state = 7
+	stepper:Stepper = counter
+	println(run(stepper))
+	println(counter.state)
+	ret 0
+}

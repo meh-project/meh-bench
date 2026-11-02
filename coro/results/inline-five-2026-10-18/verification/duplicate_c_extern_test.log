@@ -1,0 +1,1 @@
+duplicate_c_extern_test: identical imported/runtime prototypes share declarations; conflicting prototypes remain rejected

@@ -1,0 +1,5 @@
+role	function	instructions	conditional	conditional_delta	long_delta
+predecessor	farEq	27015	cbnz	108008	n/a
+predecessor	farNe	27014	cbz	108008	n/a
+candidate	farEq	27011	tbz	8	108008
+candidate	farNe	27011	tbnz	8	108008

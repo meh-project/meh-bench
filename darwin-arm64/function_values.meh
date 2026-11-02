@@ -1,0 +1,18 @@
+// No-capture function values use the function-interface invoke method.
+fn multiplyByTwo(value:int64) int64 { ret value * 2 }
+
+fn main() int64
+{
+	typed:fn (int64) int64 = multiplyByTwo
+	if typed(21) != 42 { ret 1 }
+	callback = multiplyByTwo
+	if callback(21) != 42 { ret 1 }
+	double = fn (value:int64) int64
+	{
+		ret value * 2
+	}
+	result = double(21)
+	if result != 42 { ret 1 }
+	println("function value dispatch ok")
+	ret 0
+}

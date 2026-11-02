@@ -1,0 +1,109 @@
+mut Trace:int64
+mut Deaths:int64
+
+class HeldOwner
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Trace = Trace * 10 + 9; Deaths += 1 }
+}
+
+fn noteOwner(owner:HeldOwner) { Trace = Trace * 10 + owner.value }
+fn noteOwnerPlusOne(owner:HeldOwner) { Trace = Trace * 10 + owner.value + 1 }
+
+fn siblingFallthrough(active:bool)
+{
+	if active
+	{
+		if true
+		{
+			owner = new HeldOwner(1)
+			defer noteOwner(owner)
+			owner.value = 2
+		}
+	}
+	else
+	{
+		other = new HeldOwner(4)
+		other.value = 5
+	}
+	Trace = Trace * 10 + 3
+}
+
+fn returnFromOpenScope()
+{
+	if true
+	{
+		owner = new HeldOwner(5)
+		defer noteOwner(owner)
+		owner.value = 6
+		ret
+	}
+}
+
+fn replaceCapturedOwner()
+{
+	if true
+	{
+		owner = new HeldOwner(1)
+		defer noteOwner(owner)
+		owner = new HeldOwner(2)
+		defer noteOwner(owner)
+		owner.value = 3
+	}
+}
+
+fn replaceDeferredCallee()
+{
+	if true
+	{
+		owner = new HeldOwner(4)
+		callback = noteOwner
+		defer callback(owner)
+		callback = noteOwnerPlusOne
+		owner.value = 5
+	}
+}
+
+fn lambdaKeepsOwner()
+{
+	if true
+	{
+		owner = new HeldOwner(7)
+		callback = fn () { Trace = Trace * 10 + owner.value }
+		defer callback()
+		owner.value = 8
+	}
+}
+
+fn main() int64
+{
+	Trace = 0
+	Deaths = 0
+	siblingFallthrough(true)
+	if Trace != 329 or Deaths != 1 { ret 1 }
+
+	Trace = 0
+	siblingFallthrough(false)
+	if Trace != 93 or Deaths != 2 { ret 2 }
+
+	Trace = 0
+	returnFromOpenScope()
+	if Trace != 69 or Deaths != 3 { ret 3 }
+
+	Trace = 0
+	replaceCapturedOwner()
+	if Trace != 9339 or Deaths != 5 { ret 4 }
+
+	Trace = 0
+	replaceDeferredCallee()
+	if Trace != 69 or Deaths != 6 { ret 5 }
+
+	Trace = 0
+	lambdaKeepsOwner()
+	if Trace != 89 or Deaths != 7 { ret 6 }
+
+	println("managed defer holds ok")
+	eprintln("managed defer holds stderr ok")
+	ret 0
+}

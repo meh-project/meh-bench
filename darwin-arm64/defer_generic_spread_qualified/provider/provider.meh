@@ -1,0 +1,9 @@
+@mod provider
+
+mut Calls:int64 = 0
+
+fn First[T](values:...T) T
+{
+	Calls += 1
+	ret values[0]
+}

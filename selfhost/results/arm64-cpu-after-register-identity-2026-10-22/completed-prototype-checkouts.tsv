@@ -1,0 +1,3 @@
+checkout	branch	commit	files	bytes	archive_sha256
+strings-byte-copy	experiment/strings-byte-copy	3570d06bf9f557db6eab3c8a94a407972fff45f4	769	5382117	3d477064b929e5086c2f2adcf9edb75ae279b17b8edef62368b739eef0752af8
+strings-index-no-copy	experiment/strings-index-no-copy	c40bf5f7548a7021c60b2530923f07cea52ab8c8	1923	7460409	6e4e39603feb2232515ce508672e6036570b4a44c19b911c239c31397389e06c

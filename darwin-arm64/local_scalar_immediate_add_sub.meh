@@ -1,0 +1,65 @@
+mut effectCount:int64 = 0
+
+fn addZero(value:int64) int64
+{
+	ret value + 0
+}
+
+fn add4095(value:int64) int64
+{
+	ret value + 4095
+}
+
+fn sub4095(value:int64) int64
+{
+	ret value - 4095
+}
+
+fn add4096(value:int64) int64
+{
+	ret value + 4096
+}
+
+fn signedWrap(value:int64) int64
+{
+	ret value + 1
+}
+
+fn narrowSigned(value:int8) int8
+{
+	ret int8(value + 1)
+}
+
+fn narrowUnsigned(value:uint8) uint8
+{
+	ret uint8(value + 1)
+}
+
+fn nextValue() int64
+{
+	effectCount += 1
+	ret 20
+}
+
+fn sideEffectLeft() int64
+{
+	ret nextValue() + 5
+}
+
+fn nestedSideEffectLeft() int64
+{
+	ret (nextValue() + 1) + 2
+}
+
+fn main() int64
+{
+	if addZero(3) != 3 or add4095(1) != 4096 or sub4095(5000) != 905 or add4096(1) != 4097 { ret 1 }
+	maximum:int64 = 0x7FFFFFFFFFFFFFFF
+	if signedWrap(maximum) >= 0 { ret 2 }
+	if narrowSigned(int8(120)) != int8(121) or narrowUnsigned(uint8(40)) != uint8(41) { ret 3 }
+	if narrowSigned(int8(127)) != int8(-128) or narrowUnsigned(uint8(255)) != uint8(0) { ret 4 }
+	if sideEffectLeft() != 25 or effectCount != 1 { ret 5 }
+	if nestedSideEffectLeft() != 23 or effectCount != 2 { ret 6 }
+	println("scalar immediate add sub ok")
+	ret 0
+}

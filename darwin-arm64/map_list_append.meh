@@ -1,0 +1,55 @@
+mut KeyCalls:int64
+mut ReceiverCalls:int64
+
+class Groups
+{
+	values:map[string][]string
+}
+
+fn key() string { KeyCalls += 1; ret "pkg" }
+fn receiver(groups:Groups) map[string][]string { ReceiverCalls += 1; ret groups.values }
+fn replace(groups:Groups) string
+{
+	groups.values["pkg"] = ["replacement"]
+	ret "old"
+}
+fn number(value:int64) int64 { ret value + 1 }
+
+fn main() int64
+{
+	groups = new Groups
+	groups.values = new(map[string][]string)
+	groups.values["pkg"] = new([]string)
+	append(receiver(groups)[key()], "first")
+	groups.values[key()].append("second")
+	if KeyCalls != 2 or ReceiverCalls != 1 { ret 1 }
+	strings = groups.values["pkg"]
+	if len(strings) != 2 or strings[0] != "first" or strings[1] != "second" { ret 2 }
+	for i = 0; i < 20; i += 1 { append(groups.values[key()], "grown") }
+	if len(groups.values["pkg"]) != 22 or len(strings) != 22 or KeyCalls != 22 { ret 3 }
+	append(receiver(groups)[key()], replace(groups))
+	current = groups.values["pkg"]
+	if len(current) != 1 or current[0] != "replacement" or len(strings) != 23 or strings[22] != "old" { ret 4 }
+	if KeyCalls != 23 or ReceiverCalls != 2 { ret 5 }
+	numbers = new(map[int64][]int64)
+	numbers[7] = new([]int64)
+	for i = 0; i < 20; i += 1 { numbers[number(6)].append(number(i)) }
+	if len(numbers[7]) != 20 or numbers[7][19] != 20 { ret 6 }
+	flags = new(map[bool][]bool)
+	flags[true] = new([]bool)
+	append(flags[true], true)
+	flags[true].append(false)
+	if !flags[true][0] or flags[true][1] { ret 7 }
+	bytesByFlag = new(map[bool][]byte)
+	bytesByFlag[true] = bytes(0)
+	append(bytesByFlag[true], uint8(255))
+	bytesByFlag[true].append(uint8(7))
+	if len(bytesByFlag[true]) != 2 or bytesByFlag[true][0] != 255 or bytesByFlag[true][1] != 7 { ret 8 }
+	// LLVM's byte append is a no-op for a missing map value.
+	bytesByFlag[false].append(uint8(9))
+	missing, present = bytesByFlag[false]
+	if present or missing != nil { ret 9 }
+	println("map list append ok")
+	eprintln("map list append stderr ok")
+	ret 0
+}

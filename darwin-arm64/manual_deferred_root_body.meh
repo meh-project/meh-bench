@@ -1,0 +1,125 @@
+@manual
+@mod manual_deferred_root_body_next
+
+mut RootBodyDeaths: int64 = 0
+mut RootBodyTrace: int64 = 0
+
+class RootBodyProbe
+{
+	id: int64
+	fn init(id: int64) { self.id = id }
+	fn Read() int64 { ret self.id }
+	fn deinit() { RootBodyDeaths += 1; RootBodyTrace = RootBodyTrace * 10 + self.id }
+}
+
+fn rootBodyRecord(value: int64)
+{
+	RootBodyTrace = RootBodyTrace * 10 + value
+}
+
+@auto fn rootBodyTake(value: take RootBodyProbe)
+{
+	rootBodyRecord(value.id)
+}
+
+@auto fn rootBodyInvoke(callback: take[fn (value: take RootBodyProbe)], value: take RootBodyProbe)
+{
+	callback(take(value))
+}
+
+fn rootBodyGroupedLifo()
+{
+	first: RootBodyProbe = new RootBodyProbe(1)
+	second: RootBodyProbe = new RootBodyProbe(2)
+	taken: RootBodyProbe = new RootBodyProbe(3)
+	items: map[string]int64 = new(map[string]int64)
+	items["answer"] = 42
+	words: set[string] = new(set[string])
+	words.add("alive")
+	callback: fn (value: take RootBodyProbe) = rootBodyTake
+	defer {
+		// first site preserves its source order
+		rootBodyRecord(4)
+		rootBodyRecord(first.Read())
+		free(first)
+		rootBodyRecord(5)
+		free(second)
+		free(items)
+		free(words)
+	}
+	defer {
+		rootBodyInvoke(take(callback), take(taken))
+		rootBodyRecord(7)
+	}
+	if first.Read() != 1 or second.Read() != 2 or taken.Read() != 3 or len(items) != 1 or !words.contains("alive") { exit(1) }
+}
+
+fn rootBodyReplace()
+{
+	owner: RootBodyProbe = new RootBodyProbe(4)
+	guard: RootBodyProbe = new RootBodyProbe(5)
+	defer { rootBodyRecord(8); free(owner); rootBodyRecord(9); free(guard) }
+	free(owner)
+	owner = new RootBodyProbe(6)
+	if owner.Read() != 6 or guard.Read() != 5 { exit(2) }
+}
+
+fn rootBodyReturn(early: bool) int64
+{
+	owner: RootBodyProbe = new RootBodyProbe(7)
+	guard: RootBodyProbe = new RootBodyProbe(8)
+	defer { free(owner); rootBodyRecord(2); free(guard) }
+	if early { ret 1 }
+	if owner.Read() != 7 or guard.Read() != 8 { ret 3 }
+	ret 0
+}
+
+fn rootBodyShadowReturn() int64
+{
+	owner: RootBodyProbe = new RootBodyProbe(9)
+	guard: RootBodyProbe = new RootBodyProbe(10)
+	defer { free(owner); free(guard) }
+	if true
+	{
+		owner: RootBodyProbe = new RootBodyProbe(11)
+		if owner.Read() != 11
+		{
+			free(owner)
+			ret 4
+		}
+		free(owner)
+		ret 2
+	}
+	ret 0
+}
+
+fn rootBodySharedAlias()
+{
+	owner: RootBodyProbe = new RootBodyProbe(12)
+	alias: RootBodyProbe = share(owner)
+	other: RootBodyProbe = new RootBodyProbe(13)
+	defer { free(owner); rootBodyRecord(4); free(alias); free(other) }
+	if owner.Read() != 12 or alias.Read() != 12 or other.Read() != 13 { exit(5) }
+}
+
+fn main()
+{
+	RootBodyDeaths = 0
+	RootBodyTrace = 0
+	rootBodyGroupedLifo()
+	if RootBodyDeaths != 3 or RootBodyTrace != 33741152 { exit(10) }
+	RootBodyTrace = 0
+	rootBodyReplace()
+	if RootBodyDeaths != 6 or RootBodyTrace != 48695 { exit(11) }
+	RootBodyTrace = 0
+	if rootBodyReturn(true) != 1 or RootBodyDeaths != 8 or RootBodyTrace != 728 { exit(12) }
+	RootBodyTrace = 0
+	if rootBodyReturn(false) != 0 or RootBodyDeaths != 10 or RootBodyTrace != 728 { exit(13) }
+	RootBodyTrace = 0
+	if rootBodyShadowReturn() != 2 or RootBodyDeaths != 13 or RootBodyTrace != 1200 { exit(14) }
+	RootBodyTrace = 0
+	rootBodySharedAlias()
+	if RootBodyDeaths != 15 or RootBodyTrace != 533 { exit(15) }
+	println("manual deferred root body groups ok")
+	eprintln("manual deferred root body groups stderr ok")
+}

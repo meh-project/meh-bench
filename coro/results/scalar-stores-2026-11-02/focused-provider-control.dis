@@ -1,0 +1,2042 @@
+000000000001ad20 <_mehfn.runtimePow2>:
+   1ad20:      	cbz	x28, 0x1add8 <_mehfn.runtimePow2+0xb8>
+   1ad24:      	subs	x9, sp, #0x330
+   1ad28:      	b.lo	0x1ad34 <_mehfn.runtimePow2+0x14>
+   1ad2c:      	cmp	x9, x28
+   1ad30:      	b.hs	0x1add8 <_mehfn.runtimePow2+0xb8>
+   1ad34:      	sub	sp, sp, #0xa0
+   1ad38:      	stp	x29, x30, [sp, #0x90]
+   1ad3c:      	add	x29, sp, #0x90
+   1ad40:      	str	x8, [sp, #0x80]
+   1ad44:      	str	x0, [sp]
+   1ad48:      	str	d0, [sp, #0x40]
+   1ad4c:      	str	x1, [sp, #0x8]
+   1ad50:      	str	d1, [sp, #0x48]
+   1ad54:      	str	x2, [sp, #0x10]
+   1ad58:      	str	d2, [sp, #0x50]
+   1ad5c:      	str	x3, [sp, #0x18]
+   1ad60:      	str	d3, [sp, #0x58]
+   1ad64:      	str	x4, [sp, #0x20]
+   1ad68:      	str	d4, [sp, #0x60]
+   1ad6c:      	str	x5, [sp, #0x28]
+   1ad70:      	str	d5, [sp, #0x68]
+   1ad74:      	str	x6, [sp, #0x30]
+   1ad78:      	str	d6, [sp, #0x70]
+   1ad7c:      	str	x7, [sp, #0x38]
+   1ad80:      	str	d7, [sp, #0x78]
+   1ad84:      	mov	x0, #0x330              ; =816
+   1ad88:      	bl	0x1ad88 <_mehfn.runtimePow2+0x68>
+   1ad8c:      	ldr	x0, [sp]
+   1ad90:      	ldr	d0, [sp, #0x40]
+   1ad94:      	ldr	x1, [sp, #0x8]
+   1ad98:      	ldr	d1, [sp, #0x48]
+   1ad9c:      	ldr	x2, [sp, #0x10]
+   1ada0:      	ldr	d2, [sp, #0x50]
+   1ada4:      	ldr	x3, [sp, #0x18]
+   1ada8:      	ldr	d3, [sp, #0x58]
+   1adac:      	ldr	x4, [sp, #0x20]
+   1adb0:      	ldr	d4, [sp, #0x60]
+   1adb4:      	ldr	x5, [sp, #0x28]
+   1adb8:      	ldr	d5, [sp, #0x68]
+   1adbc:      	ldr	x6, [sp, #0x30]
+   1adc0:      	ldr	d6, [sp, #0x70]
+   1adc4:      	ldr	x7, [sp, #0x38]
+   1adc8:      	ldr	d7, [sp, #0x78]
+   1adcc:      	ldr	x8, [sp, #0x80]
+   1add0:      	ldp	x29, x30, [sp, #0x90]
+   1add4:      	add	sp, sp, #0xa0
+   1add8:      	sub	sp, sp, #0x30
+   1addc:      	str	x29, [sp, #0x20]
+   1ade0:      	str	x30, [sp, #0x28]
+   1ade4:      	mov	x29, sp
+   1ade8:      	add	x29, x29, #0x20
+   1adec:      	str	x19, [sp, #0x8]
+   1adf0:      	str	d8, [sp, #0x10]
+   1adf4:      	mov	x19, x0
+   1adf8:      	fmov	d0, #1.00000000
+   1adfc:      	fmov	d8, d0
+   1ae00:      	mov	x9, x0
+   1ae04:      	mov	x0, #0x0                ; =0
+   1ae08:      	cmp	x9, x0
+   1ae0c:      	b.lt	0x1ae74 <_mehfn.runtimePow2+0x154>
+   1ae10:      	mov	x0, x19
+   1ae14:      	mov	x9, x0
+   1ae18:      	mov	x0, #0x44c              ; =1100
+   1ae1c:      	cmp	x9, x0
+   1ae20:      	b.le	0x1ae30 <_mehfn.runtimePow2+0x110>
+   1ae24:      	mov	x0, #0x44c              ; =1100
+   1ae28:      	mov	x19, x0
+   1ae2c:      	b	0x1ae30 <_mehfn.runtimePow2+0x110>
+   1ae30:      	mov	x0, #0x0                ; =0
+   1ae34:      	str	xzr, [sp]
+   1ae38:      	mov	x11, x0
+   1ae3c:      	fmov	d16, d8
+   1ae40:      	mov	x0, x11
+   1ae44:      	mov	x9, x0
+   1ae48:      	mov	x0, x19
+   1ae4c:      	cmp	x9, x0
+   1ae50:      	b.ge	0x1ae68 <_mehfn.runtimePow2+0x148>
+   1ae54:      	fmov	d1, #2.00000000
+   1ae58:      	fmul	d0, d16, d1
+   1ae5c:      	fmov	d16, d0
+   1ae60:      	add	x11, x11, #0x1
+   1ae64:      	b	0x1ae40 <_mehfn.runtimePow2+0x120>
+   1ae68:      	str	x11, [sp]
+   1ae6c:      	fmov	d8, d16
+   1ae70:      	b	0x1aee4 <_mehfn.runtimePow2+0x1c4>
+   1ae74:      	mov	x0, #0x0                ; =0
+   1ae78:      	mov	x9, x0
+   1ae7c:      	mov	x0, x19
+   1ae80:      	sub	x0, x9, x0
+   1ae84:      	mov	x19, x0
+   1ae88:      	mov	x9, x0
+   1ae8c:      	mov	x0, #0x44c              ; =1100
+   1ae90:      	cmp	x9, x0
+   1ae94:      	b.le	0x1aea4 <_mehfn.runtimePow2+0x184>
+   1ae98:      	mov	x0, #0x44c              ; =1100
+   1ae9c:      	mov	x19, x0
+   1aea0:      	b	0x1aea4 <_mehfn.runtimePow2+0x184>
+   1aea4:      	mov	x0, #0x0                ; =0
+   1aea8:      	str	xzr, [sp]
+   1aeac:      	mov	x11, x0
+   1aeb0:      	fmov	d16, d8
+   1aeb4:      	mov	x0, x11
+   1aeb8:      	mov	x9, x0
+   1aebc:      	mov	x0, x19
+   1aec0:      	cmp	x9, x0
+   1aec4:      	b.ge	0x1aedc <_mehfn.runtimePow2+0x1bc>
+   1aec8:      	fmov	d1, #0.50000000
+   1aecc:      	fmul	d0, d16, d1
+   1aed0:      	fmov	d16, d0
+   1aed4:      	add	x11, x11, #0x1
+   1aed8:      	b	0x1aeb4 <_mehfn.runtimePow2+0x194>
+   1aedc:      	str	x11, [sp]
+   1aee0:      	fmov	d8, d16
+   1aee4:      	fmov	d0, d8
+   1aee8:      	ldr	x19, [sp, #0x8]
+   1aeec:      	ldr	d8, [sp, #0x10]
+   1aef0:      	ldr	x29, [sp, #0x20]
+   1aef4:      	ldr	x30, [sp, #0x28]
+   1aef8:      	add	sp, sp, #0x30
+   1aefc:      	ret
+
+00000000000304dc <_mehfn.runtimePow10>:
+   304dc:      	cbz	x28, 0x30594 <_mehfn.runtimePow10+0xb8>
+   304e0:      	subs	x9, sp, #0x330
+   304e4:      	b.lo	0x304f0 <_mehfn.runtimePow10+0x14>
+   304e8:      	cmp	x9, x28
+   304ec:      	b.hs	0x30594 <_mehfn.runtimePow10+0xb8>
+   304f0:      	sub	sp, sp, #0xa0
+   304f4:      	stp	x29, x30, [sp, #0x90]
+   304f8:      	add	x29, sp, #0x90
+   304fc:      	str	x8, [sp, #0x80]
+   30500:      	str	x0, [sp]
+   30504:      	str	d0, [sp, #0x40]
+   30508:      	str	x1, [sp, #0x8]
+   3050c:      	str	d1, [sp, #0x48]
+   30510:      	str	x2, [sp, #0x10]
+   30514:      	str	d2, [sp, #0x50]
+   30518:      	str	x3, [sp, #0x18]
+   3051c:      	str	d3, [sp, #0x58]
+   30520:      	str	x4, [sp, #0x20]
+   30524:      	str	d4, [sp, #0x60]
+   30528:      	str	x5, [sp, #0x28]
+   3052c:      	str	d5, [sp, #0x68]
+   30530:      	str	x6, [sp, #0x30]
+   30534:      	str	d6, [sp, #0x70]
+   30538:      	str	x7, [sp, #0x38]
+   3053c:      	str	d7, [sp, #0x78]
+   30540:      	mov	x0, #0x330              ; =816
+   30544:      	bl	0x30544 <_mehfn.runtimePow10+0x68>
+   30548:      	ldr	x0, [sp]
+   3054c:      	ldr	d0, [sp, #0x40]
+   30550:      	ldr	x1, [sp, #0x8]
+   30554:      	ldr	d1, [sp, #0x48]
+   30558:      	ldr	x2, [sp, #0x10]
+   3055c:      	ldr	d2, [sp, #0x50]
+   30560:      	ldr	x3, [sp, #0x18]
+   30564:      	ldr	d3, [sp, #0x58]
+   30568:      	ldr	x4, [sp, #0x20]
+   3056c:      	ldr	d4, [sp, #0x60]
+   30570:      	ldr	x5, [sp, #0x28]
+   30574:      	ldr	d5, [sp, #0x68]
+   30578:      	ldr	x6, [sp, #0x30]
+   3057c:      	ldr	d6, [sp, #0x70]
+   30580:      	ldr	x7, [sp, #0x38]
+   30584:      	ldr	d7, [sp, #0x78]
+   30588:      	ldr	x8, [sp, #0x80]
+   3058c:      	ldp	x29, x30, [sp, #0x90]
+   30590:      	add	sp, sp, #0xa0
+   30594:      	sub	sp, sp, #0x30
+   30598:      	str	x29, [sp, #0x20]
+   3059c:      	str	x30, [sp, #0x28]
+   305a0:      	mov	x29, sp
+   305a4:      	add	x29, x29, #0x20
+   305a8:      	str	x19, [sp, #0x8]
+   305ac:      	str	d8, [sp, #0x10]
+   305b0:      	mov	x19, x0
+   305b4:      	fmov	d0, #1.00000000
+   305b8:      	fmov	d8, d0
+   305bc:      	mov	x9, x0
+   305c0:      	mov	x0, #0x0                ; =0
+   305c4:      	cmp	x9, x0
+   305c8:      	b.lt	0x30634 <_mehfn.runtimePow10+0x158>
+   305cc:      	mov	x0, x19
+   305d0:      	mov	x9, x0
+   305d4:      	mov	x0, #0x190              ; =400
+   305d8:      	cmp	x9, x0
+   305dc:      	b.le	0x305ec <_mehfn.runtimePow10+0x110>
+   305e0:      	mov	x0, #0x190              ; =400
+   305e4:      	mov	x19, x0
+   305e8:      	b	0x305ec <_mehfn.runtimePow10+0x110>
+   305ec:      	mov	x0, #0x0                ; =0
+   305f0:      	str	xzr, [sp]
+   305f4:      	mov	x11, x0
+   305f8:      	fmov	d16, d8
+   305fc:      	mov	x0, x11
+   30600:      	mov	x9, x0
+   30604:      	mov	x0, x19
+   30608:      	cmp	x9, x0
+   3060c:      	b.ge	0x30628 <_mehfn.runtimePow10+0x14c>
+   30610:      	adrp	x9, 0x30000 <_mehfn.chanSelectUnlockOrder+0x10c>
+   30614:      	ldr	d1, [x9]
+   30618:      	fmul	d0, d16, d1
+   3061c:      	fmov	d16, d0
+   30620:      	add	x11, x11, #0x1
+   30624:      	b	0x305fc <_mehfn.runtimePow10+0x120>
+   30628:      	str	x11, [sp]
+   3062c:      	fmov	d8, d16
+   30630:      	b	0x306a8 <_mehfn.runtimePow10+0x1cc>
+   30634:      	mov	x0, #0x0                ; =0
+   30638:      	mov	x9, x0
+   3063c:      	mov	x0, x19
+   30640:      	sub	x0, x9, x0
+   30644:      	mov	x19, x0
+   30648:      	mov	x9, x0
+   3064c:      	mov	x0, #0x190              ; =400
+   30650:      	cmp	x9, x0
+   30654:      	b.le	0x30664 <_mehfn.runtimePow10+0x188>
+   30658:      	mov	x0, #0x190              ; =400
+   3065c:      	mov	x19, x0
+   30660:      	b	0x30664 <_mehfn.runtimePow10+0x188>
+   30664:      	mov	x0, #0x0                ; =0
+   30668:      	str	xzr, [sp]
+   3066c:      	mov	x11, x0
+   30670:      	fmov	d16, d8
+   30674:      	mov	x0, x11
+   30678:      	mov	x9, x0
+   3067c:      	mov	x0, x19
+   30680:      	cmp	x9, x0
+   30684:      	b.ge	0x306a0 <_mehfn.runtimePow10+0x1c4>
+   30688:      	adrp	x9, 0x30000 <_mehfn.chanSelectUnlockOrder+0x10c>
+   3068c:      	ldr	d1, [x9]
+   30690:      	fdiv	d0, d16, d1
+   30694:      	fmov	d16, d0
+   30698:      	add	x11, x11, #0x1
+   3069c:      	b	0x30674 <_mehfn.runtimePow10+0x198>
+   306a0:      	str	x11, [sp]
+   306a4:      	fmov	d8, d16
+   306a8:      	fmov	d0, d8
+   306ac:      	ldr	x19, [sp, #0x8]
+   306b0:      	ldr	d8, [sp, #0x10]
+   306b4:      	ldr	x29, [sp, #0x20]
+   306b8:      	ldr	x30, [sp, #0x28]
+   306bc:      	add	sp, sp, #0x30
+   306c0:      	ret
+
+000000000004fbc4 <_mehfn.chanRecv>:
+   4fbc4:      	cbz	x28, 0x4fc7c <_mehfn.chanRecv+0xb8>
+   4fbc8:      	subs	x9, sp, #0x350
+   4fbcc:      	b.lo	0x4fbd8 <_mehfn.chanRecv+0x14>
+   4fbd0:      	cmp	x9, x28
+   4fbd4:      	b.hs	0x4fc7c <_mehfn.chanRecv+0xb8>
+   4fbd8:      	sub	sp, sp, #0xa0
+   4fbdc:      	stp	x29, x30, [sp, #0x90]
+   4fbe0:      	add	x29, sp, #0x90
+   4fbe4:      	str	x8, [sp, #0x80]
+   4fbe8:      	str	x0, [sp]
+   4fbec:      	str	d0, [sp, #0x40]
+   4fbf0:      	str	x1, [sp, #0x8]
+   4fbf4:      	str	d1, [sp, #0x48]
+   4fbf8:      	str	x2, [sp, #0x10]
+   4fbfc:      	str	d2, [sp, #0x50]
+   4fc00:      	str	x3, [sp, #0x18]
+   4fc04:      	str	d3, [sp, #0x58]
+   4fc08:      	str	x4, [sp, #0x20]
+   4fc0c:      	str	d4, [sp, #0x60]
+   4fc10:      	str	x5, [sp, #0x28]
+   4fc14:      	str	d5, [sp, #0x68]
+   4fc18:      	str	x6, [sp, #0x30]
+   4fc1c:      	str	d6, [sp, #0x70]
+   4fc20:      	str	x7, [sp, #0x38]
+   4fc24:      	str	d7, [sp, #0x78]
+   4fc28:      	mov	x0, #0x350              ; =848
+   4fc2c:      	bl	0x4fc2c <_mehfn.chanRecv+0x68>
+   4fc30:      	ldr	x0, [sp]
+   4fc34:      	ldr	d0, [sp, #0x40]
+   4fc38:      	ldr	x1, [sp, #0x8]
+   4fc3c:      	ldr	d1, [sp, #0x48]
+   4fc40:      	ldr	x2, [sp, #0x10]
+   4fc44:      	ldr	d2, [sp, #0x50]
+   4fc48:      	ldr	x3, [sp, #0x18]
+   4fc4c:      	ldr	d3, [sp, #0x58]
+   4fc50:      	ldr	x4, [sp, #0x20]
+   4fc54:      	ldr	d4, [sp, #0x60]
+   4fc58:      	ldr	x5, [sp, #0x28]
+   4fc5c:      	ldr	d5, [sp, #0x68]
+   4fc60:      	ldr	x6, [sp, #0x30]
+   4fc64:      	ldr	d6, [sp, #0x70]
+   4fc68:      	ldr	x7, [sp, #0x38]
+   4fc6c:      	ldr	d7, [sp, #0x78]
+   4fc70:      	ldr	x8, [sp, #0x80]
+   4fc74:      	ldp	x29, x30, [sp, #0x90]
+   4fc78:      	add	sp, sp, #0xa0
+   4fc7c:      	sub	sp, sp, #0x50
+   4fc80:      	str	x29, [sp, #0x40]
+   4fc84:      	str	x30, [sp, #0x48]
+   4fc88:      	mov	x29, sp
+   4fc8c:      	add	x29, x29, #0x40
+   4fc90:      	str	x0, [sp]
+   4fc94:      	mov	x0, x1
+   4fc98:      	str	x1, [sp, #0x8]
+   4fc9c:      	bl	0x4fc9c <_mehfn.chanRecv+0xd8>
+   4fca0:      	mov	x13, x0
+   4fca4:      	str	x13, [sp, #0x10]
+   4fca8:      	ldr	x0, [sp]
+   4fcac:      	cbnz	x0, 0x4fcb4 <_mehfn.chanRecv+0xf0>
+   4fcb0:      	b	0x4fd5c <_mehfn.chanRecv+0x198>
+   4fcb4:      	adrp	x9, 0x4f000 <_mehfn.coroDone+0x12c>
+   4fcb8:      	add	x9, x9, #0x0
+   4fcbc:      	ldrb	w9, [x9]
+   4fcc0:      	cbnz	x9, 0x4fcc8 <_mehfn.chanRecv+0x104>
+   4fcc4:      	b	0x4fd5c <_mehfn.chanRecv+0x198>
+   4fcc8:      	mov	x1, x0
+   4fccc:      	mov	x0, #0x60               ; =96
+   4fcd0:      	mov	x9, x1
+   4fcd4:      	add	x0, x9, x0
+   4fcd8:      	mov	x1, x0
+   4fcdc:      	mov	x0, #0x0                ; =0
+   4fce0:      	mov	x2, x0
+   4fce4:      	ldr	w0, [x1]
+   4fce8:      	cbz	x0, 0x4fd04 <_mehfn.chanRecv+0x140>
+   4fcec:      	mov	x9, x2
+   4fcf0:      	add	x0, x9, #0x1
+   4fcf4:      	mov	x2, x0
+   4fcf8:      	yield
+   4fcfc:      	b	0x4fce4 <_mehfn.chanRecv+0x120>
+   4fd00:      	b	0x4fd04 <_mehfn.chanRecv+0x140>
+   4fd04:      	mov	x0, x1
+   4fd08:      	mov	x3, x0
+   4fd0c:      	mov	x0, #0x1                ; =1
+   4fd10:      	mov	x9, x3
+   4fd14:      	mov	x10, #0x0               ; =0
+   4fd18:      	mov	x11, #0x1               ; =1
+   4fd1c:      	ldaxr	w12, [x9]
+   4fd20:      	cmp	w12, w10
+   4fd24:      	b.ne	0x4fd34 <_mehfn.chanRecv+0x170>
+   4fd28:      	stlxr	w13, w11, [x9]
+   4fd2c:      	cbnz	w13, 0x4fd1c <_mehfn.chanRecv+0x158>
+   4fd30:      	b	0x4fd38 <_mehfn.chanRecv+0x174>
+   4fd34:      	clrex
+   4fd38:      	sxtw	x0, w12
+   4fd3c:      	cbnz	x0, 0x4fd48 <_mehfn.chanRecv+0x184>
+   4fd40:      	b	0x4fd5c <_mehfn.chanRecv+0x198>
+   4fd44:      	b	0x4fd48 <_mehfn.chanRecv+0x184>
+   4fd48:      	mov	x9, x2
+   4fd4c:      	add	x0, x9, #0x1
+   4fd50:      	mov	x2, x0
+   4fd54:      	yield
+   4fd58:      	b	0x4fce4 <_mehfn.chanRecv+0x120>
+   4fd5c:      	ldr	x0, [sp]
+   4fd60:      	ldr	x0, [x0, #0x10]
+   4fd64:      	str	x0, [sp, #0x18]
+   4fd68:      	ldr	x0, [sp]
+   4fd6c:      	ldr	x0, [x0, #0x8]
+   4fd70:      	mov	x12, x0
+   4fd74:      	ldr	x0, [sp]
+   4fd78:      	ldr	x0, [x0]
+   4fd7c:      	str	x0, [sp, #0x20]
+   4fd80:      	ldr	x0, [sp, #0x18]
+   4fd84:      	mov	x9, x0
+   4fd88:      	mov	x0, #0x0                ; =0
+   4fd8c:      	cmp	x9, x0
+   4fd90:      	b.le	0x50058 <_mehfn.chanRecv+0x494>
+   4fd94:      	str	xzr, [sp, #0x10]
+   4fd98:      	mov	x0, x12
+   4fd9c:      	mov	x9, x0
+   4fda0:      	mov	x0, #0x0                ; =0
+   4fda4:      	cmp	x9, x0
+   4fda8:      	b.le	0x4fe64 <_mehfn.chanRecv+0x2a0>
+   4fdac:      	ldr	x0, [sp]
+   4fdb0:      	ldr	x0, [x0, #0x18]
+   4fdb4:      	mov	x13, x0
+   4fdb8:      	ldr	x0, [sp]
+   4fdbc:      	ldr	x0, [x0, #0x38]
+   4fdc0:      	str	x0, [sp, #0x28]
+   4fdc4:      	mov	x0, x13
+   4fdc8:      	mov	x9, x0
+   4fdcc:      	ldr	x0, [sp, #0x20]
+   4fdd0:      	mul	x0, x9, x0
+   4fdd4:      	ldr	x9, [sp, #0x28]
+   4fdd8:      	add	x0, x9, x0
+   4fddc:      	str	x0, [sp, #0x10]
+   4fde0:      	ldr	x0, [sp]
+   4fde4:      	str	x0, [sp, #0x28]
+   4fde8:      	mov	x0, #0x18               ; =24
+   4fdec:      	str	x0, [sp, #0x30]
+   4fdf0:      	mov	x0, x13
+   4fdf4:      	add	x0, x0, #0x1
+   4fdf8:      	mov	x9, x0
+   4fdfc:      	mov	x0, x12
+   4fe00:      	cmp	x0, #0x0
+   4fe04:      	b.ne	0x4fe18 <_mehfn.chanRecv+0x254>
+   4fe08:      	adrp	x0, 0x4f000 <_mehfn.coroDone+0x12c>
+   4fe0c:      	add	x0, x0, #0x0
+   4fe10:      	mov	x1, #0x3c7              ; =967
+   4fe14:      	bl	0x4fe14 <_mehfn.chanRecv+0x250>
+   4fe18:      	sdiv	x10, x9, x0
+   4fe1c:      	msub	x0, x10, x0, x9
+   4fe20:      	mov	x11, x0
+   4fe24:      	ldr	x9, [sp, #0x28]
+   4fe28:      	ldr	x10, [sp, #0x30]
+   4fe2c:      	add	x9, x9, x10
+   4fe30:      	str	x11, [x9]
+   4fe34:      	ldr	x0, [sp]
+   4fe38:      	str	x0, [sp, #0x28]
+   4fe3c:      	mov	x0, #0x10               ; =16
+   4fe40:      	str	x0, [sp, #0x30]
+   4fe44:      	ldr	x0, [sp, #0x18]
+   4fe48:      	sub	x0, x0, #0x1
+   4fe4c:      	mov	x11, x0
+   4fe50:      	ldr	x9, [sp, #0x28]
+   4fe54:      	ldr	x10, [sp, #0x30]
+   4fe58:      	add	x9, x9, x10
+   4fe5c:      	str	x11, [x9]
+   4fe60:      	b	0x4fe7c <_mehfn.chanRecv+0x2b8>
+   4fe64:      	ldr	x0, [sp]
+   4fe68:      	ldr	x0, [x0, #0x30]
+   4fe6c:      	str	x0, [sp, #0x10]
+   4fe70:      	ldr	x0, [sp]
+   4fe74:      	mov	x9, x0
+   4fe78:      	str	xzr, [x9, #0x10]
+   4fe7c:      	ldr	x0, [sp, #0x10]
+   4fe80:      	ldr	x0, [sp, #0x20]
+   4fe84:      	mov	x9, x0
+   4fe88:      	mov	x0, #0x8                ; =8
+   4fe8c:      	cmp	x9, x0
+   4fe90:      	b.ne	0x4fec0 <_mehfn.chanRecv+0x2fc>
+   4fe94:      	ldr	x0, [sp, #0x8]
+   4fe98:      	str	x0, [sp, #0x28]
+   4fe9c:      	str	xzr, [sp, #0x30]
+   4fea0:      	ldr	x0, [sp, #0x10]
+   4fea4:      	ldr	x0, [x0]
+   4fea8:      	mov	x11, x0
+   4feac:      	ldr	x9, [sp, #0x28]
+   4feb0:      	ldr	x10, [sp, #0x30]
+   4feb4:      	add	x9, x9, x10
+   4feb8:      	str	x11, [x9]
+   4febc:      	b	0x4ff88 <_mehfn.chanRecv+0x3c4>
+   4fec0:      	ldr	x0, [sp, #0x8]
+   4fec4:      	ldr	x1, [sp, #0x10]
+   4fec8:      	ldr	x2, [sp, #0x20]
+   4fecc:      	mov	x3, x0
+   4fed0:      	mov	x0, x1
+   4fed4:      	mov	x4, x0
+   4fed8:      	mov	x0, x2
+   4fedc:      	mov	x5, x0
+   4fee0:      	mov	x9, x0
+   4fee4:      	mov	x0, #0x8                ; =8
+   4fee8:      	cmp	x9, x0
+   4feec:      	b.ne	0x4ff20 <_mehfn.chanRecv+0x35c>
+   4fef0:      	mov	x0, x3
+   4fef4:      	mov	x7, x0
+   4fef8:      	mov	x0, #0x0                ; =0
+   4fefc:      	mov	x8, x0
+   4ff00:      	ldr	x0, [x4]
+   4ff04:      	mov	x11, x0
+   4ff08:      	mov	x9, x7
+   4ff0c:      	mov	x10, x8
+   4ff10:      	add	x9, x9, x10
+   4ff14:      	str	x11, [x9]
+   4ff18:      	b	0x4ff88 <_mehfn.chanRecv+0x3c4>
+   4ff1c:      	b	0x4ff20 <_mehfn.chanRecv+0x35c>
+   4ff20:      	mov	x0, #0x0                ; =0
+   4ff24:      	mov	x6, x0
+   4ff28:      	mov	x0, x6
+   4ff2c:      	mov	x9, x0
+   4ff30:      	mov	x0, x5
+   4ff34:      	cmp	x9, x0
+   4ff38:      	b.ge	0x4ff88 <_mehfn.chanRecv+0x3c4>
+   4ff3c:      	mov	x0, x3
+   4ff40:      	mov	x7, x0
+   4ff44:      	mov	x0, x6
+   4ff48:      	mov	x8, x0
+   4ff4c:      	mov	x0, x4
+   4ff50:      	mov	x12, x0
+   4ff54:      	mov	x0, x6
+   4ff58:      	mov	x10, x0
+   4ff5c:      	mov	x9, x12
+   4ff60:      	add	x9, x9, x10
+   4ff64:      	ldrb	w0, [x9]
+   4ff68:      	mov	x11, x0
+   4ff6c:      	mov	x9, x7
+   4ff70:      	add	x9, x9, x10
+   4ff74:      	strb	w11, [x9]
+   4ff78:      	mov	x9, x6
+   4ff7c:      	add	x0, x9, #0x1
+   4ff80:      	mov	x6, x0
+   4ff84:      	b	0x4ff28 <_mehfn.chanRecv+0x364>
+   4ff88:      	ldr	x0, [sp]
+   4ff8c:      	str	x0, [sp, #0x28]
+   4ff90:      	str	xzr, [sp, #0x30]
+   4ff94:      	mov	x0, #0x1                ; =1
+   4ff98:      	cmp	x0, #0x0
+   4ff9c:      	cset	x0, ne
+   4ffa0:      	mov	x12, x0
+   4ffa4:      	ldr	x0, [sp, #0x28]
+   4ffa8:      	ldr	x1, [sp, #0x30]
+   4ffac:      	mov	x2, x12
+   4ffb0:      	bl	0x4ffb0 <_mehfn.chanRecv+0x3ec>
+   4ffb4:      	cmp	x0, #0x0
+   4ffb8:      	cset	x0, ne
+   4ffbc:      	cbz	x0, 0x4ffc4 <_mehfn.chanRecv+0x400>
+   4ffc0:      	b	0x4ffd0 <_mehfn.chanRecv+0x40c>
+   4ffc4:      	ldr	x0, [sp]
+   4ffc8:      	mov	x1, #0x0                ; =0
+   4ffcc:      	bl	0x4ffcc <_mehfn.chanRecv+0x408>
+   4ffd0:      	ldr	x0, [sp]
+   4ffd4:      	cbnz	x0, 0x4ffdc <_mehfn.chanRecv+0x418>
+   4ffd8:      	b	0x50038 <_mehfn.chanRecv+0x474>
+   4ffdc:      	adrp	x9, 0x4f000 <_mehfn.coroDone+0x12c>
+   4ffe0:      	add	x9, x9, #0x0
+   4ffe4:      	ldrb	w9, [x9]
+   4ffe8:      	cbnz	x9, 0x4fff0 <_mehfn.chanRecv+0x42c>
+   4ffec:      	b	0x50038 <_mehfn.chanRecv+0x474>
+   4fff0:      	mov	x2, x0
+   4fff4:      	mov	x0, #0x60               ; =96
+   4fff8:      	mov	x9, x2
+   4fffc:      	add	x0, x9, x0
+   50000:      	mov	x2, x0
+   50004:      	mov	x1, x0
+   50008:      	mov	x0, #0x0                ; =0
+   5000c:      	mov	x9, x1
+   50010:      	mov	x10, #0x1               ; =1
+   50014:      	mov	x11, #0x0               ; =0
+   50018:      	ldaxr	w12, [x9]
+   5001c:      	cmp	w12, w10
+   50020:      	b.ne	0x50030 <_mehfn.chanRecv+0x46c>
+   50024:      	stlxr	w13, w11, [x9]
+   50028:      	cbnz	w13, 0x50018 <_mehfn.chanRecv+0x454>
+   5002c:      	b	0x50034 <_mehfn.chanRecv+0x470>
+   50030:      	clrex
+   50034:      	sxtw	x0, w12
+   50038:      	mov	x0, #0x1                ; =1
+   5003c:      	cmp	x0, #0x0
+   50040:      	cset	x0, ne
+   50044:      	ldr	x29, [sp, #0x40]
+   50048:      	ldr	x30, [sp, #0x48]
+   5004c:      	add	sp, sp, #0x50
+   50050:      	ret
+   50054:      	b	0x50058 <_mehfn.chanRecv+0x494>
+   50058:      	ldr	x0, [sp]
+   5005c:      	ldr	w0, [x0, #0x28]
+   50060:      	cbz	x0, 0x500f8 <_mehfn.chanRecv+0x534>
+   50064:      	ldr	x0, [sp]
+   50068:      	add	x0, x0, #0x28
+   5006c:      	str	x0, [sp, #0x28]
+   50070:      	ldr	x0, [sp, #0x8]
+   50074:      	ldr	x1, [sp, #0x20]
+   50078:      	mov	x2, x0
+   5007c:      	mov	x0, x1
+   50080:      	mov	x3, x0
+   50084:      	mov	x0, #0x0                ; =0
+   50088:      	mov	x4, x0
+   5008c:      	mov	x0, x4
+   50090:      	mov	x9, x0
+   50094:      	mov	x0, x3
+   50098:      	cmp	x9, x0
+   5009c:      	b.ge	0x500d0 <_mehfn.chanRecv+0x50c>
+   500a0:      	mov	x0, x2
+   500a4:      	mov	x5, x0
+   500a8:      	mov	x0, x4
+   500ac:      	mov	x6, x0
+   500b0:      	mov	x9, x5
+   500b4:      	mov	x10, x6
+   500b8:      	add	x9, x9, x10
+   500bc:      	strb	wzr, [x9]
+   500c0:      	mov	x9, x4
+   500c4:      	add	x0, x9, #0x1
+   500c8:      	mov	x4, x0
+   500cc:      	b	0x5008c <_mehfn.chanRecv+0x4c8>
+   500d0:      	ldr	x0, [sp]
+   500d4:      	bl	0x500d4 <_mehfn.chanRecv+0x510>
+   500d8:      	mov	x0, #0x0                ; =0
+   500dc:      	cmp	x0, #0x0
+   500e0:      	cset	x0, ne
+   500e4:      	ldr	x29, [sp, #0x40]
+   500e8:      	ldr	x30, [sp, #0x48]
+   500ec:      	add	sp, sp, #0x50
+   500f0:      	ret
+   500f4:      	b	0x500f8 <_mehfn.chanRecv+0x534>
+   500f8:      	ldr	x0, [sp]
+   500fc:      	str	x0, [sp, #0x28]
+   50100:      	ldr	x0, [sp, #0x8]
+   50104:      	str	x0, [sp, #0x30]
+   50108:      	mov	x0, #0x0                ; =0
+   5010c:      	cmp	x0, #0x0
+   50110:      	cset	x0, ne
+   50114:      	mov	x12, x0
+   50118:      	ldr	x0, [sp, #0x28]
+   5011c:      	ldr	x1, [sp, #0x30]
+   50120:      	mov	x2, x12
+   50124:      	bl	0x50124 <_mehfn.chanRecv+0x560>
+   50128:      	cmp	x0, #0x0
+   5012c:      	cset	x0, ne
+   50130:      	cbz	x0, 0x5015c <_mehfn.chanRecv+0x598>
+   50134:      	ldr	x0, [sp]
+   50138:      	bl	0x50138 <_mehfn.chanRecv+0x574>
+   5013c:      	mov	x0, #0x1                ; =1
+   50140:      	cmp	x0, #0x0
+   50144:      	cset	x0, ne
+   50148:      	ldr	x29, [sp, #0x40]
+   5014c:      	ldr	x30, [sp, #0x48]
+   50150:      	add	sp, sp, #0x50
+   50154:      	ret
+   50158:      	b	0x5015c <_mehfn.chanRecv+0x598>
+   5015c:      	ldr	x0, [sp]
+   50160:      	str	x0, [sp, #0x28]
+   50164:      	mov	x0, #0x0                ; =0
+   50168:      	cmp	x0, #0x0
+   5016c:      	cset	x0, ne
+   50170:      	str	x0, [sp, #0x30]
+   50174:      	ldr	x0, [sp, #0x8]
+   50178:      	mov	x12, x0
+   5017c:      	ldr	x0, [sp, #0x10]
+   50180:      	mov	x13, x0
+   50184:      	ldr	x0, [sp, #0x28]
+   50188:      	ldr	x1, [sp, #0x30]
+   5018c:      	mov	x2, x12
+   50190:      	mov	x3, x13
+   50194:      	bl	0x50194 <_mehfn.chanRecv+0x5d0>
+   50198:      	str	x0, [sp, #0x18]
+   5019c:      	ldr	x0, [sp]
+   501a0:      	mov	x1, #0x0                ; =0
+   501a4:      	bl	0x501a4 <_mehfn.chanRecv+0x5e0>
+   501a8:      	ldr	x0, [sp, #0x10]
+   501ac:      	mov	x1, #0x2                ; =2
+   501b0:      	ldr	x2, [sp]
+   501b4:      	mov	x3, #0x0                ; =0
+   501b8:      	mov	x4, #0x0                ; =0
+   501bc:      	ldr	x5, [sp, #0x18]
+   501c0:      	bl	0x501c0 <_mehfn.chanRecv+0x5fc>
+   501c4:      	ldr	x0, [sp, #0x18]
+   501c8:      	ldr	x0, [x0, #0x18]
+   501cc:      	mov	x9, x0
+   501d0:      	mov	x0, #0x7                ; =7
+   501d4:      	and	x0, x9, x0
+   501d8:      	mov	x12, x0
+   501dc:      	mov	x13, x0
+   501e0:      	mov	x0, #0x4                ; =4
+   501e4:      	mov	x9, x13
+   501e8:      	and	x0, x9, x0
+   501ec:      	cbz	x0, 0x50228 <_mehfn.chanRecv+0x664>
+   501f0:      	ldr	x0, [sp, #0x10]
+   501f4:      	mov	x13, x0
+   501f8:      	mov	x0, #0xa8               ; =168
+   501fc:      	mov	x9, x13
+   50200:      	add	x0, x9, x0
+   50204:      	str	x0, [sp, #0x28]
+   50208:      	mov	x0, #0x1                ; =1
+   5020c:      	cmp	x0, #0x0
+   50210:      	cset	x0, ne
+   50214:      	ldr	x29, [sp, #0x40]
+   50218:      	ldr	x30, [sp, #0x48]
+   5021c:      	add	sp, sp, #0x50
+   50220:      	ret
+   50224:      	b	0x50228 <_mehfn.chanRecv+0x664>
+   50228:      	mov	x0, x12
+   5022c:      	mov	x13, x0
+   50230:      	mov	x0, #0x2                ; =2
+   50234:      	mov	x9, x13
+   50238:      	and	x0, x9, x0
+   5023c:      	cbz	x0, 0x50248 <_mehfn.chanRecv+0x684>
+   50240:      	b	0x4fca8 <_mehfn.chanRecv+0xe4>
+   50244:      	b	0x50248 <_mehfn.chanRecv+0x684>
+   50248:      	ldr	x0, [sp]
+   5024c:      	bl	0x5024c <_mehfn.chanRecv+0x688>
+   50250:      	ldr	x0, [sp]
+   50254:      	str	x0, [sp, #0x28]
+   50258:      	mov	x0, #0x48               ; =72
+   5025c:      	str	x0, [sp, #0x30]
+   50260:      	ldr	x0, [sp, #0x18]
+   50264:      	mov	x12, x0
+   50268:      	ldr	x0, [sp, #0x28]
+   5026c:      	ldr	x1, [sp, #0x30]
+   50270:      	mov	x2, x12
+   50274:      	bl	0x50274 <_mehfn.chanRecv+0x6b0>
+   50278:      	ldr	x0, [sp]
+   5027c:      	bl	0x5027c <_mehfn.chanRecv+0x6b8>
+   50280:      	b	0x4fca8 <_mehfn.chanRecv+0xe4>
+
+0000000000074f44 <_mehfn.exactMul>:
+   74f44:      	cbz	x28, 0x74ffc <_mehfn.exactMul+0xb8>
+   74f48:      	subs	x9, sp, #0x3e0
+   74f4c:      	b.lo	0x74f58 <_mehfn.exactMul+0x14>
+   74f50:      	cmp	x9, x28
+   74f54:      	b.hs	0x74ffc <_mehfn.exactMul+0xb8>
+   74f58:      	sub	sp, sp, #0xa0
+   74f5c:      	stp	x29, x30, [sp, #0x90]
+   74f60:      	add	x29, sp, #0x90
+   74f64:      	str	x8, [sp, #0x80]
+   74f68:      	str	x0, [sp]
+   74f6c:      	str	d0, [sp, #0x40]
+   74f70:      	str	x1, [sp, #0x8]
+   74f74:      	str	d1, [sp, #0x48]
+   74f78:      	str	x2, [sp, #0x10]
+   74f7c:      	str	d2, [sp, #0x50]
+   74f80:      	str	x3, [sp, #0x18]
+   74f84:      	str	d3, [sp, #0x58]
+   74f88:      	str	x4, [sp, #0x20]
+   74f8c:      	str	d4, [sp, #0x60]
+   74f90:      	str	x5, [sp, #0x28]
+   74f94:      	str	d5, [sp, #0x68]
+   74f98:      	str	x6, [sp, #0x30]
+   74f9c:      	str	d6, [sp, #0x70]
+   74fa0:      	str	x7, [sp, #0x38]
+   74fa4:      	str	d7, [sp, #0x78]
+   74fa8:      	mov	x0, #0x3e0              ; =992
+   74fac:      	bl	0x74fac <_mehfn.exactMul+0x68>
+   74fb0:      	ldr	x0, [sp]
+   74fb4:      	ldr	d0, [sp, #0x40]
+   74fb8:      	ldr	x1, [sp, #0x8]
+   74fbc:      	ldr	d1, [sp, #0x48]
+   74fc0:      	ldr	x2, [sp, #0x10]
+   74fc4:      	ldr	d2, [sp, #0x50]
+   74fc8:      	ldr	x3, [sp, #0x18]
+   74fcc:      	ldr	d3, [sp, #0x58]
+   74fd0:      	ldr	x4, [sp, #0x20]
+   74fd4:      	ldr	d4, [sp, #0x60]
+   74fd8:      	ldr	x5, [sp, #0x28]
+   74fdc:      	ldr	d5, [sp, #0x68]
+   74fe0:      	ldr	x6, [sp, #0x30]
+   74fe4:      	ldr	d6, [sp, #0x70]
+   74fe8:      	ldr	x7, [sp, #0x38]
+   74fec:      	ldr	d7, [sp, #0x78]
+   74ff0:      	ldr	x8, [sp, #0x80]
+   74ff4:      	ldp	x29, x30, [sp, #0x90]
+   74ff8:      	add	sp, sp, #0xa0
+   74ffc:      	sub	sp, sp, #0xe0
+   75000:      	str	x29, [sp, #0xd0]
+   75004:      	str	x30, [sp, #0xd8]
+   75008:      	mov	x29, sp
+   7500c:      	add	x29, x29, #0xd0
+   75010:      	mov	x11, x0
+   75014:      	str	x1, [sp]
+   75018:      	mov	x0, x2
+   7501c:      	and	x0, x0, #0x1
+   75020:      	str	x0, [sp, #0x10]
+   75024:      	mov	x0, x3
+   75028:      	and	x0, x0, #0x1
+   7502c:      	str	x0, [sp, #0x18]
+   75030:      	str	x11, [sp, #0xc8]
+   75034:      	mov	x0, x1
+   75038:      	mov	x11, x0
+   7503c:      	ldr	x0, [sp, #0xc8]
+   75040:      	mov	x1, x11
+   75044:      	bl	0x75044 <_mehfn.exactMul+0x100>
+   75048:      	str	x0, [sp, #0x80]
+   7504c:      	mov	x11, x1
+   75050:      	str	x0, [sp, #0x8]
+   75054:      	mov	x0, x11
+   75058:      	cmp	x0, #0x0
+   7505c:      	cset	x0, ne
+   75060:      	str	x0, [sp, #0x28]
+   75064:      	cbnz	x0, 0x750b0 <_mehfn.exactMul+0x16c>
+   75068:      	fmov	d0, xzr
+   7506c:      	str	d0, [sp, #0x80]
+   75070:      	mov	x0, #0x0                ; =0
+   75074:      	cmp	x0, #0x0
+   75078:      	cset	x0, ne
+   7507c:      	mov	x11, x0
+   75080:      	mov	x0, #0x0                ; =0
+   75084:      	cmp	x0, #0x0
+   75088:      	cset	x0, ne
+   7508c:      	mov	x12, x0
+   75090:      	ldr	d0, [sp, #0x80]
+   75094:      	mov	x0, x11
+   75098:      	mov	x1, x12
+   7509c:      	ldr	x29, [sp, #0xd0]
+   750a0:      	ldr	x30, [sp, #0xd8]
+   750a4:      	add	sp, sp, #0xe0
+   750a8:      	ret
+   750ac:      	b	0x750b0 <_mehfn.exactMul+0x16c>
+   750b0:      	ldr	x0, [sp, #0x8]
+   750b4:      	bl	0x750b4 <_mehfn.exactMul+0x170>
+   750b8:      	str	x0, [sp, #0x20]
+   750bc:      	str	xzr, [sp, #0x30]
+   750c0:      	mov	x9, x0
+   750c4:      	mov	x0, #0x36               ; =54
+   750c8:      	cmp	x9, x0
+   750cc:      	b.lt	0x75140 <_mehfn.exactMul+0x1fc>
+   750d0:      	ldr	x0, [sp, #0x20]
+   750d4:      	sub	x0, x0, #0x36
+   750d8:      	str	x0, [sp, #0x38]
+   750dc:      	ldr	x0, [sp, #0x8]
+   750e0:      	mov	x9, x0
+   750e4:      	ldr	x0, [sp, #0x38]
+   750e8:      	lsr	x0, x9, x0
+   750ec:      	str	x0, [sp, #0x30]
+   750f0:      	mov	x0, #0x1                ; =1
+   750f4:      	mov	x9, x0
+   750f8:      	ldr	x0, [sp, #0x38]
+   750fc:      	lsl	x0, x9, x0
+   75100:      	str	x0, [sp, #0xc8]
+   75104:      	mov	x0, #0x1                ; =1
+   75108:      	ldr	x9, [sp, #0xc8]
+   7510c:      	sub	x0, x9, x0
+   75110:      	mov	x11, x0
+   75114:      	ldr	x0, [sp, #0x8]
+   75118:      	mov	x9, x0
+   7511c:      	mov	x0, x11
+   75120:      	and	x0, x9, x0
+   75124:      	cbz	x0, 0x7513c <_mehfn.exactMul+0x1f8>
+   75128:      	mov	x0, #0x1                ; =1
+   7512c:      	cmp	x0, #0x0
+   75130:      	cset	x0, ne
+   75134:      	str	x0, [sp, #0x18]
+   75138:      	b	0x7513c <_mehfn.exactMul+0x1f8>
+   7513c:      	b	0x75164 <_mehfn.exactMul+0x220>
+   75140:      	ldr	x0, [sp, #0x8]
+   75144:      	str	x0, [sp, #0xc8]
+   75148:      	mov	x0, #0x36               ; =54
+   7514c:      	mov	x9, x0
+   75150:      	ldr	x0, [sp, #0x20]
+   75154:      	sub	x0, x9, x0
+   75158:      	ldr	x9, [sp, #0xc8]
+   7515c:      	lsl	x0, x9, x0
+   75160:      	str	x0, [sp, #0x30]
+   75164:      	ldr	x0, [sp, #0x30]
+   75168:      	mov	x9, x0
+   7516c:      	mov	x0, #0x1                ; =1
+   75170:      	lsr	x0, x9, x0
+   75174:      	mov	x11, x0
+   75178:      	ldr	x0, [sp, #0x30]
+   7517c:      	str	x0, [sp, #0xc8]
+   75180:      	mov	x0, #0x1                ; =1
+   75184:      	ldr	x9, [sp, #0xc8]
+   75188:      	and	x0, x9, x0
+   7518c:      	mov	x12, x0
+   75190:      	mov	x0, x11
+   75194:      	mov	x13, x0
+   75198:      	mov	x0, x12
+   7519c:      	cbz	x0, 0x751c8 <_mehfn.exactMul+0x284>
+   751a0:      	ldr	x0, [sp, #0x18]
+   751a4:      	cbnz	x0, 0x751b8 <_mehfn.exactMul+0x274>
+   751a8:      	mov	x0, #0x1                ; =1
+   751ac:      	mov	x9, x11
+   751b0:      	and	x0, x9, x0
+   751b4:      	cbz	x0, 0x751c8 <_mehfn.exactMul+0x284>
+   751b8:      	mov	x9, x13
+   751bc:      	add	x0, x9, #0x1
+   751c0:      	mov	x13, x0
+   751c4:      	b	0x751c8 <_mehfn.exactMul+0x284>
+   751c8:      	ldr	x0, [sp, #0x20]
+   751cc:      	sub	x0, x0, #0x35
+   751d0:      	mov	x9, x0
+   751d4:      	ldr	x0, [sp]
+   751d8:      	add	x0, x9, x0
+   751dc:      	mov	x11, x0
+   751e0:      	mov	x0, x13
+   751e4:      	ucvtf	d0, x0
+   751e8:      	str	d0, [sp, #0xc8]
+   751ec:      	mov	x0, x11
+   751f0:      	bl	0x751f0 <_mehfn.exactMul+0x2ac>
+   751f4:      	fmov	d1, d0
+   751f8:      	ldr	d0, [sp, #0xc8]
+   751fc:      	fmul	d0, d0, d1
+   75200:      	str	d0, [sp]
+   75204:      	ldr	x0, [sp, #0x10]
+   75208:      	cbz	x0, 0x75220 <_mehfn.exactMul+0x2dc>
+   7520c:      	fmov	d0, xzr
+   75210:      	ldr	d1, [sp]
+   75214:      	fsub	d0, d0, d1
+   75218:      	str	d0, [sp]
+   7521c:      	b	0x75220 <_mehfn.exactMul+0x2dc>
+   75220:      	ldr	d0, [sp]
+   75224:      	str	d0, [sp, #0xc8]
+   75228:      	mov	x0, #0x1                ; =1
+   7522c:      	cmp	x0, #0x0
+   75230:      	mov	x9, #0x7ff0000000000000 ; =9218868437227405312
+   75234:      	mov	x10, #-0x10000000000000 ; =-4503599627370496
+   75238:      	csel	x9, x10, x9, lt
+   7523c:      	fmov	d0, x9
+   75240:      	fmov	d1, d0
+   75244:      	ldr	d0, [sp, #0xc8]
+   75248:      	fcmp	d0, d1
+   7524c:      	cset	x0, eq
+   75250:      	cbnz	x0, 0x75288 <_mehfn.exactMul+0x344>
+   75254:      	ldr	d0, [sp]
+   75258:      	str	d0, [sp, #0xc8]
+   7525c:      	mov	x0, #0x1                ; =1
+   75260:      	neg	x0, x0
+   75264:      	cmp	x0, #0x0
+   75268:      	mov	x9, #0x7ff0000000000000 ; =9218868437227405312
+   7526c:      	mov	x10, #-0x10000000000000 ; =-4503599627370496
+   75270:      	csel	x9, x10, x9, lt
+   75274:      	fmov	d0, x9
+   75278:      	fmov	d1, d0
+   7527c:      	ldr	d0, [sp, #0xc8]
+   75280:      	fcmp	d0, d1
+   75284:      	cset	x0, eq
+   75288:      	cbnz	x0, 0x7529c <_mehfn.exactMul+0x358>
+   7528c:      	ldr	d0, [sp]
+   75290:      	fmov	d1, xzr
+   75294:      	fcmp	d0, d1
+   75298:      	cset	x0, eq
+   7529c:      	cmp	x0, #0x0
+   752a0:      	cset	x0, ne
+   752a4:      	str	x0, [sp, #0x78]
+   752a8:      	ldr	d0, [sp]
+   752ac:      	str	d0, [sp, #0x80]
+   752b0:      	mov	x0, #0x1                ; =1
+   752b4:      	cmp	x0, #0x0
+   752b8:      	cset	x0, ne
+   752bc:      	mov	x11, x0
+   752c0:      	ldr	x0, [sp, #0x78]
+   752c4:      	cmp	x0, #0x0
+   752c8:      	cset	x0, ne
+   752cc:      	mov	x12, x0
+   752d0:      	ldr	d0, [sp, #0x80]
+   752d4:      	mov	x0, x11
+   752d8:      	mov	x1, x12
+   752dc:      	ldr	x29, [sp, #0xd0]
+   752e0:      	ldr	x30, [sp, #0xd8]
+   752e4:      	add	sp, sp, #0xe0
+   752e8:      	ret
+
+0000000000078ca8 <_mehfn.chanSelectRegister>:
+   78ca8:      	cbz	x28, 0x78d60 <_mehfn.chanSelectRegister+0xb8>
+   78cac:      	subs	x9, sp, #0x370
+   78cb0:      	b.lo	0x78cbc <_mehfn.chanSelectRegister+0x14>
+   78cb4:      	cmp	x9, x28
+   78cb8:      	b.hs	0x78d60 <_mehfn.chanSelectRegister+0xb8>
+   78cbc:      	sub	sp, sp, #0xa0
+   78cc0:      	stp	x29, x30, [sp, #0x90]
+   78cc4:      	add	x29, sp, #0x90
+   78cc8:      	str	x8, [sp, #0x80]
+   78ccc:      	str	x0, [sp]
+   78cd0:      	str	d0, [sp, #0x40]
+   78cd4:      	str	x1, [sp, #0x8]
+   78cd8:      	str	d1, [sp, #0x48]
+   78cdc:      	str	x2, [sp, #0x10]
+   78ce0:      	str	d2, [sp, #0x50]
+   78ce4:      	str	x3, [sp, #0x18]
+   78ce8:      	str	d3, [sp, #0x58]
+   78cec:      	str	x4, [sp, #0x20]
+   78cf0:      	str	d4, [sp, #0x60]
+   78cf4:      	str	x5, [sp, #0x28]
+   78cf8:      	str	d5, [sp, #0x68]
+   78cfc:      	str	x6, [sp, #0x30]
+   78d00:      	str	d6, [sp, #0x70]
+   78d04:      	str	x7, [sp, #0x38]
+   78d08:      	str	d7, [sp, #0x78]
+   78d0c:      	mov	x0, #0x370              ; =880
+   78d10:      	bl	0x78d10 <_mehfn.chanSelectRegister+0x68>
+   78d14:      	ldr	x0, [sp]
+   78d18:      	ldr	d0, [sp, #0x40]
+   78d1c:      	ldr	x1, [sp, #0x8]
+   78d20:      	ldr	d1, [sp, #0x48]
+   78d24:      	ldr	x2, [sp, #0x10]
+   78d28:      	ldr	d2, [sp, #0x50]
+   78d2c:      	ldr	x3, [sp, #0x18]
+   78d30:      	ldr	d3, [sp, #0x58]
+   78d34:      	ldr	x4, [sp, #0x20]
+   78d38:      	ldr	d4, [sp, #0x60]
+   78d3c:      	ldr	x5, [sp, #0x28]
+   78d40:      	ldr	d5, [sp, #0x68]
+   78d44:      	ldr	x6, [sp, #0x30]
+   78d48:      	ldr	d6, [sp, #0x70]
+   78d4c:      	ldr	x7, [sp, #0x38]
+   78d50:      	ldr	d7, [sp, #0x78]
+   78d54:      	ldr	x8, [sp, #0x80]
+   78d58:      	ldp	x29, x30, [sp, #0x90]
+   78d5c:      	add	sp, sp, #0xa0
+   78d60:      	sub	sp, sp, #0x70
+   78d64:      	str	x29, [sp, #0x60]
+   78d68:      	str	x30, [sp, #0x68]
+   78d6c:      	mov	x29, sp
+   78d70:      	add	x29, x29, #0x60
+   78d74:      	str	x0, [sp]
+   78d78:      	str	x1, [sp, #0x8]
+   78d7c:      	str	x2, [sp, #0x10]
+   78d80:      	str	x3, [sp, #0x18]
+   78d84:      	mov	x0, x1
+   78d88:      	mov	x9, x0
+   78d8c:      	mov	x0, #0x8                ; =8
+   78d90:      	mul	x0, x9, x0
+   78d94:      	mov	x9, #0x10               ; =16
+   78d98:      	add	x0, x9, x0
+   78d9c:      	mov	x15, x0
+   78da0:      	ldr	x0, [sp, #0x8]
+   78da4:      	sub	x0, x0, #0x1
+   78da8:      	mov	x9, x0
+   78dac:      	mov	x0, #0x20               ; =32
+   78db0:      	mul	x0, x9, x0
+   78db4:      	mov	x9, x15
+   78db8:      	add	x0, x9, x0
+   78dbc:      	bl	0x78dbc <_mehfn.chanSelectRegister+0x114>
+   78dc0:      	str	x0, [sp, #0x20]
+   78dc4:      	mov	x9, x0
+   78dc8:      	ldr	x0, [sp, #0x18]
+   78dcc:      	str	x0, [x9]
+   78dd0:      	ldr	x0, [sp, #0x20]
+   78dd4:      	mov	x14, x0
+   78dd8:      	mov	x0, #0x8                ; =8
+   78ddc:      	mov	x12, x0
+   78de0:      	mov	x0, x14
+   78de4:      	add	x0, x0, #0x10
+   78de8:      	mov	x11, x0
+   78dec:      	mov	x9, x14
+   78df0:      	mov	x10, x12
+   78df4:      	add	x9, x9, x10
+   78df8:      	str	x11, [x9]
+   78dfc:      	ldr	x0, [sp, #0x20]
+   78e00:      	add	x0, x0, #0x10
+   78e04:      	str	x0, [sp, #0x28]
+   78e08:      	str	xzr, [sp, #0x30]
+   78e0c:      	ldr	x0, [sp, #0x30]
+   78e10:      	mov	x9, x0
+   78e14:      	ldr	x0, [sp, #0x8]
+   78e18:      	cmp	x9, x0
+   78e1c:      	b.ge	0x78fcc <_mehfn.chanSelectRegister+0x324>
+   78e20:      	ldr	x0, [sp, #0x18]
+   78e24:      	mov	x14, x0
+   78e28:      	mov	x0, #0x10               ; =16
+   78e2c:      	mov	x15, x0
+   78e30:      	ldr	x0, [sp, #0x30]
+   78e34:      	mov	x9, x0
+   78e38:      	mov	x0, #0x8                ; =8
+   78e3c:      	mul	x0, x9, x0
+   78e40:      	mov	x9, x15
+   78e44:      	add	x0, x9, x0
+   78e48:      	mov	x10, x0
+   78e4c:      	mov	x9, x14
+   78e50:      	add	x9, x9, x10
+   78e54:      	ldr	x0, [x9]
+   78e58:      	str	x0, [sp, #0x38]
+   78e5c:      	ldr	x0, [sp]
+   78e60:      	mov	x14, x0
+   78e64:      	ldr	x0, [sp, #0x38]
+   78e68:      	mov	x9, x0
+   78e6c:      	mov	x0, #0x20               ; =32
+   78e70:      	mul	x0, x9, x0
+   78e74:      	mov	x9, x14
+   78e78:      	add	x0, x9, x0
+   78e7c:      	mov	x12, x0
+   78e80:      	ldr	x0, [x12]
+   78e84:      	mov	x13, x0
+   78e88:      	ldr	x0, [x12, #0x8]
+   78e8c:      	mov	x9, x0
+   78e90:      	mov	x0, #0x0                ; =0
+   78e94:      	cmp	x9, x0
+   78e98:      	cset	x0, ne
+   78e9c:      	cmp	x0, #0x0
+   78ea0:      	cset	x0, ne
+   78ea4:      	str	x0, [sp, #0x50]
+   78ea8:      	cbz	x0, 0x78ec4 <_mehfn.chanSelectRegister+0x21c>
+   78eac:      	ldr	x0, [sp, #0x10]
+   78eb0:      	mov	x15, x0
+   78eb4:      	mov	x0, #0xa8               ; =168
+   78eb8:      	mov	x9, x15
+   78ebc:      	add	x0, x9, x0
+   78ec0:      	b	0x78ec4 <_mehfn.chanSelectRegister+0x21c>
+   78ec4:      	str	xzr, [sp, #0x40]
+   78ec8:      	ldr	x0, [sp, #0x38]
+   78ecc:      	cbnz	x0, 0x78eec <_mehfn.chanSelectRegister+0x244>
+   78ed0:      	ldr	x0, [sp, #0x10]
+   78ed4:      	mov	x14, x0
+   78ed8:      	mov	x0, #0x48               ; =72
+   78edc:      	mov	x9, x14
+   78ee0:      	add	x0, x9, x0
+   78ee4:      	str	x0, [sp, #0x40]
+   78ee8:      	b	0x78f30 <_mehfn.chanSelectRegister+0x288>
+   78eec:      	ldr	x0, [sp, #0x28]
+   78ef0:      	mov	x14, x0
+   78ef4:      	ldr	x0, [sp, #0x8]
+   78ef8:      	mov	x9, x0
+   78efc:      	mov	x0, #0x8                ; =8
+   78f00:      	mul	x0, x9, x0
+   78f04:      	mov	x15, x0
+   78f08:      	ldr	x0, [sp, #0x38]
+   78f0c:      	sub	x0, x0, #0x1
+   78f10:      	mov	x9, x0
+   78f14:      	mov	x0, #0x20               ; =32
+   78f18:      	mul	x0, x9, x0
+   78f1c:      	mov	x9, x15
+   78f20:      	add	x0, x9, x0
+   78f24:      	mov	x9, x14
+   78f28:      	add	x0, x9, x0
+   78f2c:      	str	x0, [sp, #0x40]
+   78f30:      	ldr	x0, [sp, #0x40]
+   78f34:      	mov	x9, x0
+   78f38:      	ldr	x0, [sp, #0x10]
+   78f3c:      	str	x0, [x9]
+   78f40:      	ldr	x0, [sp, #0x40]
+   78f44:      	str	xzr, [x0, #0x8]
+   78f48:      	ldr	x0, [sp, #0x40]
+   78f4c:      	str	x12, [x0, #0x10]
+   78f50:      	ldr	x0, [sp, #0x40]
+   78f54:      	str	xzr, [x0, #0x18]
+   78f58:      	mov	x0, x13
+   78f5c:      	mov	x14, x0
+   78f60:      	ldr	x0, [sp, #0x50]
+   78f64:      	cmp	x0, #0x0
+   78f68:      	cset	x0, ne
+   78f6c:      	mov	x12, x0
+   78f70:      	ldr	x0, [sp, #0x40]
+   78f74:      	mov	x13, x0
+   78f78:      	mov	x0, x14
+   78f7c:      	mov	x1, x12
+   78f80:      	mov	x2, x13
+   78f84:      	bl	0x78f84 <_mehfn.chanSelectRegister+0x2dc>
+   78f88:      	ldr	x0, [sp, #0x28]
+   78f8c:      	mov	x14, x0
+   78f90:      	ldr	x0, [sp, #0x38]
+   78f94:      	mov	x9, x0
+   78f98:      	mov	x0, #0x8                ; =8
+   78f9c:      	mul	x0, x9, x0
+   78fa0:      	mov	x12, x0
+   78fa4:      	ldr	x0, [sp, #0x40]
+   78fa8:      	mov	x11, x0
+   78fac:      	mov	x9, x14
+   78fb0:      	mov	x10, x12
+   78fb4:      	add	x9, x9, x10
+   78fb8:      	str	x11, [x9]
+   78fbc:      	ldr	x9, [sp, #0x30]
+   78fc0:      	add	x0, x9, #0x1
+   78fc4:      	str	x0, [sp, #0x30]
+   78fc8:      	b	0x78e0c <_mehfn.chanSelectRegister+0x164>
+   78fcc:      	ldr	x0, [sp, #0x20]
+   78fd0:      	ldr	x29, [sp, #0x60]
+   78fd4:      	ldr	x30, [sp, #0x68]
+   78fd8:      	add	sp, sp, #0x70
+   78fdc:      	ret
+
+0000000000085608 <_mehfn.coroWorkerLoop>:
+   85608:      	cbz	x28, 0x856c0 <_mehfn.coroWorkerLoop+0xb8>
+   8560c:      	subs	x9, sp, #0x360
+   85610:      	b.lo	0x8561c <_mehfn.coroWorkerLoop+0x14>
+   85614:      	cmp	x9, x28
+   85618:      	b.hs	0x856c0 <_mehfn.coroWorkerLoop+0xb8>
+   8561c:      	sub	sp, sp, #0xa0
+   85620:      	stp	x29, x30, [sp, #0x90]
+   85624:      	add	x29, sp, #0x90
+   85628:      	str	x8, [sp, #0x80]
+   8562c:      	str	x0, [sp]
+   85630:      	str	d0, [sp, #0x40]
+   85634:      	str	x1, [sp, #0x8]
+   85638:      	str	d1, [sp, #0x48]
+   8563c:      	str	x2, [sp, #0x10]
+   85640:      	str	d2, [sp, #0x50]
+   85644:      	str	x3, [sp, #0x18]
+   85648:      	str	d3, [sp, #0x58]
+   8564c:      	str	x4, [sp, #0x20]
+   85650:      	str	d4, [sp, #0x60]
+   85654:      	str	x5, [sp, #0x28]
+   85658:      	str	d5, [sp, #0x68]
+   8565c:      	str	x6, [sp, #0x30]
+   85660:      	str	d6, [sp, #0x70]
+   85664:      	str	x7, [sp, #0x38]
+   85668:      	str	d7, [sp, #0x78]
+   8566c:      	mov	x0, #0x360              ; =864
+   85670:      	bl	0x85670 <_mehfn.coroWorkerLoop+0x68>
+   85674:      	ldr	x0, [sp]
+   85678:      	ldr	d0, [sp, #0x40]
+   8567c:      	ldr	x1, [sp, #0x8]
+   85680:      	ldr	d1, [sp, #0x48]
+   85684:      	ldr	x2, [sp, #0x10]
+   85688:      	ldr	d2, [sp, #0x50]
+   8568c:      	ldr	x3, [sp, #0x18]
+   85690:      	ldr	d3, [sp, #0x58]
+   85694:      	ldr	x4, [sp, #0x20]
+   85698:      	ldr	d4, [sp, #0x60]
+   8569c:      	ldr	x5, [sp, #0x28]
+   856a0:      	ldr	d5, [sp, #0x68]
+   856a4:      	ldr	x6, [sp, #0x30]
+   856a8:      	ldr	d6, [sp, #0x70]
+   856ac:      	ldr	x7, [sp, #0x38]
+   856b0:      	ldr	d7, [sp, #0x78]
+   856b4:      	ldr	x8, [sp, #0x80]
+   856b8:      	ldp	x29, x30, [sp, #0x90]
+   856bc:      	add	sp, sp, #0xa0
+   856c0:      	sub	sp, sp, #0x60
+   856c4:      	str	x29, [sp, #0x50]
+   856c8:      	str	x30, [sp, #0x58]
+   856cc:      	mov	x29, sp
+   856d0:      	add	x29, x29, #0x50
+   856d4:      	str	x0, [sp]
+   856d8:      	mov	x0, x1
+   856dc:      	str	x1, [sp, #0x8]
+   856e0:      	mov	x11, x0
+   856e4:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   856e8:      	add	x9, x9, #0x0
+   856ec:      	ldr	x0, [x9]
+   856f0:      	mov	x12, x0
+   856f4:      	mov	x0, x11
+   856f8:      	mov	x1, x12
+   856fc:      	bl	0x856fc <_mehfn.coroWorkerLoop+0xf4>
+   85700:      	ldr	x0, [sp, #0x8]
+   85704:      	ldr	x0, [x0]
+   85708:      	bl	0x85708 <_mehfn.coroWorkerLoop+0x100>
+   8570c:      	str	x0, [sp, #0x10]
+   85710:      	cbnz	x0, 0x857cc <_mehfn.coroWorkerLoop+0x1c4>
+   85714:      	bl	0x85714 <_mehfn.coroWorkerLoop+0x10c>
+   85718:      	ldr	x0, [sp, #0x8]
+   8571c:      	bl	0x8571c <_mehfn.coroWorkerLoop+0x114>
+   85720:      	str	x0, [sp, #0x10]
+   85724:      	cbnz	x0, 0x857a8 <_mehfn.coroWorkerLoop+0x1a0>
+   85728:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   8572c:      	add	x9, x9, #0x0
+   85730:      	ldr	x0, [x9]
+   85734:      	cbnz	x0, 0x8574c <_mehfn.coroWorkerLoop+0x144>
+   85738:      	mov	x0, #0x0                ; =0
+   8573c:      	cmp	x0, #0x0
+   85740:      	cset	x0, ne
+   85744:      	b	0x85794 <_mehfn.coroWorkerLoop+0x18c>
+   85748:      	b	0x8574c <_mehfn.coroWorkerLoop+0x144>
+   8574c:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   85750:      	add	x9, x9, #0x0
+   85754:      	ldr	x0, [x9]
+   85758:      	mov	x1, x0
+   8575c:      	mov	x0, #0x0                ; =0
+   85760:      	mov	x9, x1
+   85764:      	mov	x10, #0x0               ; =0
+   85768:      	ldaxr	x11, [x9]
+   8576c:      	add	x12, x11, x10
+   85770:      	stlxr	w13, x12, [x9]
+   85774:      	cbnz	w13, 0x85768 <_mehfn.coroWorkerLoop+0x160>
+   85778:      	mov	x0, x12
+   8577c:      	mov	x9, x0
+   85780:      	mov	x0, #0x0                ; =0
+   85784:      	cmp	x9, x0
+   85788:      	cset	x0, ne
+   8578c:      	cmp	x0, #0x0
+   85790:      	cset	x0, ne
+   85794:      	cmp	x0, #0x0
+   85798:      	cset	x0, ne
+   8579c:      	cbz	x0, 0x857a8 <_mehfn.coroWorkerLoop+0x1a0>
+   857a0:      	b	0x85c78 <_mehfn.coroWorkerLoop+0x670>
+   857a4:      	b	0x857a8 <_mehfn.coroWorkerLoop+0x1a0>
+   857a8:      	ldr	x0, [sp, #0x10]
+   857ac:      	cbnz	x0, 0x857b8 <_mehfn.coroWorkerLoop+0x1b0>
+   857b0:      	b	0x85700 <_mehfn.coroWorkerLoop+0xf8>
+   857b4:      	b	0x857b8 <_mehfn.coroWorkerLoop+0x1b0>
+   857b8:      	ldr	x0, [sp, #0x8]
+   857bc:      	mov	x9, x0
+   857c0:      	mov	x0, #0x1                ; =1
+   857c4:      	str	x0, [x9, #0x40]
+   857c8:      	b	0x857cc <_mehfn.coroWorkerLoop+0x1c4>
+   857cc:      	ldr	x0, [sp, #0x10]
+   857d0:      	mov	x1, x0
+   857d4:      	mov	x2, x0
+   857d8:      	mov	x0, #0x0                ; =0
+   857dc:      	mov	x9, x2
+   857e0:      	cmp	x9, x0
+   857e4:      	cset	x0, eq
+   857e8:      	cbz	x0, 0x857f4 <_mehfn.coroWorkerLoop+0x1ec>
+   857ec:      	mov	x0, #0x0                ; =0
+   857f0:      	b	0x8580c <_mehfn.coroWorkerLoop+0x204>
+   857f4:      	ldr	x0, [x1, #0x98]
+   857f8:      	mov	x2, x0
+   857fc:      	mov	x0, #0x0                ; =0
+   85800:      	mov	x9, x2
+   85804:      	cmp	x9, x0
+   85808:      	cset	x0, ne
+   8580c:      	cbnz	x0, 0x85824 <_mehfn.coroWorkerLoop+0x21c>
+   85810:      	mov	x0, #0x0                ; =0
+   85814:      	cmp	x0, #0x0
+   85818:      	cset	x0, ne
+   8581c:      	b	0x85840 <_mehfn.coroWorkerLoop+0x238>
+   85820:      	b	0x85824 <_mehfn.coroWorkerLoop+0x21c>
+   85824:      	ldr	x0, [x1, #0x30]
+   85828:      	mov	x9, x0
+   8582c:      	mov	x0, #0x0                ; =0
+   85830:      	cmp	x9, x0
+   85834:      	cset	x0, lt
+   85838:      	cmp	x0, #0x0
+   8583c:      	cset	x0, ne
+   85840:      	cmp	x0, #0x0
+   85844:      	cset	x0, ne
+   85848:      	cmp	x0, #0x0
+   8584c:      	cset	x0, ne
+   85850:      	str	x0, [sp, #0x18]
+   85854:      	mov	x0, #0x0                ; =0
+   85858:      	cmp	x0, #0x0
+   8585c:      	cset	x0, ne
+   85860:      	str	x0, [sp, #0x20]
+   85864:      	ldr	x0, [sp, #0x18]
+   85868:      	cbnz	x0, 0x85a04 <_mehfn.coroWorkerLoop+0x3fc>
+   8586c:      	ldr	x0, [sp, #0x10]
+   85870:      	mov	x11, x0
+   85874:      	mov	x0, #0x6c               ; =108
+   85878:      	mov	x9, x11
+   8587c:      	add	x0, x9, x0
+   85880:      	ldr	w0, [x0]
+   85884:      	mov	x11, x0
+   85888:      	mov	x0, #0x8                ; =8
+   8588c:      	mov	x9, x11
+   85890:      	and	x0, x9, x0
+   85894:      	cbz	x0, 0x85a04 <_mehfn.coroWorkerLoop+0x3fc>
+   85898:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   8589c:      	add	x9, x9, #0x0
+   858a0:      	ldrb	w9, [x9]
+   858a4:      	cbnz	x9, 0x858ac <_mehfn.coroWorkerLoop+0x2a4>
+   858a8:      	b	0x85934 <_mehfn.coroWorkerLoop+0x32c>
+   858ac:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   858b0:      	add	x9, x9, #0x0
+   858b4:      	ldr	x0, [x9]
+   858b8:      	cbz	x0, 0x85934 <_mehfn.coroWorkerLoop+0x32c>
+   858bc:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   858c0:      	add	x9, x9, #0x0
+   858c4:      	ldr	x0, [x9]
+   858c8:      	mov	x3, x0
+   858cc:      	mov	x1, x0
+   858d0:      	ldr	w0, [x1]
+   858d4:      	cbz	x0, 0x858e0 <_mehfn.coroWorkerLoop+0x2d8>
+   858d8:      	yield
+   858dc:      	b	0x858d0 <_mehfn.coroWorkerLoop+0x2c8>
+   858e0:      	mov	x0, x1
+   858e4:      	mov	x2, x0
+   858e8:      	mov	x0, #0x1                ; =1
+   858ec:      	mov	x9, x2
+   858f0:      	mov	x10, #0x0               ; =0
+   858f4:      	mov	x11, #0x1               ; =1
+   858f8:      	ldaxr	w12, [x9]
+   858fc:      	cmp	w12, w10
+   85900:      	b.ne	0x85910 <_mehfn.coroWorkerLoop+0x308>
+   85904:      	stlxr	w13, w11, [x9]
+   85908:      	cbnz	w13, 0x858f8 <_mehfn.coroWorkerLoop+0x2f0>
+   8590c:      	b	0x85914 <_mehfn.coroWorkerLoop+0x30c>
+   85910:      	clrex
+   85914:      	sxtw	x0, w12
+   85918:      	mov	x2, x0
+   8591c:      	cbnz	x0, 0x85928 <_mehfn.coroWorkerLoop+0x320>
+   85920:      	b	0x85930 <_mehfn.coroWorkerLoop+0x328>
+   85924:      	b	0x85928 <_mehfn.coroWorkerLoop+0x320>
+   85928:      	yield
+   8592c:      	b	0x858d0 <_mehfn.coroWorkerLoop+0x2c8>
+   85930:      	b	0x85934 <_mehfn.coroWorkerLoop+0x32c>
+   85934:      	ldr	x0, [sp, #0x10]
+   85938:      	ldr	x0, [x0, #0x30]
+   8593c:      	mov	x1, x0
+   85940:      	mov	x9, x0
+   85944:      	mov	x0, #0x0                ; =0
+   85948:      	cmp	x9, x0
+   8594c:      	b.lt	0x859d4 <_mehfn.coroWorkerLoop+0x3cc>
+   85950:      	mov	x0, x1
+   85954:      	mov	x2, x0
+   85958:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   8595c:      	add	x9, x9, #0x0
+   85960:      	ldr	x0, [x9]
+   85964:      	mov	x9, x2
+   85968:      	cmp	x9, x0
+   8596c:      	cset	x0, lt
+   85970:      	cbz	x0, 0x859d4 <_mehfn.coroWorkerLoop+0x3cc>
+   85974:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   85978:      	add	x9, x9, #0x0
+   8597c:      	ldr	x0, [x9]
+   85980:      	cbz	x0, 0x859d4 <_mehfn.coroWorkerLoop+0x3cc>
+   85984:      	adrp	x9, 0x85000 <_mehfn.syscallProcessReadAck+0x70>
+   85988:      	add	x9, x9, #0x0
+   8598c:      	ldr	x0, [x9]
+   85990:      	mov	x2, x0
+   85994:      	mov	x0, x1
+   85998:      	mov	x9, x0
+   8599c:      	mov	x0, #0x8                ; =8
+   859a0:      	mul	x0, x9, x0
+   859a4:      	mov	x10, x0
+   859a8:      	mov	x9, x2
+   859ac:      	add	x9, x9, x10
+   859b0:      	ldr	x0, [x9]
+   859b4:      	mov	x9, x0
+   859b8:      	mov	x0, #0x0                ; =0
+   859bc:      	cmp	x9, x0
+   859c0:      	cset	x0, ne
+   859c4:      	cmp	x0, #0x0
+   859c8:      	cset	x0, ne
+   859cc:      	b	0x859e0 <_mehfn.coroWorkerLoop+0x3d8>
+   859d0:      	b	0x859d4 <_mehfn.coroWorkerLoop+0x3cc>
+   859d4:      	mov	x0, #0x0                ; =0
+   859d8:      	cmp	x0, #0x0
+   859dc:      	cset	x0, ne
+   859e0:      	cmp	x0, #0x0
+   859e4:      	cset	x0, ne
+   859e8:      	cmp	x0, #0x0
+   859ec:      	cset	x0, ne
+   859f0:      	str	x0, [sp, #0x20]
+   859f4:      	cbnz	x0, 0x85a00 <_mehfn.coroWorkerLoop+0x3f8>
+   859f8:      	bl	0x859f8 <_mehfn.coroWorkerLoop+0x3f0>
+   859fc:      	b	0x85a00 <_mehfn.coroWorkerLoop+0x3f8>
+   85a00:      	b	0x85a04 <_mehfn.coroWorkerLoop+0x3fc>
+   85a04:      	ldr	x0, [sp, #0x20]
+   85a08:      	cbz	x0, 0x85a50 <_mehfn.coroWorkerLoop+0x448>
+   85a0c:      	ldr	x0, [sp, #0x8]
+   85a10:      	ldr	x1, [sp, #0x10]
+   85a14:      	bl	0x85a14 <_mehfn.coroWorkerLoop+0x40c>
+   85a18:      	cmp	x0, #0x0
+   85a1c:      	cset	x0, ne
+   85a20:      	cmp	x0, #0x0
+   85a24:      	cset	x0, ne
+   85a28:      	str	x0, [sp, #0x28]
+   85a2c:      	bl	0x85a2c <_mehfn.coroWorkerLoop+0x424>
+   85a30:      	ldr	x0, [sp, #0x28]
+   85a34:      	cbz	x0, 0x85a44 <_mehfn.coroWorkerLoop+0x43c>
+   85a38:      	ldr	x0, [sp, #0x10]
+   85a3c:      	bl	0x85a3c <_mehfn.coroWorkerLoop+0x434>
+   85a40:      	b	0x85a44 <_mehfn.coroWorkerLoop+0x43c>
+   85a44:      	bl	0x85a44 <_mehfn.coroWorkerLoop+0x43c>
+   85a48:      	b	0x85700 <_mehfn.coroWorkerLoop+0xf8>
+   85a4c:      	b	0x85a50 <_mehfn.coroWorkerLoop+0x448>
+   85a50:      	ldr	x0, [sp, #0x8]
+   85a54:      	ldr	x1, [sp, #0x10]
+   85a58:      	ldr	x2, [sp]
+   85a5c:      	bl	0x85a5c <_mehfn.coroWorkerLoop+0x454>
+   85a60:      	bl	0x85a60 <_mehfn.coroWorkerLoop+0x458>
+   85a64:      	str	xzr, [sp, #0x30]
+   85a68:      	mov	x0, #0x0                ; =0
+   85a6c:      	cmp	x0, #0x0
+   85a70:      	cset	x0, ne
+   85a74:      	str	x0, [sp, #0x38]
+   85a78:      	ldr	x0, [sp, #0x10]
+   85a7c:      	ldr	w0, [x0, #0x40]
+   85a80:      	str	x0, [sp, #0x30]
+   85a84:      	ldr	x0, [sp, #0x18]
+   85a88:      	cbnz	x0, 0x85ad8 <_mehfn.coroWorkerLoop+0x4d0>
+   85a8c:      	ldr	x0, [sp, #0x30]
+   85a90:      	mov	x9, x0
+   85a94:      	mov	x0, #0x3                ; =3
+   85a98:      	cmp	x9, x0
+   85a9c:      	b.ne	0x85ad8 <_mehfn.coroWorkerLoop+0x4d0>
+   85aa0:      	ldr	x0, [sp, #0x10]
+   85aa4:      	mov	x11, x0
+   85aa8:      	mov	x0, #0x0                ; =0
+   85aac:      	cmp	x0, #0x0
+   85ab0:      	cset	x0, ne
+   85ab4:      	mov	x12, x0
+   85ab8:      	ldr	x0, [sp, #0x30]
+   85abc:      	mov	x13, x0
+   85ac0:      	mov	x0, x11
+   85ac4:      	mov	x1, x12
+   85ac8:      	mov	x2, x13
+   85acc:      	bl	0x85acc <_mehfn.coroWorkerLoop+0x4c4>
+   85ad0:      	str	x0, [sp, #0x30]
+   85ad4:      	b	0x85b60 <_mehfn.coroWorkerLoop+0x558>
+   85ad8:      	ldr	x0, [sp, #0x18]
+   85adc:      	cbz	x0, 0x85b18 <_mehfn.coroWorkerLoop+0x510>
+   85ae0:      	ldr	x0, [sp, #0x10]
+   85ae4:      	mov	x11, x0
+   85ae8:      	mov	x0, #0x0                ; =0
+   85aec:      	cmp	x0, #0x0
+   85af0:      	cset	x0, ne
+   85af4:      	mov	x12, x0
+   85af8:      	ldr	x0, [sp, #0x30]
+   85afc:      	mov	x13, x0
+   85b00:      	mov	x0, x11
+   85b04:      	mov	x1, x12
+   85b08:      	mov	x2, x13
+   85b0c:      	bl	0x85b0c <_mehfn.coroWorkerLoop+0x504>
+   85b10:      	str	x0, [sp, #0x30]
+   85b14:      	b	0x85b60 <_mehfn.coroWorkerLoop+0x558>
+   85b18:      	bl	0x85b18 <_mehfn.coroWorkerLoop+0x510>
+   85b1c:      	mov	x0, #0x1                ; =1
+   85b20:      	cmp	x0, #0x0
+   85b24:      	cset	x0, ne
+   85b28:      	str	x0, [sp, #0x38]
+   85b2c:      	ldr	x0, [sp, #0x10]
+   85b30:      	mov	x11, x0
+   85b34:      	mov	x0, #0x1                ; =1
+   85b38:      	cmp	x0, #0x0
+   85b3c:      	cset	x0, ne
+   85b40:      	mov	x12, x0
+   85b44:      	ldr	x0, [sp, #0x30]
+   85b48:      	mov	x13, x0
+   85b4c:      	mov	x0, x11
+   85b50:      	mov	x1, x12
+   85b54:      	mov	x2, x13
+   85b58:      	bl	0x85b58 <_mehfn.coroWorkerLoop+0x550>
+   85b5c:      	str	x0, [sp, #0x30]
+   85b60:      	ldr	x0, [sp, #0x30]
+   85b64:      	mov	x9, x0
+   85b68:      	mov	x0, #0x1                ; =1
+   85b6c:      	cmp	x9, x0
+   85b70:      	b.ne	0x85b98 <_mehfn.coroWorkerLoop+0x590>
+   85b74:      	ldr	x0, [sp, #0x38]
+   85b78:      	cbz	x0, 0x85b84 <_mehfn.coroWorkerLoop+0x57c>
+   85b7c:      	bl	0x85b7c <_mehfn.coroWorkerLoop+0x574>
+   85b80:      	b	0x85b84 <_mehfn.coroWorkerLoop+0x57c>
+   85b84:      	ldr	x0, [sp, #0x8]
+   85b88:      	ldr	x1, [sp, #0x10]
+   85b8c:      	bl	0x85b8c <_mehfn.coroWorkerLoop+0x584>
+   85b90:      	b	0x85700 <_mehfn.coroWorkerLoop+0xf8>
+   85b94:      	b	0x85b98 <_mehfn.coroWorkerLoop+0x590>
+   85b98:      	mov	x0, #0x0                ; =0
+   85b9c:      	cmp	x0, #0x0
+   85ba0:      	cset	x0, ne
+   85ba4:      	str	x0, [sp, #0x48]
+   85ba8:      	ldr	x0, [sp, #0x30]
+   85bac:      	mov	x9, x0
+   85bb0:      	mov	x0, #0x3                ; =3
+   85bb4:      	cmp	x9, x0
+   85bb8:      	b.ne	0x85bdc <_mehfn.coroWorkerLoop+0x5d4>
+   85bbc:      	ldr	x0, [sp, #0x8]
+   85bc0:      	ldr	x1, [sp, #0x10]
+   85bc4:      	bl	0x85bc4 <_mehfn.coroWorkerLoop+0x5bc>
+   85bc8:      	mov	x0, #0x1                ; =1
+   85bcc:      	cmp	x0, #0x0
+   85bd0:      	cset	x0, ne
+   85bd4:      	str	x0, [sp, #0x48]
+   85bd8:      	b	0x85c24 <_mehfn.coroWorkerLoop+0x61c>
+   85bdc:      	ldr	x0, [sp, #0x30]
+   85be0:      	mov	x9, x0
+   85be4:      	mov	x0, #0x2                ; =2
+   85be8:      	cmp	x9, x0
+   85bec:      	b.ne	0x85c24 <_mehfn.coroWorkerLoop+0x61c>
+   85bf0:      	ldr	x0, [sp, #0x18]
+   85bf4:      	cbz	x0, 0x85c24 <_mehfn.coroWorkerLoop+0x61c>
+   85bf8:      	ldr	x0, [sp, #0x8]
+   85bfc:      	ldr	x0, [x0]
+   85c00:      	mov	x1, x0
+   85c04:      	cbnz	x0, 0x85c14 <_mehfn.coroWorkerLoop+0x60c>
+   85c08:      	mov	x0, #0x0                ; =0
+   85c0c:      	b	0x85c18 <_mehfn.coroWorkerLoop+0x610>
+   85c10:      	b	0x85c14 <_mehfn.coroWorkerLoop+0x60c>
+   85c14:      	ldr	x0, [x1, #0x8]
+   85c18:      	cbnz	x0, 0x85c24 <_mehfn.coroWorkerLoop+0x61c>
+   85c1c:      	bl	0x85c1c <_mehfn.coroWorkerLoop+0x614>
+   85c20:      	b	0x85c24 <_mehfn.coroWorkerLoop+0x61c>
+   85c24:      	ldr	x0, [sp, #0x38]
+   85c28:      	cbz	x0, 0x85c34 <_mehfn.coroWorkerLoop+0x62c>
+   85c2c:      	bl	0x85c2c <_mehfn.coroWorkerLoop+0x624>
+   85c30:      	b	0x85c34 <_mehfn.coroWorkerLoop+0x62c>
+   85c34:      	ldr	x0, [sp, #0x30]
+   85c38:      	mov	x9, x0
+   85c3c:      	mov	x0, #0x4                ; =4
+   85c40:      	cmp	x9, x0
+   85c44:      	b.ne	0x85c64 <_mehfn.coroWorkerLoop+0x65c>
+   85c48:      	ldr	x0, [sp, #0x10]
+   85c4c:      	bl	0x85c4c <_mehfn.coroWorkerLoop+0x644>
+   85c50:      	mov	x0, #0x1                ; =1
+   85c54:      	cmp	x0, #0x0
+   85c58:      	cset	x0, ne
+   85c5c:      	str	x0, [sp, #0x48]
+   85c60:      	b	0x85c64 <_mehfn.coroWorkerLoop+0x65c>
+   85c64:      	ldr	x0, [sp, #0x48]
+   85c68:      	cbz	x0, 0x85c74 <_mehfn.coroWorkerLoop+0x66c>
+   85c6c:      	bl	0x85c6c <_mehfn.coroWorkerLoop+0x664>
+   85c70:      	b	0x85c74 <_mehfn.coroWorkerLoop+0x66c>
+   85c74:      	b	0x85700 <_mehfn.coroWorkerLoop+0xf8>
+   85c78:      	ldr	x0, [sp, #0x8]
+   85c7c:      	ldr	x0, [x0, #0x10]
+   85c80:      	bl	0x85c80 <_mehfn.coroWorkerLoop+0x678>
+   85c84:      	ldr	x0, [sp, #0x8]
+   85c88:      	ldr	x0, [x0, #0x8]
+   85c8c:      	bl	0x85c8c <_mehfn.coroWorkerLoop+0x684>
+   85c90:      	ldr	x0, [sp, #0x8]
+   85c94:      	ldr	x0, [x0, #0x8]
+   85c98:      	mov	x11, x0
+   85c9c:      	bl	0x85c9c <_mehfn.coroWorkerLoop+0x694>
+   85ca0:      	ldr	x29, [sp, #0x50]
+   85ca4:      	ldr	x30, [sp, #0x58]
+   85ca8:      	add	sp, sp, #0x60
+   85cac:      	ret
+
+0000000000091618 <_mehfn.exactDiv>:
+   91618:      	cbz	x28, 0x916d0 <_mehfn.exactDiv+0xb8>
+   9161c:      	subs	x9, sp, #0x430
+   91620:      	b.lo	0x9162c <_mehfn.exactDiv+0x14>
+   91624:      	cmp	x9, x28
+   91628:      	b.hs	0x916d0 <_mehfn.exactDiv+0xb8>
+   9162c:      	sub	sp, sp, #0xa0
+   91630:      	stp	x29, x30, [sp, #0x90]
+   91634:      	add	x29, sp, #0x90
+   91638:      	str	x8, [sp, #0x80]
+   9163c:      	str	x0, [sp]
+   91640:      	str	d0, [sp, #0x40]
+   91644:      	str	x1, [sp, #0x8]
+   91648:      	str	d1, [sp, #0x48]
+   9164c:      	str	x2, [sp, #0x10]
+   91650:      	str	d2, [sp, #0x50]
+   91654:      	str	x3, [sp, #0x18]
+   91658:      	str	d3, [sp, #0x58]
+   9165c:      	str	x4, [sp, #0x20]
+   91660:      	str	d4, [sp, #0x60]
+   91664:      	str	x5, [sp, #0x28]
+   91668:      	str	d5, [sp, #0x68]
+   9166c:      	str	x6, [sp, #0x30]
+   91670:      	str	d6, [sp, #0x70]
+   91674:      	str	x7, [sp, #0x38]
+   91678:      	str	d7, [sp, #0x78]
+   9167c:      	mov	x0, #0x430              ; =1072
+   91680:      	bl	0x91680 <_mehfn.exactDiv+0x68>
+   91684:      	ldr	x0, [sp]
+   91688:      	ldr	d0, [sp, #0x40]
+   9168c:      	ldr	x1, [sp, #0x8]
+   91690:      	ldr	d1, [sp, #0x48]
+   91694:      	ldr	x2, [sp, #0x10]
+   91698:      	ldr	d2, [sp, #0x50]
+   9169c:      	ldr	x3, [sp, #0x18]
+   916a0:      	ldr	d3, [sp, #0x58]
+   916a4:      	ldr	x4, [sp, #0x20]
+   916a8:      	ldr	d4, [sp, #0x60]
+   916ac:      	ldr	x5, [sp, #0x28]
+   916b0:      	ldr	d5, [sp, #0x68]
+   916b4:      	ldr	x6, [sp, #0x30]
+   916b8:      	ldr	d6, [sp, #0x70]
+   916bc:      	ldr	x7, [sp, #0x38]
+   916c0:      	ldr	d7, [sp, #0x78]
+   916c4:      	ldr	x8, [sp, #0x80]
+   916c8:      	ldp	x29, x30, [sp, #0x90]
+   916cc:      	add	sp, sp, #0xa0
+   916d0:      	sub	sp, sp, #0x130
+   916d4:      	str	x29, [sp, #0x120]
+   916d8:      	str	x30, [sp, #0x128]
+   916dc:      	mov	x29, sp
+   916e0:      	add	x29, x29, #0x120
+   916e4:      	str	x0, [sp]
+   916e8:      	mov	x0, x1
+   916ec:      	mov	x11, x0
+   916f0:      	mov	x0, x2
+   916f4:      	and	x0, x0, #0x1
+   916f8:      	str	x0, [sp, #0x10]
+   916fc:      	mov	x0, x3
+   91700:      	and	x0, x0, #0x1
+   91704:      	str	x0, [sp, #0x18]
+   91708:      	mov	x0, x11
+   9170c:      	mov	x1, x0
+   91710:      	mov	x0, #0x1                ; =1
+   91714:      	mov	x2, x0
+   91718:      	mov	x0, #0x0                ; =0
+   9171c:      	mov	x3, x0
+   91720:      	mov	x0, x3
+   91724:      	mov	x9, x0
+   91728:      	mov	x0, x1
+   9172c:      	cmp	x9, x0
+   91730:      	b.ge	0x91758 <_mehfn.exactDiv+0x140>
+   91734:      	mov	x0, x2
+   91738:      	mov	x9, x0
+   9173c:      	mov	x0, #0xa                ; =10
+   91740:      	mul	x0, x9, x0
+   91744:      	mov	x2, x0
+   91748:      	mov	x9, x3
+   9174c:      	add	x0, x9, #0x1
+   91750:      	mov	x3, x0
+   91754:      	b	0x91720 <_mehfn.exactDiv+0x108>
+   91758:      	mov	x0, x2
+   9175c:      	str	x0, [sp, #0x8]
+   91760:      	ldr	x0, [sp]
+   91764:      	mov	x9, x0
+   91768:      	ldr	x0, [sp, #0x8]
+   9176c:      	cmp	x0, #0x0
+   91770:      	b.ne	0x91784 <_mehfn.exactDiv+0x16c>
+   91774:      	adrp	x0, 0x91000 <_mehfn.chanSendOwned+0x28c>
+   91778:      	add	x0, x0, #0x0
+   9177c:      	mov	x1, #0x1a6              ; =422
+   91780:      	bl	0x91780 <_mehfn.exactDiv+0x168>
+   91784:      	udiv	x0, x9, x0
+   91788:      	str	x0, [sp, #0x20]
+   9178c:      	ldr	x0, [sp]
+   91790:      	mov	x9, x0
+   91794:      	ldr	x0, [sp, #0x8]
+   91798:      	cmp	x0, #0x0
+   9179c:      	b.ne	0x917b0 <_mehfn.exactDiv+0x198>
+   917a0:      	adrp	x0, 0x91000 <_mehfn.chanSendOwned+0x28c>
+   917a4:      	add	x0, x0, #0x0
+   917a8:      	mov	x1, #0x1a7              ; =423
+   917ac:      	bl	0x917ac <_mehfn.exactDiv+0x194>
+   917b0:      	udiv	x10, x9, x0
+   917b4:      	msub	x0, x10, x0, x9
+   917b8:      	str	x0, [sp, #0x28]
+   917bc:      	ldr	x0, [sp, #0x20]
+   917c0:      	bl	0x917c0 <_mehfn.exactDiv+0x1a8>
+   917c4:      	str	x0, [sp, #0x30]
+   917c8:      	str	xzr, [sp, #0x38]
+   917cc:      	mov	x0, #0x0                ; =0
+   917d0:      	mov	x11, x0
+   917d4:      	ldr	x0, [sp, #0x30]
+   917d8:      	cbnz	x0, 0x91940 <_mehfn.exactDiv+0x328>
+   917dc:      	ldr	x0, [sp]
+   917e0:      	mov	x11, x0
+   917e4:      	str	xzr, [sp]
+   917e8:      	mov	x0, x11
+   917ec:      	mov	x9, x0
+   917f0:      	ldr	x0, [sp, #0x8]
+   917f4:      	cmp	x9, x0
+   917f8:      	b.hs	0x91820 <_mehfn.exactDiv+0x208>
+   917fc:      	mov	x0, x11
+   91800:      	mov	x9, x0
+   91804:      	mov	x0, #0x2                ; =2
+   91808:      	mul	x0, x9, x0
+   9180c:      	mov	x11, x0
+   91810:      	ldr	x9, [sp]
+   91814:      	add	x0, x9, #0x1
+   91818:      	str	x0, [sp]
+   9181c:      	b	0x917e8 <_mehfn.exactDiv+0x1d0>
+   91820:      	mov	x0, x11
+   91824:      	mov	x9, x0
+   91828:      	ldr	x0, [sp, #0x8]
+   9182c:      	sub	x0, x9, x0
+   91830:      	str	x0, [sp, #0x118]
+   91834:      	ldr	x0, [sp, #0x8]
+   91838:      	mov	x11, x0
+   9183c:      	mov	x0, #0x36               ; =54
+   91840:      	mov	x12, x0
+   91844:      	ldr	x0, [sp, #0x118]
+   91848:      	mov	x1, x11
+   9184c:      	mov	x2, x12
+   91850:      	bl	0x91850 <_mehfn.exactDiv+0x238>
+   91854:      	str	x0, [sp, #0xd0]
+   91858:      	mov	x11, x1
+   9185c:      	str	x0, [sp, #0x8]
+   91860:      	mov	x0, x11
+   91864:      	cmp	x0, #0x0
+   91868:      	cset	x0, ne
+   9186c:      	str	x0, [sp, #0x68]
+   91870:      	mov	x0, #0x1                ; =1
+   91874:      	mov	x9, x0
+   91878:      	mov	x0, #0x36               ; =54
+   9187c:      	lsl	x0, x9, x0
+   91880:      	mov	x9, x0
+   91884:      	ldr	x0, [sp, #0x8]
+   91888:      	orr	x0, x9, x0
+   9188c:      	str	x0, [sp, #0x8]
+   91890:      	mov	x9, x0
+   91894:      	mov	x0, #0x2                ; =2
+   91898:      	lsr	x0, x9, x0
+   9189c:      	str	x0, [sp, #0x20]
+   918a0:      	ldr	x0, [sp, #0x8]
+   918a4:      	mov	x9, x0
+   918a8:      	mov	x0, #0x1                ; =1
+   918ac:      	lsr	x0, x9, x0
+   918b0:      	str	x0, [sp, #0x118]
+   918b4:      	mov	x0, #0x1                ; =1
+   918b8:      	ldr	x9, [sp, #0x118]
+   918bc:      	and	x0, x9, x0
+   918c0:      	mov	x11, x0
+   918c4:      	ldr	x0, [sp, #0x20]
+   918c8:      	str	x0, [sp, #0x38]
+   918cc:      	mov	x0, x11
+   918d0:      	cbz	x0, 0x91924 <_mehfn.exactDiv+0x30c>
+   918d4:      	ldr	x0, [sp, #0x18]
+   918d8:      	cbnz	x0, 0x91914 <_mehfn.exactDiv+0x2fc>
+   918dc:      	ldr	x0, [sp, #0x68]
+   918e0:      	cbnz	x0, 0x91914 <_mehfn.exactDiv+0x2fc>
+   918e4:      	ldr	x0, [sp, #0x8]
+   918e8:      	mov	x11, x0
+   918ec:      	mov	x0, #0x1                ; =1
+   918f0:      	mov	x9, x11
+   918f4:      	and	x0, x9, x0
+   918f8:      	cbnz	x0, 0x91914 <_mehfn.exactDiv+0x2fc>
+   918fc:      	ldr	x0, [sp, #0x20]
+   91900:      	mov	x11, x0
+   91904:      	mov	x0, #0x1                ; =1
+   91908:      	mov	x9, x11
+   9190c:      	and	x0, x9, x0
+   91910:      	cbz	x0, 0x91924 <_mehfn.exactDiv+0x30c>
+   91914:      	ldr	x9, [sp, #0x38]
+   91918:      	add	x0, x9, #0x1
+   9191c:      	str	x0, [sp, #0x38]
+   91920:      	b	0x91924 <_mehfn.exactDiv+0x30c>
+   91924:      	mov	x0, #0x0                ; =0
+   91928:      	sub	x0, x0, #0x34
+   9192c:      	mov	x9, x0
+   91930:      	ldr	x0, [sp]
+   91934:      	sub	x0, x9, x0
+   91938:      	mov	x11, x0
+   9193c:      	b	0x91b24 <_mehfn.exactDiv+0x50c>
+   91940:      	ldr	x0, [sp, #0x30]
+   91944:      	mov	x9, x0
+   91948:      	mov	x0, #0x35               ; =53
+   9194c:      	cmp	x9, x0
+   91950:      	b.gt	0x91a44 <_mehfn.exactDiv+0x42c>
+   91954:      	mov	x0, #0x35               ; =53
+   91958:      	mov	x9, x0
+   9195c:      	ldr	x0, [sp, #0x30]
+   91960:      	sub	x0, x9, x0
+   91964:      	str	x0, [sp]
+   91968:      	ldr	x0, [sp, #0x28]
+   9196c:      	str	x0, [sp, #0x118]
+   91970:      	ldr	x0, [sp, #0x8]
+   91974:      	mov	x11, x0
+   91978:      	ldr	x0, [sp]
+   9197c:      	add	x0, x0, #0x1
+   91980:      	mov	x12, x0
+   91984:      	ldr	x0, [sp, #0x118]
+   91988:      	mov	x1, x11
+   9198c:      	mov	x2, x12
+   91990:      	bl	0x91990 <_mehfn.exactDiv+0x378>
+   91994:      	str	x0, [sp, #0xd0]
+   91998:      	mov	x11, x1
+   9199c:      	str	x0, [sp, #0x8]
+   919a0:      	mov	x0, x11
+   919a4:      	cmp	x0, #0x0
+   919a8:      	cset	x0, ne
+   919ac:      	str	x0, [sp, #0x98]
+   919b0:      	ldr	x0, [sp, #0x20]
+   919b4:      	mov	x11, x0
+   919b8:      	ldr	x0, [sp]
+   919bc:      	mov	x9, x11
+   919c0:      	lsl	x0, x9, x0
+   919c4:      	str	x0, [sp, #0x118]
+   919c8:      	ldr	x0, [sp, #0x8]
+   919cc:      	mov	x9, x0
+   919d0:      	mov	x0, #0x1                ; =1
+   919d4:      	lsr	x0, x9, x0
+   919d8:      	ldr	x9, [sp, #0x118]
+   919dc:      	orr	x0, x9, x0
+   919e0:      	str	x0, [sp, #0x38]
+   919e4:      	ldr	x0, [sp, #0x8]
+   919e8:      	mov	x11, x0
+   919ec:      	mov	x0, #0x1                ; =1
+   919f0:      	mov	x9, x11
+   919f4:      	and	x0, x9, x0
+   919f8:      	cbz	x0, 0x91a34 <_mehfn.exactDiv+0x41c>
+   919fc:      	ldr	x0, [sp, #0x18]
+   91a00:      	cbnz	x0, 0x91a24 <_mehfn.exactDiv+0x40c>
+   91a04:      	ldr	x0, [sp, #0x98]
+   91a08:      	cbnz	x0, 0x91a24 <_mehfn.exactDiv+0x40c>
+   91a0c:      	ldr	x0, [sp, #0x38]
+   91a10:      	mov	x11, x0
+   91a14:      	mov	x0, #0x1                ; =1
+   91a18:      	mov	x9, x11
+   91a1c:      	and	x0, x9, x0
+   91a20:      	cbz	x0, 0x91a34 <_mehfn.exactDiv+0x41c>
+   91a24:      	ldr	x9, [sp, #0x38]
+   91a28:      	add	x0, x9, #0x1
+   91a2c:      	str	x0, [sp, #0x38]
+   91a30:      	b	0x91a34 <_mehfn.exactDiv+0x41c>
+   91a34:      	ldr	x0, [sp, #0x30]
+   91a38:      	sub	x0, x0, #0x35
+   91a3c:      	mov	x11, x0
+   91a40:      	b	0x91b24 <_mehfn.exactDiv+0x50c>
+   91a44:      	ldr	x0, [sp, #0x30]
+   91a48:      	sub	x0, x0, #0x35
+   91a4c:      	str	x0, [sp]
+   91a50:      	ldr	x0, [sp, #0x20]
+   91a54:      	str	x0, [sp, #0x118]
+   91a58:      	ldr	x0, [sp]
+   91a5c:      	ldr	x9, [sp, #0x118]
+   91a60:      	lsr	x0, x9, x0
+   91a64:      	str	x0, [sp, #0x38]
+   91a68:      	ldr	x0, [sp]
+   91a6c:      	sub	x0, x0, #0x1
+   91a70:      	str	x0, [sp]
+   91a74:      	ldr	x0, [sp, #0x20]
+   91a78:      	mov	x11, x0
+   91a7c:      	ldr	x0, [sp]
+   91a80:      	mov	x9, x11
+   91a84:      	lsr	x0, x9, x0
+   91a88:      	str	x0, [sp, #0x118]
+   91a8c:      	mov	x0, #0x1                ; =1
+   91a90:      	ldr	x9, [sp, #0x118]
+   91a94:      	and	x0, x9, x0
+   91a98:      	str	x0, [sp, #0x8]
+   91a9c:      	mov	x0, #0x1                ; =1
+   91aa0:      	mov	x11, x0
+   91aa4:      	ldr	x0, [sp]
+   91aa8:      	mov	x9, x11
+   91aac:      	lsl	x0, x9, x0
+   91ab0:      	str	x0, [sp, #0x118]
+   91ab4:      	mov	x0, #0x1                ; =1
+   91ab8:      	ldr	x9, [sp, #0x118]
+   91abc:      	sub	x0, x9, x0
+   91ac0:      	mov	x11, x0
+   91ac4:      	ldr	x0, [sp, #0x8]
+   91ac8:      	cbz	x0, 0x91b18 <_mehfn.exactDiv+0x500>
+   91acc:      	ldr	x0, [sp, #0x18]
+   91ad0:      	cbnz	x0, 0x91b08 <_mehfn.exactDiv+0x4f0>
+   91ad4:      	ldr	x0, [sp, #0x20]
+   91ad8:      	mov	x9, x0
+   91adc:      	mov	x0, x11
+   91ae0:      	and	x0, x9, x0
+   91ae4:      	cbnz	x0, 0x91b08 <_mehfn.exactDiv+0x4f0>
+   91ae8:      	ldr	x0, [sp, #0x28]
+   91aec:      	cbnz	x0, 0x91b08 <_mehfn.exactDiv+0x4f0>
+   91af0:      	ldr	x0, [sp, #0x38]
+   91af4:      	mov	x11, x0
+   91af8:      	mov	x0, #0x1                ; =1
+   91afc:      	mov	x9, x11
+   91b00:      	and	x0, x9, x0
+   91b04:      	cbz	x0, 0x91b18 <_mehfn.exactDiv+0x500>
+   91b08:      	ldr	x9, [sp, #0x38]
+   91b0c:      	add	x0, x9, #0x1
+   91b10:      	str	x0, [sp, #0x38]
+   91b14:      	b	0x91b18 <_mehfn.exactDiv+0x500>
+   91b18:      	ldr	x0, [sp, #0x30]
+   91b1c:      	sub	x0, x0, #0x35
+   91b20:      	mov	x11, x0
+   91b24:      	ldr	x0, [sp, #0x38]
+   91b28:      	ucvtf	d0, x0
+   91b2c:      	str	d0, [sp, #0x118]
+   91b30:      	mov	x0, x11
+   91b34:      	bl	0x91b34 <_mehfn.exactDiv+0x51c>
+   91b38:      	fmov	d1, d0
+   91b3c:      	ldr	d0, [sp, #0x118]
+   91b40:      	fmul	d0, d0, d1
+   91b44:      	str	d0, [sp]
+   91b48:      	ldr	x0, [sp, #0x10]
+   91b4c:      	cbz	x0, 0x91b64 <_mehfn.exactDiv+0x54c>
+   91b50:      	fmov	d0, xzr
+   91b54:      	ldr	d1, [sp]
+   91b58:      	fsub	d0, d0, d1
+   91b5c:      	str	d0, [sp]
+   91b60:      	b	0x91b64 <_mehfn.exactDiv+0x54c>
+   91b64:      	ldr	d0, [sp]
+   91b68:      	str	d0, [sp, #0x118]
+   91b6c:      	mov	x0, #0x1                ; =1
+   91b70:      	cmp	x0, #0x0
+   91b74:      	mov	x9, #0x7ff0000000000000 ; =9218868437227405312
+   91b78:      	mov	x10, #-0x10000000000000 ; =-4503599627370496
+   91b7c:      	csel	x9, x10, x9, lt
+   91b80:      	fmov	d0, x9
+   91b84:      	fmov	d1, d0
+   91b88:      	ldr	d0, [sp, #0x118]
+   91b8c:      	fcmp	d0, d1
+   91b90:      	cset	x0, eq
+   91b94:      	cbnz	x0, 0x91bcc <_mehfn.exactDiv+0x5b4>
+   91b98:      	ldr	d0, [sp]
+   91b9c:      	str	d0, [sp, #0x118]
+   91ba0:      	mov	x0, #0x1                ; =1
+   91ba4:      	neg	x0, x0
+   91ba8:      	cmp	x0, #0x0
+   91bac:      	mov	x9, #0x7ff0000000000000 ; =9218868437227405312
+   91bb0:      	mov	x10, #-0x10000000000000 ; =-4503599627370496
+   91bb4:      	csel	x9, x10, x9, lt
+   91bb8:      	fmov	d0, x9
+   91bbc:      	fmov	d1, d0
+   91bc0:      	ldr	d0, [sp, #0x118]
+   91bc4:      	fcmp	d0, d1
+   91bc8:      	cset	x0, eq
+   91bcc:      	cbnz	x0, 0x91be0 <_mehfn.exactDiv+0x5c8>
+   91bd0:      	ldr	d0, [sp]
+   91bd4:      	fmov	d1, xzr
+   91bd8:      	fcmp	d0, d1
+   91bdc:      	cset	x0, eq
+   91be0:      	cmp	x0, #0x0
+   91be4:      	cset	x0, ne
+   91be8:      	str	x0, [sp, #0xc8]
+   91bec:      	ldr	d0, [sp]
+   91bf0:      	str	d0, [sp, #0xd0]
+   91bf4:      	cmp	x0, #0x0
+   91bf8:      	cset	x0, ne
+   91bfc:      	mov	x11, x0
+   91c00:      	ldr	d0, [sp, #0xd0]
+   91c04:      	ldr	x29, [sp, #0x120]
+   91c08:      	ldr	x30, [sp, #0x128]
+   91c0c:      	add	sp, sp, #0x130
+   91c10:      	ret
+
+00000000000ad120 <_mehfn.fmtDecimalScale>:
+   ad120:      	cbz	x28, 0xad1d8 <_mehfn.fmtDecimalScale+0xb8>
+   ad124:      	subs	x9, sp, #0x330
+   ad128:      	b.lo	0xad134 <_mehfn.fmtDecimalScale+0x14>
+   ad12c:      	cmp	x9, x28
+   ad130:      	b.hs	0xad1d8 <_mehfn.fmtDecimalScale+0xb8>
+   ad134:      	sub	sp, sp, #0xa0
+   ad138:      	stp	x29, x30, [sp, #0x90]
+   ad13c:      	add	x29, sp, #0x90
+   ad140:      	str	x8, [sp, #0x80]
+   ad144:      	str	x0, [sp]
+   ad148:      	str	d0, [sp, #0x40]
+   ad14c:      	str	x1, [sp, #0x8]
+   ad150:      	str	d1, [sp, #0x48]
+   ad154:      	str	x2, [sp, #0x10]
+   ad158:      	str	d2, [sp, #0x50]
+   ad15c:      	str	x3, [sp, #0x18]
+   ad160:      	str	d3, [sp, #0x58]
+   ad164:      	str	x4, [sp, #0x20]
+   ad168:      	str	d4, [sp, #0x60]
+   ad16c:      	str	x5, [sp, #0x28]
+   ad170:      	str	d5, [sp, #0x68]
+   ad174:      	str	x6, [sp, #0x30]
+   ad178:      	str	d6, [sp, #0x70]
+   ad17c:      	str	x7, [sp, #0x38]
+   ad180:      	str	d7, [sp, #0x78]
+   ad184:      	mov	x0, #0x330              ; =816
+   ad188:      	bl	0xad188 <_mehfn.fmtDecimalScale+0x68>
+   ad18c:      	ldr	x0, [sp]
+   ad190:      	ldr	d0, [sp, #0x40]
+   ad194:      	ldr	x1, [sp, #0x8]
+   ad198:      	ldr	d1, [sp, #0x48]
+   ad19c:      	ldr	x2, [sp, #0x10]
+   ad1a0:      	ldr	d2, [sp, #0x50]
+   ad1a4:      	ldr	x3, [sp, #0x18]
+   ad1a8:      	ldr	d3, [sp, #0x58]
+   ad1ac:      	ldr	x4, [sp, #0x20]
+   ad1b0:      	ldr	d4, [sp, #0x60]
+   ad1b4:      	ldr	x5, [sp, #0x28]
+   ad1b8:      	ldr	d5, [sp, #0x68]
+   ad1bc:      	ldr	x6, [sp, #0x30]
+   ad1c0:      	ldr	d6, [sp, #0x70]
+   ad1c4:      	ldr	x7, [sp, #0x38]
+   ad1c8:      	ldr	d7, [sp, #0x78]
+   ad1cc:      	ldr	x8, [sp, #0x80]
+   ad1d0:      	ldp	x29, x30, [sp, #0x90]
+   ad1d4:      	add	sp, sp, #0xa0
+   ad1d8:      	sub	sp, sp, #0x30
+   ad1dc:      	str	x29, [sp, #0x20]
+   ad1e0:      	str	x30, [sp, #0x28]
+   ad1e4:      	mov	x29, sp
+   ad1e8:      	add	x29, x29, #0x20
+   ad1ec:      	str	x20, [sp, #0x8]
+   ad1f0:      	str	d8, [sp, #0x10]
+   ad1f4:      	str	x19, [sp, #0x18]
+   ad1f8:      	mov	x20, x0
+   ad1fc:      	fmov	d0, #1.00000000
+   ad200:      	fmov	d8, d0
+   ad204:      	mov	x9, x0
+   ad208:      	mov	x0, #0x0                ; =0
+   ad20c:      	cmp	x9, x0
+   ad210:      	b.lt	0xad25c <_mehfn.fmtDecimalScale+0x13c>
+   ad214:      	mov	x0, #0x0                ; =0
+   ad218:      	str	xzr, [sp]
+   ad21c:      	mov	x11, x0
+   ad220:      	fmov	d16, d8
+   ad224:      	mov	x0, x11
+   ad228:      	mov	x9, x0
+   ad22c:      	mov	x0, x20
+   ad230:      	cmp	x9, x0
+   ad234:      	b.ge	0xad250 <_mehfn.fmtDecimalScale+0x130>
+   ad238:      	adrp	x9, 0xad000 <_mehfn.ansi.Foreground+0x1ec>
+   ad23c:      	ldr	d1, [x9]
+   ad240:      	fmul	d0, d16, d1
+   ad244:      	fmov	d16, d0
+   ad248:      	add	x11, x11, #0x1
+   ad24c:      	b	0xad224 <_mehfn.fmtDecimalScale+0x104>
+   ad250:      	str	x11, [sp]
+   ad254:      	fmov	d8, d16
+   ad258:      	b	0xad29c <_mehfn.fmtDecimalScale+0x17c>
+   ad25c:      	mov	x0, #0x0                ; =0
+   ad260:      	mov	x19, x0
+   ad264:      	mov	x0, x19
+   ad268:      	mov	x9, x0
+   ad26c:      	mov	x0, x20
+   ad270:      	cmp	x9, x0
+   ad274:      	b.le	0xad29c <_mehfn.fmtDecimalScale+0x17c>
+   ad278:      	fmov	d0, d8
+   ad27c:      	adrp	x9, 0xad000 <_mehfn.ansi.Foreground+0x1ec>
+   ad280:      	ldr	d1, [x9]
+   ad284:      	fdiv	d0, d0, d1
+   ad288:      	fmov	d8, d0
+   ad28c:      	mov	x9, x19
+   ad290:      	sub	x0, x9, #0x1
+   ad294:      	mov	x19, x0
+   ad298:      	b	0xad264 <_mehfn.fmtDecimalScale+0x144>
+   ad29c:      	fmov	d0, d8
+   ad2a0:      	ldr	x20, [sp, #0x8]
+   ad2a4:      	ldr	d8, [sp, #0x10]
+   ad2a8:      	ldr	x19, [sp, #0x18]
+   ad2ac:      	ldr	x29, [sp, #0x20]
+   ad2b0:      	ldr	x30, [sp, #0x28]
+   ad2b4:      	add	sp, sp, #0x30
+   ad2b8:      	ret
+

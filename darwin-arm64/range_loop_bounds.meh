@@ -1,0 +1,36 @@
+mut BoundCalls:int64 = 0
+
+fn signedBound() int64
+{
+	BoundCalls += 1
+	ret 3
+}
+
+fn unsignedBound() uint64
+{
+	BoundCalls += 1
+	ret uint64(3)
+}
+
+fn main() int64
+{
+	signedTotal = 0
+	for si = 0:signedBound()
+	{
+		signedTotal += si
+		if si == 1 { si += 1 }
+	}
+	if BoundCalls != 4 or signedTotal != 4 { eprintln("signed bound failed: {} {}", BoundCalls, signedTotal); ret 1 }
+
+	BoundCalls = 0
+	unsignedTotal:uint64 = 0
+	for ui = uint64(0):unsignedBound()
+	{
+		unsignedTotal += ui
+		if ui == uint64(1) { ui += uint64(1) }
+	}
+	if BoundCalls != 4 or unsignedTotal != uint64(4) { eprintln("unsigned bound failed: {} {}", BoundCalls, unsignedTotal); ret 2 }
+
+	println("range bounds ok")
+	ret 0
+}

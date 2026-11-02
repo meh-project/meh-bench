@@ -1,0 +1,32 @@
+interface MemoryNamed { fn Label() string }
+class MemoryMatchBox
+{
+	v:int64
+	label:string
+	fn init(v:int64) { self.v = v; self.label = "value" + v.str() }
+	fn Label() string { ret self.label }
+}
+fn memoryMatchBox(v:int64) MemoryNamed { ret new MemoryMatchBox(v) }
+fn memoryMatchReturn(v:int64) int64
+{
+	match memoryMatchBox(v)
+	{
+		MemoryMatchBox(b): ret b.v
+		default: ret -1
+	}
+	ret -2
+}
+fn main()
+{
+	for i = 0; i < 400000; i += 1
+	{
+		if memoryMatchReturn(i) != i { ret }
+		match memoryMatchBox(i)
+		{
+			MemoryMatchBox(b): if b.v % 2 == 0 { continue }
+			default: ret
+		}
+	}
+	println("interface value match memory ok")
+	eprintln("interface value match memory stderr ok")
+}

@@ -1,0 +1,52 @@
+mut FloatListWidenGlobal:[]float64
+mut FloatListWidenDestroyed:int64
+class FloatListWidenHolder
+{
+	values:[]float64
+	fn deinit() { FloatListWidenDestroyed += 1 }
+}
+fn floatListWidenSigned() int8 { ret -7 }
+fn floatListWidenUnsigned() uint64 { ret 9223372036854775808 }
+fn floatListWidenReplace(holder:FloatListWidenHolder) uint64
+{
+	holder.values = [9.0]
+	ret 9223372036854775808
+}
+fn floatListWidenWork()
+{
+	high:uint64 = 9223372036854775808
+	maximum:uint64 = 18446744073709551615
+	values:[]float64 = [int8(-7), high, maximum]
+	if values[0] != -7.0 or values[1] != 9223372036854775808.0 or values[2] != 18446744073709551616.0 { exit(1) }
+	append(values, floatListWidenSigned())
+	values.append(high)
+	if values[3] != -7.0 or values[4] != 9223372036854775808.0 { exit(2) }
+	values[0] = 0
+	values[0] += high
+	if values[0] != 9223372036854775808.0 { exit(3) }
+	values[0] -= high
+	values[0] += int8(-7)
+	values[0] *= int16(-2)
+	values[0] /= byte(2)
+	if values[0] != 7.0 { exit(4) }
+	nested:[][]float64 = [values]
+	nested[0].append(floatListWidenUnsigned())
+	nested[0][0] = byte(250)
+	if values[0] != 250.0 or values[5] != 9223372036854775808.0 { exit(5) }
+	holder = new FloatListWidenHolder
+	holder.values.append(maximum)
+	if holder.values[0] != 18446744073709551616.0 { exit(6) }
+	saved = holder.values
+	holder.values[0] = floatListWidenReplace(holder)
+	if saved[0] != 9223372036854775808.0 or holder.values[0] != 9.0 { exit(7) }
+	FloatListWidenGlobal.append(floatListWidenSigned())
+	FloatListWidenGlobal[0] += byte(250)
+	if FloatListWidenGlobal[0] != 243.0 { exit(8) }
+	FloatListWidenGlobal = nil
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1 { floatListWidenWork() }
+	if FloatListWidenDestroyed != 10000 { exit(9) }
+	println("float list widening ok")
+}

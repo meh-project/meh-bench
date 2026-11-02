@@ -1,0 +1,33 @@
+@mod interface_type_match_without_binding
+
+interface MatchBindingOptionalNamed
+{
+	fn Name() string
+}
+
+class MatchBindingOptionalUser
+{
+	name:string
+	fn Name() string { ret self.name }
+}
+
+fn main()
+{
+	user = new MatchBindingOptionalUser
+	user.name = "matched"
+	value:MatchBindingOptionalNamed = user
+	matched = false
+	match value
+	{
+		MatchBindingOptionalUser(): matched = true
+		?: matched = false
+	}
+	label = match value
+	{
+		MatchBindingOptionalUser(): "user"
+		?: "other"
+	}
+	if !matched or label != "user" { exit(1) }
+	println("interface type match without binding ok")
+	eprintln("interface type match without binding stderr ok")
+}

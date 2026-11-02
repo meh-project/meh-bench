@@ -1,0 +1,39 @@
+Meh compiler: /private/tmp/meh-coro-efficiency/final-mehc
+Meh version: mehc (v0.55.0-dirty)
+Checkout: 5de0386521ec4551486ffddf017840ef7d5b19b2
+PROCS=10 REPEATS=11 TIMEOUT_S=60 FIXED_WORKERS=0 BENCH_TASKS=workload default
+ordinary flags: -O2 --force --verbose
+environment: MEHPROCS=10
+full flags: -O2 --force --verbose --runtime full
+environment: MEHPROCS=10
+clear flags: -O2 --force --verbose --runtime full
+environment: MEHPROCS=10 MEH_CORO_SECRECY=clear
+arithmetic flags: -O2 --force --verbose --runtime full --ubsan
+environment: MEHPROCS=10 UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1
+address flags: -O2 --force --verbose --runtime full --asan
+environment: MEHPROCS=10 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1
+race flags: -O2 --force --verbose --runtime full --race
+environment: MEHPROCS=10 TSAN_OPTIONS=halt_on_error=1:exitcode=66
+leak flags: -O2 --force --verbose --runtime full
+environment: MEHPROCS=10 MEH_LEAK=1
+FAILED configuration: leak
+checked flags: -O2 --force --verbose --runtime full --asan --ubsan
+environment: MEHPROCS=10 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1 UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1 MEH_CORO_SECRECY=clear MEH_LEAK=1
+FAILED configuration: checked
+race-checked flags: -O2 --force --verbose --runtime full --race
+environment: MEHPROCS=10 TSAN_OPTIONS=halt_on_error=1:exitcode=66 MEH_CORO_SECRECY=clear MEH_LEAK=1
+FAILED configuration: race-checked
+workload     configuration     median_ns       p95_ns       max_ns     peak_RSS   time_x memory_x
+spawnwarm    ordinary          179977000    191616000    191616000    229441536    1.000    1.000
+spawnwarm    full              174304000    194236000    194236000    229490688    0.968    1.000
+spawnwarm    clear             162940000    197092000    197092000    229556224    0.905    1.000
+spawnwarm    arithmetic        171697000    199799000    199799000    231489536    0.954    1.009
+spawnwarm    address           166550000    213366000    213366000    236830720    0.925    1.032
+spawnwarm    race             1712293000   1887702000   1887702000   4435525632    9.514   19.332
+workload     configuration     median_ns       p95_ns       max_ns     peak_RSS   time_x memory_x
+fanout       ordinary           22233000     25377000     25377000      2179072    1.000    1.000
+fanout       full               17315000     24459000     24459000      2211840    0.779    1.015
+fanout       clear              22523000     26961000     26961000      2441216    1.013    1.120
+fanout       arithmetic         19927000     25009000     25009000      4325376    0.896    1.985
+fanout       address            21656000     24471000     24471000     10240000    0.974    4.699
+fanout       race              389820000    400314000    400314000     85147648   17.533   39.075

@@ -1,0 +1,54 @@
+@mod map_globals_main
+@inc ./entries
+
+mut Counts:map[int64]int64
+mut Flags:map[bool]bool
+mut Lists:map[string][]int64
+mut Nested:map[string]map[int64]int64
+mut Boxed:map[string]any
+mut unusedFloatMap:map[string]float64
+
+fn main() int64
+{
+	unsafe { if rawAddr(Counts) != 0 or rawAddr(entries.Alias()) != 0 { ret 1 } }
+	Counts = new(map[int64]int64)
+	entries.Reset()
+	value, found = Counts[1]
+	if value != 0 or found or len(Counts) != 0 { ret 2 }
+	if entries.Read("missing") != "" { ret 3 }
+	Counts[1] = 7
+	alias = Counts
+	alias[2] = 11
+	if Counts[2] != 11 or len(Counts) != 2 { ret 4 }
+	total = 0
+	for key, value = Counts { total += key + value }
+	if total != 21 { ret 5 }
+	delete(Counts, 1)
+	if len(alias) != 1 { ret 6 }
+	Counts = new(map[int64]int64)
+	if len(Counts) != 0 or alias[2] != 11 { ret 7 }
+	Counts = alias
+	if Counts[2] != 11 { ret 8 }
+	entries.Reset()
+	entries.Store("tool", "llvm-mc")
+	if entries.Read("tool") != "llvm-mc" { ret 9 }
+	shared = entries.Alias()
+	shared["linker"] = "clang"
+	if entries.Read("linker") != "clang" { ret 10 }
+	Flags = new(map[bool]bool)
+	Flags[true] = true
+	if !Flags[true] or Flags[false] { ret 11 }
+	Lists = new(map[string][]int64)
+	Lists["list"] = [3, 4]
+	if len(Lists["list"]) != 2 or Lists["list"][1] != 4 { ret 12 }
+	Nested = new(map[string]map[int64]int64)
+	Nested["map"] = Counts
+	if Nested["map"][2] != 11 { ret 13 }
+	Boxed = new(map[string]any)
+	Boxed["value"] = int64(42)
+	boxed, valid = Boxed["value":int64]
+	if !valid or boxed != 42 { ret 14 }
+	println("map globals ok")
+	eprintln("map globals stderr ok")
+	ret 0
+}

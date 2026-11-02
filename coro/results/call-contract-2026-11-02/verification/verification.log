@@ -1,0 +1,6 @@
+passed native coro_arena_stress
+passed native stack_migration
+passed native frame_root_homes
+passed native select_unbuffered_direct
+passed native scoped_owner_cancel
+gtimeout: failed to run command ‘EVIDENCE/bin/native-scoped_close_broadcast’: Permission denied

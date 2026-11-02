@@ -1,0 +1,9 @@
+mode	input	baseline_ns	control_ns	candidate_ns	paired_vs_baseline_pct	baseline_low95	baseline_high95	paired_vs_control_pct	control_low95	control_high95	control_vs_baseline_pct	drift_low95	drift_high95	baseline_rss	candidate_rss	control_rss	flag
+memory	/tmp/meh-compression-audit/mixed.input	4122000	4131000	3493000	-15.1205	-16.4428	-13.6206	-15.1277	-15.7933	-14.3133	0.6002	-1.3453	1.4699	12353536	12369920	12353536	confirmed_gain_both_controls
+memory	/tmp/meh-compression-audit/random.input	3159000	3110000	2518000	-20.3524	-21.6924	-19.2169	-19.4214	-20.5363	-18.4861	-1.3880	-2.3109	-0.0658	17645568	17661952	17645568	confirmed_gain_both_controls
+stream	/tmp/meh-compression-audit/mixed.input	4232000	4210000	3598000	-15.3536	-15.5875	-14.0977	-14.5843	-15.1089	-13.9424	-0.6260	-1.2879	0.0954	1851392	1835008	1851392	confirmed_gain_both_controls
+stream	/tmp/meh-compression-audit/random.input	3243000	3221000	2582000	-19.6903	-21.3614	-19.0174	-19.3089	-20.1175	-18.8232	-0.4800	-1.3125	0.7272	1818624	1802240	1818624	confirmed_gain_both_controls
+coroutine	/tmp/meh-compression-audit/mixed.input	4452000	4475000	3856000	-13.5043	-14.9103	-12.8753	-13.9724	-14.5516	-13.1166	0.3162	-0.8623	1.0173	2228224	2211840	2228224	confirmed_gain_both_controls
+coroutine	/tmp/meh-compression-audit/random.input	3562000	3542000	2902000	-17.9690	-18.7117	-16.7910	-18.4900	-19.0060	-17.6607	-0.3738	-1.4574	0.4280	2211840	2195456	2211840	confirmed_gain_both_controls
+compress	/tmp/meh-compression-audit/mixed.input	43631000	43645000	43036000	-1.3700	-1.7219	-1.2335	-1.7197	-2.1599	-1.4435	0.1276	-0.1893	0.5163	14008320	14024704	14008320	confirmed_gain_both_controls
+compress	/tmp/meh-compression-audit/random.input	32330000	32349000	31861000	-1.6373	-2.0893	-1.2433	-1.6935	-2.2317	-0.8553	0.3547	-0.2199	0.8211	22511616	22528000	22511616	confirmed_gain_both_controls

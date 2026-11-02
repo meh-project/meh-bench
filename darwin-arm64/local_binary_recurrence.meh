@@ -1,0 +1,17 @@
+fn step(state:int64, value:int64, divisor:int64) int64
+{
+	ret (state * 31 + value) % divisor
+}
+
+fn main() int64
+{
+	state:int64 = 0
+	accumulator:int64 = 0
+	for i = 0; i < 20000000; i += 1
+	{
+		state = step(state, i, 65521)
+		accumulator = accumulator + i
+	}
+	println(state + accumulator)
+	ret 0
+}

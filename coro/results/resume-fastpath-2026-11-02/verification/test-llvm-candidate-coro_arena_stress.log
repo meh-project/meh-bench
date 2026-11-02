@@ -1,0 +1,63 @@
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh: starting
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/coro_arena_stress.meh
+coroutine arena stress: running single
+coroutine arena stress: running dual
+coroutine arena stress: running quad
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh: starting
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/coro_arena_stress.meh
+coroutine arena stress: running stats
+coroutine arena stress: running private
+coroutine arena stress: running undersized
+coroutine arena stress: running constrained
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh: starting
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/coro_arena_stress.meh
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh: starting
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: repairing coroutine stack checks
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/coro_arena_stress.meh
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh: starting
+BUILD SOURCE/tests/concurrency/coro_arena_stress.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/coro_arena_stress.meh
+coroutine arena stress: running debug
+coroutine arena stress: running opt0
+coroutine arena stress: running opt0-private
+coroutine arena stress: running opt3
+coroutine arena stress: ok

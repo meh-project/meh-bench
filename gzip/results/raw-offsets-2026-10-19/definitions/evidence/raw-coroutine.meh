@@ -1,0 +1,139 @@
+@unsafe
+fn storeVolatile(address:uint64, offset:uint64, value:int64)
+{
+	rawStoreVolatile8(address, offset, value)
+	rawStoreVolatile16(address, offset + 2, value)
+	rawStoreVolatile32(address, offset + 4, value)
+	rawStoreVolatile64(address, offset + 8, value)
+}
+
+@unsafe
+fn loadVolatile(address:uint64, offset:uint64) int64, int64, int64, int64
+{
+	ret rawLoadVolatile8(address, offset), rawLoadVolatile16(address, offset + 2), rawLoadVolatile32(address, offset + 4), rawLoadVolatile64(address, offset + 8)
+}
+
+fn volatileBaseOffset() uint64
+{
+	ret 0
+}
+
+fn volatileAddress(address:uint64) uint64
+{
+	ret address
+}
+
+fn volatileValue() int64
+{
+	ret int64(0x123456789ABCDEF0)
+}
+
+mut VolatileCalls:int64 = 0
+
+fn countedAddress(address:uint64) uint64
+{
+	VolatileCalls += 1
+	ret address
+}
+
+fn countedValue() int64
+{
+	if VolatileCalls != 9 { exit(13) }
+	VolatileCalls += 1
+	ret volatileValue()
+}
+
+@unsafe
+fn constantOffsets(address:uint64, value:int64)
+{
+	// Largest scaled immediates for each width, followed by the first offset
+	// requiring the ordinary path. Keep address calls observable and singular.
+	rawStoreVolatile8(countedAddress(address), 4095, value)
+	rawStoreVolatile16(countedAddress(address), 8190, value)
+	rawStoreVolatile32(countedAddress(address), 16380, value)
+	rawStoreVolatile64(countedAddress(address), 32760, value)
+	if rawLoadVolatile8(countedAddress(address), 4095) != (value & 0xFF) or
+		rawLoadVolatile16(countedAddress(address), 8190) != (value & 0xFFFF) or
+		rawLoadVolatile32(countedAddress(address), 16380) != (value & 0xFFFFFFFF) or
+		rawLoadVolatile64(countedAddress(address), 32760) != value { exit(7) }
+	if VolatileCalls != 8 { exit(8) }
+	rawStore8(address, 4096, 0xABC)
+	rawStore16(address, 8192, 0x12345)
+	rawStore32(address, 16384, 0x123456789)
+	rawStore64(address, 32768, value)
+	if rawLoad8(address, 4096) != 0xBC or rawLoad16(address, 8192) != 0x2345 or
+		rawLoad32(address, 16384) != 0x23456789 or rawLoad64(address, 32768) != value { exit(9) }
+	// Unaligned and negative offsets must preserve the byte address exactly.
+	rawStore64(address, 41, value)
+	if rawLoad64(address, 41) != value { exit(10) }
+	rawStore64(address + uint(48), -8, value)
+	if rawLoad64(address + uint(48), -8) != value { exit(11) }
+	bits = uint64(0xFEDCBA9876543210)
+	rawStorePtr(address, 64, bits)
+	if rawLoadPtr(address, 64) != bits or rawLoadU64(address, 64) != bits { exit(12) }
+	// A calling value expression retains the address across the call and
+	// still evaluates it before the value, exactly once each.
+	rawStore64(countedAddress(address), 80, countedValue())
+	if VolatileCalls != 10 or rawLoad64(address, 80) != volatileValue() { exit(14) }
+}
+
+@unsafe
+fn CheckRaw()
+{
+	address = rawAlloc(65536)
+	unsafe {
+		rawStore64(address, 0, 0)
+		rawStore64(address, 8, 0)
+		rawStore64(address, 16, 0)
+		rawStore64(address, 24, 0)
+		rawStoreVolatile8(address, 17, 0x1AA)
+		if rawLoadVolatile8(address, 17) != 0xAA
+		{
+			exit(1)
+		}
+		storeVolatile(volatileAddress(address), volatileBaseOffset(), volatileValue())
+		b, h, w, d = loadVolatile(address, 0)
+		if b != 0xF0 or h != 0xDEF0 or w != 0x9ABCDEF0 or d != 0x123456789ABCDEF0
+		{
+			exit(1)
+		}
+		if rawLoad8(address, 1) != 0 or rawLoad8(address, 16) != 0
+		{
+			exit(2)
+		}
+		storeVolatile(address, 0, -1)
+		b, h, w, d = loadVolatile(address, 0)
+		if b != 0xFF or h != 0xFFFF or w != 4294967295 or d != -1
+		{
+			exit(3)
+		}
+		for i = 0; i < 4; i += 1
+		{
+			storeVolatile(address, 0, int64(i + 1))
+			b, _, _, _ = loadVolatile(address, 0)
+			if b != int64(i + 1)
+			{
+				exit(4)
+			}
+		}
+		// Keep ordinary stores covered alongside their volatile equivalents.
+		rawStore8(address, 20, 0x1FF)
+		rawStore16(address, 22, 0x12345)
+		rawStore32(address, 24, 0x123456789)
+		if rawLoad32(address, 24) != 0x23456789
+		{
+			exit(5)
+		}
+		rawStore64(address, 24, 0x123456789ABCDEF0)
+		if rawLoad8(address, 20) != 0xFF or rawLoad16(address, 22) != 0x2345 or rawLoad64(address, 24) != 0x123456789ABCDEF0
+		{
+			exit(6)
+		}
+		constantOffsets(address, volatileValue())
+	}
+	rawFree(address)
+	println("raw volatile widths ok")
+}
+
+@unsafe
+fn main() { task = co CheckRaw(); wait(task) }

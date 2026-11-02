@@ -1,0 +1,18 @@
+class BranchMoveCellProbe
+{
+	fn Read() int64 { ret 1 }
+}
+fn branchMoveCell(enabled: bool)
+{
+	value: BranchMoveCellProbe = new BranchMoveCellProbe
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer { _ = value.Read() }
+	}
+	if enabled
+	{
+		owner: BranchMoveCellProbe = move(value)
+	}
+	_ = value.Read()
+}
+fn main() { branchMoveCell(true) }

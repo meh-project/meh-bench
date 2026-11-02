@@ -1,0 +1,26 @@
+Source commit: e72df17801780ea5cfdebaf9c154b7e26b65741f
+Experiment: one established-resume branch in coroWorkerRun; compiler unchanged.
+Compiler: .bench-work/coro-native-recovery/cfg-all-fixpoint/third
+Verified three-generation fixpoint: .bench-work/coro-native-recovery/cfg-all-fixpoint/DONE
+Normalised second/third hash: ebef4164b6295468d0e54fb7eff879ce130ec0664eb2984b4b580fd0bcca5093
+Compiler source and unchanged stdlib contents match cfg-all-fixpoint-source.
+Control stdlib copied before the edit; candidate copied afterwards.
+All three variants use the same compiler, balanced optimisation, static runtime
+and static stdlib. LLVM uses control runtime sources. Runtime providers rebuilt
+in fresh variant caches. Installation untouched. Default arenas/dynamic workers.
+spawnlocal explicitly disables additional workers in the unchanged workload.
+Initial build rejected MEH_BACKEND=native; corrected to empty (automatic native).
+All builds and verification must finish before timing.
+mehc (v0.74.0-dirty)
+Darwin 25.6.0 arm64
+Homebrew LLVM version 23.1.4
+  Optimized build.
+Harness adjustments: run outputs use EVIDENCE/test-run/build/run, created before
+execution. Existing state/scoped cancellation scripts receive 180-second outer
+compile-and-run timeouts in isolated copies; runtime fixture contents unchanged.
+Native control state transitions repeated after output-directory correction.
+Both negative waitgroup fixtures separately built for all variants, then run
+with a 15-second execution-only bound; all abort with expected runtime errors.
+Initial LLVM state script hit its original 15-second compilation timeout.
+Correctness also covers candidate runtime sources through LLVM (llvm-candidate).
+Timing LLVM controls retain the unmodified runtime, to show the existing gap.

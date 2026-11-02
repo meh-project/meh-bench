@@ -1,0 +1,11 @@
+--- a/stdlib/gzip/stream.meh
++++ b/stdlib/gzip/stream.meh
+@@ -38,7 +38,7 @@
+ 		e = gzipReaderHeaderStream(self.reader)
+ 		if e != nil { ret false, e }
+ 		self.inflater = new GzipInflateState(bytes(0), 0)
+-		self.inflater.initReader(self.reader)
++		self.inflater.br = self.reader
+ 		self.started = true
+ 		ret true, nil
+ 	}

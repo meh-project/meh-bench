@@ -1,0 +1,49 @@
+@inc os
+// select: N selects between two channels
+fn Receiver(a:chan[int64], b:chan[int64], done:chan[int64])
+{
+	x = 0
+	total = 0
+	for i=1:500000
+	{
+		select {
+			case x = <-a:
+				total += x
+			case x = <-b:
+				total += x
+		}
+	}
+	done <- total
+}
+
+fn main()
+{
+	n = 500000
+	a = new(chan[int64], 1)
+	b = new(chan[int64], 1)
+	d = new(chan[int64], 1)
+	r = co Receiver(a, b, d)
+	sendA = true
+	start = nano()
+	for i=1:n
+	{
+		if sendA {
+			a <- 1
+		} else {
+			b <- 1
+		}
+		sendA = !sendA
+	}
+	wait(r)
+	t = <-d
+	close(a)
+	close(b)
+	free(a)
+	free(b)
+	free(d)
+	elapsed = nano() - start
+	os.ProfileStop()
+	println("select {} -> {}", n, t)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+}

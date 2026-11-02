@@ -1,0 +1,10 @@
+MEHLOCKPROFILE 1
+rate 1024
+untracked_hook_calls 0
+clock_errors 0
+lock 1040a0190 kind=slab acquisitions=286 failures=0 polls=32317 wait_samples=0 wait_ns=0 wait_max_ns=0 hold_samples=0 hold_ns=0 hold_max_ns=0
+lock 1040a01b0 kind=state acquisitions=200004 failures=4139 polls=33347402 wait_samples=185 wait_ns=17000 wait_max_ns=1000 hold_samples=185 hold_ns=16000 hold_max_ns=1000
+lock 1040a0d90 kind=wake acquisitions=3 failures=0 polls=0 wait_samples=0 wait_ns=0 wait_max_ns=0 hold_samples=0 hold_ns=0 hold_max_ns=0
+lock 1040a0c90 kind=pool acquisitions=19806 failures=4 polls=37676 wait_samples=21 wait_ns=1000 wait_max_ns=1000 hold_samples=21 hold_ns=2000 hold_max_ns=1000
+lock 1040a0cd0 kind=arena acquisitions=4 failures=0 polls=0 wait_samples=0 wait_ns=0 wait_max_ns=0 hold_samples=0 hold_ns=0 hold_max_ns=0
+end 5

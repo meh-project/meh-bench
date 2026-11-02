@@ -1,0 +1,5 @@
+metric	baseline_median	candidate_median	median_paired_change_percent
+wall_s	31.65	31.53	-0.09475679090334976
+user_s	28.24	28.29	0.1770538243626163
+system_s	3.12	3.17	1.2658227848101333
+peak_rss_bytes	851656704.0	851705856.0	0.005771339527904651

@@ -1,0 +1,57 @@
+marked output check: string_accumulators matches both backends
+marked output check: string_zero_values matches both backends
+marked output check: string_local_lifetimes matches both backends
+marked output check: string_local_memory matches both backends
+string memory check: string_local_memory darwin-arm64 peak unavailable for the current user; output check passed
+string memory check: string_local_memory llvm peak unavailable for the current user; output check passed
+marked output check: string_parameter_lifetimes matches both backends
+marked output check: string_parameter_memory matches both backends
+string memory check: string_parameter_memory darwin-arm64 peak unavailable for the current user; output check passed
+string memory check: string_parameter_memory llvm peak unavailable for the current user; output check passed
+marked output check: string_temporary_lifetimes matches both backends
+marked output check: string_temporary_memory matches both backends
+string memory check: string_temporary_memory darwin-arm64 peak unavailable for the current user; output check passed
+string memory check: string_temporary_memory llvm peak unavailable for the current user; output check passed
+marked output check: string_length_lifetimes matches both backends
+marked output check: string_length_memory matches both backends
+string memory check: string_length_memory darwin-arm64 peak unavailable for the current user; output check passed
+string memory check: string_length_memory llvm peak unavailable for the current user; output check passed
+marked output check: string_operand_lifetimes matches both backends
+string memory check: string_operand_lifetimes darwin-arm64 peak unavailable for the current user; output check passed
+string memory check: string_operand_lifetimes llvm peak unavailable for the current user; output check passed
+marked output check: string_operator_lifetimes matches both backends
+marked output check: string_operator_memory matches both backends
+string memory check: string_operator_memory darwin-arm64 peak unavailable for the current user; output check passed
+string memory check: string_operator_memory llvm peak unavailable for the current user; output check passed
+marked output check: typed_local_shadowing matches both backends
+marked output check: typed_local_shadowing_memory matches both backends
+marked output check: manual_string_globals matches both backends
+marked output check: manual_global_alias_ownership matches both backends
+manual managed tuple results: none passed on darwin-arm64 llvm with zero leaks
+manual borrowed tuple parameter: none passed on darwin-arm64 llvm with caller ownership intact
+manual borrowed tuple parameter: address passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_default_parameter: none passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_default_parameter: address passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_forwarding: none passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_forwarding: address passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_global_retention: none passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_global_retention: address passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_lane_lifetimes: none passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_lane_lifetimes: address passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_results: none passed on darwin-arm64 llvm with caller ownership intact
+manual_borrowed_tuple_results: address passed on darwin-arm64 llvm with caller ownership intact
+interface_borrowed_pair_callback: none passed on darwin-arm64 llvm with caller ownership intact
+interface_borrowed_pair_callback: address passed on darwin-arm64 llvm with caller ownership intact
+manual borrowed tuple take-to-borrow transfer remains a shared source-labelled rejection
+borrowed tuple result: none passed on darwin-arm64 llvm with zero leaks
+borrowed tuple result: address passed on darwin-arm64 llvm with zero leaks
+manual borrowed pair result: none passed on darwin-arm64 llvm with zero leaks
+manual borrowed pair result: address passed on darwin-arm64 llvm with zero leaks
+borrowed tuple parameter: none passed on darwin-arm64 llvm with zero leaks
+borrowed tuple parameter: address passed on darwin-arm64 llvm with zero leaks
+manual borrowed parameters, forwarding and retained globals are positive parity checks
+borrowed managed tuple results: none passed on darwin-arm64 llvm with zero leaks
+invalid borrowed tuple source retains source-labelled diagnostics
+manual_borrowed_tuple_results: none passed (darwin-arm64 llvm), with zero leaks
+manual_borrowed_value_results: none passed (darwin-arm64 llvm), with zero leaks
+manual_borrowed_tuple_result_caller: none passed (darwin-arm64 llvm), with zero leaks

@@ -1,0 +1,34 @@
+@mod manual_interface_local_lifetimes
+
+mut ManualInterfaceLocalDeaths: int64 = 0
+
+interface ManualInterfaceLocalReader { fn read() int64 }
+
+class ManualInterfaceLocalProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { ManualInterfaceLocalDeaths += 1 }
+}
+
+@auto
+fn consumeManualInterfaceLocal(value: take ManualInterfaceLocalReader) {}
+
+@manual
+fn replaceManualInterfaceLocal()
+{
+	reader: ManualInterfaceLocalReader = new ManualInterfaceLocalProbe(97)
+	if reader.read() != 97 or ManualInterfaceLocalDeaths != 0 { exit(1) }
+	reader = new ManualInterfaceLocalProbe(98)
+	if reader.read() != 98 or ManualInterfaceLocalDeaths != 1 { exit(2) }
+	consumeManualInterfaceLocal(reader)
+	if ManualInterfaceLocalDeaths != 2 { exit(3) }
+}
+
+fn main()
+{
+	replaceManualInterfaceLocal()
+	println("manual interface local lifetimes ok")
+	eprintln("manual interface local lifetimes stderr ok")
+}

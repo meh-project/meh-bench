@@ -1,0 +1,2 @@
+Verified 61 main promotion verification payload files after independent extraction. Caches and Mach-O/archive binaries omitted; recorded identities retained.
+promotion-evidence.tgz 96037 bytes SHA256 6a8961740e122e032cb792b4915c985d8fac5c1d26ab6e44287072fa6372669e

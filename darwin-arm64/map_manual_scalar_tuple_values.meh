@@ -1,0 +1,29 @@
+@mod mapmanualscalartuplevalues
+
+fn makeMap[T](value:T) map[string]T
+{
+	ret map[string]T{"key":value}
+}
+
+@manual
+fn readPair[T](values:map[string]T)
+{
+	pair = values["key"]
+	first, second = pair
+	println(first)
+	println(second)
+}
+
+@manual
+fn writePair[T](values:map[string]T, value:T)
+{
+	values["key"] = value
+}
+
+fn main()
+{
+	values = makeMap((int64(1), int64(2)))
+	readPair(values)
+	writePair(values, (int64(3), int64(4)))
+	readPair(values)
+}

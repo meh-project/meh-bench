@@ -1,0 +1,47 @@
+BUILD /Users/orb/src/meh/mehc: starting
+MEH_PHASE BEGIN 1792265968130ms /Users/orb/src/meh/mehc/mehkfile analyse
+MEH_PHASE BEGIN 1792265968130ms /Users/orb/src/meh/mehc/mehkfile module-load
+MEH_PHASE END 1792265968502ms 372ms ok /Users/orb/src/meh/mehc/mehkfile module-load
+MEH_PHASE BEGIN 1792265968502ms /Users/orb/src/meh/mehc/mehkfile resolve
+MEH_PHASE END 1792265968527ms 25ms ok /Users/orb/src/meh/mehc/mehkfile resolve
+MEH_PHASE END 1792265968764ms 634ms ok /Users/orb/src/meh/mehc/mehkfile analyse
+MEH_PHASE BEGIN 1792265969622ms /Users/orb/src/meh/mehc/./arm64_any.meh build-blocks
+MEH_PHASE END 1792265969622ms 0ms ok /Users/orb/src/meh/mehc/./arm64_any.meh build-blocks
+MEH_PHASE BEGIN 1792265969622ms /Users/orb/src/meh/mehc/./arm64_any.meh analyse
+MEH_PHASE BEGIN 1792265969622ms /Users/orb/src/meh/mehc/./arm64_any.meh module-load
+MEH_PHASE END 1792265971395ms 1773ms ok /Users/orb/src/meh/mehc/./arm64_any.meh module-load
+MEH_PHASE BEGIN 1792265971395ms /Users/orb/src/meh/mehc/./arm64_any.meh resolve
+MEH_PHASE END 1792265971552ms 157ms ok /Users/orb/src/meh/mehc/./arm64_any.meh resolve
+MEH_PHASE END 1792265973099ms 3477ms ok /Users/orb/src/meh/mehc/./arm64_any.meh analyse
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc: compiling
+MEH_PHASE BEGIN 1792265973248ms /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh source-load
+MEH_PHASE END 1792265973249ms 1ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh source-load
+MEH_PHASE BEGIN 1792265973301ms /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh build-blocks
+MEH_PHASE END 1792265973301ms 0ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh build-blocks
+MEH_PHASE BEGIN 1792265973301ms /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh analyse
+MEH_PHASE BEGIN 1792265973301ms /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh module-load
+MEH_PHASE END 1792265973673ms 372ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh module-load
+MEH_PHASE BEGIN 1792265973673ms /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh resolve
+MEH_PHASE END 1792265973698ms 25ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh resolve
+MEH_PHASE END 1792265973929ms 628ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/meh_runtime_static.meh analyse
+BUILD /tmp/meh-codegen-overhaul/compiler-build-comparison/cache-stack/runtime-static/9bdd5fb3/libmeh_runtime.a: up to date (cached)
+MEH_PHASE BEGIN 1792265975201ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-reachability
+MEH_PHASE END 1792266057683ms 82482ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-reachability
+MEH_METRIC 23 passes /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-reachability-passes
+MEH_METRIC 22861 functions /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-reachability-scans
+MEH_METRIC 4135 functions /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-reachability-conversion-scans
+MEH_PHASE BEGIN 1792266057683ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-validation
+MEH_PHASE END 1792266060536ms 2853ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-validation
+MEH_PHASE BEGIN 1792266060536ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-functions
+MEH_PHASE END 1792266106562ms 46026ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-functions
+MEH_PHASE BEGIN 1792266106562ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-join
+MEH_PHASE END 1792266107734ms 1172ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-join
+MEH_PHASE BEGIN 1792266107734ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-finalise
+MEH_PHASE END 1792266107934ms 200ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-finalise
+MEH_PHASE BEGIN 1792266107934ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-assemble
+MEH_PHASE END 1792266114948ms 7014ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-assemble
+MEH_PHASE BEGIN 1792266114960ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-native-sources
+MEH_PHASE END 1792266115346ms 386ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-native-sources
+MEH_PHASE BEGIN 1792266115351ms /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-link
+MEH_PHASE END 1792266115473ms 122ms ok /tmp/meh-codegen-overhaul/compiler-build-comparison/stack-mehc arm64-link
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

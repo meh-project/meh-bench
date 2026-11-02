@@ -1,0 +1,7 @@
+runtime: waitgroup Add of a negative delta
+runtime: backtrace:
+  #0 at 4365252352
+  #1 at 4365108764
+  #2 at 4365109004
+  #3 at 4365275848
+  #4 at 4365378464

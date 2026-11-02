@@ -1,0 +1,38 @@
+@mod mehc
+@dot compiler
+
+// A full-width cast leaves a small literal unchanged. Never peel a callable
+// local/global with a cast's name, or a narrowing conversion.
+fn arm64ImmediateShiftCount(n:Node, s:Arm64State) int64
+{
+	for depth = 0; depth < 4; depth += 1
+	{
+		if n.kind == N.IntLit
+		{
+			if n.value >= 0 and n.value < 64 { ret n.value }
+			ret -1
+		}
+		if n.kind == N.Group and len(n.parts) == 1 { n = n.parts[0]; continue }
+		if n.kind != N.Call or len(n.parts) != 1 or len(n.extra) != 0 or len(n.more) != 0 or len(n.tail) != 0 { ret -1 }
+		if n.text != "int" and n.text != "int64" and n.text != "uint" and n.text != "uint64" { ret -1 }
+		if s.localTypes[n.text] != nil or s.globalTypes[n.text] != nil or s.functions[n.text] != nil { ret -1 }
+		n = n.parts[0]
+	}
+	ret -1
+}
+
+fn arm64IntegerImmediateShift(n:Node, s:Arm64State, depth:int64) string
+{
+	if s.ubsan or (n.text != "<<" and n.text != ">>") { ret "" }
+	count = arm64ImmediateShiftCount(n.parts[1], s)
+	if count < 0 { ret "" }
+	assembly = arm64Expr(n.parts[0], s, depth + 1)
+	if count == 0 { ret assembly }
+	instruction = "lsl"
+	if n.text == ">>"
+	{
+		instruction = "asr"
+		if arm64ExprType(n.parts[0], s).kind == TK.UInt { instruction = "lsr" }
+	}
+	ret assembly + "  " + instruction + " x0, x0, #" + count.str() + "\n"
+}

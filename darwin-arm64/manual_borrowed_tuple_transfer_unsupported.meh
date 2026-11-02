@@ -1,0 +1,16 @@
+@mod manual_borrowed_tuple_transfer_unsupported
+
+class ManualBorrowedTransferProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() {} }
+
+@manual
+fn transferBorrowed[T](pair:borrow[T])
+{
+	moved = take(pair)
+	_ = moved
+}
+
+fn main()
+{
+	pair = (new ManualBorrowedTransferProbe(1), "x")
+	transferBorrowed(pair)
+}

@@ -1,0 +1,5 @@
+fixture	count	family	workers	variant	samples	median_ms	p95_ms	min_ms	max_ms	median_peak_rss_KiB	max_peak_rss_KiB
+spawnwarm	10000	0	4	baseline	201	6.067	9.770	5.054	12.120	24080.000	24112.000
+spawnwarm	10000	0	4	candidate	201	5.750	10.306	5.013	12.570	24096.000	24128.000
+spawnwarm	10000	0	4	control_a	201	5.922	9.967	5.048	11.379	24080.000	24112.000
+spawnwarm	10000	0	4	control_b	201	6.026	9.836	5.040	11.238	24080.000	24096.000

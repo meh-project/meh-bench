@@ -1,0 +1,48 @@
+mut GlobalCallbackCallsDestroyed:int64
+mut GlobalCallbackCallsValue:fn (int64) int64
+mut GlobalCallbackCallsPair:fn (int64) int64, error
+class GlobalCallbackCallsCapture
+{
+	value:int64
+	fn init(i:int64) { self.value = i }
+	fn deinit() { GlobalCallbackCallsDestroyed += 1 }
+}
+fn globalCallbackCallsIncrement(i:int64) int64 { ret i + 1 }
+fn globalCallbackCallsPair(i:int64) int64, error
+{
+	if i < 0 { ret i, error("negative") }
+	ret i + 2, nil
+}
+fn globalCallbackCallsForward(i:int64) int64, error { ret GlobalCallbackCallsPair(i) }
+fn globalCallbackCallsReplace() int64
+{
+	GlobalCallbackCallsValue = globalCallbackCallsIncrement
+	ret 5
+}
+fn globalCallbackCallsShadow(GlobalCallbackCallsValue:fn (int64) int64, i:int64) int64
+{
+	ret GlobalCallbackCallsValue(i)
+}
+fn globalCallbackCallsWork(i:int64)
+{
+	capture = new GlobalCallbackCallsCapture(i)
+	GlobalCallbackCallsValue = fn (n:int64) int64 { ret capture.value + n }
+	if GlobalCallbackCallsValue(globalCallbackCallsReplace()) != i + 5 { exit(1) }
+	if GlobalCallbackCallsValue(i) != i + 1 { exit(2) }
+	GlobalCallbackCallsPair = globalCallbackCallsPair
+	value, err = GlobalCallbackCallsPair(i)
+	if value != i + 2 or err != nil { exit(3) }
+	value, err = globalCallbackCallsForward(-1)
+	if value != -1 or err == nil or err.str() != "negative" { exit(4) }
+	_, err = GlobalCallbackCallsPair(-2)
+	if err == nil or err.str() != "negative" { exit(5) }
+	if globalCallbackCallsShadow(fn (n:int64) int64 { ret n + 10 }, i) != i + 10 or GlobalCallbackCallsValue(i) != i + 1 { exit(6) }
+	GlobalCallbackCallsValue = nil
+	GlobalCallbackCallsPair = nil
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { globalCallbackCallsWork(i) }
+	if GlobalCallbackCallsDestroyed != 100000 { exit(7) }
+	println("global callback calls ok")
+}

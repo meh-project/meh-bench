@@ -1,0 +1,72 @@
+numeric leaf 0 1 -> 4
+bench_time_ns 9000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 100 -> 4
+bench_time_ns 11000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 101 -> 4
+bench_time_ns 11000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 8000000 -> 4
+bench_time_ns 95741000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 1 -> 4
+bench_time_ns 11000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 100 -> 4
+bench_time_ns 12000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 101 -> 4
+bench_time_ns 12000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 8000000 -> 4
+bench_time_ns 133816000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 1 -> 4
+bench_time_ns 12000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 100 -> 4
+bench_time_ns 17000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 101 -> 4
+bench_time_ns 10000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 8000000 -> 4
+bench_time_ns 45595000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 1 -> 4
+bench_time_ns 14000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 100 -> 4
+bench_time_ns 15000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 101 -> 4
+bench_time_ns 12000
+bench_peak_rss_bytes 1753088
+numeric leaf 1 8000000 -> 4
+bench_time_ns 76042000
+bench_peak_rss_bytes 1753088
+numeric leaf 0 1 -> 4
+bench_time_ns 48000
+bench_peak_rss_bytes 1835008
+numeric leaf 0 100 -> 4
+bench_time_ns 14000
+bench_peak_rss_bytes 1835008
+numeric leaf 0 101 -> 4
+bench_time_ns 12000
+bench_peak_rss_bytes 1835008
+numeric leaf 0 8000000 -> 4
+bench_time_ns 21055000
+bench_peak_rss_bytes 1835008
+numeric leaf 1 1 -> 4
+bench_time_ns 14000
+bench_peak_rss_bytes 1835008
+numeric leaf 1 100 -> 4
+bench_time_ns 37000
+bench_peak_rss_bytes 1835008
+numeric leaf 1 101 -> 4
+bench_time_ns 15000
+bench_peak_rss_bytes 1835008
+numeric leaf 1 8000000 -> 4
+bench_time_ns 31421000
+bench_peak_rss_bytes 1835008

@@ -1,0 +1,22 @@
+@mod main
+@inc ./provider
+
+mut Trace:int64 = 0
+
+fn capture()
+{
+	for index:int64 = 0; index < 2; index += 1
+	{
+		values:[]int64 = [index + 3]
+		value = provider.First(values...)
+		defer { Trace = Trace * 10 + value }
+	}
+}
+
+fn main()
+{
+	capture()
+	if provider.Calls != 2 or Trace != 43 { exit(1) }
+	println("qualified generic spread loop defer ok")
+	eprintln("qualified generic spread loop defer stderr ok")
+}

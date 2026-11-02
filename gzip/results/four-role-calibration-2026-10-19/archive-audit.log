@@ -1,0 +1,1 @@
+PASS: 82 archived text/source/evidence files; every decompressed member SHA256 matches the sealed staging tree. No binaries, caches, input or output payloads. 12528 measured and192 warmup rows.

@@ -1,0 +1,84 @@
+struct NestedLeaf { first:int64; second:int64 }
+struct NestedSmall { leaf:NestedLeaf; tail:int64 }
+struct NestedLarge { leaf:NestedLeaf; middle:int64; tail:int64 }
+struct NestedIntLeaf { value:int64 }
+struct NestedSixteen { leaf:NestedIntLeaf; tail:int64 }
+struct NestedFloatLeaf { first:float64; second:float64 }
+struct NestedFloat { leaf:NestedFloatLeaf; tail:float64 }
+struct NestedNineBools { a:bool; b:bool; c:bool; d:bool; e:bool; f:bool; g:bool; h:bool; i:bool }
+struct NestedSeventeenBools { leaf:NestedNineBools; j:bool; k:bool; l:bool; m:bool; n:bool; o:bool; p:bool; q:bool }
+struct Deep0 { value:int64 }
+struct Deep1 { child:Deep0 }
+struct Deep2 { child:Deep1 }
+struct Deep3 { child:Deep2 }
+struct Deep4 { child:Deep3 }
+struct Deep5 { child:Deep4 }
+struct Deep6 { child:Deep5 }
+struct Deep7 { child:Deep6 }
+struct Deep8 { child:Deep7 }
+struct Deep9 { child:Deep8 }
+struct Deep10 { child:Deep9 }
+
+extern fn cNestedSmall(value:NestedSmall) NestedSmall
+extern fn cNestedSmallRead(value:NestedSmall) int64
+extern fn cNestedSixteen(value:NestedSixteen) NestedSixteen
+extern fn cNestedSixteenRead(value:NestedSixteen) int64
+extern fn cNestedLarge(value:NestedLarge) NestedLarge
+extern fn cNestedLargeRead(value:NestedLarge) int64
+extern fn cNestedFloat(value:NestedFloat) NestedFloat
+extern fn cNestedFloatSum(value:NestedFloat) float64
+extern fn cNestedBoolRecord(value:NestedSeventeenBools) NestedSeventeenBools
+extern fn cNestedDeep(value:Deep10) Deep10
+
+fn makeDeep0(value:int64) Deep0 { ret new Deep0{value:value} }
+fn makeDeep1(value:int64) Deep1 { ret new Deep1{child:makeDeep0(value)} }
+fn makeDeep2(value:int64) Deep2 { ret new Deep2{child:makeDeep1(value)} }
+fn makeDeep3(value:int64) Deep3 { ret new Deep3{child:makeDeep2(value)} }
+fn makeDeep4(value:int64) Deep4 { ret new Deep4{child:makeDeep3(value)} }
+fn makeDeep5(value:int64) Deep5 { ret new Deep5{child:makeDeep4(value)} }
+fn makeDeep6(value:int64) Deep6 { ret new Deep6{child:makeDeep5(value)} }
+fn makeDeep7(value:int64) Deep7 { ret new Deep7{child:makeDeep6(value)} }
+fn makeDeep8(value:int64) Deep8 { ret new Deep8{child:makeDeep7(value)} }
+fn makeDeep9(value:int64) Deep9 { ret new Deep9{child:makeDeep8(value)} }
+fn makeDeep10(value:int64) Deep10 { ret new Deep10{child:makeDeep9(value)} }
+
+fn main() int64
+{
+	small = new NestedSmall{leaf:new NestedLeaf{first:10, second:20}, tail:30}
+	changedSmall = cNestedSmall(small)
+	if changedSmall.leaf.first != 110 or changedSmall.leaf.second != 220 or changedSmall.tail != 330 { exit(1) }
+	if small.leaf.first != 10 or small.leaf.second != 20 or small.tail != 30 { exit(2) }
+	if cNestedSmallRead(small) != 102030 { exit(3) }
+
+	sixteen = new NestedSixteen{leaf:new NestedIntLeaf{value:11}, tail:22}
+	changedSixteen = cNestedSixteen(sixteen)
+	if changedSixteen.leaf.value != 111 or changedSixteen.tail != 222 { exit(13) }
+	if sixteen.leaf.value != 11 or sixteen.tail != 22 { exit(14) }
+	if cNestedSixteenRead(sixteen) != 11022 { exit(15) }
+
+	large = new NestedLarge{leaf:new NestedLeaf{first:4, second:5}, middle:6, tail:7}
+	changedLarge = cNestedLarge(large)
+	if changedLarge.leaf.first != 104 or changedLarge.leaf.second != 205 or changedLarge.middle != 306 or changedLarge.tail != 407 { exit(4) }
+	if large.leaf.first != 4 or large.leaf.second != 5 or large.middle != 6 or large.tail != 7 { exit(5) }
+	if cNestedLargeRead(large) != 4567 { exit(6) }
+
+	floats = new NestedFloat{leaf:new NestedFloatLeaf{first:1.5, second:2.5}, tail:3.5}
+	changedFloats = cNestedFloat(floats)
+	if changedFloats.leaf.first != 2.5 or changedFloats.leaf.second != 4.5 or changedFloats.tail != 6.5 { exit(7) }
+	if floats.leaf.first != 1.5 or floats.leaf.second != 2.5 or floats.tail != 3.5 { exit(8) }
+	if cNestedFloatSum(floats) != 7.5 { exit(9) }
+
+	bools = new NestedSeventeenBools{leaf:new NestedNineBools{a:true, b:false, c:true, d:false, e:true, f:false, g:true, h:false, i:true}, j:false, k:true, l:false, m:true, n:false, o:true, p:false, q:true}
+	changedBools = cNestedBoolRecord(bools)
+	if !changedBools.leaf.a or changedBools.leaf.b or !changedBools.leaf.c or changedBools.leaf.d or !changedBools.leaf.e or changedBools.leaf.f or !changedBools.leaf.g or changedBools.leaf.h or changedBools.leaf.i { exit(10) }
+	if changedBools.j or !changedBools.k or changedBools.l or !changedBools.m or changedBools.n or !changedBools.o or changedBools.p or changedBools.q { exit(11) }
+	if !bools.leaf.a or bools.leaf.b or !bools.leaf.i or bools.j or !bools.k or !bools.q { exit(12) }
+
+	deep = makeDeep10(41)
+	changedDeep = cNestedDeep(deep)
+	if changedDeep.child.child.child.child.child.child.child.child.child.child.value != 42 or deep.child.child.child.child.child.child.child.child.child.child.value != 41 { exit(16) }
+
+	println("C extern nested records ok")
+	eprintln("C extern nested records stderr ok")
+	ret 0
+}

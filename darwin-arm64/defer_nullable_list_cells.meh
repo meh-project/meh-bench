@@ -1,0 +1,32 @@
+@manual
+@mod defer_nullable_list_cells
+
+mut NullableListDeferTrace: int64 = 0
+
+fn addNullableListDeferTrace(value: int64)
+{
+	NullableListDeferTrace = NullableListDeferTrace * 10 + value
+}
+
+fn captureNullableListDefer()
+{
+	value: []int64 = nil
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { addNullableListDeferTrace(1) }
+			else { addNullableListDeferTrace(value[0]) }
+			value = nil
+		}
+		if index == 0 { value = [2] } else { value = [1] }
+	}
+}
+
+fn main()
+{
+	NullableListDeferTrace = 0
+	captureNullableListDefer()
+	if NullableListDeferTrace != 11 { exit(1) }
+	println("deferred nullable list cells ok")
+	eprintln("deferred nullable list cells stderr ok")
+}

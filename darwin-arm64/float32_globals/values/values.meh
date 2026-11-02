@@ -1,0 +1,8 @@
+@mod values
+const Constant:float32 = 3
+mut Stored:float32 = 4.25
+const Half:float32 = 0.5
+const Fraction:float32 = 1.25
+mut Expression:float32 = Half + Fraction
+fn Read() float32 { ret Stored }
+fn Replace() float32 { Stored = float32(100); ret float32(0.25) }

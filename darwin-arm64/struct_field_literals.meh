@@ -1,0 +1,66 @@
+mut LiteralDestroyed:int64
+mut LiteralOrder:int64
+class LiteralProbe { fn deinit() { LiteralDestroyed += 1 } }
+struct LiteralLeaf
+{
+	code:int16
+	label:string
+	probe:LiteralProbe
+	bytes:[]byte
+	values:[]int64
+	lookup:map[string]string
+	tags:set[string]
+	flag:bool
+	ratio:float64
+	unsigned:float64
+	omitted:string
+}
+struct LiteralOuter { leaf:LiteralLeaf; other:LiteralLeaf }
+
+fn literalNumber() int64 { LiteralOrder += 1; ret LiteralOrder }
+fn literalLabel(prefix:string, number:int64) string { ret prefix + number.str() }
+
+fn literalCases()
+{
+	text = "borrowed" + " label"
+	probe = new LiteralProbe
+	bytes = [byte(3)]
+	values = [4, 5]
+	lookup = new(map[string]string)
+	lookup["key"] = "stored"
+	tags = new(set[string])
+	tags.add("tag")
+	leaf = new LiteralLeaf{code:int16(-123), label:text, probe:probe, bytes:bytes, values:values, lookup:lookup, tags:tags, flag:true, ratio:7, unsigned:uint64(9223372036854775808)}
+	if leaf.code != -123 or leaf.label != "borrowed label" or leaf.probe != probe { exit(1) }
+	if leaf.bytes[0] != byte(3) or leaf.values[1] != 5 or leaf.lookup["key"] != "stored" { exit(2) }
+	if !leaf.tags.contains("tag") or !leaf.flag or leaf.ratio != 7.0 or leaf.unsigned != 9223372036854775808.0 { exit(3) }
+	if leaf.omitted != "" { exit(4) }
+	outer = new LiteralOuter{leaf:leaf}
+	outer.leaf.label = "private copy"
+	outer.leaf.values[0] = 9
+	if leaf.label != "borrowed label" or values[0] != 9 or outer.other.label != "" { exit(5) }
+	LiteralOrder = 0
+	fresh = new LiteralOuter{other:new LiteralLeaf{code:int16(literalNumber()), label:literalLabel("field", literalNumber()), probe:new LiteralProbe, bytes:[byte(8)], values:new([]int64)}}
+	if LiteralOrder != 2 or fresh.other.code != 1 or fresh.other.label != "field2" { exit(6) }
+	if fresh.other.bytes[0] != byte(8) or len(fresh.other.values) != 0 or fresh.leaf.label != "" { exit(7) }
+	for i = 0; i < 3; i += 1
+	{
+		local = new LiteralOuter{leaf:leaf}
+		if local.leaf.label != "borrowed label" { exit(8) }
+		if i == 0 { continue }
+		if i == 2 { break }
+	}
+	text = "replaced"
+	bytes = [byte(6)]
+	lookup = new(map[string]string)
+	probe = nil
+	if leaf.label != "borrowed label" or outer.leaf.bytes[0] != byte(3) or leaf.lookup["key"] != "stored" { exit(9) }
+}
+
+fn main()
+{
+	for i = 0; i < 50000; i += 1 { literalCases() }
+	if LiteralDestroyed != 100000 { eprintln("literal destruction count " + LiteralDestroyed.str()); exit(10) }
+	println("struct field literals ok")
+	eprintln("struct field literals stderr ok")
+}

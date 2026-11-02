@@ -1,0 +1,4 @@
+/Users/orb/src/meh/bench/selfhost/compare-builders.sh: OK
+/Users/orb/src/meh/scripts/selfhost-lib.sh: OK
+/Users/orb/src/meh/scripts/normalise-macho.pl: OK
+/Users/orb/src/meh/bench/darwin-arm64/performance/medians.awk: OK

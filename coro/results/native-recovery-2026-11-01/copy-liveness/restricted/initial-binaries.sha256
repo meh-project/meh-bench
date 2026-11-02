@@ -1,0 +1,8 @@
+d575493a9fec0a80ea1685e6120ab8c3740fc7239d9692f4c4f5ae3e7a3e091f  ${EVIDENCE}/bool-leaf-fanout
+d263e9b873308e3af78e7b420e540c55878d751a692a4808a6d3ed31d417f93e  ${EVIDENCE}/cfg-copies-fanout
+b416afd0bdfa50533564c98f5e21207e41c4e4e9817b8094c33919adb8a2698a  ${EVIDENCE}/bool-leaf-spawnlocal
+6ef32b3fce735916ea691ee7cd2998aa829ac1e24514a0dbbba407a13434f40f  ${EVIDENCE}/cfg-copies-spawnlocal
+bf460c0f682df55bdf06a1b4750be6adb85c1371c53924d1ab8f5a99060d535a  ${EVIDENCE}/bool-leaf-pingpong
+59dc64a719d2d54eddf739ec03e673e92d022e05bb59a63ac67488ed1b69e867  ${EVIDENCE}/cfg-copies-pingpong
+d9f8e2de5a6a7fd78cd9ab9f831114c8d5cd4c887fcf87117a18978f8c462b76  ${EVIDENCE}/bool-leaf-select
+86f9c16e5c29c9ff5fd0401e77f866cf5a9d838c9c5df31a1bc353ee9a822f09  ${EVIDENCE}/cfg-copies-select

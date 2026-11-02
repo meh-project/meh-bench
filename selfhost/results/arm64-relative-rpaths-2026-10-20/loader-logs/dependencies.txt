@@ -1,0 +1,5 @@
+/private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/program:
+	@rpath/libmeh_std.dylib (compatibility version 0.0.0, current version 0.0.0)
+	@rpath/libmeh_runtime.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.27.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)

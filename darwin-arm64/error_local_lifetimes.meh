@@ -1,0 +1,52 @@
+mut Failure:error
+
+class ErrorOwner { failure:error }
+
+fn replaceBorrowed(value:error) error
+{
+	original = value
+	value = error("replacement" + " value")
+	if original.str() != "original failure" or value.str() != "replacement value" { exit(1) }
+	ret original
+}
+
+fn maybeReplace(value:error, change:bool) error
+{
+	if change { value = error("changed" + " value") }
+	ret value
+}
+
+fn errorWork()
+{
+	owner = new ErrorOwner
+	owner.failure = error("original" + " failure")
+	alias = owner.failure
+	copy:error
+	copy = alias
+	owner.failure = nil
+	free(owner)
+	result = replaceBorrowed(alias)
+	freshResult = replaceBorrowed(error("original" + " failure"))
+	if freshResult.str() != "original failure" { exit(5) }
+	unchanged = maybeReplace(alias, false)
+	changed = maybeReplace(alias, true)
+	if unchanged.str() != alias.str() or changed.str() != "changed value" { exit(6) }
+	if alias.str() != "original failure" or copy.str() != alias.str() or result.str() != alias.str() { exit(2) }
+	copy = copy
+	copy = error("another" + " failure")
+	copy = nil
+	Failure = alias
+	globalAlias = Failure
+	Failure = Failure
+	Failure = error("global" + " replacement")
+	if globalAlias.str() != "original failure" or Failure.str() != "global replacement" { exit(3) }
+	Failure = nil
+	if copy != nil or Failure != nil { exit(4) }
+}
+
+fn main() int64
+{
+	for i = 0; i < 200000; i += 1 { errorWork() }
+	println("error local lifetimes ok")
+	ret 0
+}

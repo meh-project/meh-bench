@@ -1,0 +1,32 @@
+mut AliasCellDeaths: int64 = 0
+mut AliasCellTrace: string = ""
+class AliasCellProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { AliasCellDeaths += 1 }
+}
+fn borrowAliasCell(value: borrow[AliasCellProbe]) borrow(value) AliasCellProbe { ret value }
+fn runBorrowedAliasCell()
+{
+	owner: AliasCellProbe = new AliasCellProbe(3)
+	for index: int64 = 0; index < 1; index += 1
+	{
+		if true
+		{
+			alias: AliasCellProbe = borrowAliasCell(owner)
+			if alias.Read() != 3 { exit(70) }
+		}
+		defer { if owner.Read() != 42 { exit(71) }; AliasCellTrace += owner.Read().str() + ";" }
+		owner.value = 42
+	}
+}
+fn main()
+{
+	runBorrowedAliasCell()
+	if AliasCellTrace != "42;" or AliasCellDeaths != 1 { exit(1) }
+	AliasCellTrace = ""
+	println("borrowed alias cell ok")
+	eprintln("borrowed alias cell stderr ok")
+}

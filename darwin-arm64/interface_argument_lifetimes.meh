@@ -1,0 +1,47 @@
+interface ArgumentSource { fn read() int64 }
+mut ArgumentDestroyed:int64
+class ArgumentProbe
+{
+	fn read() int64 { ret 1 }
+	fn deinit() { ArgumentDestroyed += 1 }
+}
+class ArgumentHolder { source:ArgumentSource }
+fn argumentClear(holder:ArgumentHolder) int64 { holder.source = nil; ret 0 }
+fn argumentClearList(items:[]ArgumentSource) int64 { items[0] = nil; ret 0 }
+fn argumentConsume(source:ArgumentSource, expected:int64, unused:int64) bool
+{
+	ret ArgumentDestroyed == expected and source.read() == 1
+}
+class ArgumentConsumer
+{
+	fn consume(source:ArgumentSource, expected:int64, unused:int64) bool
+	{
+		ret argumentConsume(source, expected, unused)
+	}
+}
+fn argumentBorrow(source:ArgumentSource) borrow(source) ArgumentSource { ret source }
+fn argumentCases() int64
+{
+	holder = new ArgumentHolder
+	holder.source = new ArgumentProbe
+	if !argumentConsume(holder.source, 0, argumentClear(holder)) or ArgumentDestroyed != 1 { ret 1 }
+	items:[]ArgumentSource = [new ArgumentProbe]
+	if !argumentConsume(items[0], 1, argumentClearList(items)) or ArgumentDestroyed != 2 { ret 2 }
+	consumer = new ArgumentConsumer
+	holder.source = new ArgumentProbe
+	if !consumer.consume(holder.source, 2, argumentClear(holder)) or ArgumentDestroyed != 3 { ret 3 }
+	holder.source = new ArgumentProbe
+	copy = argumentBorrow(holder.source)
+	holder.source = nil
+	if copy.read() != 1 or ArgumentDestroyed != 3 { ret 4 }
+	ret 0
+}
+fn main() int64
+{
+	status = argumentCases()
+	if status != 0 { ret status }
+	if ArgumentDestroyed != 4 { ret 5 }
+	println("interface argument lifetimes ok")
+	eprintln("interface argument lifetimes stderr ok")
+	ret 0
+}

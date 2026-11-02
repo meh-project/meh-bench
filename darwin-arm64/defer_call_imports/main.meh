@@ -1,0 +1,18 @@
+@mod main
+@dot ./provider
+fn runImportedCallInitializer() int64
+{
+	value = provider.MakeInitialValue(provider.InitializerArgument())
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { value += 10; println("deferred=" + value.str()) }
+	}
+	value = 50
+	ret value
+}
+fn main()
+{
+	if runImportedCallInitializer() != 50 or provider.InitializerArgumentCalls != 1 or provider.InitializerFunctionCalls != 1 { exit(1) }
+	println("imported call initializer defer ok")
+	eprintln("imported call initializer defer stderr ok")
+}

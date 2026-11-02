@@ -1,0 +1,207 @@
+@mod nestedmanagedtuples
+
+mut Destroyed:int64
+interface Readable { fn value() int64 }
+class Item
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn value() int64 { ret self.number }
+	fn deinit() { Destroyed += 1 }
+}
+struct Leaf { label:string; item:Item }
+struct Record { leaf:Leaf; label:string }
+
+fn source(number:int64) Readable { ret new Item(number) }
+fn fresh(number:int64) Record
+{
+	leaf = new(Leaf)
+	leaf.label = "leaf-" + number.str()
+	leaf.item = new Item(number)
+	record = new(Record)
+	record.leaf = leaf
+	record.label = "record-" + number.str()
+	ret record
+}
+fn identity[T](value:T) T { ret value }
+fn ignore[T](value:T) {}
+fn borrowed[T](value:borrow[T]) borrow(value) T { ret value }
+fn around[T](value:borrow[T]) int64, borrow(value) T, int64 { ret 7, value, 8 }
+fn capture[T](value:T) fn () T { ret fn () T { ret value } }
+fn replace[T](value:borrow[T], next:T) { value = next }
+
+fn checkRetained()
+{
+	inner = (source(11), "label-" + int64(11).str())
+	value = (inner, (true, int8(-7)))
+	alias = identity(value)
+	value = ((source(22), "replacement"), (false, int8(3)))
+	value = value
+	_, _ = value
+	ignore(alias)
+	kept, scalar = alias
+	item, label = kept
+	flag, marker = scalar
+	if item.value() != 11 or label != "label-11" or !flag or marker != -7 or Destroyed != 0 { exit(1) }
+	callback = capture(alias)
+	returned = callback()
+	result, _ = returned
+	item, label = result
+	if item.value() != 11 or label != "label-11" { exit(2) }
+	functionValue = identity(((callback, int64(20)), true))
+	functionPair, _ = functionValue
+	keptCallback, callbackMarker = functionPair
+	callbackResult = keptCallback()
+	callbackPair, _ = callbackResult
+	callbackItem, _ = callbackPair
+	if callbackItem.value() != 11 or callbackMarker != 20 { exit(19) }
+	values = [item]
+	numbers = map[string]int64{"answer":42}
+	labels = set("blue", "green")
+	collections = identity(((values, numbers), labels))
+	values = new([]Readable)
+	numbers = new(map[string]int64)
+	labels = new(set[string])
+	collectionPair, keptLabels = collections
+	keptValues, keptNumbers = collectionPair
+	if keptValues[0].value() != 11 or keptNumbers["answer"] != 42 or !keptLabels.contains("blue") { exit(20) }
+	nilItem:Readable
+	nilValue = ((nilItem, "nil"), int64(9))
+	copy = identity(nilValue)
+	nilPair, nilMarker = copy
+	nilItem, label = nilPair
+	if nilItem != nil or label != "nil" or nilMarker != 9 { exit(3) }
+}
+
+fn checkRecords()
+{
+	inner = (fresh(33), int64(3))
+	value = (inner, ("outer", true))
+	copy = identity(value)
+	inner = (fresh(44), int64(4))
+	value = (inner, ("changed", false))
+	kept, outer = copy
+	record, marker = kept
+	label, flag = outer
+	if record.label != "record-33" or record.leaf.label != "leaf-33" or record.leaf.item.number != 33 or marker != 3 or label != "outer" or !flag { exit(4) }
+	record.label = "private"
+	record.leaf.label = "private leaf"
+	borrowedCopy = borrowed(((fresh(55), int64(5)), int64(6)))
+	pair, tail = borrowedCopy
+	result, five = pair
+	if result.label != "record-55" or result.leaf.item.number != 55 or five != 5 or tail != 6 { exit(5) }
+	before, multi, after = around(((fresh(66), int64(6)), int64(7)))
+	pair, tail = multi
+	result, six = pair
+	if before != 7 or after != 8 or result.leaf.item.number != 66 or six != 6 or tail != 7 { exit(6) }
+	_, _, _ = around(((fresh(77), int64(7)), int64(8)))
+	callback = capture(copy)
+	returned = callback()
+	pair, _ = returned
+	result, marker = pair
+	if result.label != "record-33" or result.leaf.label != "leaf-33" or marker != 3 { exit(7) }
+	view = borrowed(copy)
+	replace(copy, ((fresh(88), int64(8)), ("temporary", false)))
+	pair, _ = view
+	result, marker = pair
+	if result.leaf.item.number != 33 or marker != 3 { exit(8) }
+}
+
+fn inlineTask[T](value:T, out:chan[int64])
+{
+	pair, tail = value
+	item, marker = pair
+	out <- item.value() + marker + tail
+}
+fn recordTask[T](value:T, gate:chan[int64], out:chan[int64])
+{
+	_ = <-gate
+	pair, tail = value
+	record, marker = pair
+	record.label = "task private record"
+	record.leaf.label = "task private leaf"
+	out <- record.leaf.item.number + marker + tail
+}
+fn borrowedRecordTask[T](value:borrow[T], out:chan[int64])
+{
+	pair, tail = value
+	record, marker = pair
+	out <- record.leaf.item.number + marker + tail
+}
+fn interfaceTask[T](value:T, gate:chan[int64], out:chan[int64])
+{
+	_ = <-gate
+	pair, tail = value
+	item, marker = pair
+	out <- item.value() + marker + tail
+}
+fn checkCoroutines()
+{
+	out = new(chan[int64])
+	gate = new(chan[int64])
+	inline = ((source(99), int64(9)), int64(10))
+	handle = co inlineTask(inline, out)
+	actual = <-out
+	wait(handle)
+	if actual != 118 { exit(9) }
+	handle = co inlineTask(((source(100), int64(10)), int64(11)), out)
+	actual = <-out
+	wait(handle)
+	if actual != 121 { exit(10) }
+	recordValue = ((fresh(111), int64(11)), int64(12))
+	handle = co recordTask(recordValue, gate, out)
+	recordValue = ((fresh(122), int64(12)), int64(13))
+	gate <- 1
+	actual = <-out
+	wait(handle)
+	if actual != 134 { exit(11) }
+	pair, _ = recordValue
+	record, _ = pair
+	if record.label != "record-122" or record.leaf.label != "leaf-122" { exit(12) }
+	interfaceValue = ((source(133), int64(13)), int64(14))
+	handle = co interfaceTask(interfaceValue, gate, out)
+	interfaceValue = ((source(144), int64(14)), int64(15))
+	gate <- 1
+	actual = <-out
+	wait(handle)
+	if actual != 160 { exit(13) }
+	handle = co borrowedRecordTask(recordValue, out)
+	actual = <-out
+	wait(handle)
+	if actual != 147 { exit(17) }
+	handle = co borrowedRecordTask(((fresh(155), int64(15)), int64(16)), out)
+	actual = <-out
+	wait(handle)
+	if actual != 186 { exit(18) }
+	free(gate)
+	free(out)
+}
+
+fn checkSharedRecords()
+{
+	source = ((fresh(166), int64(16)), int64(17))
+	copy = share(source)
+	source = ((fresh(177), int64(17)), int64(18))
+	if Destroyed != 15 { eprintln("nested share early destructions: " + Destroyed.str()); exit(21) }
+	pair, tail = copy
+	record, marker = pair
+	if record.leaf.item.number != 166 or marker != 16 or tail != 17 { exit(22) }
+	moved = move(copy)
+	pair, tail = moved
+	record, marker = pair
+	if record.label != "record-166" or marker != 16 or tail != 17 { exit(23) }
+}
+
+fn main()
+{
+	checkRetained()
+	if Destroyed != 2 { eprintln("retained destructions: " + Destroyed.str()); exit(14) }
+	checkRecords()
+	if Destroyed != 8 { eprintln("record destructions: " + Destroyed.str()); exit(15) }
+	checkCoroutines()
+	if Destroyed != 15 { eprintln("coroutine destructions: " + Destroyed.str()); exit(16) }
+	checkSharedRecords()
+	if Destroyed != 17 { eprintln("shared record destructions: " + Destroyed.str()); exit(24) }
+	println("nested managed tuples ok: " + Destroyed.str())
+	eprintln("nested managed tuples stderr ok")
+}

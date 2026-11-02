@@ -1,0 +1,18 @@
+mut CycleCellTrace: string = ""
+class AliasCycleCellNode
+{
+	value: int64
+	next: shared AliasCycleCellNode
+}
+fn main()
+{
+	left: AliasCycleCellNode = new AliasCycleCellNode
+	right: AliasCycleCellNode = new AliasCycleCellNode
+	alias: AliasCycleCellNode = left
+	for index: int64 = 0; index < 1; index += 1
+	{
+		defer { CycleCellTrace += alias.value.str() + right.value.str() }
+		alias.next = right
+		right.next = alias
+	}
+}

@@ -1,0 +1,9 @@
+input	pairs	candidate_faster	median_pair_change_pct	bootstrap_low_pct	bootstrap_high_pct
+empty	7	7	-94.5305	-95.1616	-94.3109
+too-long	7	7	-94.5693	-94.7888	-94.2053
+past-end	7	7	-94.5724	-94.8035	-94.4482
+exact	7	2	0.9237	-0.2054	2.2019
+head	7	2	0.6308	-0.9908	1.0889
+tail	7	4	-0.4994	-1.5941	1.0021
+miss	7	2	0.0998	-0.4721	1.1999
+short-control	7	4	-1.346	-9.3505	9.6482

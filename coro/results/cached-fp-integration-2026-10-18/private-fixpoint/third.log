@@ -1,0 +1,6 @@
+BUILD /tmp/meh-codegen-overhaul/coro-loop-cache/mehc: starting
+BUILD /tmp/meh-codegen-overhaul/coro-loop-cache/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/coro-loop-cache/inplace-fixpoint/third: compiling
+BUILD /tmp/meh-codegen-overhaul/coro-loop-cache/inplace-fixpoint/cache/runtime-static/376bf283/meh_runtime_static.meh -> /tmp/meh-codegen-overhaul/coro-loop-cache/inplace-fixpoint/cache/runtime-static/376bf283/libmeh_runtime.a: compiling
+BUILD /tmp/meh-codegen-overhaul/coro-loop-cache/inplace-fixpoint/cache/runtime-static/376bf283/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/coro-loop-cache/inplace-fixpoint/cache/runtime-static/376bf283/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /tmp/meh-codegen-overhaul/coro-loop-cache/mehc

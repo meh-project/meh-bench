@@ -1,0 +1,22 @@
+@mod defer_generic_match_mixed_types
+
+mut MixedMatchDeferTrace: int64 = 0
+
+fn identityMixedMatch[T](value: T) T { ret value }
+
+fn captureMixedMatchDeferredInitializers()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = identityMixedMatch(match index { 0: int64(1); ?: int8(2) })
+		defer { MixedMatchDeferTrace = MixedMatchDeferTrace * 10 + value }
+	}
+}
+
+fn main()
+{
+	captureMixedMatchDeferredInitializers()
+	if MixedMatchDeferTrace != 21 { exit(1) }
+	println("generic mixed width match defer initializers ok")
+	eprintln("generic mixed width match defer initializers stderr ok")
+}

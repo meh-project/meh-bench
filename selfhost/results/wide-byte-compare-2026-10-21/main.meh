@@ -1,0 +1,126 @@
+// Isolated little-endian ARM64 diagnostic; no library implementation change.
+@unsafe
+fn byteCompare(a:uint64, b:uint64, n:int64) int64
+{
+	for i = 0; i < n; i += 1
+	{
+		x = rawLoad8(a, i)
+		y = rawLoad8(b, i)
+		if x < y { ret -1 }
+		if x > y { ret 1 }
+	}
+	ret 0
+}
+
+@unsafe
+fn wordCompare(a:uint64, b:uint64, n:int64, reverse:bool) int64
+{
+	i:int64 = 0
+	// LLVM rawLoadU64 requires alignment, even where hardware tolerates more.
+	if (a & uint64(7)) == uint64(0) and (b & uint64(7)) == uint64(0)
+	{
+		for i <= n - 8
+		{
+			x = rawLoadU64(a, i)
+			y = rawLoadU64(b, i)
+			if x != y
+			{
+				if reverse
+				{
+					if rawByteSwap64(x) < rawByteSwap64(y) { ret -1 }
+					ret 1
+				}
+				// Control: skip equal words but resolve differing words bytewise.
+				ret byteCompare(a + uint64(i), b + uint64(i), 8)
+			}
+			i += 8
+		}
+	}
+	ret byteCompare(a + uint64(i), b + uint64(i), n - i)
+}
+
+@unsafe
+fn verify()
+{
+	a = rawAlloc(64)
+	b = rawAlloc(64)
+	for ao = 0; ao < 8; ao += 1
+	{
+		for bo = 0; bo < 8; bo += 1
+		{
+			for n = 0; n <= 40; n += 1
+			{
+				for i = 0; i < 64; i += 1
+				{
+					rawStore8(a, i, uint64(128))
+					rawStore8(b, i, uint64(128))
+				}
+				ap = a + uint64(ao)
+				bp = b + uint64(bo)
+				// Different sentinels just beyond the logical end must be ignored.
+				rawStore8(ap, n, uint64(0))
+				rawStore8(bp, n, uint64(255))
+				if wordCompare(ap, bp, n, true) != 0 { exit(10) }
+				if wordCompare(ap, bp, n, false) != 0 { exit(11) }
+				for position = 0; position < n; position += 1
+				{
+					rawStore8(bp, position, uint64(255))
+					if byteCompare(ap, bp, n) != -1 { exit(12) }
+					if wordCompare(ap, bp, n, true) != -1 { exit(13) }
+					if wordCompare(bp, ap, n, true) != 1 { exit(14) }
+					if wordCompare(ap, bp, n, false) != -1 { exit(15) }
+					rawStore8(bp, position, uint64(0))
+					if wordCompare(ap, bp, n, true) != 1 { exit(16) }
+					rawStore8(bp, position, uint64(128))
+				}
+			}
+		}
+	}
+	rawFree(a)
+	rawFree(b)
+	println("word comparison matrix ok")
+}
+
+@unsafe
+fn main() int64
+{
+	if len(argv) == 1 and argv[0] == "verify" { verify(); ret 0 }
+	if len(argv) != 5 { ret 2 }
+	role = argv[0]
+	n, nok = parseInt(argv[1])
+	mismatch, mok = parseInt(argv[2])
+	offset, ook = parseInt(argv[3])
+	repeats, rok = parseInt(argv[4])
+	if !nok or !mok or !ook or !rok { ret 2 }
+	if n < 1 or n > 65536 or mismatch < -1 or mismatch >= n or offset < 0 or offset > 2 or repeats < 1 { ret 2 }
+	if role != "byte" and role != "word-byte" and role != "word-rev" { ret 2 }
+	a = rawAlloc(n + 16)
+	b = rawAlloc(n + 16)
+	ap = a
+	bp = b
+	if offset > 0 { ap += uint64(1) }
+	if offset == 1 { bp += uint64(1) }
+	for i = 0; i < n; i += 1
+	{
+		rawStore8(ap, i, uint64(128))
+		rawStore8(bp, i, uint64(128))
+	}
+	if mismatch >= 0 { rawStore8(bp, mismatch, uint64(255)) }
+	count:int64 = 0
+	for repeat = 0; repeat < repeats; repeat += 1
+	{
+		// Mutate compared memory to keep repeated calls meaningful after LLVM.
+		value = uint64(128 + (repeat & 1))
+		rawStoreVolatile8(ap, n - 1, value)
+		if mismatch != n - 1 { rawStoreVolatile8(bp, n - 1, value) }
+		if role == "byte" { count += byteCompare(ap, bp, n) }
+		else { count += wordCompare(ap, bp, n, role == "word-rev") }
+	}
+	expected:int64 = 0
+	if mismatch >= 0 { expected = -repeats }
+	rawFree(a)
+	rawFree(b)
+	if count != expected { ret 3 }
+	println(count)
+	ret 0
+}

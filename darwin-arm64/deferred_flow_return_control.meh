@@ -1,0 +1,8 @@
+@mod deferred_flow_auto_raw_valid
+@unsafe
+fn automaticRawThenValid() int64
+{
+	defer { rawExceptionReturn() }
+	ret 7
+}
+fn main() { _ = automaticRawThenValid() }

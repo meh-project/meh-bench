@@ -1,0 +1,36 @@
+mut LiteralWidthTrace: int64 = 0
+
+fn captureLiteralWidths(narrow: uint8, high: uint64)
+{
+	captured = narrow + 1
+	initialNarrow = captured
+	capturedHigh = high + 1
+	for index: int64 = 0; index < 1; index += 1
+	{
+	defer {
+		if captured != uint8(4) or initialNarrow != uint8(250) or capturedHigh != uint64(0xffffffffffffffff) or LiteralWidthTrace != 12 { exit(31) }
+		LiteralWidthTrace = LiteralWidthTrace * 10 + 3
+	}
+	defer {
+		if captured != uint8(255) or capturedHigh != uint64(0xffffffffffffffff) { exit(32) }
+		captured += uint8(5)
+		LiteralWidthTrace = LiteralWidthTrace * 10 + 2
+	}
+	defer {
+		captured += uint8(1)
+		capturedHigh += uint64(0x7ffffffffffffffe)
+		LiteralWidthTrace = 1
+	}
+	captured = uint8(254)
+	}
+}
+
+fn main()
+{
+	LiteralWidthTrace = 0
+	captureLiteralWidths(uint8(249), uint64(0x8000000000000000))
+	if LiteralWidthTrace != 123 { exit(1) }
+	LiteralWidthTrace = 0
+	println("defer literal width cells ok")
+	eprintln("defer literal width cells stderr ok")
+}

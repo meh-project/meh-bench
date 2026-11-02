@@ -1,0 +1,2 @@
+fixture	samples	baseline_median_s	candidate_median_s	llvm_median_s	paired_median_change_pct	paired_p025_pct	paired_p975_pct	baseline_min_s	baseline_max_s	candidate_min_s	candidate_max_s	baseline_median_rss_bytes	candidate_median_rss_bytes
+llc-stage	15	12.680000000	25.930000000	unavailable	104.444444444	103.075709779	107.513988809	12.240000000	13.790000000	25.560000000	26.260000000	895975424.000000000	892125184.000000000

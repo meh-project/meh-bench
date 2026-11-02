@@ -1,0 +1,35 @@
+@mod main
+mut ProducedCalls:int64 = 0
+mut ConsumeCalls:int64 = 0
+mut Deaths:int64 = 0
+mut Trace:int64 = 0
+class GenericOwnedCell
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { Deaths += 1 }
+}
+fn Produce(value:int64) GenericOwnedCell { ProducedCalls += 1; ret new GenericOwnedCell(value) }
+fn Consume(value:take GenericOwnedCell) int64
+{
+	ConsumeCalls += 1
+	result = value.Read()
+	free(value)
+	ret result
+}
+fn Identity[T](value:T) T { ret value }
+fn main()
+{
+	defer {
+		if ProducedCalls != 2 or ConsumeCalls != 2 or Deaths != 2 or Trace != 21 { exit(3) }
+		println("direct generic argument analysed once ok")
+		eprintln("direct generic argument analysed once stderr ok")
+	}
+	for index:int64 = 0; index < 2; index += 1
+	{
+		cell:GenericOwnedCell = Produce(index + 1)
+		result:int64 = Identity(Consume(cell))
+		defer { Trace = Trace * 10 + result }
+	}
+}

@@ -1,0 +1,201 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 52ecf818..2eb35529 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -98,6 +98,9 @@ class Arm64State
+ 	classFallbacksEnabled:bool
+ 	declaredNames:map[string]Arm64DeclaredName
+ 	declaredNamesEnabled:bool
++	classFieldIndexes:map[uint64]map[string]int64
++	classFieldIndexCount:int64
++	classFieldIndexesEnabled:bool
+ 	classReleasable:map[string]bool
+ 	structReleasable:map[string]bool
+ 	collectionReleasable:map[string]bool
+@@ -885,7 +888,7 @@ fn arm64ClassName(t:SType, s:Arm64State) string
+ 
+ fn arm64ClassField(t:SType, field:string, s:Arm64State) int64
+ {
+-	ret arm64ClassFieldIndex(arm64ClassInfo(t, s), field)
++	ret arm64ClassFieldIndexForState(arm64ClassInfo(t, s), field, s)
+ }
+ 
+ fn arm64StorageSize(t:SType, s:Arm64State) int64
+@@ -6144,6 +6147,7 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 	// uncached so callers constructing a registry can still change it freely.
+ 	s.classFallbacks = new(map[string]StructInfo)
+ 	s.classFallbacksEnabled = true
++	arm64EnableClassFieldIndexes(s)
+ 	// Tuple capture validation resolves lane ownership, so named interfaces
+ 	// must be registered before checking synthesised closure fields.
+ 	for name, info = a.interfaces
+diff --git a/mehc/arm64_class_fields.meh b/mehc/arm64_class_fields.meh
+index d42fe187..a69d5e77 100644
+--- a/mehc/arm64_class_fields.meh
++++ b/mehc/arm64_class_fields.meh
+@@ -36,3 +36,40 @@ fn arm64ClassFieldIndex(info:StructInfo, field:string) int64
+ 	for i = 0; i < len(info.fields); i += 1 { if info.fields[i].name == field { ret i } }
+ 	ret -1
+ }
++
++// Registration fixes field names and order. Types/layout remain live and must
++// be read from the descriptor after resolving the index. Standalone states
++// stay uncached while descriptors are being constructed.
++fn arm64EnableClassFieldIndexes(s:Arm64State)
++{
++	s.classFieldIndexes = new(map[uint64]map[string]int64)
++	s.classFieldIndexCount = 0
++	s.classFieldIndexesEnabled = true
++}
++
++fn arm64ClassFieldIndexForState(info:StructInfo, field:string, s:Arm64State) int64
++{
++	if info == nil { ret -1 }
++	if !s.classFieldIndexesEnabled { ret arm64ClassFieldIndex(info, field) }
++	key:uint64
++	unsafe { key = rawAddr(info) }
++	// The registry owns these descriptors for the complete state lifetime.
++	indexes, descriptorFound = s.classFieldIndexes[key]
++	if descriptorFound
++	{
++		index, found = indexes[field]
++		if found { ret index }
++	}
++	index = arm64ClassFieldIndex(info, field)
++	if s.classFieldIndexCount < 1024
++	{
++		if !descriptorFound
++		{
++			indexes = new(map[string]int64)
++			s.classFieldIndexes[key] = indexes
++		}
++		indexes[field] = index
++		s.classFieldIndexCount += 1
++	}
++	ret index
++}
+diff --git a/mehc/arm64_function_values.meh b/mehc/arm64_function_values.meh
+index 67b0c5d0..57caf1d0 100644
+--- a/mehc/arm64_function_values.meh
++++ b/mehc/arm64_function_values.meh
+@@ -141,7 +141,7 @@ fn arm64FunctionFieldCallWithType(n:Node, s:Arm64State, object:SType) Node
+ 	{
+ 		if object == nil { object = arm64ExprType(n.parts[0], s) }
+ 		info = arm64ClassInfo(object, s)
+-		field = arm64ClassFieldIndex(info, n.text)
++		field = arm64ClassFieldIndexForState(info, n.text, s)
+ 		if field < 0 { ret nil }
+ 		t = info.fields[field].typ
+ 	}
+diff --git a/tests/toolchain/class_constructor_test.sh b/tests/toolchain/class_constructor_test.sh
+index 95c6673b..8cd9eeb6 100755
+--- a/tests/toolchain/class_constructor_test.sh
++++ b/tests/toolchain/class_constructor_test.sh
+@@ -15,13 +15,16 @@ cp "$root/tests/toolchain/fixtures/arm64_class_lookup_unit.meh" "$tmp/lookup/mai
+ {
+ 	printf '@mod mehc\n@dot strings\n'
+ 	awk '/^fn arm64ClassInfo\(/ { copying=1 } copying { print } copying && /^}/ { exit }' "$root/mehc/arm64_backend.meh"
+-	for declaration in 'enum TK' 'class SType'; do
++	for declaration in 'enum TK' 'class SType' 'class FieldInfo'; do
+ 		awk -v start="$declaration" '$0==start { copying=1 } copying { print } copying && /^}/ { exit }' "$root/mehc/compiler/a_types.meh"
+ 	done
+ 	for name in arm64TypeName arm64TypeKey arm64QualifiedNameSuffix arm64DeclaredType; do
+ 		awk -v start="fn $name(" 'index($0,start)==1 { copying=1 } copying { print } copying && /^}/ { exit }' "$root/mehc/arm64_backend.meh"
+ 	done
+ 	sed '/^@mod /d; /^@dot /d' "$root/mehc/arm64_declared_names.meh"
++	for name in arm64ClassFieldIndex arm64EnableClassFieldIndexes arm64ClassFieldIndexForState; do
++		awk -v start="fn $name(" 'index($0,start)==1 { copying=1 } copying { print } copying && /^}/ { exit }' "$root/mehc/arm64_class_fields.meh"
++	done
+ } > "$tmp/lookup/helper.meh"
+ for backend in '' llvm; do
+ 	MEH_BACKEND=$backend MEH_CACHE_DIR="$tmp/lookup-cache" "$timeout" -k 5 180 "$compiler" build \
+diff --git a/tests/toolchain/fixtures/arm64_class_lookup_unit.meh b/tests/toolchain/fixtures/arm64_class_lookup_unit.meh
+index f8f24ac0..ac651c11 100644
+--- a/tests/toolchain/fixtures/arm64_class_lookup_unit.meh
++++ b/tests/toolchain/fixtures/arm64_class_lookup_unit.meh
+@@ -1,6 +1,11 @@
+ @mod mehc
+ @dot strings
+-class StructInfo { line:int64 }
++class StructInfo
++{
++	line:int64
++	fields:[]FieldInfo
++	fn init() { self.fields = new([]FieldInfo) }
++}
+ class InterfaceInfo { line:int64 }
+ class Arm64State
+ {
+@@ -11,6 +16,9 @@ class Arm64State
+ 	classFallbacksEnabled:bool
+ 	declaredNames:map[string]Arm64DeclaredName
+ 	declaredNamesEnabled:bool
++	classFieldIndexes:map[uint64]map[string]int64
++	classFieldIndexCount:int64
++	classFieldIndexesEnabled:bool
+ }
+ fn expect(ok:bool, name:string)
+ {
+@@ -64,8 +72,62 @@ fn main()
+ 	s.structInfos["changed.New"] = a
+ 	expect(arm64ClassInfo(t, s) == a, "disabled registry replacement")
+ 	checkDeclaredNames()
++	checkClassFieldIndexes()
+ 	println("class lookup oracle passed")
+ }
++
++fn checkClassFieldIndexes()
++{
++	s = new Arm64State
++	a = new StructInfo
++	b = new StructInfo
++	empty = new StructInfo
++	typ = new SType(TK.Int, 64, "")
++	for name = ["x", "duplicate", "duplicate", ""] { append(a.fields, new FieldInfo(name, typ)) }
++	for name = ["y", "x"] { append(b.fields, new FieldInfo(name, typ)) }
++	for enabled = [false, true]
++	{
++		if enabled { arm64EnableClassFieldIndexes(s) }
++		for info = [a, b, empty, nil]
++		{
++			for name = ["x", "y", "duplicate", "", "missing"]
++			{
++				wanted = arm64ClassFieldIndex(info, name)
++				for repeat = 0; repeat < 3; repeat += 1
++				{
++					expect(arm64ClassFieldIndexForState(info, name, s) == wanted, "field position oracle: " + name)
++				}
++			}
++		}
++	}
++	expect(arm64ClassFieldIndexForState(a, "duplicate", s) == 1, "first duplicate field")
++	expect(arm64ClassFieldIndexForState(a, "x", s) == 0 and arm64ClassFieldIndexForState(b, "x", s) == 1,
++		"descriptor identities have separate positions")
++	changed = new SType(TK.UInt, 32, "")
++	a.fields[0].typ = changed
++	index = arm64ClassFieldIndexForState(a, "x", s)
++	expect(a.fields[index].typ == changed, "field type remains live")
++	for i = 0; i < 1030; i += 1
++	{
++		expect(arm64ClassFieldIndexForState(a, "absent" + i.str(), s) == -1, "bounded field miss")
++	}
++	expect(s.classFieldIndexCount == 1024, "total field query bound")
++	overflow = new StructInfo
++	append(overflow.fields, new FieldInfo("present", typ))
++	expect(arm64ClassFieldIndexForState(overflow, "present", s) == 0 and s.classFieldIndexCount == 1024,
++		"positive overflow uses fallback")
++	expect(arm64ClassFieldIndexForState(nil, "x", s) == -1 and s.classFieldIndexCount == 1024, "nil is not cached")
++	s.classFieldIndexesEnabled = false
++	a.fields[0].name = "renamed"
++	append(a.fields, new FieldInfo("missing", typ))
++	expect(arm64ClassFieldIndexForState(a, "renamed", s) == 0 and arm64ClassFieldIndexForState(a, "missing", s) == 4,
++		"disabled field construction stays live")
++	a.fields[0] = a.fields[4]
++	arm64EnableClassFieldIndexes(s)
++	expect(arm64ClassFieldIndexForState(a, "missing", s) == 0 and arm64ClassFieldIndexForState(a, "x", s) == -1,
++		"new registration phase clears positive and negative answers")
++	expect(s.classFieldIndexCount == 2, "phase reset clears query count")
++}
+ fn oldClassInfo(t:SType, s:Arm64State) StructInfo
+ {
+ 	info = s.structInfos[t.name]

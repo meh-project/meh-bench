@@ -1,0 +1,47 @@
+class Box
+{
+	value:int64
+}
+
+@unsafe
+fn wrapString(address:uint64) string { ret rawWrap(address) }
+@unsafe
+// The fixture has no concurrent users; transfer a retained reference to rawWrap.
+fn own(address:uint64) uint64 { rawStore32(address, 0, rawLoad32(address, 0) + 1); ret address }
+@unsafe
+fn wrapBox(address:uint64) Box { ret (rawWrap(own(address))) }
+@unsafe
+fn wrapPair(first:uint64, second:uint64) string, Box { ret rawWrap(first), rawWrap(own(second)) }
+fn read(value:string) bool { ret value == "wrapped" }
+
+@unsafe
+fn main() int64
+{
+	original = "wrapped"
+	address = rawAddr(original)
+	text:string = rawWrap(address)
+	if text != original or wrapString(address) != original { ret 1 }
+	text = "other"
+	text = wrapString(address)
+	if !read(text) or text != original { ret 2 }
+	box = new Box
+	box.value = 42
+	copy:Box = rawWrap(own(rawAddr(box)))
+	if copy.value != 42 or wrapBox(rawAddr(box)).value != 42 { ret 3 }
+	copy.value = 43
+	if box.value != 43 { ret 4 }
+	first, second = wrapPair(address, rawAddr(box))
+	if first != original or second.value != 43 { ret 5 }
+	values = [int64(7), int64(9)]
+	alias:[]int64 = rawWrap(own(rawAddr(values)))
+	if alias[1] != 9 { ret 6 }
+	if rawAddr(alias) != rawAddr(values) { ret 7 }
+	source = error("wrapped error")
+	problem:error = rawWrap(rawAddr(source))
+	if problem.str() != "wrapped error" { ret 8 }
+	empty:string = rawWrap(uint64(0))
+	if empty != nil { ret 9 }
+	println("raw wrap ok")
+	eprintln("raw wrap stderr ok")
+	ret 0
+}

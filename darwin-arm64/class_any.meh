@@ -1,0 +1,85 @@
+mut ClassAnyDestroyed:int64
+mut ClassAnyHoldersDestroyed:int64
+mut ClassAnyGlobal:ClassAnyValue = nil
+mut ClassAnyBoxes:map[string]any
+class ClassAnyValue
+{
+	value:int64
+	text:string
+	fn init(i:int64) { self.value = i; self.text = "payload " + i.str() }
+	fn deinit() { ClassAnyDestroyed += 1 }
+}
+class ClassAnyOther {}
+class ClassAnyHolder
+{
+	boxed:any
+	values:map[string]any
+	fn deinit() { ClassAnyHoldersDestroyed += 1 }
+}
+fn classAnyIdentity(value:any) any { ret value }
+fn classAnyConsume(value:any, n:int64) any { ret value }
+fn classAnyReplace() int64 { ClassAnyGlobal = nil; ret 0 }
+fn classAnyReplaceBoxes() string { ClassAnyBoxes = map[string]any{}; ret "value" }
+fn classAnyWork(i:int64)
+{
+	object = new ClassAnyValue(i)
+	values = map[string]any{ "value": object, "owned": new ClassAnyValue(i + 1) }
+	boxed:any = object
+	boxed = object
+	boxed = classAnyIdentity(boxed)
+	extracted, found = values["value":ClassAnyValue]
+	delete(values, "value")
+	object = nil
+	boxed = nil
+	if !found or extracted.value != i or extracted.text != "payload " + i.str() { exit(1) }
+	extracted, found = values["owned":ClassAnyValue]
+	if !found or extracted.value != i + 1 { exit(2) }
+	_, found = values["owned":ClassAnyValue]
+	if !found { exit(3) }
+	wrong, found = values["owned":ClassAnyOther]
+	if found or wrong != nil { exit(4) }
+	empty:ClassAnyValue = nil
+	values["nil"] = empty
+	missing, found = values["nil":ClassAnyValue]
+	if !found or missing != nil { exit(5) }
+	missing, found = values["absent":ClassAnyValue]
+	if found or missing != nil { exit(6) }
+	raw, found = values["owned"]
+	if !found or raw == nil { exit(7) }
+	values["copy"] = classAnyIdentity(raw)
+	delete(values, "owned")
+	extracted, found = values["copy":ClassAnyValue]
+	if !found or extracted.value != i + 1 { exit(8) }
+	ClassAnyBoxes = map[string]any{ "value": new ClassAnyValue(i + 2) }
+	globalValue, found = ClassAnyBoxes[classAnyReplaceBoxes():ClassAnyValue]
+	if !found or globalValue.value != i + 2 or len(ClassAnyBoxes) != 0 { exit(9) }
+	ClassAnyGlobal = new ClassAnyValue(i + 3)
+	later = classAnyConsume(ClassAnyGlobal, classAnyReplace())
+	values["later"] = later
+	argumentValue, found = values["later":ClassAnyValue]
+	if !found or argumentValue.value != i + 3 or ClassAnyGlobal != nil { exit(10) }
+	holder = new ClassAnyHolder
+	holder.boxed = globalValue
+	holder.boxed = new ClassAnyValue(i + 4)
+	holder.values = map[string]any{ "value": new ClassAnyValue(i + 5) }
+	copy = classAnyIdentity(holder.boxed)
+	holder.boxed = nil
+	values["field"] = copy
+	fieldValue, found = values["field":ClassAnyValue]
+	if !found or fieldValue.value != i + 4 { exit(11) }
+	fieldValue, found = holder.values["value":ClassAnyValue]
+	holder.values = map[string]any{}
+	if !found or fieldValue.value != i + 5 { exit(12) }
+	captured = fn () any { ret copy }
+	values["captured"] = captured()
+	capturedValue, found = values["captured":ClassAnyValue]
+	if !found or capturedValue.value != i + 4 { exit(13) }
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { classAnyWork(i) }
+	if ClassAnyDestroyed != 600000 or ClassAnyHoldersDestroyed != 100000 { exit(14) }
+	empty:map[string]any
+	ClassAnyBoxes = empty
+	println("class any ok")
+}

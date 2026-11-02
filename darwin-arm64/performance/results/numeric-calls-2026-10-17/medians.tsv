@@ -1,0 +1,4 @@
+fixture	backend	samples	batch_count	median_wall_s_per_run	median_user_s_per_run	median_system_s_per_run	median_maxrss_bytes
+numeric_calls	llvm	7	5	0.160000	0.156000	0.002000	2277376
+numeric_calls	darwin-arm64	7	5	0.240000	0.236000	0.002000	2277376
+numeric_calls	baseline-direct	7	5	0.240000	0.236000	0.002000	2277376

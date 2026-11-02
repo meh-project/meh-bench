@@ -1,0 +1,48 @@
+mut ResultDestroyed:int64
+class ResultProbe { fn deinit() { ResultDestroyed += 1 } }
+struct ResultLeaf { code:int64; label:string; probe:ResultProbe }
+struct ResultRecord { leaf:ResultLeaf }
+mut ResultGlobal:ResultRecord
+fn freshRecord(n:int64) ResultRecord
+{
+	ret new ResultRecord{leaf:new ResultLeaf{code:n, label:"result", probe:new ResultProbe}}
+}
+fn localRecord(n:int64) ResultRecord
+{
+	value = freshRecord(n)
+	defer { value.leaf.code = -1 }
+	ret value
+}
+fn globalRecord() ResultRecord { ret ResultGlobal }
+fn recordPair(n:int64) ResultRecord, ResultRecord { ret freshRecord(n), freshRecord(n + 1) }
+fn forwardedPair(n:int64) ResultRecord, ResultRecord { ret recordPair(n) }
+fn recordMany(n:int64) ResultRecord, ResultRecord, ResultRecord, ResultRecord, ResultRecord, ResultRecord, ResultRecord, ResultRecord, ResultRecord
+{
+	ret freshRecord(n), freshRecord(n + 1), freshRecord(n + 2), freshRecord(n + 3), freshRecord(n + 4), freshRecord(n + 5), freshRecord(n + 6), freshRecord(n + 7), freshRecord(n + 8)
+}
+class ResultFactory { fn make(n:int64) ResultRecord { ret localRecord(n) } }
+fn main()
+{
+	factory = new ResultFactory
+	ResultGlobal.leaf.code = 7
+	copy = globalRecord()
+	ResultGlobal.leaf.code = 9
+	if copy.leaf.code != 7 { exit(1) }
+	for i = 0; i < 10000; i += 1
+	{
+		first = freshRecord(i)
+		second = localRecord(i)
+		third, fourth = forwardedPair(i)
+		_, _ = recordPair(i)
+		freshRecord(i)
+		left, _, _, _, _, _, _, _, right = recordMany(i)
+		method = factory.make(i)
+		if first.leaf.code != i or second.leaf.code != i or second.leaf.label != "result" { exit(2) }
+		if third.leaf.code != i or fourth.leaf.code != i + 1 { exit(3) }
+		if left.leaf.code != i or right.leaf.code != i + 8 or method.leaf.code != i { exit(4) }
+		if ResultDestroyed != i * 17 + 10 { exit(5) }
+	}
+	if ResultDestroyed != 170000 { exit(6) }
+	println("struct call results ok")
+	eprintln("struct call results stderr ok")
+}

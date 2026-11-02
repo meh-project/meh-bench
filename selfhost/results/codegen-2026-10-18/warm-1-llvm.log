@@ -1,0 +1,10 @@
+BUILD /Users/orb/src/meh/mehc: starting
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: compiling
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: optimising LLVM IR
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: generating native object
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: preparing runtime
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: compiling native sources
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: linking
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

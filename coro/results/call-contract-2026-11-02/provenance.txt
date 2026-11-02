@@ -1,0 +1,13 @@
+Baseline commit: 28135601
+Control compiler: ../coro-native-recovery/cfg-all-fixpoint/third (verified existing normalised fixpoint)
+Candidate: fixpoint/third, built from source/ snapshot in three generations.
+Candidate second/third normalised SHA-256: 42a3db8b3e73e426e0361aea4c58faba6ad6450bbd79164200483a8cfa152ff3
+Native benchmark variants use isolated fresh runtime provider caches and identical frozen stdlib sources.
+LLVM controls are freshly built with the candidate compiler and the same frozen sources.
+All workloads are unchanged at baseline, balanced optimisation, static runtime/stdlib, default arenas, dynamic workers.
+Machine corpus: native and LLVM producers, independent Apple and LLVM assemblers, independent C execution.
+Metadata harness: production symbol binding and eligibility construction with actual compiler types.
+Initial test-harness repairs: use an empty map rather than nil; inspect unsupported expressions structurally; overwrite the test's dead scratch before the conservative SP epilogue barrier; copy compiler-local module/assets for the integration harness.
+Initial validation-driver repair: scoped_close_broadcast is a test module and builds an archive without a main; run it through the test harness with an independent execution timeout.
+Installation and runtime source unchanged.
+Implementation commit: 583190aa. Original 5% gate missed; retained under the user's subsequent instruction allowing small positive cleanups.

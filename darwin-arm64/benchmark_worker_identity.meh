@@ -1,0 +1,21 @@
+@inc benchmark
+
+fn WorkerIdentity(result:chan[int64])
+{
+	result <- benchmark.CoroWorkerIdentity()
+}
+
+fn main()
+{
+	benchmark.CoroDisableNativeWorkers()
+	result = new(chan[int64], 1)
+	handle = co WorkerIdentity(result)
+	detach(handle)
+	identity = <-result
+	if identity != 0
+	{
+		eprintln("single-worker identity is {}", identity)
+		exit(1)
+	}
+	println("benchmark worker identity ok")
+}

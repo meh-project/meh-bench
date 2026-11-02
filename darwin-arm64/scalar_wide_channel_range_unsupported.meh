@@ -1,0 +1,21 @@
+fn wideRangeChannel[T](sample:T) chan[T]
+{
+	ret new(chan[T], 1)
+}
+
+fn main()
+{
+	channel = wideRangeChannel((int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0)))
+	channel <- (int64(1), int64(2), int64(3), int64(4), int64(5), int64(6), int64(7), int64(8))
+	close(channel)
+	count = 0
+	for value = channel
+	{
+		a, b, c, d, e, f, g, h = value
+		if a != 1 or b != 2 or c != 3 or d != 4 or e != 5 or f != 6 or g != 7 or h != 8 { exit(1) }
+		count += 1
+	}
+	if count != 1 { exit(2) }
+	free(channel)
+	println("scalar eight-word channel range probe ok")
+}

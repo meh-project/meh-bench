@@ -1,0 +1,9 @@
+@mod nested_callback_missing_field
+struct CallbackInner { value:int64 }
+struct CallbackOuter { inner:CallbackInner }
+fn main()
+{
+	owner:CallbackOuter = new CallbackOuter{inner:new CallbackInner{value:1}}
+	value = owner.inner.callback(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

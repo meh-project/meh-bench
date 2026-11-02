@@ -1,0 +1,85 @@
+mut ReadProbesDestroyed:int64
+class ReadProbe
+{
+	label:string
+	fn deinit() { ReadProbesDestroyed += 1 }
+}
+class ReadHolder
+{
+	texts:map[string]string
+	probes:map[int64]ReadProbe
+	values:map[string]any
+	lists:map[int64][]string
+}
+fn readClearTexts(holder:ReadHolder) string { holder.texts = new(map[string]string); ret "key" }
+fn readClearProbes(holder:ReadHolder) int64 { holder.probes = new(map[int64]ReadProbe); ret 1 }
+fn readClearValues(holder:ReadHolder) string { holder.values = new(map[string]any); ret "key" }
+fn readReplaceList(holder:ReadHolder) string { holder.lists[1] = ["replacement"]; ret "added" }
+fn readTemporaryTexts() map[string]string
+{
+	texts = new(map[string]string)
+	texts["key"] = "temporary" + " value"
+	ret texts
+}
+fn readCases() int64
+{
+	holder = new ReadHolder
+	holder.texts = readTemporaryTexts()
+	text, found = holder.texts[readClearTexts(holder)]
+	if !found or text != "temporary value" or len(holder.texts) != 0 { ret 1 }
+	holder.texts = readTemporaryTexts()
+	copy = holder.texts[readClearTexts(holder)]
+	if copy != text or len(holder.texts) != 0 { ret 2 }
+	copy, found = readTemporaryTexts()["missing" + " key"]
+	if found or copy != "" { ret 3 }
+	ownedTexts = readTemporaryTexts()
+	aliasTexts = ownedTexts
+	free(ownedTexts)
+	copy = aliasTexts["key"]
+	if copy != "temporary value" { ret 12 }
+	holder.probes = new(map[int64]ReadProbe)
+	probe = new ReadProbe
+	probe.label = "alive" + " probe"
+	holder.probes[1] = probe
+	free(probe)
+	loaded, found = holder.probes[readClearProbes(holder)]
+	if !found or loaded.label != "alive probe" or ReadProbesDestroyed != 0 { ret 4 }
+	alias = loaded
+	free(loaded)
+	if alias.label != "alive probe" or ReadProbesDestroyed != 0 { ret 5 }
+	free(alias)
+	if ReadProbesDestroyed != 1 { ret 6 }
+	holder.values = new(map[string]any)
+	holder.values["key"] = "boxed" + " value"
+	boxed, found = holder.values[readClearValues(holder)]
+	if !found or boxed == nil or len(holder.values) != 0 { ret 7 }
+	holder.values = new(map[string]any)
+	holder.values["copy"] = boxed
+	copied, found = holder.values["copy":string]
+	if !found or copied != "boxed value" { ret 8 }
+	holder.values["key"] = "asserted" + " value"
+	copied, found = holder.values[readClearValues(holder):string]
+	if !found or copied != "asserted value" { ret 9 }
+	holder.lists = new(map[int64][]string)
+	holder.lists[1] = ["original"]
+	list = holder.lists[1]
+	append(holder.lists[1], readReplaceList(holder))
+	if len(list) != 2 or list[1] != "added" or holder.lists[1][0] != "replacement" { ret 10 }
+	_, _ = readTemporaryTexts()["key"]
+	holder.probes = new(map[int64]ReadProbe)
+	holder.probes[readClearProbes(holder)] = new ReadProbe
+	if len(holder.probes) != 0 or ReadProbesDestroyed != 2 { ret 13 }
+	holder.texts = readTemporaryTexts()
+	delete(holder.texts, readClearTexts(holder))
+	if len(holder.texts) != 0 { ret 14 }
+	ret 0
+}
+fn main() int64
+{
+	status = readCases()
+	if status != 0 { ret status }
+	if ReadProbesDestroyed != 2 { ret 11 }
+	println("map read lifetimes ok")
+	eprintln("map read lifetimes stderr ok")
+	ret 0
+}

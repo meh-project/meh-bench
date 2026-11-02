@@ -1,0 +1,50 @@
+mut SubscriptOrder:int64
+fn subscriptFresh(value:string) string { ret value }
+fn subscriptBorrowed(value:string) borrow(value) string { ret value }
+fn subscriptSource(value:string) string
+{
+	SubscriptOrder = SubscriptOrder * 10 + 1
+	ret value
+}
+fn subscriptLow() int64
+{
+	SubscriptOrder = SubscriptOrder * 10 + 2
+	ret 1
+}
+fn subscriptHigh() int64
+{
+	SubscriptOrder = SubscriptOrder * 10 + 3
+	ret 5
+}
+
+fn main() int64
+{
+	root = "borrowed" + " source"
+	alias = root
+	copy = root[:]
+	if copy != root or root[0] != 98 { ret 1 }
+	part = subscriptFresh("fresh" + " source")[1:5]
+	if part != "resh" { ret 2 }
+	nested = subscriptFresh("nested" + " slices")[1:][1:5]
+	if nested != "sted" { ret 3 }
+	borrowed = subscriptBorrowed("borrowed" + " temporary")[:8]
+	if borrowed != "borrowed" { ret 4 }
+	empty = subscriptFresh("empty" + " range")[4:4]
+	if len(empty) != 0 { ret 5 }
+	ordered = subscriptSource("source" + " value")[subscriptLow():subscriptHigh()]
+	if ordered != "ourc" or SubscriptOrder != 123 { ret 6 }
+	SubscriptOrder = 0
+	byte = subscriptSource("alpha" + " beta")[subscriptLow()]
+	if byte != 108 or SubscriptOrder != 12 { ret 7 }
+	if subscriptFresh("byte" + " source")[0] != 98 { ret 8 }
+	if subscriptBorrowed("temporary" + " byte")[1] != 101 { ret 9 }
+	for i = 0; i < 1000; i += 1
+	{
+		if subscriptFresh("reused" + " allocation")[1:4] != "eus" { ret 10 }
+		if subscriptFresh("reused" + " byte")[1] != 101 { ret 11 }
+		if root != "borrowed source" or alias != root or copy != root or part != "resh" or nested != "sted" or borrowed != "borrowed" { ret 12 }
+	}
+	println("string subscript lifetimes ok")
+	eprintln("string subscript lifetimes stderr ok")
+	ret 0
+}

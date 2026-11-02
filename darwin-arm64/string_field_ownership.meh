@@ -1,0 +1,104 @@
+mut StringDestroyed:int64
+
+class StringOwner
+{
+	guard:int8
+	text:string
+	other:string
+	failure:error
+	fn init(text:string)
+	{
+		self.guard = int8(-4)
+		self.text = text
+		self.other = text
+	}
+	fn deinit()
+	{
+		if self.guard != -4 { exit(1) }
+		StringDestroyed += 1
+	}
+}
+
+fn deferredString() string
+{
+	owner = new StringOwner("deferred" + " result")
+	result = owner.text
+	defer free(owner)
+	ret result
+}
+
+fn deferredStringPair() string, error
+{
+	owner = new StringOwner("paired" + " result")
+	owner.failure = error("paired" + " error")
+	result = owner.text
+	failure = owner.failure
+	defer free(owner)
+	ret result, failure
+}
+
+class StringView { text:string }
+fn replaceView(view:StringView) { view.text = "replacement" + " field" }
+fn deferredField() string
+{
+	view = new StringView
+	view.text = "preserved" + " field"
+	defer replaceView(view)
+	ret view.text
+}
+
+fn iterationOwnership() int64
+{
+	values = new(map[string]string)
+	values["hot" + " key"] = "hot" + " value"
+	for key, value = values
+	{
+		delete(values, key)
+		noise = "reused" + " storage"
+		if key != "hot key" or value != "hot value" or noise != "reused storage" { ret 1 }
+	}
+	ret 0
+}
+
+fn borrowedText(value:string) borrow(value) string { ret value }
+
+fn main() int64
+{
+	owner = new StringOwner("original" + " value")
+	alias = owner.text
+	otherAlias = owner.other
+	borrowed = borrowedText(owner.text)
+	left, right = owner.text, owner.other
+	items:[]string = [owner.text]
+	values = new(map[string]string)
+	values[owner.text] = owner.other
+	lookup = values[owner.text]
+	lookupPair, found = values[owner.text]
+	if !found { ret 1 }
+	owner.text = "replacement" + " value"
+	owner.other = owner.text
+	replacement = owner.text
+	owner.failure = error("first" + " failure")
+	errorAlias = owner.failure
+	owner.failure = nil
+	owner.text += "!"
+	owner.other = owner.other
+	free(owner)
+	if alias != "original value" or otherAlias != alias or borrowed != alias or items[0] != alias or lookup != alias or lookupPair != alias or left != alias or right != alias { ret 2 }
+	if values[alias] != alias or replacement != "replacement value" or errorAlias.str() != "first failure" { ret 3 }
+	single = deferredString()
+	preserved = deferredField()
+	paired, failure = deferredStringPair()
+	if single != "deferred result" or paired != "paired result" or failure.str() != "paired error" or preserved != "preserved field" or StringDestroyed != 3 { ret 4 }
+	// Reuse freed allocation sizes before examining the retained references.
+	for i = 0; i < 1000; i += 1
+	{
+		transient = new StringOwner("transient" + i.str())
+		free(transient)
+	}
+	if alias != "original value" or single != "deferred result" or failure.str() != "paired error" { ret 5 }
+	if iterationOwnership() != 0 { ret 6 }
+	println("string field ownership ok")
+	eprintln("string field ownership stderr ok")
+	ret 0
+}

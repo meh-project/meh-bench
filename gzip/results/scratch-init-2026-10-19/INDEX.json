@@ -1,0 +1,12 @@
+{
+  "production_commit": "ddf304be",
+  "baseline_library": "327e68fa",
+  "compiler_sha256": "bddea9b7cb189d4541603d128a353d2119062fc36957270d4172d8a59a15ddd2",
+  "cohorts": 22,
+  "measured_calls": 7392,
+  "warmup_calls": 1056,
+  "comparisons": 154,
+  "eligible_comparisons": 110,
+  "followups": 0,
+  "archive_files": 947
+}

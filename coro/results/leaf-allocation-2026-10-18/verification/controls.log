@@ -1,0 +1,3 @@
+error: compiler content mismatch
+  /tmp/meh-codegen-overhaul/coro-leaf/controls/fanout-baseline: cf8ed4ee91a2ed1a4fa100174892bbed128c058b0fd8fac1c3c580326abdb27e
+  /tmp/meh-codegen-overhaul/coro-leaf/controls/fanout-candidate: e9c9f54cf4ec266796db1425d2b19c5ed94ee1b69d2bee9fbcb9507f2f85508e

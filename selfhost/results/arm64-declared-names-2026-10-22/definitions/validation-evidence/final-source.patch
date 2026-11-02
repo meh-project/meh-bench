@@ -1,0 +1,327 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index b0a0d30d..52ecf818 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -96,6 +96,8 @@ class Arm64State
+ 	structInfos:map[string]StructInfo
+ 	classFallbacks:map[string]StructInfo
+ 	classFallbacksEnabled:bool
++	declaredNames:map[string]Arm64DeclaredName
++	declaredNamesEnabled:bool
+ 	classReleasable:map[string]bool
+ 	structReleasable:map[string]bool
+ 	collectionReleasable:map[string]bool
+@@ -811,7 +813,7 @@ fn arm64InterfaceInfo(t:SType, s:Arm64State) InterfaceInfo
+ 	if len(sig.borrowResultParameters) == 1 { sig.borrowResultParameter = sig.borrowResultParameters[0] }
+ 	info.methods["invoke"] = sig
+ 	arm64RegisterBorrowedCollectionParameters(sig, s)
+-	s.interfaces[name] = info
++	arm64RegisterNamedInterface(name, info, s)
+ 	ret info
+ }
+ 
+@@ -1822,19 +1824,8 @@ fn arm64DeclaredType(name:string, s:Arm64State) SType
+ 	if HasPrefix(name, "chan:") { ret new SType(TK.Chan, 0, name) }
+ 	if HasPrefix(name, "list:") { ret new SType(TK.List, 0, name) }
+ 	if HasPrefix(name, "map:") { ret new SType(TK.Map, 0, name) }
+-	for interfaceName, info = s.interfaces
+-	{
+-		if arm64QualifiedNameSuffix(interfaceName, name) or arm64QualifiedNameSuffix(name, interfaceName) { ret new SType(TK.Interface, 0, interfaceName) }
+-	}
+-	if s.structInfos[name] != nil { ret new SType(TK.Struct, 0, name) }
+-	for structName, info = s.structInfos
+-	{
+-		if arm64QualifiedNameSuffix(structName, name) or arm64QualifiedNameSuffix(name, structName) { ret new SType(TK.Struct, 0, structName) }
+-	}
+-	for className, isClass = s.classTypes
+-	{
+-		if isClass and (arm64QualifiedNameSuffix(className, name) or arm64QualifiedNameSuffix(name, className)) { ret new SType(TK.Struct, 0, className) }
+-	}
++	named = arm64DeclaredNamedType(name, s)
++	if named != nil { ret named }
+ 	if HasPrefix(name, "[]")
+ 	{
+ 		element = arm64TypeName(Substring(name, 2, len(name) - 2))
+@@ -6158,9 +6149,12 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 	for name, info = a.interfaces
+ 	{
+ 		if HasPrefix(name, "fn:") { continue }
+-		s.interfaces[name] = info
++		arm64RegisterNamedInterface(name, info, s)
+ 		for _, method = info.methods { arm64RegisterBorrowedCollectionParameters(method, s) }
+ 	}
++	// Named registries are complete; later function-interface insertions invalidate.
++	s.declaredNames = new(map[string]Arm64DeclaredName)
++	s.declaredNamesEnabled = true
+ 	for name, info = a.structs
+ 	{
+ 		if info.isVariant { continue }
+diff --git a/mehc/arm64_declared_names.meh b/mehc/arm64_declared_names.meh
+new file mode 100644
+index 00000000..0c5436ba
+--- /dev/null
++++ b/mehc/arm64_declared_names.meh
+@@ -0,0 +1,54 @@
++@mod mehc
++@dot compiler
++
++// Only the registry answer is retained. SType results are always fresh because
++// optional/shared wrappers and other callers can change their annotations.
++class Arm64DeclaredName
++{
++	kind:int64
++	name:string
++	fn init(kind:int64, name:string) { self.kind = kind; self.name = name }
++}
++
++fn arm64FindDeclaredName(name:string, s:Arm64State) Arm64DeclaredName
++{
++	for interfaceName, info = s.interfaces
++	{
++		if arm64QualifiedNameSuffix(interfaceName, name) or arm64QualifiedNameSuffix(name, interfaceName)
++		{ ret new Arm64DeclaredName(TK.Interface, interfaceName) }
++	}
++	if s.structInfos[name] != nil { ret new Arm64DeclaredName(TK.Struct, name) }
++	for structName, info = s.structInfos
++	{
++		if arm64QualifiedNameSuffix(structName, name) or arm64QualifiedNameSuffix(name, structName)
++		{ ret new Arm64DeclaredName(TK.Struct, structName) }
++	}
++	for className, isClass = s.classTypes
++	{
++		if isClass and (arm64QualifiedNameSuffix(className, name) or arm64QualifiedNameSuffix(name, className))
++		{ ret new Arm64DeclaredName(TK.Struct, className) }
++	}
++	ret nil
++}
++
++fn arm64DeclaredNamedType(name:string, s:Arm64State) SType
++{
++	answer:Arm64DeclaredName = nil
++	found = false
++	if s.declaredNamesEnabled { answer, found = s.declaredNames[name] }
++	if !found
++	{
++		answer = arm64FindDeclaredName(name, s)
++		if s.declaredNamesEnabled and len(s.declaredNames) < 1024 { s.declaredNames[name] = answer }
++	}
++	if answer == nil { ret nil }
++	ret new SType(answer.kind, 0, answer.name)
++}
++
++// Function interfaces can be synthesised after initial registration. Queries
++// made while constructing their signatures must not survive the new entry.
++fn arm64RegisterNamedInterface(name:string, info:InterfaceInfo, s:Arm64State)
++{
++	s.interfaces[name] = info
++	if s.declaredNamesEnabled { s.declaredNames = new(map[string]Arm64DeclaredName) }
++}
+diff --git a/tests/toolchain/class_constructor_test.sh b/tests/toolchain/class_constructor_test.sh
+index 9ddc795e..95c6673b 100755
+--- a/tests/toolchain/class_constructor_test.sh
++++ b/tests/toolchain/class_constructor_test.sh
+@@ -15,6 +15,13 @@ cp "$root/tests/toolchain/fixtures/arm64_class_lookup_unit.meh" "$tmp/lookup/mai
+ {
+ 	printf '@mod mehc\n@dot strings\n'
+ 	awk '/^fn arm64ClassInfo\(/ { copying=1 } copying { print } copying && /^}/ { exit }' "$root/mehc/arm64_backend.meh"
++	for declaration in 'enum TK' 'class SType'; do
++		awk -v start="$declaration" '$0==start { copying=1 } copying { print } copying && /^}/ { exit }' "$root/mehc/compiler/a_types.meh"
++	done
++	for name in arm64TypeName arm64TypeKey arm64QualifiedNameSuffix arm64DeclaredType; do
++		awk -v start="fn $name(" 'index($0,start)==1 { copying=1 } copying { print } copying && /^}/ { exit }' "$root/mehc/arm64_backend.meh"
++	done
++	sed '/^@mod /d; /^@dot /d' "$root/mehc/arm64_declared_names.meh"
+ } > "$tmp/lookup/helper.meh"
+ for backend in '' llvm; do
+ 	MEH_BACKEND=$backend MEH_CACHE_DIR="$tmp/lookup-cache" "$timeout" -k 5 180 "$compiler" build \
+diff --git a/tests/toolchain/fixtures/arm64_class_lookup_unit.meh b/tests/toolchain/fixtures/arm64_class_lookup_unit.meh
+index f59b6cdf..f8f24ac0 100644
+--- a/tests/toolchain/fixtures/arm64_class_lookup_unit.meh
++++ b/tests/toolchain/fixtures/arm64_class_lookup_unit.meh
+@@ -1,8 +1,17 @@
+ @mod mehc
+ @dot strings
+-class SType { name:string }
+ class StructInfo { line:int64 }
+-class Arm64State { structInfos:map[string]StructInfo; classFallbacks:map[string]StructInfo; classFallbacksEnabled:bool }
++class InterfaceInfo { line:int64 }
++class Arm64State
++{
++	structInfos:map[string]StructInfo
++	classTypes:map[string]bool
++	interfaces:map[string]InterfaceInfo
++	classFallbacks:map[string]StructInfo
++	classFallbacksEnabled:bool
++	declaredNames:map[string]Arm64DeclaredName
++	declaredNamesEnabled:bool
++}
+ fn expect(ok:bool, name:string)
+ {
+ 	if !ok { eprintln("FAIL {}", name); exit(1) }
+@@ -22,7 +31,7 @@ fn main()
+ 		if enabled { s.classFallbacks = new(map[string]StructInfo); s.classFallbacksEnabled = true }
+ 		for name = ["exact", "a.Match", "Match", "missing", "nil", "a", ".Match"]
+ 		{
+-			t = new SType
++			t = new SType(TK.Struct, 0, "")
+ 			t.name = name
+ 			wanted = oldClassInfo(t, s)
+ 			for repeat = 0; repeat < 5; repeat += 1
+@@ -33,7 +42,7 @@ fn main()
+ 			if name == "missing" or name == "nil" { expect(wanted == nil, "independent miss") }
+ 		}
+ 	}
+-	t = new SType
++	t = new SType(TK.Struct, 0, "")
+ 	t.name = "Match"
+ 	chosen = arm64ClassInfo(t, s)
+ 	chosen.line = 42
+@@ -54,6 +63,7 @@ fn main()
+ 	expect(arm64ClassInfo(t, s) == b, "disabled registry insertion")
+ 	s.structInfos["changed.New"] = a
+ 	expect(arm64ClassInfo(t, s) == a, "disabled registry replacement")
++	checkDeclaredNames()
+ 	println("class lookup oracle passed")
+ }
+ fn oldClassInfo(t:SType, s:Arm64State) StructInfo
+@@ -64,3 +74,140 @@ fn oldClassInfo(t:SType, s:Arm64State) StructInfo
+ 	for name, candidate = s.structInfos { if HasSuffix(name, suffix) { ret candidate } }
+ 	ret nil
+ }
++fn oldDeclaredType(name:string, s:Arm64State) SType
++{
++	if HasPrefix(name, "optional:")
++	{
++		t = oldDeclaredType(Substring(name, 9, len(name) - 9), s)
++		t.nullable = true
++		ret t
++	}
++	if HasPrefix(name, "shared:")
++	{
++		t = oldDeclaredType(Substring(name, 7, len(name) - 7), s)
++		t.ownership = "shared:"
++		ret t
++	}
++	if HasPrefix(name, "iface:") { ret oldDeclaredType(Substring(name, 6, len(name) - 6), s) }
++	if HasPrefix(name, "fn:") { ret new SType(TK.Interface, 0, name) }
++	if HasPrefix(name, "tuple:") { ret new SType(TK.Tuple, 0, name) }
++	if s.interfaces[name] != nil { ret new SType(TK.Interface, 0, name) }
++	// Recognise encoded generic types before qualified type suffixes. For
++	// example, "chan:records.Item" also ends in ".Item" and must not be
++	// mistaken for the imported class "Item".
++	if HasPrefix(name, "set:") { ret new SType(TK.Set, 0, name) }
++	if HasPrefix(name, "chan:") { ret new SType(TK.Chan, 0, name) }
++	if HasPrefix(name, "list:") { ret new SType(TK.List, 0, name) }
++	if HasPrefix(name, "map:") { ret new SType(TK.Map, 0, name) }
++	for interfaceName, info = s.interfaces
++	{
++		if arm64QualifiedNameSuffix(interfaceName, name) or arm64QualifiedNameSuffix(name, interfaceName) { ret new SType(TK.Interface, 0, interfaceName) }
++	}
++	if s.structInfos[name] != nil { ret new SType(TK.Struct, 0, name) }
++	for structName, info = s.structInfos
++	{
++		if arm64QualifiedNameSuffix(structName, name) or arm64QualifiedNameSuffix(name, structName) { ret new SType(TK.Struct, 0, structName) }
++	}
++	for className, isClass = s.classTypes
++	{
++		if isClass and (arm64QualifiedNameSuffix(className, name) or arm64QualifiedNameSuffix(name, className)) { ret new SType(TK.Struct, 0, className) }
++	}
++	if HasPrefix(name, "[]")
++	{
++		element = arm64TypeName(Substring(name, 2, len(name) - 2))
++		key = arm64TypeKey(element)
++		if len(key) > 0 { ret new SType(TK.List, 0, "list:" + key) }
++	}
++	ret arm64TypeName(name)
++}
++
++fn declaredState() Arm64State
++{
++	s = new Arm64State
++	s.structInfos = new(map[string]StructInfo)
++	s.classTypes = new(map[string]bool)
++	s.interfaces = new(map[string]InterfaceInfo)
++	s.declaredNames = new(map[string]Arm64DeclaredName)
++	ret s
++}
++fn sameDeclared(got:SType, wanted:SType, label:string)
++{
++	expect(got.kind == wanted.kind and got.width == wanted.width and got.name == wanted.name and
++		got.nullable == wanted.nullable and got.ownership == wanted.ownership, label)
++}
++fn checkDeclaredNames()
++{
++	s = declaredState()
++	a = new StructInfo
++	b = new StructInfo
++	s.structInfos["exact"] = a
++	s.structInfos["records.Item"] = a
++	s.structInfos["other.Item"] = b
++	s.structInfos["Shadow"] = a
++	s.structInfos["shadow.int64"] = a
++	s.structInfos["post.Cap"] = a
++	s.structInfos["nil"] = nil
++	s.interfaces["api.Face"] = new InterfaceInfo
++	s.interfaces["api.Shadow"] = new InterfaceInfo
++	s.interfaces["nil.NilFace"] = nil
++	s.interfaces["chan:records.Item"] = new InterfaceInfo
++	s.classTypes["only.ClassOnly"] = true
++	s.classTypes["disabled.Never"] = false
++	for enabled = [false, true]
++	{
++		s.declaredNamesEnabled = enabled
++		for name = [
++			"exact", "prefix.exact", "Item", "records.Item", "Face",
++			"api.Face", "Shadow", "NilFace", "missing", "nil",
++			"ClassOnly", "Never", "int64", "uint64", "int8",
++			"float32", "bool", "[]int32", "optional:Item", "shared:Item",
++			"optional:shared:Item", "iface:Face", "fn:(int64):int64", "tuple:int64,string", "chan:records.Item",
++			"chan:other.Item", "list:records.Item", "map:string,records.Item", "set:records.Item"
++		]
++		{
++			wanted = oldDeclaredType(name, s)
++			for repeat = 0; repeat < 3; repeat += 1 { sameDeclared(arm64DeclaredType(name, s), wanted, name) }
++		}
++	}
++	expect(arm64DeclaredType("Shadow", s).kind == TK.Interface, "interface before exact struct")
++	expect(arm64DeclaredType("int64", s).kind == TK.Struct, "registry before primitive fallback")
++	expect(arm64DeclaredType("uint64", s).kind == TK.UInt and arm64DeclaredType("uint64", s).width == 64, "unsigned fallback width")
++	expect(arm64DeclaredType("int8", s).kind == TK.Int and arm64DeclaredType("int8", s).width == 8, "signed fallback width")
++	expect(arm64DeclaredType("chan:records.Item", s).kind == TK.Interface, "exact interface before encoded generic")
++	expect(arm64DeclaredType("chan:other.Item", s).kind == TK.Chan, "encoded generic before suffix")
++	wanted = oldDeclaredType("Item", s)
++	changed = arm64DeclaredType("Item", s)
++	changed.name = "changed"; changed.nullable = true; changed.ownership = "shared:"; changed.width = 8
++	sameDeclared(arm64DeclaredType("Item", s), wanted, "fresh mutable type")
++	_ = arm64DeclaredType("optional:Item", s)
++	_ = arm64DeclaredType("shared:Item", s)
++	sameDeclared(arm64DeclaredType("Item", s), wanted, "wrappers do not taint memo")
++	for i = 0; i < 1030; i += 1
++	{
++		name = "absent" + i.str()
++		sameDeclared(arm64DeclaredType(name, s), oldDeclaredType(name, s), "capacity miss")
++	}
++	expect(len(s.declaredNames) == 1024, "bounded declared cache")
++	sameDeclared(arm64DeclaredType("Item", s), wanted, "capacity cached hit")
++	sameDeclared(arm64DeclaredType("Cap", s), oldDeclaredType("Cap", s), "capacity uncached positive")
++	expect(len(s.declaredNames) == 1024, "positive fallback stays bounded")
++	s.declaredNamesEnabled = false
++	s.structInfos["live.New"] = a
++	expect(arm64DeclaredType("New", s).name == "live.New", "disabled live insertion")
++	s.interfaces["live.New"] = new InterfaceInfo
++	expect(arm64DeclaredType("New", s).kind == TK.Interface, "disabled live precedence change")
++
++	// Use the production registration helper to model synthesis after lookups.
++	live = declaredState()
++	live.structInfos["records.Item"] = a
++	live.declaredNamesEnabled = true
++	old = arm64DeclaredType("Item", live)
++	expect(old.kind == TK.Struct, "before synthesis")
++	expect(arm64DeclaredType("Target", live).kind == TK.Invalid, "cached negative")
++	arm64RegisterNamedInterface("fn:records.Item", new InterfaceInfo, live)
++	expect(len(live.declaredNames) == 0, "synthesis clears prior lookups")
++	sameDeclared(arm64DeclaredType("Item", live), oldDeclaredType("Item", live), "synthesis precedence")
++	expect(old.kind == TK.Struct and old.name == "records.Item", "synthesis preserves prior result")
++	arm64RegisterNamedInterface("fn:records.Target", new InterfaceInfo, live)
++	expect(arm64DeclaredType("Target", live).kind == TK.Interface, "synthesis clears negative")
++}

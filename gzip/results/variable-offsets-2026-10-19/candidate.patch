@@ -1,0 +1,55 @@
+--- a/mehc/arm64_raw_memory.meh
++++ b/mehc/arm64_raw_memory.meh
+@@ -31,6 +31,32 @@
+ 	ret assembly + "  " + instruction + " " + register + ", [" + address + ", #" + offset.str() + "]\n"
+ }
+ 
++// Integer local offsets already carry the byte displacement in a full word.
++// Only local/literal value atoms are safe while x9 and x10 hold the address.
++fn arm64RawVariableAccess(n:Node, width:int64, storing:bool, s:Arm64State, depth:int64) string
++{
++	if s.tsan or n.parts[1].kind != N.Name or !arm64IntegerType(s.localTypes[n.parts[1].text]) { ret "" }
++	if storing
++	{
++		value = n.parts[2]
++		if value.kind != N.IntLit and
++			!(value.kind == N.Name and arm64IntegerType(s.localTypes[value.text])) { ret "" }
++	}
++	assembly = arm64Expr(n.parts[0], s, depth + 1) + "  mov x9, x0\n"
++	assembly += arm64Expr(n.parts[1], s, depth + 1) + "  mov x10, x0\n"
++	instruction = "ldr"
++	register = "x0"
++	if storing
++	{
++		assembly += arm64Expr(n.parts[2], s, depth + 1)
++		instruction = "str"
++	}
++	if width == 1 { instruction += "b"; register = "w0" }
++	else if width == 2 { instruction += "h"; register = "w0" }
++	else if width == 4 { register = "w0" }
++	ret assembly + "  " + instruction + " " + register + ", [x9, x10]\n"
++}
++
+ // Parsed nodes remain alive throughout emission, so identity separates calls
+ // even when they share a source line or are used inside different scopes.
+ fn arm64RawLoadKey(n:Node) uint64
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -3416,6 +3416,8 @@
+ 			else if n.text == "rawStore32" or n.text == "rawStoreVolatile32" { width = 4 }
+ 			constantAccess = arm64RawConstantAccess(n, width, true, s, depth)
+ 			if len(constantAccess) > 0 { ret constantAccess }
++			variableAccess = arm64RawVariableAccess(n, width, true, s, depth)
++			if len(variableAccess) > 0 { ret variableAccess }
+ 			base = (s.scratchBase + depth * s.scratchStride) * 8
+ 			assembly = arm64Expr(n.parts[0], s, depth + 1) + "  str x0, [sp, #" + base.str() + "]\n"
+ 			assembly = assembly + arm64Expr(n.parts[1], s, depth + 1) + "  str x0, [sp, #" + (base + 8).str() + "]\n"
+@@ -3436,6 +3438,8 @@
+ 			accessWidth = width / 8
+ 			constantAccess = arm64RawConstantAccess(n, accessWidth, false, s, depth)
+ 			if len(constantAccess) > 0 { ret constantAccess }
++			variableAccess = arm64RawVariableAccess(n, accessWidth, false, s, depth)
++			if len(variableAccess) > 0 { ret variableAccess }
+ 			base = (s.scratchBase + depth * s.scratchStride) * 8
+ 			assembly = arm64Expr(n.parts[0], s, depth + 1) + "  str x0, [sp, #" + base.str() + "]\n"
+ 			assembly = assembly + arm64Expr(n.parts[1], s, depth + 1) + "  mov x10, x0\n  ldr x9, [sp, #" + base.str() + "]\n  add x9, x9, x10\n"

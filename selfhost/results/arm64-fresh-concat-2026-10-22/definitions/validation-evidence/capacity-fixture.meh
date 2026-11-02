@@ -1,0 +1,22 @@
+fn joined(value:string) string { ret (value + "") + "!" }
+
+fn main() int64
+{
+	payload = "abcd"
+	for i = 0; i < 18; i += 1 { payload = payload + payload }
+	expected = payload + "!"
+	values = [""]
+	for i = 0; i < 32; i += 1 { append(values, joined(payload)) }
+	capacity:int64 = 0
+	length:int64 = 0
+	for i, value = values
+	{
+		if i == 0 { continue }
+		if value != expected { ret 1 }
+		length += len(value)
+		unsafe { capacity += int64(rawLoad64(rawAddr(value), 16)) }
+	}
+	println("retained length " + length.str())
+	println("retained capacity " + capacity.str())
+	ret 0
+}

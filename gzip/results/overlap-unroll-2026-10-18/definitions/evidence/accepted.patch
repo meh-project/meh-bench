@@ -1,0 +1,26 @@
+diff --git a/stdlib/deflate/match.meh b/stdlib/deflate/match.meh
+index 3d75557e..8be7c3b4 100644
+--- a/stdlib/deflate/match.meh
++++ b/stdlib/deflate/match.meh
+@@ -168,7 +168,7 @@ fn dfdeflateMatchLenRaw(items:uint64, pos:int64, off:int64, limit:int64) int64
+ {
+ 	dist = pos - off
+ 	l = 0
+-	if dist >= 8 and limit >= 64
++	if limit >= 64
+ 	{
+ 		for l + 64 <= limit
+ 		{
+diff --git a/stdlib/gzip/match.meh b/stdlib/gzip/match.meh
+index 0611dcd6..84ee1b76 100644
+--- a/stdlib/gzip/match.meh
++++ b/stdlib/gzip/match.meh
+@@ -167,7 +167,7 @@ fn matchLenRaw(items:uint64, pos:int64, off:int64, limit:int64) int64
+ {
+ 	dist = pos - off
+ 	l = 0
+-	if dist >= 8 and limit >= 64
++	if limit >= 64
+ 	{
+ 		for l + 64 <= limit
+ 		{

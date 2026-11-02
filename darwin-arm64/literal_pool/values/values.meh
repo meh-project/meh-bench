@@ -1,0 +1,6 @@
+@mod values
+
+fn Shared() error { ret error("shared literal") }
+fn Empty() error { ret error("") }
+fn Escaped() error { ret error("a\nb") }
+fn Unicode() error { ret error("blå") }

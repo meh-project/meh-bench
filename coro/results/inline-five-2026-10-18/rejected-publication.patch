@@ -1,0 +1,19 @@
+--- /tmp/meh-codegen-overhaul/raw5-prototype/inline-inside-coro.meh	2026-10-18 00:30:57
++++ /tmp/meh-codegen-overhaul/raw5-prototype/inline-publication-coro.meh	2026-10-18 00:30:57
+@@ -2701,2 +2701,14 @@
+-	shared = coroEnqueueSpawn(coro)
+-	coroStateLockExit()
++	shared = false
++	// Tracing updates the same descriptor flag word as cancellation. Keep
++	// its read/modify/write under the lifecycle lock. Untraced publication
++	// owns a Runnable descriptor until its queue release makes it visible.
++	if coroTraceEnabled != 0
++	{
++		shared = coroEnqueueSpawn(coro)
++		coroStateLockExit()
++	}
++	else
++	{
++		coroStateLockExit()
++		shared = coroEnqueueSpawn(coro)
++	}

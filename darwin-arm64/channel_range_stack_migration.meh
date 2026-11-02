@@ -1,0 +1,35 @@
+// The deep expression makes the range receiver's frame force arena migration
+// while channel runtime calls hold the receive destination.
+fn channelRangeReceive(c:chan[int64], done:chan[int64])
+{
+	total = 0
+	for value = c
+	{
+		if 1 + (2 + (3 + (4 + 5))) != 15 { exit(1) }
+		total += value
+	}
+	done <- total
+}
+
+fn main()
+{
+	for index = 0; index < 2000; index += 1
+	{
+		c = new(chan[int64])
+		done = new(chan[int64], 1)
+		source = new(chan[int64], 1)
+		receiver = co channelRangeReceive(c, done)
+		select { case c <- 8: nil }
+		select { case c <- 9: nil }
+		source <- index
+		c.send(source.recv())
+		close(c)
+		if done.recv() != 17 + index { exit(2) }
+		wait(receiver)
+		free(c)
+		free(done)
+		free(source)
+	}
+	println("channel range stack migration ok")
+	eprintln("channel range stack migration stderr ok")
+}

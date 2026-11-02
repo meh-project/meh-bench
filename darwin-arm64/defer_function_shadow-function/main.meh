@@ -1,0 +1,9 @@
+@mod local_callback_function_precedence
+fn choose(seed:string) int64 { ret len(seed) }
+fn fromInt(seed:int64) int64 { ret seed }
+fn main()
+{
+	choose:fn (int64) int64 = fromInt
+	value = choose("bad")
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

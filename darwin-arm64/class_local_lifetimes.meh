@@ -1,0 +1,96 @@
+mut ClassLocalDestroyed:int64
+class ClassLocalItem
+{
+	text:string
+	data:[]byte
+	fn init(text:string) { self.text = text; self.data = bytes(32) }
+	fn deinit() { ClassLocalDestroyed += 1 }
+	fn borrowedSelf() borrow(self) ClassLocalItem { ret self }
+}
+
+fn classLocalWork() ClassLocalItem
+{
+	root = new ClassLocalItem("first" + " item")
+	alias = root
+	root = new ClassLocalItem("second" + " item")
+	root = nil
+	other = new ClassLocalItem("third" + " item")
+	alias, other = other, alias
+	if alias.text != "third item" or other.text != "first item" { exit(80) }
+	first, second = other, other
+	other = nil
+	if first.text != "first item" or second.text != "first item" { exit(81) }
+	ret first
+}
+fn classLocalInspect(item:ClassLocalItem) int64 { ret len(item.text) }
+@manual
+fn classLocalManualInspect(item:ClassLocalItem) int64 { ret len(item.text) }
+@manual
+fn classLocalManualMake() ClassLocalItem
+{
+	item = new ClassLocalItem("manual item")
+	ret item
+}
+@manual
+fn classLocalManualBorrow(item:borrow[ClassLocalItem]) borrow(item) ClassLocalItem { ret item }
+@manual
+fn classLocalManualTake(item:take ClassLocalItem) ClassLocalItem { ret item }
+fn classLocalForward(item:ClassLocalItem) ClassLocalItem { ret item }
+fn classLocalBorrow(item:borrow[ClassLocalItem]) borrow(item) ClassLocalItem { ret item }
+fn classLocalRebind(item:borrow[ClassLocalItem]) int64
+{
+	item = new ClassLocalItem("rebound" + " item")
+	ret len(item.text)
+}
+fn classLocalPair() ClassLocalItem, int64 { ret new ClassLocalItem("pair" + " item"), 7 }
+fn classLocalEarly(flag:bool) int64
+{
+	if flag { local = new ClassLocalItem("early" + " item"); ret len(local.text) }
+	ret 0
+}
+
+fn main() int64
+{
+	returned = classLocalWork()
+	if ClassLocalDestroyed != 2 or returned.text != "first item" { ret 1 }
+	returned = nil
+	if ClassLocalDestroyed != 3 { ret 2 }
+	if classLocalInspect(new ClassLocalItem("fresh" + " item")) != 10 or ClassLocalDestroyed != 4 { ret 3 }
+	root = new ClassLocalItem("root" + " item")
+	if classLocalInspect(root) != 9 or classLocalManualInspect(root) != 9 or root.text != "root item" or ClassLocalDestroyed != 4 { ret 13 }
+	alias = classLocalForward(root)
+	root = nil
+	if alias.text != "root item" or ClassLocalDestroyed != 4 { ret 4 }
+	free(alias)
+	if ClassLocalDestroyed != 5 { ret 5 }
+	borrowed = classLocalBorrow(new ClassLocalItem("borrowed" + " item"))
+	if classLocalRebind(borrowed) != 12 or borrowed.text != "borrowed item" or ClassLocalDestroyed != 6 { ret 6 }
+	selfResult = new ClassLocalItem("self" + " result").borrowedSelf()
+	if selfResult.text != "self result" or ClassLocalDestroyed != 6 { ret 7 }
+	borrowed = nil
+	selfResult = nil
+	if ClassLocalDestroyed != 8 { ret 8 }
+	_, count = classLocalPair()
+	if count != 7 or ClassLocalDestroyed != 9 { ret 9 }
+	classLocalForward(new ClassLocalItem("discarded" + " call"))
+	if ClassLocalDestroyed != 10 { ret 10 }
+	_, count = new ClassLocalItem("discarded" + " literal"), 7
+	if count != 7 or ClassLocalDestroyed != 11 { ret 11 }
+	if classLocalEarly(true) != 10 or classLocalEarly(false) != 0 or ClassLocalDestroyed != 12 { ret 12 }
+	manual = classLocalManualMake()
+	if manual.text != "manual item" { ret 14 }
+	manual = nil
+	if ClassLocalDestroyed != 13 { ret 15 }
+	if classLocalManualInspect(new ClassLocalItem("temporary")) != 9 or ClassLocalDestroyed != 14 { ret 16 }
+	manualBorrow = classLocalManualBorrow(new ClassLocalItem("manual borrow"))
+	if manualBorrow.text != "manual borrow" or ClassLocalDestroyed != 14 { ret 17 }
+	manualBorrow = nil
+	if ClassLocalDestroyed != 15 { ret 18 }
+	taken = classLocalManualTake(new ClassLocalItem("taken item"))
+	if taken.text != "taken item" or ClassLocalDestroyed != 15 { ret 19 }
+	taken = nil
+	if ClassLocalDestroyed != 16 { ret 20 }
+	println("class local lifetimes ok")
+	eprintln("class local lifetimes stderr ok")
+	ret 0
+}

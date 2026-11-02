@@ -1,0 +1,41 @@
+@mod manual_deferred_merged_conditional_transfer
+
+mut deaths: int64 = 0
+mut trace: int64 = 0
+
+class DeferredConditionalOwner
+{
+	id: int64
+	fn init(id: int64) { self.id = id }
+	fn deinit() { deaths += 1; trace = trace * 10 + self.id }
+}
+
+@auto fn consumeDeferredConditionalOwner(value: take DeferredConditionalOwner)
+{
+	free(value)
+}
+
+@manual fn runDeferredConditionalTransfer(flag: bool)
+{
+	owner: DeferredConditionalOwner = new DeferredConditionalOwner(1)
+	marker: int64 = 0
+	if flag
+	{
+		defer consumeDeferredConditionalOwner(owner)
+	}
+	marker += 1
+	if !flag
+	{
+		free(owner)
+	}
+}
+
+fn main()
+{
+	runDeferredConditionalTransfer(true)
+	if deaths != 1 or trace != 1 { exit(1) }
+	runDeferredConditionalTransfer(false)
+	if deaths != 2 or trace != 11 { exit(2) }
+	println("merged manual defer transfers ok")
+	eprintln("merged manual defer transfers stderr ok")
+}

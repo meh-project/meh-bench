@@ -1,0 +1,67 @@
+class NestedCollectionFields
+{
+	words:[][]string
+	maps:[]map[string][]string
+	values:map[string]map[string][]string
+}
+
+fn nestedCollectionForward(values:[][]string) [][]string { ret values }
+fn nestedCollectionBorrow(values:borrow[[][]string]) borrow(values) [][]string { ret values }
+fn nestedCollectionClearArgument(owner:NestedCollectionFields) int64 { owner.words = nil; ret 19 }
+fn nestedCollectionReadArgument(values:[][]string, marker:int64) bool
+{
+	ret marker == 19 and len(values) == 1 and values[0][0] == "argument word"
+}
+
+fn main() int64
+{
+	words = ["nested" + " word"]
+	lists = [words]
+	alias = nestedCollectionForward(lists)
+	sliced = lists[0:1]
+	lists[0] = ["replacement" + " word"]
+	if alias[0][0] != "replacement word" or sliced[0][0] != "nested word" { ret 1 }
+	lists = nil
+	words = ["changed" + " local"]
+	if sliced[0][0] != "nested word" or alias[0][0] != "replacement word" { ret 2 }
+	values = new(map[string][]string)
+	values["words"] = sliced[0]
+	borrowed = values["words"]
+	values["words"] = ["new" + " value"]
+	if borrowed[0] != "nested word" { ret 3 }
+	values.delete("words")
+	if borrowed[0] != "nested word" { ret 4 }
+	maps = [values]
+	append(maps, new(map[string][]string))
+	maps[0] = maps[1]
+	deep = new(map[string]map[string][]string)
+	deep["inner"] = maps[0]
+	deep["inner"]["words"] = ["deep" + " word"]
+	owner = new NestedCollectionFields
+	owner.words = sliced
+	owner.maps = maps
+	owner.values = deep
+	owner.words = owner.words
+	owner.maps = owner.maps
+	owner.values = owner.values
+	free(owner)
+	if sliced[0][0] != "nested word" or deep["inner"]["words"][0] != "deep word" { ret 5 }
+	argumentOwner = new NestedCollectionFields
+	argumentOwner.words = [["argument" + " word"]]
+	if !nestedCollectionReadArgument(argumentOwner.words, nestedCollectionClearArgument(argumentOwner)) { ret 9 }
+	if len(argumentOwner.words) != 0 { ret 10 }
+	fresh = nestedCollectionBorrow([["fresh" + " borrow"]])
+	if fresh[0][0] != "fresh borrow" { ret 6 }
+	for inner = nestedCollectionForward([["loop" + " word"]])
+	{
+		if inner[0] != "loop word" { ret 7 }
+	}
+	for i = 0; i < 1000; i += 1
+	{
+		reused = [[["allocation" + " reuse"]]]
+		if reused[0][0][0] != "allocation reuse" or borrowed[0] != "nested word" or fresh[0][0] != "fresh borrow" { ret 8 }
+	}
+	println("nested collection lifetimes ok")
+	eprintln("nested collection lifetimes stderr ok")
+	ret 0
+}

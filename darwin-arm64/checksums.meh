@@ -1,0 +1,65 @@
+@inc checksum
+
+fn reflectedByte(crc:uint64, value:uint64, polynomial:uint64) uint32
+{
+	mixed = crc ^ (value & 255)
+	for bit = 0; bit < 8; bit += 1
+	{
+		mask = uint64(0) - (mixed & 1)
+		mixed = (mixed >> 1) ^ (mask & polynomial)
+	}
+	ret uint32(mixed)
+}
+
+fn reflectedWord(crc:uint64, value:uint64, polynomial:uint64) uint32
+{
+	mixed = crc
+	for shift = 0; shift < 64; shift += 8
+	{
+		mixed = uint64(reflectedByte(mixed, value >> uint64(shift), polynomial))
+	}
+	ret uint32(mixed)
+}
+
+fn argument(value:uint64) uint64 { ret value }
+
+@unsafe
+fn main() int64
+{
+	if checksum.CalcCRC32(bytes(0)) != 0 or checksum.CalcCRC32C(bytes(0)) != 0 { ret 1 }
+	vector = strbytes("123456789")
+	if checksum.CalcCRC32(vector) != 0xCBF43926 or checksum.CalcCRC32C(vector) != 0xE3069283 { ret 2 }
+	withZeros:[]byte = [0, 0, 1, 0, 2, 0, 255, 0]
+	if checksum.CalcCRC32(withZeros) != 0x97533935 or checksum.CalcCRC32C(withZeros) != 0x7F9CDE91 { ret 3 }
+	all = bytes(256)
+	for i = 0; i < len(all); i += 1 { all[i] = uint8(i) }
+	if checksum.CalcCRC32(all) != 0x29058C73 or checksum.CalcCRC32C(all) != 0x9C44184B { ret 4 }
+	long = bytes(73)
+	for i = 0; i < len(long); i += 1 { long[i] = uint8((i * 37 + 11) & 255) }
+	if checksum.CalcCRC32(long) != 0x8D4F104E or checksum.CalcCRC32C(long) != 0x6F474D8B { ret 5 }
+	polynomials = [uint64(0xEDB88320), uint64(0x82F63B78), uint64(0xA833982B), uint64(0), uint64(0x100000001)]
+	for polynomial = polynomials
+	{
+		for i = 0; i < 256; i += 1
+		{
+			crc = uint64(i * 7919)
+			value = uint64(i) | (uint64(i + 1) << 48)
+			gotByte = rawCRC32Byte(argument(crc), argument(value), argument(polynomial))
+			if gotByte != reflectedByte(crc, value, polynomial) { ret 6 }
+			gotWord = rawCRC32Word(argument(crc), argument(value), argument(polynomial))
+			if gotWord != reflectedWord(crc, value, polynomial) { ret 7 }
+		}
+	}
+	// The portable byte update accepts the full numeric seed before truncation.
+	wideSeed = uint64(1) << 40
+	if rawCRC32Byte(wideSeed, 255, 0xA833982B) != reflectedByte(wideSeed, 255, 0xA833982B) { ret 8 }
+	if rawCRC32Word(wideSeed, 255, 0xA833982B) != reflectedWord(wideSeed, 255, 0xA833982B) { ret 9 }
+	nested = rawCRC32Word(rawCRC32Byte(123, 456, 0xEDB88320), rawCRC32Word(321, 654, 0x82F63B78), argument(0xA833982B))
+	expected = reflectedWord(uint64(reflectedByte(123, 456, 0xEDB88320)), uint64(reflectedWord(321, 654, 0x82F63B78)), 0xA833982B)
+	if nested != expected { ret 10 }
+	println("checksums ok")
+	eprintln("checksums stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

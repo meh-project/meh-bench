@@ -1,0 +1,31 @@
+@inc os
+
+// Keep the helper call visible in source to measure bounded scalar inlining.
+@unsafe
+fn ClzLeading(value:int64) int64
+{
+	ret int64(rawClz64(uint64(value)))
+}
+
+fn ClzLoop(count:int64) int64
+{
+	total:int64 = 0
+	for i = 0; i < count; i += 1
+	{
+		value = (i & 65535) + 1
+		total += ClzLeading(value) + (value & 255) + 6
+	}
+	ret total
+}
+
+fn main()
+{
+	started = nano()
+	total = ClzLoop(8000000)
+	elapsed = nano() - started
+	// Independent Go reference, using a shift loop rather than a CLZ intrinsic.
+	if total != 1460015198 { exit(1) }
+	println("clz math 8000000 -> {}", total)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+}

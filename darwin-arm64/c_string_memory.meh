@@ -1,0 +1,16 @@
+extern fn strcspn(value:string, rejected:string) uint64
+extern fn strstr(value:string, fragment:string) string
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 20000; i += 1
+	{
+		if strcspn("s" + payload, "!") != uint64(4097) { ret 1 }
+		if len(strstr("s" + payload, "missing")) != 0 { ret 2 }
+	}
+	println("c string memory ok")
+	eprintln("c string memory stderr ok")
+	ret 0
+}

@@ -1,0 +1,26 @@
+@mod source_lambda_nested_shadow_loop_defer
+mut SourceLambdaNestedShadowTrace:int64 = 0
+
+fn runSourceLambdaNestedShadowLoopDefer() int64
+{
+	value:int64 = 42
+	callback = fn () int64
+	{
+		if true { value:int64 = value + 7; println(value) }
+		ret value
+	}
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer { SourceLambdaNestedShadowTrace = SourceLambdaNestedShadowTrace * 10 + value }
+		value = 9
+	}
+	ret callback()
+}
+
+fn main() int64
+{
+	if runSourceLambdaNestedShadowLoopDefer() != 42 or SourceLambdaNestedShadowTrace != 99 { ret 1 }
+	println("source lambda nested shadow loop defer ok")
+	eprintln("source lambda nested shadow loop defer stderr ok")
+	ret 0
+}

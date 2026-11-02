@@ -1,0 +1,36 @@
+fn invert(value:bool) bool
+{
+	ret !value
+}
+
+fn alternating(a:bool, b:int64, c:int32, d:bool, e:int16, f:uint8, g:bool, h:int64) bool
+{
+	ret a and d and g and b == 2 and c == 3 and e == 4 and f == 5 and h == 8
+}
+
+fn last_positions(a:int64, b:bool, c:int32, d:bool, e:int16, f:uint8, g:bool, h:bool) bool
+{
+	ret b and d and g and h and a == 1 and c == 3 and e == 5 and f == 6
+}
+
+fn failIfCalled() bool
+{
+	ret 1 / 0 == 0
+}
+
+fn main() int64
+{
+	inferred = true
+	typed:bool = false
+	typed = invert(typed)
+	inferred = inferred and typed
+	if inferred == true and alternating(true, 2, 3, true, 4, 5, true, 8) and
+		last_positions(1, true, 3, true, 5, 6, true, true) and
+		!(false or false) and (true != false) and (true or failIfCalled()) and
+		!(false and failIfCalled())
+	{
+		println("boolean ABI ok")
+		ret 0
+	}
+	ret 1
+}

@@ -1,0 +1,57 @@
+@mod manual_managed_tuple_results
+mut ManualTupleDeaths:int64
+class ManualTupleProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() { ManualTupleDeaths += 1 } }
+@manual
+fn manualPair[T](pair:take T) T { ret take(pair) }
+@manual
+fn manualPairPlus[T](pair:take T, marker:int64) T, int64 { ret take(pair), marker }
+@manual
+fn manualWide[T](value:take T) T { ret take(value) }
+@manual
+fn manualWidePlus[T](value:take T, marker:int64) T, int64 { ret take(value), marker }
+@manual
+fn manualWideBorrow[T](value:borrow[T]) borrow(value) T { ret value }
+fn checkManual()
+{
+	owned = manualPair((new ManualTupleProbe(1), "manual one"))
+	probe, text = owned
+	if probe.value != 1 or text != "manual one" { exit(1) }
+	returned, marker = manualPairPlus((new ManualTupleProbe(2), "manual two"), 22)
+	probe, text = returned
+	if probe.value != 2 or text != "manual two" or marker != 22 { exit(2) }
+	_, marker = manualPairPlus((new ManualTupleProbe(3), "discard"), 33)
+	if marker != 33 or ManualTupleDeaths != 1 { exit(3) }
+	wide = manualWide((new ManualTupleProbe(4), "wide manual", new ManualTupleProbe(5)))
+	first, text, last = wide
+	if first.value != 4 or text != "wide manual" or last.value != 5 { exit(4) }
+	wideReturned, marker = manualWidePlus((new ManualTupleProbe(6), "multi wide", new ManualTupleProbe(7)), 77)
+	first, text, last = wideReturned
+	if first.value != 6 or text != "multi wide" or last.value != 7 or marker != 77 { exit(5) }
+}
+
+fn checkManualBorrowedWideNamed()
+{
+	borrowed = (new ManualTupleProbe(8), "borrowed wide", new ManualTupleProbe(9))
+	borrowedResult = manualWideBorrow(borrowed)
+	first, text, last = borrowedResult
+	if first.value != 8 or text != "borrowed wide" or last.value != 9 { exit(6) }
+}
+
+fn checkManualBorrowedWideTemporary()
+{
+	temporaryResult = manualWideBorrow((new ManualTupleProbe(12), "temporary wide", new ManualTupleProbe(13)))
+	first, text, last = temporaryResult
+	if first.value != 12 or text != "temporary wide" or last.value != 13 { exit(7) }
+}
+
+fn main()
+{
+	checkManual()
+	if ManualTupleDeaths != 7 { println("manual tuple destruction {}", ManualTupleDeaths); exit(8) }
+	checkManualBorrowedWideNamed()
+	if ManualTupleDeaths != 9 { println("manual borrowed named destruction count {}", ManualTupleDeaths); exit(9) }
+	checkManualBorrowedWideTemporary()
+	if ManualTupleDeaths != 11 { println("manual borrowed temporary destruction count {}", ManualTupleDeaths); exit(10) }
+	println("manual managed tuple results ok")
+	eprintln("manual managed tuple results stderr ok")
+}

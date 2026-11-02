@@ -1,0 +1,2 @@
+workload	workers	tasks	family	baseline_ns	candidate_ns	change_pct	baseline_p95	candidate_p95	baseline_rss	candidate_rss	baseline_rss_max	candidate_rss_max
+spawnwarm	4	10000	0	7557000	7232000	-4.30	10556000	11213000	24657920	24674304	24690688	24707072

@@ -1,0 +1,95 @@
+mut CapturedTakeTrace: string = ""
+mut CapturedTakeDeaths: int64 = 0
+
+interface CapturedTakeReader { fn Read() int64 }
+
+class CapturedTakeProbe
+{
+	code: int64
+	fn init(code: int64) { self.code = code }
+	fn Read() int64 { ret self.code }
+	fn deinit() { CapturedTakeDeaths += 1 }
+}
+
+struct CapturedTakeRecord { probe: CapturedTakeProbe; marker: int64 }
+
+fn capturedTakeAnyCode(value: any) int64
+{
+	box = map[string]any{"value": value}
+	probe, found = box["value": CapturedTakeProbe]
+	if !found { ret -1 }
+	ret probe.code
+}
+
+fn consumeTakeString(value: take string) { if value != "old-string" { exit(1) } }
+fn consumeTakeError(value: take error) { if value.str() != "old-error" { exit(2) } }
+fn consumeTakeList(value: take[[]string]) { if len(value) != 1 or value[0] != "old-list" { exit(3) } }
+fn consumeTakeMap(value: take[map[string]string]) { if len(value) != 1 or value["old"] != "old-map" { exit(4) } }
+fn consumeTakeSet(value: take[set[string]]) { if len(value) != 1 or !value.contains("old-set") { exit(5) } }
+fn consumeTakeClass(value: take CapturedTakeProbe) { if value.code != 10 { exit(6) } }
+fn consumeTakeInterface(value: take CapturedTakeReader) { if value.Read() != 20 { exit(7) } }
+fn consumeTakeAny(value: take any) { if capturedTakeAnyCode(value) != 30 { exit(8) } }
+fn consumeTakeRecord(value: take CapturedTakeRecord) { if value.marker != 40 or value.probe.code != 40 { exit(9) } }
+
+fn exerciseCapturedTakeCells()
+{
+	for index: int64 = 0; index < 3; index += 1
+	{
+		label: int64 = index
+		text: string = "old-string"
+		problem: error = error("old-error")
+		items: []string = ["old-list"]
+		lookup: map[string]string = new(map[string]string)
+		lookup["old"] = "old-map"
+		words: set[string] = new(set[string])
+		words.add("old-set")
+		object: CapturedTakeProbe = new CapturedTakeProbe(10)
+		reader: CapturedTakeReader = new CapturedTakeProbe(20)
+		boxed: any = new CapturedTakeProbe(30)
+		record: CapturedTakeRecord = new CapturedTakeRecord{probe: new CapturedTakeProbe(40), marker: 40}
+		shared: int64 = label * 2
+		defer {
+			shared += 1
+			if text != "new-string-" + label.str() or problem.str() != "new-error-" + label.str() { exit(10) }
+			if len(items) != 1 or items[0] != "new-list-" + label.str() { exit(11) }
+			if len(lookup) != 1 or lookup["new"] != "new-map-" + label.str() { exit(12) }
+			if len(words) != 1 or !words.contains("new-set-" + label.str()) { exit(13) }
+			if object.code != 100 + label or reader.Read() != 200 + label or capturedTakeAnyCode(boxed) != 300 + label { exit(14) }
+			if record.marker != 400 + label or record.probe.code != 400 + label { exit(15) }
+			CapturedTakeTrace += label.str() + ":" + shared.str() + ":" + object.code.str() + ":" + reader.Read().str() + ":" + capturedTakeAnyCode(boxed).str() + ":" + record.probe.code.str() + ";"
+		}
+		consumeTakeString(text)
+		text = "new-string-" + label.str()
+		consumeTakeError(problem)
+		problem = error("new-error-" + label.str())
+		consumeTakeList(items)
+		items = ["new-list-" + label.str()]
+		consumeTakeMap(lookup)
+		lookup = new(map[string]string)
+		lookup["new"] = "new-map-" + label.str()
+		consumeTakeSet(words)
+		words = new(set[string])
+		words.add("new-set-" + label.str())
+		consumeTakeClass(object)
+		object = new CapturedTakeProbe(100 + label)
+		consumeTakeInterface(reader)
+		reader = new CapturedTakeProbe(200 + label)
+		consumeTakeAny(boxed)
+		boxed = new CapturedTakeProbe(300 + label)
+		consumeTakeRecord(record)
+		record = new CapturedTakeRecord{probe: new CapturedTakeProbe(400 + label), marker: 400 + label}
+		shared = label * 2
+	}
+}
+
+fn main()
+{
+	CapturedTakeTrace = ""
+	CapturedTakeDeaths = 0
+	exerciseCapturedTakeCells()
+	if CapturedTakeTrace != "2:5:102:202:302:402;1:3:101:201:301:401;0:1:100:200:300:400;" { exit(16) }
+	if CapturedTakeDeaths != 24 { exit(17) }
+	CapturedTakeTrace = ""
+	println("captured take cells ok")
+	eprintln("captured take cells stderr ok")
+}

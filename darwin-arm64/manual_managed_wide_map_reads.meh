@@ -1,0 +1,49 @@
+@mod manual_managed_wide_map_reads
+
+mut Destroyed:int64
+
+class ManualWideMapProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+fn makeWideMap[T](value:T) map[string]T
+{
+	ret map[string]T{"seed":value}
+}
+
+@manual
+fn readWideMap[T](values:map[string]T)
+{
+	row = values["seed"]
+	first, label, second = row
+	if first.value != 1 or label != "seed" or second.value != 2 { exit(1) }
+	free(take(first))
+	strRelease(uint64(take(label)))
+	free(take(second))
+}
+
+@manual
+fn readWideMapOk[T](values:map[string]T)
+{
+	row, found = values["seed"]
+	if !found { exit(2) }
+	first, label, second = row
+	if first.value != 1 or label != "seed" or second.value != 2 { exit(3) }
+	free(take(first))
+	strRelease(uint64(take(label)))
+	free(take(second))
+}
+
+fn main()
+{
+	values = makeWideMap((new ManualWideMapProbe(1), "seed", new ManualWideMapProbe(2)))
+	readWideMap(values)
+	readWideMapOk(values)
+	if Destroyed != 0 { eprintln("read destructions: " + Destroyed.str()); exit(4) }
+	free(take(values))
+	if Destroyed != 2 { eprintln("map destructions: " + Destroyed.str()); exit(5) }
+	println("manual managed wide map reads ok: " + Destroyed.str())
+}

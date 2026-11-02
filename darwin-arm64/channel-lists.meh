@@ -1,0 +1,63 @@
+mut ChannelListDeaths:int64
+
+class ChannelListPayload
+{
+	fn deinit() { ChannelListDeaths += 1 }
+}
+
+class ChannelListHolder
+{
+	channels:[]chan[int64]
+}
+
+fn makePayloadChannel() chan[ChannelListPayload]
+{
+	channel = new(chan[ChannelListPayload], 1)
+	payload = new ChannelListPayload
+	channel.send(payload)
+	free(payload)
+	ret channel
+}
+
+fn forwardChannelList(channels:[]chan[int64]) []chan[int64]
+{
+	ret channels
+}
+
+fn main() int64
+{
+	// Literal and append transfer channel ownership into the list.
+	first = makePayloadChannel()
+	second = makePayloadChannel()
+	payloadChannels = [move(first)]
+	append(payloadChannels, move(second))
+	if ChannelListDeaths != 0 { ret 1 }
+	payloadChannels = nil
+	if ChannelListDeaths != 2 { ret 2 }
+
+	// A list can cross a function boundary and stay alive after its first owner
+	// releases it. The channels remain usable until the final list release.
+	left = new(chan[int64], 1)
+	right = new(chan[int64], 1)
+	channels = [move(left)]
+	append(channels, move(right))
+	forwarded = forwardChannelList(channels)
+	channels = nil
+	forwarded[0].send(19)
+	if forwarded[0].recv() != 19 { ret 3 }
+	forwarded[1].send(23)
+	if forwarded[1].recv() != 23 { ret 4 }
+	forwarded = nil
+
+	// Class destruction releases its channel-list field and the contained
+	// channel, with no separate alias left to free.
+	holder = new ChannelListHolder
+	fieldChannel = new(chan[int64], 1)
+	holder.channels = [move(fieldChannel)]
+	holder.channels[0].send(31)
+	if holder.channels[0].recv() != 31 { ret 5 }
+	free(holder)
+
+	println("channel lists ok")
+	ret 0
+}

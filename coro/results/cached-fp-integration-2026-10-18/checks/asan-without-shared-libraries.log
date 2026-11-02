@@ -1,0 +1,24 @@
+BUILD /Users/orb/src/meh/tests/toolchain/fixtures/darwin_arm64_asan/safe.meh: starting
+BUILD /Users/orb/src/meh/tests/toolchain/fixtures/darwin_arm64_asan/safe.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T//meh-darwin-arm64-asan.I9aDYl/darwin-arm64-safe: compiling
+BUILD FAILED: /Users/orb/src/meh/tests/toolchain/fixtures/darwin_arm64_asan/safe.meh
+error: could not find compatible shared Meh libraries for target 'aarch64-apple-macos11.0'
+
+----------------------------------------
+error: install libmeh_runtime.dylib in the compiler's lib directory or a system library directory, or set the loader library path
+
+----------------------------------------
+error: use --static-runtime --static-stdlib to embed both libraries
+
+----------------------------------------
+error: could not find compatible shared Meh libraries for target 'aarch64-apple-macos11.0'
+
+----------------------------------------
+error: install libmeh_runtime.dylib in the compiler's lib directory or a system library directory, or set the loader library path
+
+----------------------------------------
+error: use --static-runtime --static-stdlib to embed both libraries
+
+----------------------------------------
+error: Darwin/arm64 runtime calls require the resolved Meh runtime library
+7 errors, 0 warnings
+darwin_arm64_asan_test: darwin-arm64 safe sanitizer build failed

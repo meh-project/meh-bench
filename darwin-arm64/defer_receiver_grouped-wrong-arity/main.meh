@@ -1,0 +1,10 @@
+@mod grouped_callback_wrong_arity
+class GroupedCallbackOwner { callback:fn (int64) int64 }
+fn groupedCallback(value:int64) int64 { ret value + 1 }
+fn main()
+{
+	owner:GroupedCallbackOwner = new GroupedCallbackOwner
+	owner.callback = groupedCallback
+	value = (owner.callback)()
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

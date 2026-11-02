@@ -1,0 +1,127 @@
+0000000100025a3c <_mehfn.coroWorkerRun>:
+100025a3c:     	cbz	x28, 0x100025af4 <_mehfn.coroWorkerRun+0xb8>
+100025a40:     	subs	x9, sp, #0x3a0
+100025a44:     	b.lo	0x100025a50 <_mehfn.coroWorkerRun+0x14>
+100025a48:     	cmp	x9, x28
+100025a4c:     	b.hs	0x100025af4 <_mehfn.coroWorkerRun+0xb8>
+100025a50:     	sub	sp, sp, #0xa0
+100025a54:     	stp	x29, x30, [sp, #0x90]
+100025a58:     	add	x29, sp, #0x90
+100025a5c:     	str	x8, [sp, #0x80]
+100025a60:     	str	x0, [sp]
+100025a64:     	str	d0, [sp, #0x40]
+100025a68:     	str	x1, [sp, #0x8]
+100025a6c:     	str	d1, [sp, #0x48]
+100025a70:     	str	x2, [sp, #0x10]
+100025a74:     	str	d2, [sp, #0x50]
+100025a78:     	str	x3, [sp, #0x18]
+100025a7c:     	str	d3, [sp, #0x58]
+100025a80:     	str	x4, [sp, #0x20]
+100025a84:     	str	d4, [sp, #0x60]
+100025a88:     	str	x5, [sp, #0x28]
+100025a8c:     	str	d5, [sp, #0x68]
+100025a90:     	str	x6, [sp, #0x30]
+100025a94:     	str	d6, [sp, #0x70]
+100025a98:     	str	x7, [sp, #0x38]
+100025a9c:     	str	d7, [sp, #0x78]
+100025aa0:     	mov	x0, #0x3a0              ; =928
+100025aa4:     	bl	0x100048e38 <_meh_morestack>
+100025aa8:     	ldr	x0, [sp]
+100025aac:     	ldr	d0, [sp, #0x40]
+100025ab0:     	ldr	x1, [sp, #0x8]
+100025ab4:     	ldr	d1, [sp, #0x48]
+100025ab8:     	ldr	x2, [sp, #0x10]
+100025abc:     	ldr	d2, [sp, #0x50]
+100025ac0:     	ldr	x3, [sp, #0x18]
+100025ac4:     	ldr	d3, [sp, #0x58]
+100025ac8:     	ldr	x4, [sp, #0x20]
+100025acc:     	ldr	d4, [sp, #0x60]
+100025ad0:     	ldr	x5, [sp, #0x28]
+100025ad4:     	ldr	d5, [sp, #0x68]
+100025ad8:     	ldr	x6, [sp, #0x30]
+100025adc:     	ldr	d6, [sp, #0x70]
+100025ae0:     	ldr	x7, [sp, #0x38]
+100025ae4:     	ldr	d7, [sp, #0x78]
+100025ae8:     	ldr	x8, [sp, #0x80]
+100025aec:     	ldp	x29, x30, [sp, #0x90]
+100025af0:     	add	sp, sp, #0xa0
+100025af4:     	sub	sp, sp, #0xa0
+100025af8:     	str	x29, [sp, #0x90]
+100025afc:     	str	x30, [sp, #0x98]
+100025b00:     	mov	x29, sp
+100025b04:     	add	x29, x29, #0x90
+100025b08:     	mov	x11, x0
+100025b0c:     	str	x1, [sp, #0x8]
+100025b10:     	str	x2, [sp, #0x10]
+100025b14:     	mov	x0, x1
+100025b18:     	ldr	x0, [x0]
+100025b1c:     	mov	x12, x0
+100025b20:     	cbz	x0, 0x100025b34 <_mehfn.coroWorkerRun+0xf8>
+100025b24:     	ldr	x0, [x12, #0xa8]
+100025b28:     	cbz	x0, 0x100025b34 <_mehfn.coroWorkerRun+0xf8>
+100025b2c:     	ldr	w0, [x12, #0xc4]
+100025b30:     	cbnz	x0, 0x100025c08 <_mehfn.coroWorkerRun+0x1cc>
+100025b34:     	ldr	x0, [sp, #0x8]
+100025b38:     	ldr	w0, [x0, #0x68]
+100025b3c:     	mov	x9, x0
+100025b40:     	mov	x0, #0x0                ; =0
+100025b44:     	cmp	x9, x0
+100025b48:     	cset	x0, ne
+100025b4c:     	cmp	x0, #0x0
+100025b50:     	cset	x0, ne
+100025b54:     	str	x0, [sp, #0x80]
+100025b58:     	ldr	x0, [sp, #0x8]
+100025b5c:     	str	x0, [sp, #0x18]
+100025b60:     	ldr	x0, [x11, #0x18]
+100025b64:     	str	x0, [sp, #0x20]
+100025b68:     	ldr	x0, [x11, #0x10]
+100025b6c:     	str	x0, [sp, #0x28]
+100025b70:     	ldr	x0, [sp, #0x80]
+100025b74:     	cmp	x0, #0x0
+100025b78:     	cset	x0, ne
+100025b7c:     	str	x0, [sp, #0x30]
+100025b80:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100025b84:     	add	x9, x9, #0x218
+100025b88:     	ldrb	w0, [x9]
+100025b8c:     	cmp	x0, #0x0
+100025b90:     	cset	x0, ne
+100025b94:     	cmp	x0, #0x0
+100025b98:     	cset	x0, ne
+100025b9c:     	str	x0, [sp, #0x38]
+100025ba0:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100025ba4:     	add	x9, x9, #0x8
+100025ba8:     	ldr	x0, [x9]
+100025bac:     	str	x0, [sp, #0x40]
+100025bb0:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100025bb4:     	add	x9, x9, #0x310
+100025bb8:     	ldr	x0, [x9]
+100025bbc:     	str	x0, [sp, #0x48]
+100025bc0:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100025bc4:     	add	x9, x9, #0x318
+100025bc8:     	ldr	x0, [x9]
+100025bcc:     	str	x0, [sp, #0x50]
+100025bd0:     	bl	0x100048e00 <_meh_coro_bootstrap_address>
+100025bd4:     	mov	x11, x0
+100025bd8:     	ldr	x0, [sp, #0x18]
+100025bdc:     	ldr	x1, [sp, #0x20]
+100025be0:     	ldr	x2, [sp, #0x28]
+100025be4:     	ldr	x3, [sp, #0x30]
+100025be8:     	ldr	x4, [sp, #0x38]
+100025bec:     	ldr	x5, [sp, #0x40]
+100025bf0:     	ldr	x6, [sp, #0x48]
+100025bf4:     	ldr	x7, [sp, #0x50]
+100025bf8:     	mov	x9, x11
+100025bfc:     	str	x11, [sp]
+100025c00:     	bl	0x100013414 <_mehfn.coroPrepareRun>
+100025c04:     	b	0x100025c14 <_mehfn.coroWorkerRun+0x1d8>
+100025c08:     	mov	x0, x12
+100025c0c:     	mov	x9, x0
+100025c10:     	str	xzr, [x12, #0xe0]
+100025c14:     	ldr	x0, [sp, #0x8]
+100025c18:     	ldr	x1, [sp, #0x10]
+100025c1c:     	bl	0x10000c78c <_mehfn.meh_coro_context_run>
+100025c20:     	ldr	x29, [sp, #0x90]
+100025c24:     	ldr	x30, [sp, #0x98]
+100025c28:     	add	sp, sp, #0xa0
+100025c2c:     	ret
+

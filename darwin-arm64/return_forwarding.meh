@@ -1,0 +1,126 @@
+mut Calls:int64
+mut Cleanup:int64
+
+fn argument(value:int64) int64 { Calls += 1; ret value + 1 }
+fn pair(value:int64) int64, error
+{
+	Calls += 10
+	if value < 0 { ret value, error("negative") }
+	ret value, nil
+}
+fn forward(value:int64) int64, error
+{
+	defer { Cleanup += 1 }
+	ret pair(argument(value))
+}
+fn recurse(depth:int64) string, bool
+{
+	if depth == 0 { ret "recursive", true }
+	ret recurse(depth - 1)
+}
+fn grouped(value:int64) int64, error { ret (pair(value)) }
+fn branch(value:int64) int64, error
+{
+	if value == 0 { ret pair(42) }
+	for value > 0 { ret pair(argument(value)) }
+	ret pair(value)
+}
+fn sameLine(value:bool) int64, bool { if value { ret small() }; ret large() }
+fn small() int16, bool { ret int16(-7), false }
+fn large() int64, bool { ret 4294967301, true }
+fn mixed() bool, float64, int32, float64 { ret true, 1.25, int32(-7), 3.5 }
+fn forwardMixed() bool, float64, int32, float64
+{
+	defer { Cleanup += 1 }
+	ret mixed()
+}
+fn flags() bool, bool, bool, bool, bool, bool, bool, bool, bool
+{
+	ret true, false, true, false, false, true, true, false, true
+}
+fn forwardFlags() bool, bool, bool, bool, bool, bool, bool, bool, bool
+{
+	defer { Cleanup += 1 }
+	ret flags()
+}
+
+interface Source { fn read(value:int64) int64, error }
+class Box
+{
+	base:int64
+	fn read(value:int64) int64, error { ret pair(self.base + value) }
+	fn forward(value:int64) int64, error { ret self.read(argument(value)) }
+}
+class Holder
+{
+	source:Source
+	callback:fn (int64) int64, error
+}
+fn receiver(holder:Holder) Holder { Calls += 100; ret holder }
+fn interfacePair(holder:Holder, value:int64) int64, error
+{
+	defer { Cleanup += 1 }
+	ret receiver(holder).source.read(argument(value))
+}
+fn functionPair(callback:fn (int64) int64, error, value:int64) int64, error { ret callback(argument(value)) }
+fn fieldPair(holder:Holder, value:int64) int64, error { ret receiver(holder).callback(argument(value)) }
+fn indirectPair(holder:Holder, value:int64) int64, error { ret (receiver(holder).callback)(argument(value)) }
+fn listPair() []byte, error { ret bytes(3), nil }
+fn forwardList() []byte, error { ret listPair() }
+fn classPair(box:Box) Box, error { ret box, nil }
+fn forwardClass(box:Box) Box, error { ret classPair(box) }
+
+fn main() int64
+{
+	value, err = forward(41)
+	if value != 42 or err != nil or Calls != 11 or Cleanup != 1 { ret 1 }
+	value, err = forward(-2)
+	if value != -1 or err == nil or err.str() != "negative" or Calls != 22 or Cleanup != 2 { ret 2 }
+	err = nil
+	text, valid = recurse(5)
+	if text != "recursive" or !valid { ret 3 }
+	value, err = branch(0)
+	if value != 42 or err != nil { ret 4 }
+	value, err = branch(41)
+	if value != 42 or err != nil { ret 5 }
+	value, valid = sameLine(true)
+	if value != -7 or valid { ret 6 }
+	value, valid = sameLine(false)
+	if value != 4294967301 or !valid { ret 7 }
+	valid, fraction, narrow, other = forwardMixed()
+	if !valid or fraction != 1.25 or narrow != -7 or other != 3.5 or Cleanup != 3 { ret 8 }
+	a, b, c, d, e, f, g, h, i = forwardFlags()
+	if !a or b or !c or d or e or !f or !g or h or !i or Cleanup != 4 { ret 9 }
+	box = new Box
+	box.base = 40
+	value, err = box.forward(1)
+	if value != 42 or err != nil { ret 10 }
+	holder = new Holder
+	holder.source = box
+	holder.callback = pair
+	Calls = 0
+	value, err = interfacePair(holder, 1)
+	if value != 42 or err != nil or Calls != 111 or Cleanup != 5 { ret 11 }
+	Calls = 0
+	value, err = functionPair(pair, 41)
+	if value != 42 or err != nil or Calls != 11 { ret 12 }
+	Calls = 0
+	value, err = fieldPair(holder, 41)
+	if value != 42 or err != nil or Calls != 111 { ret 13 }
+	Calls = 0
+	value, err = indirectPair(holder, 41)
+	if value != 42 or err != nil or Calls != 111 { ret 14 }
+	value, err = grouped(42)
+	if value != 42 or err != nil { ret 15 }
+	Calls = 0
+	value, err = interfacePair(holder, -43)
+	if value != -2 or err == nil or err.str() != "negative" or Calls != 111 or Cleanup != 6 { ret 16 }
+	err = nil
+	data, err = forwardList()
+	if len(data) != 3 or err != nil { ret 17 }
+	returnedBox, err = forwardClass(box)
+	if returnedBox != box or returnedBox.base != 40 or err != nil { ret 18 }
+	println("return forwarding ok")
+	eprintln("return forwarding stderr ok")
+	ret 0
+}

@@ -1,0 +1,48 @@
+mut FloatLocalRHSCalls:int64
+
+fn floatLocalRHSValue() float64
+{
+	FloatLocalRHSCalls += 1
+	ret 0.5
+}
+
+fn main() int64
+{
+	left:float64 = 7.5
+	right:float64 = 2.5
+	if left + right != 10.0 { ret 1 }
+	if left - right != 5.0 or right - left != -5.0 { ret 2 }
+	if left * right != 18.75 { ret 3 }
+	if left / right != 3.0 or right / left <= 0.333 or right / left >= 0.334 { ret 4 }
+	if left == right or left <= right or !(left > right) or !(right < left) { ret 5 }
+	if !(left >= 7.5) or !(right <= 2.5) or left != 7.5 { ret 6 }
+	grouped:float64 = (right)
+	if left + grouped != 10.0 or left + (right) != 10.0 { ret 7 }
+
+	// The effectful left operand returns d0; its captured copy stays separate.
+	mutable:float64 = 3.0
+	changeRight = fn () float64 { mutable = 4.0; ret 10.0 }
+	if changeRight() + mutable != 13.0 or mutable != 3.0 { ret 8 }
+
+	// Keep explicit float32 rounding before widening the local RHS.
+	narrow:float32 = float32(16777216.0)
+	narrow = float32(float64(narrow) + 1.0)
+	if narrow != float32(16777216.0) { ret 9 }
+	wide:float64 = 1.0
+	if wide + narrow != 16777217.0 { ret 10 }
+
+	// A call in the RHS keeps the general expression path.
+	if floatLocalRHSValue() + right != 3.0 or FloatLocalRHSCalls != 1 { ret 11 }
+	if left + floatLocalRHSValue() != 8.0 or FloatLocalRHSCalls != 2 { ret 14 }
+
+	positive:float64 = 0.0
+	negative:float64 = -0.0
+	if 1.0 / positive != inf(1) or 1.0 / negative != inf(-1) { ret 12 }
+	if inf(1) <= left or inf(-1) >= left or nan() == nan() { ret 13 }
+	notNumber:float64 = nan()
+	if left < notNumber or left == notNumber or !(left != notNumber) { ret 15 }
+
+	println("float local rhs ok")
+	eprintln("float local rhs stderr ok")
+	ret 0
+}

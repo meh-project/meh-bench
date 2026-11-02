@@ -1,0 +1,13 @@
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+Darwin Monstress.local 25.6.0 Darwin Kernel Version 25.6.0: Tue Aug 18 17:49:13 PDT 2026; root:xnu-12377.161.15.700.19~2/RELEASE_ARM64_T6000 arm64
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+Target: arm64-apple-darwin25.6.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin25]
+Hardware: Apple M1 Max, 10 logical cores, 34359738368 bytes RAM (same host as
+call-contract baseline; previously verified system values).
+Benchmark policy: balanced optimisation, static runtime/stdlib, unchanged
+workload defaults, default arenas, dynamic workers, MEHPROCS=1 and 10.

@@ -1,0 +1,14 @@
+fixture	baseline_bytes	candidate_bytes	canonical_equal	llvm_reused	baseline_result	candidate_result	llvm_result
+hot_loop	119184	119184	true	true	pass	pass	pass
+float_math	119184	119184	true	true	pass	pass	pass
+string_scan	119232	119232	true	true	pass	pass	pass
+interface_dispatch	119280	119280	true	true	pass	pass	pass
+numeric_arrays	119232	119232	true	true	pass	pass	pass
+numeric_maps	119296	119296	true	true	pass	pass	pass
+numeric_calls	119296	119296	true	true	pass	pass	pass
+parse_records	119344	119344	true	true	pass	pass	pass
+syntax_tool	371424	371424	false	false	pass	pass	pass
+register_pressure	119248	119248	true	true	pass	pass	pass
+width_branches	119184	119184	true	true	pass	pass	pass
+aggregate_calls	119232	119232	true	true	pass	pass	pass
+ownership_allocations	119328	119328	true	true	pass	pass	pass

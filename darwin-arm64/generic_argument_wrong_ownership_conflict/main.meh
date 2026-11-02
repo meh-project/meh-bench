@@ -1,0 +1,5 @@
+@mod main
+class First {}
+class Second {}
+fn Pair[T](first:take T, second:borrow T) T { ret first }
+fn main() { _ = Pair(new First(), new Second()) }

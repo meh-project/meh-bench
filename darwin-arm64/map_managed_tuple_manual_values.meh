@@ -1,0 +1,65 @@
+@mod map_managed_tuple_manual_values
+
+mut ManualMapDestroyed:int64
+class ManualMapProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManualMapDestroyed += 1 }
+}
+
+fn makeManualMap[T](value:T) map[string]T
+{
+	ret map[string]T{"seed":value}
+}
+
+@manual
+fn releaseManualMapPair[T](value:take T)
+{
+	first, second = take(value)
+	free(take(first))
+	strRelease(uint64(take(second)))
+}
+
+@manual
+fn readManualMapPair[T](values:map[string]T)
+{
+	pair = values["seed"]
+	first, second = pair
+	if first.value != 1 or second != "seed" { exit(1) }
+	free(take(first))
+	strRelease(uint64(take(second)))
+}
+
+@manual
+fn readManualMapPairOk[T](values:map[string]T)
+{
+	pair, found = values["seed"]
+	if !found { exit(2) }
+	first, second = pair
+	if first.value != 1 or second != "seed" { exit(3) }
+	free(take(first))
+	strRelease(uint64(take(second)))
+}
+
+@manual
+fn writeManualMapPair[T](values:map[string]T, value:take T)
+{
+	values["seed"] = take(value)
+}
+
+fn main()
+{
+	values = makeManualMap((new ManualMapProbe(1), "seed"))
+	readManualMapPair(values)
+	readManualMapPairOk(values)
+	if ManualMapDestroyed != 0 { exit(4 + ManualMapDestroyed) }
+	writeManualMapPair(values, (new ManualMapProbe(2), "replacement"))
+	if ManualMapDestroyed != 1 { eprintln("replacement destructions: " + ManualMapDestroyed.str()); exit(5) }
+	delete(values, "seed")
+	if ManualMapDestroyed != 2 { eprintln("delete destructions: " + ManualMapDestroyed.str()); exit(6) }
+	writeManualMapPair(values, (new ManualMapProbe(3), "free"))
+	free(values)
+	if ManualMapDestroyed != 3 { eprintln("free destructions: " + ManualMapDestroyed.str()); exit(7) }
+	println("manual managed tuple map reads and writes ok: " + ManualMapDestroyed.str())
+}

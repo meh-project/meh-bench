@@ -1,0 +1,4 @@
+role	file_bytes	section_bytes
+baseline-direct	371424	322021
+darwin-arm64	371424	321861
+llvm	1025424	981903

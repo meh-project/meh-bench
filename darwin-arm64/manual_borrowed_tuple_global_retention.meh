@@ -1,0 +1,34 @@
+@mod manual_borrowed_tuple_global_retention
+
+mut Destroyed:int64
+
+class ManualBorrowedGlobalProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+mut Retained:ManualBorrowedGlobalProbe = nil
+
+@manual
+fn retainBorrowedTuple[T](pair:borrow[T])
+{
+	probe, _ = pair
+	Retained = probe
+}
+
+fn capture(value:int64)
+{
+	pair = (new ManualBorrowedGlobalProbe(value), "x")
+	retainBorrowedTuple(pair)
+}
+
+fn main()
+{
+	capture(42)
+	if Retained == nil or Retained.value != 42 or Destroyed != 0 { exit(1) }
+	Retained = nil
+	if Destroyed != 1 { exit(2) }
+	println("borrowed tuple global retained after return ok")
+}

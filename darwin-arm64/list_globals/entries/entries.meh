@@ -1,0 +1,54 @@
+@mod entries
+
+class Entry { name:string; value:int64 }
+
+mut InitialWords:[]string = ["imported", "words"]
+mut InitialFloats:[]float64 = [1.25, -2.5]
+mut InitialObjects:[]Entry = [new Entry]
+
+fn Initialised() bool
+{
+	if len(InitialWords) != 2 or InitialWords[0] != "imported" { ret false }
+	if InitialFloats[0] != 1.25 or InitialFloats[1] != -2.5 { ret false }
+	if len(InitialObjects) != 1 or InitialObjects[0].name != "" { ret false }
+	alias = InitialWords
+	InitialWords = ["replacement"]
+	ret alias[1] == "words" and InitialWords[0] == "replacement"
+}
+
+mut EntryValues:[]Entry
+mut EntryNumbers:[]int64
+mut EntryBytes:[]byte
+
+fn Add(value:int64)
+{
+	entry = new Entry
+	entry.name = "entry"
+	entry.value = value
+	append(EntryValues, entry)
+}
+
+fn produce() Entry
+{
+	Add(999)
+	entry = new Entry
+	entry.name = "nested"
+	entry.value = 888
+	ret entry
+}
+
+fn AddNested() { EntryValues.append(produce()) }
+fn Items() []Entry { ret EntryValues }
+fn Count() int64 { ret len(EntryValues) }
+fn Reset() { EntryValues = new([]Entry) }
+fn Populate() bool
+{
+	append(EntryNumbers, 5)
+	EntryNumbers.append(6)
+	for i = 0; i < 40; i += 1 { EntryBytes.append(byte(i)) }
+	EntryBytes.append(byte(255))
+	ret EntryNumbers.len() == 2 and EntryNumbers[1] == 6 and len(EntryBytes) == 41 and EntryBytes[39] == 39 and EntryBytes[40] == 255
+}
+fn Clear() { EntryValues = nil; EntryNumbers = nil; EntryBytes = nil }
+fn Cleared() bool { ret EntryValues == nil and EntryNumbers == nil and EntryBytes == nil }
+fn AfterClear() bool { EntryBytes.append(byte(255)); ret len(EntryBytes) == 1 and EntryBytes[0] == 255 }

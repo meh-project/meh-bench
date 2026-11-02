@@ -1,0 +1,60 @@
+struct ForeignThree { first:int64; second:int64; third:int64 }
+struct ForeignFive { first:int64; second:int64; third:int64; fourth:int64; high:uint64 }
+
+extern fn cLargeThree(value:ForeignThree) ForeignThree
+extern fn cLargeFive(value:ForeignFive) ForeignFive
+extern fn cLargeNested(value:ForeignThree, bump:int64) ForeignThree
+extern fn cLargeStack(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64,
+	value:ForeignFive, tail:int64) ForeignFive
+extern fn cLargeText(text:string, before:int64, value:ForeignThree, after:int64) ForeignThree
+extern fn cLargeDiscard(value:ForeignFive) ForeignFive
+extern fn cLargeFloat(value:ForeignThree) float64
+extern fn cLargeTuple(value:ForeignFive) int64, float64
+
+fn cLargeThroughHelper(value:ForeignThree) ForeignThree
+{
+	first = cLargeThree(value)
+	ret cLargeThree(first)
+}
+
+fn main() int64
+{
+	three = new ForeignThree{first:2, second:3, third:5}
+	changedThree = cLargeThree(three)
+	if changedThree.first != 12 or changedThree.second != 23 or changedThree.third != 35 { exit(1) }
+	if three.first != 2 or three.second != 3 or three.third != 5 { exit(2) }
+	if cLargeThree(new ForeignThree{first:1, second:4, third:9}).third != 39 { exit(3) }
+	escaped = cLargeThroughHelper(three)
+	if escaped.first != 22 or escaped.second != 43 or escaped.third != 65 { exit(10) }
+
+	five = new ForeignFive{first:7, second:11, third:13, fourth:17, high:9223372036854775808}
+	changedFive = cLargeFive(five)
+	if changedFive.first != 17 or changedFive.second != 31 or changedFive.third != 43 or
+		changedFive.fourth != 57 or changedFive.high != 9223372036854775813 { exit(4) }
+	if five.first != 7 or five.second != 11 or five.third != 13 or five.fourth != 17 or
+		five.high != 9223372036854775808 { exit(5) }
+
+	nested = cLargeNested(cLargeNested(three, 2), 3)
+	if nested.first != 7 or nested.second != 13 or nested.third != 20 { exit(6) }
+
+	stacked = cLargeStack(1, 2, 3, 4, 5, 6, 7, 8, five, 9)
+	if stacked.first != 52 or stacked.second != 19 or stacked.third != 20 or
+		stacked.fourth != 23 or stacked.high != 9223372036854775818 { exit(7) }
+
+	textResult = cLargeText("large " + int64(9).str(), 4, three, 6)
+	if textResult.first != 13 or textResult.second != 11 or textResult.third != 35 { exit(8) }
+	_ = cLargeDiscard(five)
+	for i = 0; i < 256; i += 1
+	{
+		_ = cLargeDiscard(five)
+		cLargeDiscard(five)
+	}
+	if five.first != 7 or five.high != 9223372036854775808 { exit(9) }
+	if cLargeFloat(three) != 10.5 { exit(11) }
+	tupleInt, tupleFloat = cLargeTuple(five)
+	if tupleInt != 24 or tupleFloat != 7.5 { exit(12) }
+
+	println("C extern large records ok")
+	eprintln("C extern large records stderr ok")
+	ret 0
+}

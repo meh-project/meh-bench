@@ -1,0 +1,10 @@
+fn shout(s:string) string
+{
+	ret s + "!"
+}
+
+fn main()
+{
+	x = shout("hey")
+	println(x)
+}

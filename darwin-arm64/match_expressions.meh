@@ -1,0 +1,85 @@
+mut matchExpressionCalls:int64 = 0
+mut matchExpressionDeaths:int64 = 0
+
+interface MatchExpressionNamed { fn name() string }
+class MatchExpressionUser
+{
+	value:string
+	fn name() string { ret self.value }
+	fn deinit() { matchExpressionDeaths += 1 }
+}
+struct MatchExpressionRecord { value:string }
+fn matchExpressionSubject(value:int64) int64 { matchExpressionCalls += 1; ret value }
+fn matchExpressionArm(value:int64) int64 { matchExpressionCalls += 10; ret value }
+fn matchExpressionPair(value:int64, fail:bool) int64, error
+{
+	if fail { ret 0, error(format("failed {}", value)) }
+	ret value, nil
+}
+fn matchExpressionFloat(value:float32) float32, error { ret value, nil }
+fn matchExpressionCombine(a:int64, b:int64, c:int64) int64 { ret a * 100 + b * 10 + c }
+fn matchExpressionReturn(value:int64) string
+{
+	ret match value { 1: format("value {}", value); ?: "fallback" }
+}
+fn matchExpressionRound()
+{
+	matchExpressionCalls = 0
+	selected = match matchExpressionSubject(2) { 1: matchExpressionArm(1); 2: matchExpressionArm(42); ?: 0 }
+	if selected != 42 or matchExpressionCalls != 11 { exit(1) }
+	nested = matchExpressionCombine(1, match 2 { 2: match 3 { 3: 2; ?: 9 }; ?: 8 }, 3)
+	if nested != 123 { exit(2) }
+	binary = 100 + (match 1 { 1: 20 + (match 2 { 2: 3; ?: 0 }); ?: 0 })
+	if binary != 123 { exit(3) }
+	outer = "outer"
+	ok = match matchExpressionPair(7, false) { OK(outer, _): outer + 1; Err(_, problem): -1 }
+	failed = match matchExpressionPair(7, true) { OK(_): "unexpected"; Err(problem): problem.str() }
+	if ok != 8 or failed != "failed 7" or outer != "outer" { exit(4) }
+	unrounded:float32 = 16777217
+	floating = match matchExpressionFloat(unrounded) { OK(value): value; Err(_): float32(-1) }
+	if floating != 16777217.0 { exit(5) }
+	value = match 1.25 { 1.0: -1.0; 1.25: 2.5; ?: 0.0 }
+	if value != 2.5 { exit(6) }
+	borrowed = format("borrowed {}", 7)
+	text = match "b" { "a": format("owned {}", 1); "b": borrowed; ?: "default" }
+	if text != "borrowed 7" or matchExpressionReturn(1) != "value 1" { exit(7) }
+	alternatives = match 401 { 400 | 401: 1; ?: 0 }
+	if alternatives != 1 { exit(8) }
+	user = new MatchExpressionUser
+	user.value = "user"
+	named:MatchExpressionNamed = user
+	name = match named { MatchExpressionUser(binding): binding.name(); ?: "other" }
+	if name != "user" { exit(9) }
+	alias = match true { true: user; ?: new MatchExpressionUser }
+	if alias.name() != "user" { exit(10) }
+	owned = match false { true: user; ?: new MatchExpressionUser }
+	owned.value = "owned"
+	if owned.name() != "owned" { exit(17) }
+	interfaceAlias = match true { true: named; ?: named }
+	if interfaceAlias.name() != "user" { exit(11) }
+	nestedName = match (match true { true: named; ?: named }) { MatchExpressionUser(binding): binding.name(); ?: "other" }
+	if nestedName != "user" { exit(16) }
+	items = [7, 8]
+	list = match false { true: [1, 2]; ?: items }
+	if list[0] != 7 or list[1] != 8 { exit(12) }
+	record = new MatchExpressionRecord
+	record.value = borrowed
+	recordCopy = match true { true: record; ?: new MatchExpressionRecord }
+	recordCopy.value = "changed"
+	if record.value != "borrowed 7" or recordCopy.value != "changed" { exit(18) }
+	first, second = 1, match 2 { 2: 2; ?: 0 }
+	if first != 1 or second != 2 { exit(19) }
+	for index = 0; match index { 0 | 1: true; ?: false }; index += 1
+	{
+		if (match index { 0: 10; ?: 20 }) != (index + 1) * 10 { exit(13) }
+	}
+	index = 0
+	for match index { 0: true; ?: false } { index += 1 }
+	if index != 1 { exit(14) }
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { matchExpressionRound() }
+	if matchExpressionDeaths != 20000 { exit(15) }
+	println("match expressions ok")
+}

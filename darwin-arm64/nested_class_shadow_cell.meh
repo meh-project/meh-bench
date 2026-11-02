@@ -1,0 +1,30 @@
+mut NestedCellDeaths: int64 = 0
+mut NestedCellTrace: string = ""
+class NestedCellProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { NestedCellDeaths += 1 }
+}
+fn runNestedClassShadowCell()
+{
+	owner: NestedCellProbe = new NestedCellProbe(10)
+	for index: int64 = 0; index < 1; index += 1
+	{
+		defer { NestedCellTrace += "O" + owner.value.str() + ";" }
+		if true
+		{
+			owner: NestedCellProbe = new NestedCellProbe(20)
+			defer { NestedCellTrace += "I" + owner.value.str() + ";" }
+			owner.value = 21
+		}
+	}
+}
+fn main()
+{
+	runNestedClassShadowCell()
+	if NestedCellTrace != "I21;O10;" or NestedCellDeaths != 2 { exit(1) }
+	NestedCellTrace = ""
+	println("nested class shadow cell ok")
+	eprintln("nested class shadow cell stderr ok")
+}

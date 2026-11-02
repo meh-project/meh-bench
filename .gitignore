@@ -1,0 +1,8 @@
+/.bench-work/
+.DS_Store
+/**/results/**/*.tar.gz
+/**/results/**/*.tgz
+/**/results/**/*.zip
+/**/results/**/*.tar.xz
+/**/results/**/*.tar.zst
+/.build-*

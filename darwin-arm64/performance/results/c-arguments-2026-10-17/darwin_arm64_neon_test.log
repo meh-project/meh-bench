@@ -1,0 +1,3 @@
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_neon_test.sh: line 44: 60779 Abort trap: 6           "$timeout_bin" -k 5 10 "$tmp/short-$mode" > "$tmp/short-$mode.stdout" 2> "$tmp/short-$mode.stderr"
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_neon_test.sh: line 44: 60828 Abort trap: 6           "$timeout_bin" -k 5 10 "$tmp/short-$mode" > "$tmp/short-$mode.stdout" 2> "$tmp/short-$mode.stderr"
+NEON maps: scalar parity, tails, overlap, alignment, IEEE bits and policy fallbacks pass

@@ -1,0 +1,2 @@
+@mod provider
+fn hidden[T](value:T) T { ret value }

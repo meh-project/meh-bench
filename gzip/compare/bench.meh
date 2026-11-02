@@ -1,0 +1,447 @@
+// bench/gzip: Meh's DEFLATE codec (@inc gzip) vs zlib (C++) and compress/gzip
+// (Go). Each implementation compresses a generated sample and decompresses a
+// reference .gz; every result is verified first — the compressed output must
+// decode with the system gzip back to the sample, and the decompressed output
+// must equal the sample byte for byte. Each executable reports its tightly
+// scoped operation time and peak RSS; this runner reports the median after
+// two warm-up runs.
+// Run with `mehc bench bench/gzip/compare/bench.meh`; skipped when Go is absent. The
+// MEH, CXX, GO_BIN, REPEATS and SAMPLE_BYTES environment variables configure
+// the run (defaults: mehc from PATH, c++, go, 11, 200000).
+@inc benchmark
+@inc os
+@inc strings
+
+fn benchGzip(b:benchmark.Bench)
+{
+	meh = os.Envstr("MEHC", "mehc")
+	cxx = os.Envstr("CXX", "c++")
+	goBin = os.Envstr("GO_BIN", "go")
+	repeats = os.Envint("REPEATS", 11)
+	sampleBytes = os.Envint("SAMPLE_BYTES", 200000)
+	languages = ["meh", "cpp", "go"]
+	st = b.timeCommand(["sh", "-c", "command -v " + goBin + " > /dev/null"])
+	if st[2] != 0
+	{
+		println("go not found; skipping gzip benchmark")
+		exit(0)
+	}
+	root, rerr = os.Cwd()
+	if rerr != nil
+	{
+		eprintln("FAIL: cannot determine the working directory")
+		exit(1)
+	}
+	dir = os.Tempdir() + "/meh-bench-gzip-" + nano().str()
+	b.step("prepare")
+	rc = shok(b, "mkdir -p " + dir)
+	third = sampleBytes / 3
+	rnd = sampleBytes - 2 * third
+	text = "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! 0123456789 abcdefghijklm nopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ."
+	cmd = "yes '" + text + "' | head -c " + third.str() + " > " + dir + "/text.txt; cat " + dir + "/text.txt > " + dir + "/sample.bin; head -c " + rnd.str() + " /dev/zero | openssl enc -aes-256-ctr -nosalt -K 6d65682d677a69702d62656e63686d61726b2d736565642d3030303030303031 -iv 00000000000000000000000000000000 >> " + dir + "/sample.bin; cat " + dir + "/text.txt >> " + dir + "/sample.bin; gzip -6 -n -c " + dir + "/sample.bin > " + dir + "/reference.gz"
+	rc2 = shok(b, cmd)
+	if rc != 0 or rc2 != 0
+	{
+		eprintln("FAIL: sample generation")
+		exit(1)
+	}
+	b.stop()
+	b.step("build meh")
+	for name = ["compress", "decompress", "gunzip_stream"]
+	{
+		st = b.timeCommand([meh, "build", os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "gzip/compare/meh/" + name + ".meh"), "--opt=balanced", "-o", dir + "/" + name + "_meh", "--force"])
+		if st[2] != 0
+		{
+			eprintln("FAIL: meh build of " + name)
+			exit(1)
+		}
+	}
+	b.stop()
+	b.step("build c++")
+	for name = ["compress", "decompress", "gunzip_stream"]
+	{
+		st = b.timeCommand([cxx, "-O2", "-std=c++26", os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "gzip/compare/cpp/" + name + ".cpp"), "-lz", "-o", dir + "/" + name + "_cpp"])
+		if st[2] != 0
+		{
+			eprintln("FAIL: c++ build of " + name)
+			exit(1)
+		}
+	}
+	b.stop()
+	b.step("build go")
+	for name = ["compress", "decompress", "gunzip_stream"]
+	{
+		st = b.timeCommand([goBin, "-C", os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "gzip/compare/go"), "build", "-o", dir + "/" + name + "_go", "./" + name])
+		if st[2] != 0
+		{
+			eprintln("FAIL: go build of " + name)
+			exit(1)
+		}
+	}
+	b.stop()
+	b.step("verify")
+	okc = new([]int64)
+	okd = new([]int64)
+	oks = new([]int64)
+	csize = new([]int64)
+	for i = 0; i < 3; i += 1
+	{
+		append(okc, 0)
+		append(okd, 0)
+		append(oks, 0)
+		append(csize, 0)
+	}
+	for lang = languages
+	{
+		li = langIndex(lang)
+		okc[li] = verifyCompress(b, dir, lang)
+		okd[li] = verifyDecompress(b, dir, lang)
+		oks[li] = verifyStream(b, dir, lang)
+		sz, e = os.Stat(dir + "/sample." + lang + ".gz")
+		if okc[li] == 1 and e == nil
+		{
+			csize[li] = sz[0]
+		}
+	}
+	for enc = languages
+	{
+		for dec = languages
+		{
+			if crossCheck(b, dir, enc, dec) != 1
+			{
+				cleanup(dir, languages)
+				exit(1)
+			}
+		}
+	}
+	b.stop()
+	b.step("time")
+	bestC = new([]int64)
+	peakC = new([]int64)
+	bestD = new([]int64)
+	peakD = new([]int64)
+	bestS = new([]int64)
+	peakS = new([]int64)
+	for i = 0; i < 3; i += 1
+	{
+		append(bestC, 0)
+		append(peakC, 0)
+		append(bestD, 0)
+		append(peakD, 0)
+		append(bestS, 0)
+		append(peakS, 0)
+	}
+	for lang = languages
+	{
+		li = langIndex(lang)
+		if okc[li] == 1
+		{
+			bt, pk = timedMedian(b, dir + "/compress_" + lang, dir + "/sample.bin", dir + "/timed.gz", repeats)
+			bestC[li] = bt
+			peakC[li] = pk
+		}
+		if okd[li] == 1
+		{
+			bt, pk = timedMedian(b, dir + "/decompress_" + lang, dir + "/reference.gz", dir + "/timed.out", repeats)
+			bestD[li] = bt
+			peakD[li] = pk
+		}
+		if oks[li] == 1
+		{
+			bt, pk = timedMedianStream(b, dir + "/gunzip_stream_" + lang, dir + "/reference.gz", repeats)
+			bestS[li] = bt
+			peakS[li] = pk
+		}
+	}
+	b.stop()
+	b.report("gzip")
+	raw = 0
+	ref = 0
+	rs, e = os.Stat(dir + "/sample.bin")
+	if e == nil
+	{
+		raw = rs[0]
+	}
+	fs, e = os.Stat(dir + "/reference.gz")
+	if e == nil
+	{
+		ref = fs[0]
+	}
+	println("sample: {} bytes, gzip -6 reference: {} bytes", raw, ref)
+	println("{:-22} {:12} {:12}", "bench", "median", "peak (KiB)")
+	println("----------------------------------------------------------")
+	for lang = languages
+	{
+		li = langIndex(lang)
+		label = "compress (" + lang + ")"
+		if okc[li] == 1
+		{
+			println("{:-22} {:12} {:12}", label, benchmark.FormatDuration(bestC[li]), peakC[li] / 1024)
+		}
+		else
+		{
+			println("{:-22} {:12} {:12}", label, "FAIL", "FAIL")
+		}
+	}
+	for lang = languages
+	{
+		li = langIndex(lang)
+		label = "inflate-memory (" + lang + ")"
+		if okd[li] == 1
+		{
+			println("{:-22} {:12} {:12}", label, benchmark.FormatDuration(bestD[li]), peakD[li] / 1024)
+		}
+		else
+		{
+			println("{:-22} {:12} {:12}", label, "FAIL", "FAIL")
+		}
+	}
+	for lang = languages
+	{
+		li = langIndex(lang)
+		label = "gunzip-stream (" + lang + ")"
+		if oks[li] == 1
+		{
+			println("{:-22} {:12} {:12}", label, benchmark.FormatDuration(bestS[li]), peakS[li] / 1024)
+		}
+		else
+		{
+			println("{:-22} {:12} {:12}", label, "FAIL", "FAIL")
+		}
+	}
+	println("")
+	for lang = languages
+	{
+		li = langIndex(lang)
+		if okc[li] == 1
+		{
+			println("  compressed size ({}): {}", lang, csize[li])
+		}
+		else
+		{
+			println("  compressed size ({}): -", lang)
+		}
+	}
+	println("")
+	println("repeats: {}, sample: {} bytes", repeats, sampleBytes)
+	println("meh:  {}", meh)
+	println("c++:  {}", cxx)
+	println("go:   {}", goBin)
+	cleanup(dir, languages)
+}
+
+// langIndex maps a language name to its column index: meh 0, cpp 1, go 2.
+fn langIndex(lang:string) int64
+{
+	if lang == "meh"
+	{
+		ret 0
+	}
+	if lang == "cpp"
+	{
+		ret 1
+	}
+	ret 2
+}
+
+// shok runs a shell command and returns its exit code.
+fn shok(b:benchmark.Bench, cmd:string) int64
+{
+	st = b.timeCommand(["sh", "-c", cmd])
+	ret st[2]
+}
+
+// verifyCompress runs one compress binary on the sample and checks the system
+// gzip decodes its output back to the sample. Returns 1 on success.
+fn verifyCompress(b:benchmark.Bench, dir:string, lang:string) int64
+{
+	bin = dir + "/compress_" + lang
+	cmd = bin + " " + dir + "/sample.bin " + dir + "/sample." + lang + ".gz > /dev/null && gzip -cd " + dir + "/sample." + lang + ".gz | cmp -s - " + dir + "/sample.bin"
+	st = b.timeCommand(["sh", "-c", cmd])
+	if st[2] != 0
+	{
+		println("  compress_{}: FAILED", lang)
+		ret 0
+	}
+	ret 1
+}
+
+// verifyDecompress runs one decompress binary on the reference .gz and checks
+// the output equals the sample. Returns 1 on success.
+fn verifyDecompress(b:benchmark.Bench, dir:string, lang:string) int64
+{
+	bin = dir + "/decompress_" + lang
+	cmd = bin + " " + dir + "/reference.gz " + dir + "/out." + lang + " > /dev/null && cmp -s " + dir + "/out." + lang + " " + dir + "/sample.bin"
+	st = b.timeCommand(["sh", "-c", cmd])
+	if st[2] != 0
+	{
+		println("  decompress_{}: FAILED", lang)
+		ret 0
+	}
+	ret 1
+}
+
+// verifyStream consumes the reference stream through each streaming decoder
+// and checks its reported byte count without materialising destination bytes.
+fn verifyStream(b:benchmark.Bench, dir:string, lang:string) int64
+{
+	bin = dir + "/gunzip_stream_" + lang
+	count = dir + "/stream." + lang
+	cmd = bin + " " + dir + "/reference.gz > " + count + " && test \"$(cat " + count + ")\" = \"$(wc -c < " + dir + "/sample.bin | awk '{print $1}')\""
+	st = b.timeCommand(["sh", "-c", cmd])
+	if st[2] != 0
+	{
+		println("  gunzip-stream_{}: FAILED", lang)
+		ret 0
+	}
+	ret 1
+}
+
+// crossCheck decodes one encoder's .gz with one decoder and compares the
+// output to the sample. Returns 1 on success.
+fn crossCheck(b:benchmark.Bench, dir:string, enc:string, dec:string) int64
+{
+	bin = dir + "/decompress_" + dec
+	cmd = bin + " " + dir + "/sample." + enc + ".gz " + dir + "/cross." + enc + "." + dec + " > /dev/null && cmp -s " + dir + "/cross." + enc + "." + dec + " " + dir + "/sample.bin"
+	st = b.timeCommand(["sh", "-c", cmd])
+	if st[2] != 0
+	{
+		eprintln("FAIL: {} -> {} (decode error)", enc, dec)
+		ret 0
+	}
+	ret 1
+}
+
+// readMetrics parses the values emitted by one benchmark executable.
+fn readMetrics(path:string) int64, int64, error
+{
+	data, e = os.Readfile(path)
+	if e != nil { ret 0, 0, e }
+	elapsed:int64 = -1
+	peak:int64 = -1
+	for line = strings.Split(data, "\n")
+	{
+		fields = strings.Fields(line)
+		if len(fields) != 2 { continue }
+		value, ok = parseInt(fields[1])
+		if ok == false { continue }
+		if fields[0] == "bench_time_ns" { elapsed = value }
+		if fields[0] == "bench_peak_rss_bytes" { peak = value }
+	}
+	if elapsed < 0 or peak < 0
+	{
+		ret 0, 0, error("benchmark executable did not report timing metrics")
+	}
+	ret elapsed, peak, nil
+}
+
+fn median(values:[]int64) int64
+{
+	for i = 1; i < len(values); i += 1
+	{
+		value = values[i]
+		j = i
+		for j > 0 and values[j - 1] > value
+		{
+			values[j] = values[j - 1]
+			j -= 1
+		}
+		values[j] = value
+	}
+	ret values[len(values) / 2]
+}
+
+// timedMedian discards two warm-up runs, then returns the median operation
+// time and peak resident set size from REPEATS measured runs.
+fn timedMedian(b:benchmark.Bench, bin:string, in:string, out:string, repeats:int64) int64, int64
+{
+	peak = 0
+	metrics = out + ".metrics"
+	times = new([]int64)
+	for r = 0; r < repeats + 2; r += 1
+	{
+		cmd = "exec " + bin + " " + in + " " + out + " > /dev/null 2> " + metrics
+		st = b.timeCommand(["sh", "-c", cmd])
+		if st[2] != 0
+		{
+			eprintln("FAIL: " + bin + " exited " + st[2].str())
+			exit(1)
+		}
+		elapsed, rss, e = readMetrics(metrics)
+		if e != nil
+		{
+			eprintln("FAIL: " + bin + ": " + e.str())
+			exit(1)
+		}
+		if r >= 2
+		{
+			append(times, elapsed)
+		}
+		if rss > peak
+		{
+			peak = rss
+		}
+	}
+	ret median(times), peak
+}
+
+// timedMedianStream runs the discard-only streaming decoder with the same
+// warm-up and median policy.
+fn timedMedianStream(b:benchmark.Bench, bin:string, in:string, repeats:int64) int64, int64
+{
+	peak = 0
+	times = new([]int64)
+	for r = 0; r < repeats + 2; r += 1
+	{
+		metrics = bin + ".metrics"
+		st = b.timeCommand(["sh", "-c", "exec " + bin + " " + in + " > /dev/null 2> " + metrics])
+		if st[2] != 0
+		{
+			eprintln("FAIL: " + bin + " exited " + st[2].str())
+			exit(1)
+		}
+		elapsed, rss, e = readMetrics(metrics)
+		if e != nil
+		{
+			eprintln("FAIL: " + bin + ": " + e.str())
+			exit(1)
+		}
+		if r >= 2 { append(times, elapsed) }
+		if rss > peak { peak = rss }
+	}
+	ret median(times), peak
+}
+
+// cleanup removes every file the bench wrote and the scratch directory.
+fn cleanup(dir:string, languages:[]string)
+{
+	for name = ["compress", "decompress", "gunzip_stream"]
+	{
+		for lang = languages
+		{
+			os.Remove(dir + "/" + name + "_" + lang)
+			os.Remove(dir + "/sample." + lang + ".gz")
+			os.Remove(dir + "/out." + lang)
+			os.Remove(dir + "/stream." + lang)
+		}
+	}
+	for enc = languages
+	{
+		for dec = languages
+		{
+			os.Remove(dir + "/cross." + enc + "." + dec)
+		}
+	}
+	os.Remove(dir + "/text.txt")
+	os.Remove(dir + "/sample.bin")
+	os.Remove(dir + "/reference.gz")
+	os.Remove(dir + "/timed.gz")
+	os.Remove(dir + "/timed.out")
+	os.Remove(dir + "/timed.out.metrics")
+	os.Remove(dir + "/timed.gz.metrics")
+	for lang = languages
+	{
+		os.Remove(dir + "/gunzip_stream_" + lang + ".metrics")
+	}
+	os.Remove(dir)
+}

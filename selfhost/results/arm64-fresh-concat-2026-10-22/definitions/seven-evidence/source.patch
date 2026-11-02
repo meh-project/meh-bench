@@ -1,0 +1,122 @@
+diff --git a/bench/darwin-arm64/string_operand_lifetimes.meh b/bench/darwin-arm64/string_operand_lifetimes.meh
+index e3f2000e..eb74710d 100644
+--- a/bench/darwin-arm64/string_operand_lifetimes.meh
++++ b/bench/darwin-arm64/string_operand_lifetimes.meh
+@@ -28,6 +28,9 @@ fn operandWork(i:int64)
+ 	Word = "original " + i.str()
+ 	joined = Word + replaceWord(i, "rhs")
+ 	if joined != "original " + i.str() + "rhs" { exit(3) }
++	Word = "original " + i.str()
++	joined = (Word + ":") + replaceWord(i, "rhs")
++	if joined != "original " + i.str() + ":rhs" { exit(13) }
+ 	Word = "middle " + i.str()
+ 	if Word != replaceWord(i, "middle " + i.str()) { exit(4) }
+ 	Word = "middle " + i.str()
+@@ -45,6 +48,9 @@ fn operandWork(i:int64)
+ 	joined = owner.text + replaceField(owner, i, "rhs")
+ 	if joined != "original " + i.str() + "rhs" { exit(10) }
+ 	owner.text = "original " + i.str()
++	joined = (owner.text + ":") + replaceField(owner, i, "rhs")
++	if joined != "original " + i.str() + ":rhs" { exit(14) }
++	owner.text = "original " + i.str()
+ 	if owner.text != replaceField(owner, i, "original " + i.str()) { exit(11) }
+ }
+ 
+diff --git a/bench/darwin-arm64/string_operator_lifetimes.meh b/bench/darwin-arm64/string_operator_lifetimes.meh
+index 7bd06834..91412ff3 100644
+--- a/bench/darwin-arm64/string_operator_lifetimes.meh
++++ b/bench/darwin-arm64/string_operator_lifetimes.meh
+@@ -1,6 +1,21 @@
+ mut OperatorGlobal:string = ""
++mut OperatorOrder:int64
+ class OperatorBox { text:string }
+ 
++fn operatorPart(index:int64, value:string) string
++{
++	OperatorOrder = OperatorOrder * 10 + index
++	ret value
++}
++
++fn operatorChain(row:int64) string
++{
++	if row == 0 { ret operatorPart(1, "a") + operatorPart(2, "b") + operatorPart(3, "c") + operatorPart(4, "d") }
++	if row == 1 { ret (operatorPart(1, "a") + operatorPart(2, "b")) + (operatorPart(3, "c") + operatorPart(4, "d")) }
++	if row == 2 { ret operatorPart(1, "a") + (operatorPart(2, "b") + (operatorPart(3, "c") + operatorPart(4, "d"))) }
++	ret (operatorPart(1, "") + operatorPart(2, "a")) + operatorPart(3, "") + operatorPart(4, "b")
++}
++
+ fn operatorFresh(value:string) string { ret value }
+ fn operatorBorrowed(value:string) borrow(value) string { ret value }
+ fn operatorAccumulator(value:string) string
+@@ -13,6 +28,11 @@ fn operatorAccumulator(value:string) string
+ 
+ fn main() int64
+ {
++	for row, expected = ["abcd", "abcd", "abcd", "ab"]
++	{
++		OperatorOrder = 0
++		if operatorChain(row) != expected or OperatorOrder != 1234 { eprintln("operator chain row " + row.str()); ret 16 }
++	}
+ 	root = "borrowed" + " source"
+ 	alias = root
+ 	joined = (operatorFresh("left" + " side") + ":") + (":" + operatorBorrowed("right" + " side"))
+@@ -44,6 +64,7 @@ fn main() int64
+ 		if (operatorFresh("reused" + " left") + operatorFresh(" reused" + " right")) != "reused left reused right" { ret 12 }
+ 		if root != "borrowed source" or alias != root or joined != "left side::right side" { ret 13 }
+ 	}
++	OperatorGlobal = ""
+ 	println("string operator lifetimes ok")
+ 	eprintln("string operator lifetimes stderr ok")
+ 	ret 0
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 52ecf818..d7b26d9b 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -3805,9 +3805,13 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 	if n.text == "+" and leftType.kind == TK.Str and rightType.kind == TK.Str
+ 	{
+ 		offset = (s.scratchBase + depth * s.scratchStride) * 8
++		consumeLeft = arm64FreshStringConcat(n.parts[0]) and (s.currentSignature == nil or s.currentSignature.ownership != "manual")
++		operation = "strConcat"
++		if consumeLeft { operation = "strAppend" }
+ 		assembly = arm64RootStringOperand(n.parts[0], s, depth + 1) + "  str x0, [sp, #" + offset.str() + "]\n"
+-		assembly = assembly + arm64Expr(n.parts[1], s, depth + 1) + "  str x0, [sp, #" + (offset + 8).str() + "]\n  mov x1, x0\n  ldr x0, [sp, #" + offset.str() + "]\n  bl _mehfn.strConcat\n"
+-		ret assembly + arm64CleanupRootedStringOperand(s, offset, offset + 16) + arm64CleanupStringOperand(n.parts[1], s, offset + 8, offset + 16)
++		assembly = assembly + arm64Expr(n.parts[1], s, depth + 1) + "  str x0, [sp, #" + (offset + 8).str() + "]\n  mov x1, x0\n  ldr x0, [sp, #" + offset.str() + "]\n  bl _mehfn." + operation + "\n"
++		if !consumeLeft { assembly += arm64CleanupRootedStringOperand(s, offset, offset + 16) }
++		ret assembly + arm64CleanupStringOperand(n.parts[1], s, offset + 8, offset + 16)
+ 	}
+ 	booleanEquality = leftType.kind == TK.Bool and rightType.kind == TK.Bool and (n.text == "==" or n.text == "!=")
+ 	handleEquality = (n.text == "==" or n.text == "!=") and
+diff --git a/mehc/arm64_string_lifetimes.meh b/mehc/arm64_string_lifetimes.meh
+index 91d2e8c0..fd3424dd 100644
+--- a/mehc/arm64_string_lifetimes.meh
++++ b/mehc/arm64_string_lifetimes.meh
+@@ -6,6 +6,14 @@ fn arm64StringType(t:SType) bool
+ 	ret t != nil and (t.kind == TK.Str or t.kind == TK.Err)
+ }
+ 
++// Called only for a string operand. A concatenation result has no escaped
++// reference, so appending can consume it after the right operand is evaluated.
++fn arm64FreshStringConcat(n:Node) bool
++{
++	if n.kind == N.Group and len(n.parts) == 1 { ret arm64FreshStringConcat(n.parts[0]) }
++	ret n.kind == N.Binary and n.text == "+" and len(n.parts) == 2
++}
++
+ // Private direct bodies borrow errors unless explicitly taken; managed library calls transfer them.
+ // Manual functions consume only explicit take parameters; borrows omit consumption.
+ fn arm64ConsumesStringParameter(sig:FnSig, index:int64) bool
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index aa4c324c..3959e9dc 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -21,7 +21,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = cacheField(resolvedBackend(o)) + cacheField(llvmBuildIdentity(o)) + cacheField(selectedTarget(o)) + cacheField(sysroot)
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+-	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v23") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
++	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v24") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+ 	else { s += cacheField("llvm-instructions-v2") }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)

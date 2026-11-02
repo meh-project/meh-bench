@@ -1,0 +1,61 @@
+@auto
+@mod defer_generic_call_initializers
+
+mut GenericCallCount: int64 = 0
+mut GenericCallTrace: int64 = 0
+
+fn identity[T](value: T) T
+{
+	GenericCallCount += 1
+	ret value
+}
+
+fn captureGenericCalls()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		capturedBool = identity(index == 0)
+		initialBool = capturedBool
+		capturedNarrow = identity(int8(120) + int8(index))
+		initialNarrow = capturedNarrow
+		capturedHigh = identity(uint64(0x8000000000000000) + uint64(index))
+		initialHigh = capturedHigh
+		capturedFloat = identity(float32(1.5) + float32(index))
+		initialFloat = capturedFloat
+		defer {
+			if GenericCallCount != 8 { exit(31) }
+			if label == 0
+			{
+				if !initialBool or initialNarrow != int8(120) or initialHigh != uint64(0x8000000000000000) or initialFloat != float32(1.5) or !capturedBool or capturedNarrow != int8(41) or capturedHigh != uint64(0x8000000000000101) or capturedFloat != float32(11.0) { exit(32) }
+			}
+			else
+			{
+				if initialBool or initialNarrow != int8(121) or initialHigh != uint64(0x8000000000000001) or initialFloat != float32(2.5) or capturedBool or capturedNarrow != int8(42) or capturedHigh != uint64(0x8000000000000102) or capturedFloat != float32(12.0) { exit(33) }
+			}
+			GenericCallTrace = GenericCallTrace * 10 + label + 1
+		}
+		defer {
+			if GenericCallCount != 8 { exit(34) }
+			capturedBool = !capturedBool
+			capturedNarrow += int8(1)
+			capturedHigh += uint64(1)
+			capturedFloat += float32(0.5)
+		}
+		capturedBool = !initialBool
+		capturedNarrow = int8(40) + int8(label)
+		capturedHigh = uint64(0x8000000000000100) + uint64(label)
+		capturedFloat = float32(10.5) + float32(label)
+	}
+}
+
+fn main()
+{
+	GenericCallCount = 0
+	GenericCallTrace = 0
+	captureGenericCalls()
+	if GenericCallCount != 8 or GenericCallTrace != 21 { exit(1) }
+	GenericCallTrace = 0
+	println("defer generic call initializers ok")
+	eprintln("defer generic call initializers stderr ok")
+}

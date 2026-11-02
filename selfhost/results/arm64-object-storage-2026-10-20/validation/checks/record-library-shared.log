@@ -1,0 +1,1 @@
+record library ABI (shared): nested value/interface fields and result tuples, string/error/class ownership, borrowed/consuming copies, register/stack boundaries, homogeneous floats, indirect buffers and private calls match both backends

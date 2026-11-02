@@ -1,0 +1,48 @@
+@mod defer_take_nullable_error_parameter_cells
+
+mut TakeNullableErrorTrace: string = ""
+
+fn makeTakeNullableError(value: string) error { ret error(value) }
+
+fn recordTakeNullableError(value: error?)
+{
+	if value == nil { TakeNullableErrorTrace += "nil;" }
+	else { TakeNullableErrorTrace += value.str() + ";" }
+}
+
+@manual
+fn captureTakeNullableError(value: take[error?], replace: bool, returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			recordTakeNullableError(value)
+			value = nil
+		}
+		if replace and index == 0 { value = makeTakeNullableError("old") }
+		else if replace and index == 1 { value = makeTakeNullableError("latest") }
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeNullableErrorTrace = ""
+	captureTakeNullableError(makeTakeNullableError("initial"), false, false)
+	if TakeNullableErrorTrace != "initial;nil;" { exit(1) }
+	TakeNullableErrorTrace = ""
+	captureTakeNullableError(nil, false, false)
+	if TakeNullableErrorTrace != "nil;nil;" { exit(2) }
+	TakeNullableErrorTrace = ""
+	captureTakeNullableError(makeTakeNullableError("initial"), true, false)
+	if TakeNullableErrorTrace != "latest;nil;" { exit(3) }
+	TakeNullableErrorTrace = ""
+	captureTakeNullableError(nil, true, false)
+	if TakeNullableErrorTrace != "latest;nil;" { exit(4) }
+	TakeNullableErrorTrace = ""
+	captureTakeNullableError(makeTakeNullableError("initial"), true, true)
+	if TakeNullableErrorTrace != "latest;nil;" { exit(5) }
+	TakeNullableErrorTrace = ""
+	println("defer take nullable error parameter cells ok")
+	eprintln("defer take nullable error parameter cells stderr ok")
+}

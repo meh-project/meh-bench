@@ -1,0 +1,22 @@
+@mod main
+@inc ./provider
+mut Trace:int64 = 0
+fn capture()
+{
+	for index:int64 = 0; index < 2; index += 1
+	{
+		value = match provider.Pair(index + 10, index == 1)
+		{
+			OK(result, _): result
+			Err(_): int64(20)
+		}
+		defer { Trace = Trace * 10 + value }
+	}
+}
+fn main()
+{
+	capture()
+	if provider.Calls != 2 or Trace != 210 { exit(1) }
+	println("generic qualified result match defer initializers ok")
+	eprintln("generic qualified result match defer initializers stderr ok")
+}

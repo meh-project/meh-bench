@@ -1,0 +1,8 @@
+@mod nested_callback_nonstruct_intermediate
+struct CallbackOuter { inner:int64 }
+fn main()
+{
+	owner:CallbackOuter = new CallbackOuter{inner:1}
+	value = owner.inner.callback(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

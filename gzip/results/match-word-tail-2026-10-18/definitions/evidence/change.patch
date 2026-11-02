@@ -1,0 +1,36 @@
+diff --git a/stdlib/deflate/match.meh b/stdlib/deflate/match.meh
+index 42f744b4..3d75557e 100644
+--- a/stdlib/deflate/match.meh
++++ b/stdlib/deflate/match.meh
+@@ -215,6 +215,13 @@ fn dfdeflateMatchLenRaw(items:uint64, pos:int64, off:int64, limit:int64) int64
+ 			l = l + 64
+ 		}
+ 	}
++	// Input is immutable, so word comparisons also allow overlapping ranges.
++	for l + 8 <= limit
++	{
++		diff = rawLoad64(items, pos + l) ^ rawLoad64(items, off + l)
++		if diff != 0 { ret l + rawCtz64(diff) / 8 }
++		l = l + 8
++	}
+ 	for l < limit
+ 	{
+ 		if l < dist
+diff --git a/stdlib/gzip/match.meh b/stdlib/gzip/match.meh
+index 2f1a502c..0611dcd6 100644
+--- a/stdlib/gzip/match.meh
++++ b/stdlib/gzip/match.meh
+@@ -214,6 +214,13 @@ fn matchLenRaw(items:uint64, pos:int64, off:int64, limit:int64) int64
+ 			l = l + 64
+ 		}
+ 	}
++	// Input is immutable, so word comparisons also allow overlapping ranges.
++	for l + 8 <= limit
++	{
++		diff = rawLoad64(items, pos + l) ^ rawLoad64(items, off + l)
++		if diff != 0 { ret l + rawCtz64(diff) / 8 }
++		l = l + 8
++	}
+ 	for l < limit
+ 	{
+ 		if l < dist

@@ -1,0 +1,7 @@
+@manual
+fn main()
+{
+	value = (("nested-" + int64(1).str(), int64(2)), int64(3))
+	copy = match true { true: value; ?: value }
+	_, _ = copy
+}

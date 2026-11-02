@@ -1,0 +1,93 @@
+extern fn fabs(value:float32) float32
+mut Float32CallDeaths:int64
+class Float32CallProbe { fn deinit() { Float32CallDeaths += 1 } }
+struct Float32CallRecord { value:float32; probe:Float32CallProbe }
+interface Float32CallSource
+{
+	fn read(value:float32) float32
+	fn pair(value:float32) float32, error
+	fn record(value:borrow[Float32CallRecord]) float32, float32
+	fn buffer() bool, float32, float32, float32, float32, float32, float32, float32, float32, float32, error
+	fn stack(a:float32, b:float32, c:float32, d:float32, e:float32, f:float32, g:float32, h:float32, i:float32, j:float32) float32
+}
+class Float32CallFactory
+{
+	fn read(value:float32) float32 { ret value + float32(0.25) }
+	fn pair(value:float32) float32, error
+	{
+		if value < 0 { ret value, error("negative") }
+		ret value, nil
+	}
+	fn record(value:borrow[Float32CallRecord]) float32, float32 { ret value.value, value.value + float32(0.5) }
+	fn buffer() bool, float32, float32, float32, float32, float32, float32, float32, float32, float32, error { ret float32CallBuffer() }
+	fn stack(a:float32, b:float32, c:float32, d:float32, e:float32, f:float32, g:float32, h:float32, i:float32, j:float32) float32 { ret a + b + c + d + e + f + g + h + i + j }
+}
+class Float32CallConstructed
+{
+	value:float32
+	fn init(value:float32) { self.value = value }
+}
+class Float32CallHolder { source:Float32CallSource; callback:fn (float32) float32 }
+fn float32CallIdentity(value:float32) float32 { ret value }
+fn float32CallInteger(value:int64) float32 { ret value }
+fn float32CallForward(source:Float32CallSource, value:float32) float32, error { ret source.pair(value) }
+fn float32CallStack(a:float32, i:int64, b:float32, j:int64, c:float32, k:int64, d:float32, l:int64, e:float32, m:int64, f:float32, n:int64, g:float32, o:int64, h:float32, p:int64, q:float32, r:int64, s:float32, t:int64) float32
+{
+	if i != 1 or j != 2 or k != 3 or l != 4 or m != 5 or n != 6 or o != 7 or p != 8 or r != 9 or t != 10 { exit(10) }
+	ret a + b + c + d + e + f + g + h + q + s
+}
+fn float32CallBuffer() bool, float32, float32, float32, float32, float32, float32, float32, float32, float32, error
+{
+	ret true, float32(1), float32(2), float32(3), float32(4), float32(5), float32(6), float32(7), float32(8), float32(9), nil
+}
+fn float32CallBufferForward() bool, float32, float32, float32, float32, float32, float32, float32, float32, float32, error { ret float32CallBuffer() }
+fn float32CallCoroutine(value:float32, output:chan[float64]) { output <- float64(value) }
+fn main()
+{
+	factory = new Float32CallFactory
+	source:Float32CallSource = factory
+	holder = new Float32CallHolder
+	holder.source = factory
+	holder.callback = float32CallIdentity
+	callback = float32CallIdentity
+	captured = float32(1.25)
+	closure = fn(value:float32) float32 { ret value + captured }
+	for round = 0; round < 10000; round += 1
+	{
+		if float32CallIdentity(float32CallIdentity(float32(1.25))) != 1.25 { exit(1) }
+		if float32CallInteger(16777217) != 16777217.0 { exit(2) }
+		if source.read(float32(1.25)) != 1.5 or holder.source.read(float32(2.5)) != 2.75 { exit(3) }
+		if callback(float32(1.25)) != 1.25 or (holder.callback)(float32(2.5)) != 2.5 or closure(float32(2.5)) != 3.75 { exit(4) }
+		value, problem = float32CallForward(source, float32(-1))
+		if value != -1.0 or problem == nil or problem.str() != "negative" { exit(5) }
+		value, problem = holder.source.pair(float32(3.5))
+		if value != 3.5 or problem != nil { exit(6) }
+		first, second = source.record(new Float32CallRecord{value:float32(7.25), probe:new Float32CallProbe})
+		if first != 7.25 or second != 7.75 or Float32CallDeaths != round + 1 { exit(7) }
+	}
+	if float32CallStack(float32(1), 1, float32(2), 2, float32(3), 3, float32(4), 4, float32(5), 5, float32(6), 6, float32(7), 7, float32(8), 8, float32(9), 9, float32(10), 10) != 55.0 { exit(8) }
+	ok, a, b, c, d, e, f, g, h, i, problem = float32CallBufferForward()
+	if !ok or a != 1.0 or b != 2.0 or c != 3.0 or d != 4.0 or e != 5.0 or f != 6.0 or g != 7.0 or h != 8.0 or i != 9.0 or problem != nil { exit(9) }
+	buffer = float32CallBufferForward
+	ok, a, b, c, d, e, f, g, h, i, problem = buffer()
+	if !ok or a != 1.0 or i != 9.0 or problem != nil { exit(14) }
+	ok, a, b, c, d, e, f, g, h, i, problem = holder.source.buffer()
+	if !ok or a != 1.0 or b != 2.0 or c != 3.0 or d != 4.0 or e != 5.0 or f != 6.0 or g != 7.0 or h != 8.0 or i != 9.0 or problem != nil { exit(15) }
+	if source.stack(float32(1), float32(2), float32(3), float32(4), float32(5), float32(6), float32(7), float32(8), float32(9), float32(10)) != 55.0 { exit(16) }
+	unrounded:float32 = 16777217
+	if float32CallIdentity(unrounded) != 16777217.0 { exit(17) }
+	if 1.0 / float32CallIdentity(float32(-0.0)) != inf(-1) { exit(18) }
+	notNumber = float32CallIdentity(float32(nan()))
+	if notNumber == notNumber { exit(19) }
+	constructed = new Float32CallConstructed(float32(4.25))
+	if constructed.value != 4.25 or factory.read(float32(1.25)) != 1.5 or fabs(float32(-1.25)) != 1.25 { exit(12) }
+	match float32CallIdentity(float32(1.25))
+	{
+		case 1.25: { }
+		default: { exit(13) }
+	}
+	output = new(chan[float64], 1)
+	co float32CallCoroutine(float32(6.25), output)
+	if <-output != 6.25 { exit(11) }
+	println("float32 calls ok")
+}

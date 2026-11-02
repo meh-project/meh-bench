@@ -1,0 +1,42 @@
+@inc os
+
+fn ScalarStep(state:int64, value:int64, divisor:int64) int64
+{
+	ret (state * 31 + value) % divisor
+}
+
+fn ScalarLoop(count:int64) int64
+{
+	state:int64 = 1
+	for i = 0; i < count; i += 1
+	{
+		value = i & 255
+		state = ScalarStep(state, value, 65521)
+	}
+	ret state
+}
+
+fn ScalarWorker(done:chan[int64])
+{
+	value = ScalarLoop(8000000)
+	if value != 21664 { exit(1) }
+	done <- value
+}
+
+fn main()
+{
+	done = new(chan[int64], 4)
+	started = nano()
+	a = co ScalarWorker(done)
+	b = co ScalarWorker(done)
+	c = co ScalarWorker(done)
+	d = co ScalarWorker(done)
+	total = <-done + <-done + <-done + <-done
+	wait(a); wait(b); wait(c); wait(d)
+	elapsed = nano() - started
+	close(done); free(done)
+	if total != 86656 { exit(2) }
+	println("scalar leaf 8000000 -> {}", total)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+}

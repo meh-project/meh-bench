@@ -1,0 +1,14 @@
+fixture	predecessor_bytes	candidate_bytes	predecessor_text_bytes	candidate_text_bytes	predecessor_cstring_bytes	candidate_cstring_bytes	exact_binary_identity
+hot_loop	119184	119184	60632	60632	1216	1213	false
+float_math	119184	119184	60608	60608	1218	1215	false
+string_scan	119232	119232	61296	61296	1219	1216	false
+interface_dispatch	119280	119280	61644	61644	1226	1223	false
+numeric_arrays	119232	119232	62132	62132	1222	1219	false
+numeric_maps	119296	119296	62984	62984	1220	1217	false
+numeric_calls	119296	119296	60736	60736	1221	1218	false
+parse_records	119344	119344	62604	62604	1221	1218	false
+syntax_tool	404464	404464	326172	326172	1219	1216	false
+register_pressure	119248	119248	61588	61588	1225	1222	false
+width_branches	119184	119184	60856	60856	1222	1219	false
+aggregate_calls	119232	119232	61208	61208	1223	1220	false
+ownership_allocations	119328	119328	62568	62568	1229	1226	false

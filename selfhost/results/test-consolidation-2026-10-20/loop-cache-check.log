@@ -1,0 +1,4 @@
+marked output check: loop_induction_cache matches both backends
+loop cache proof controls: four malformed transfers/orders rejected
+loop induction cache check: unit-stride x11 transfers preserve their homes and shared exits; calls, indexed writes, stride changes, nesting, returns and defer fall back
+loop state cache check: cached state has no recurrent home accesses; sequential loops, excess targets and shadowed names retain their contracts

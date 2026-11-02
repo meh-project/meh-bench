@@ -1,0 +1,66 @@
+mut ParameterCleanups:int64
+
+fn parameterCleanup(value:string) { if len(value) == 0 { exit(80) }; ParameterCleanups += 1 }
+fn identity(value:string) string { defer parameterCleanup(value); ret value }
+fn borrowed(value:string) borrow(value) string { ret value }
+fn inspect(value:borrow string) int64 { ret len(value) }
+fn pair(left:string, right:string) string, string { ret left, right }
+fn stack(a:string, b:string, c:string, d:string, e:string, f:string, g:string, h:string, i:string) string
+{
+	if a != b or b != c or c != d or d != e or e != f or f != g or g != h or h != i { exit(81) }
+	ret i
+}
+fn errorLength(value:error) int64 { ret len(value.str()) }
+@manual
+fn manualLength(value:string) int64 { ret len(value) }
+
+interface ParameterReader { fn read(value:string) string; fn readPair(left:string, right:string) string, string }
+class ParameterSource
+{
+	text:string
+	fn init(value:string) { self.text = value }
+	fn read(value:string) string { ret value }
+	fn readPair(left:string, right:string) string, string { ret left, right }
+}
+
+fn main() int64
+{
+	value = "original" + " parameter"
+	alias = value
+	result = identity(value)
+	if result != value or alias != value or ParameterCleanups != 1 { ret 1 }
+	fresh = identity("fresh" + " parameter")
+	if fresh != "fresh parameter" or ParameterCleanups != 2 { ret 2 }
+	nested = identity(identity(value))
+	if nested != value or ParameterCleanups != 4 { ret 3 }
+	left, right = pair(value, value)
+	if left != value or right != value { ret 4 }
+	left, right = pair(identity(value), "other" + " parameter")
+	if left != value or right != "other parameter" { ret 5 }
+	if borrowed(value) != value or inspect(value) != 18 or manualLength(value) != 18 { ret 6 }
+	if borrowed("borrowed" + " temporary") != "borrowed temporary" { ret 7 }
+	stacked = stack(value, value, value, value, value, value, value, value, value)
+	if stacked != value { ret 8 }
+	owner = new ParameterSource(value)
+	if owner.text != value or owner.read(value) != value { ret 9 }
+	reader:ParameterReader = owner
+	if reader.read(value) != value or reader.read("interface" + " temporary") != "interface temporary" { ret 10 }
+	left, right = reader.readPair(value, "pair" + " temporary")
+	if left != value or right != "pair temporary" { ret 11 }
+	callback = fn (arg:string) string { ret arg }
+	if callback(value) != value or callback("function" + " temporary") != "function temporary" { ret 12 }
+	numeric = "12" + "3"
+	if int64(numeric) != 123 or int64("4" + "56") != 456 or numeric != "123" { ret 13 }
+	failure = error("failure" + " parameter")
+	if errorLength(failure) != 17 or failure.str() != "failure parameter" { ret 14 }
+	// Repeated releases must preserve the caller's reference and field copies.
+	for i = 0; i < 1000; i += 1
+	{
+		result = identity(value)
+		if reader.read(value) != value or callback(value) != value or inspect(value) != 18 { ret 15 }
+	}
+	if value != "original parameter" or alias != value or owner.text != value { ret 16 }
+	println("string parameter lifetimes ok")
+	eprintln("string parameter lifetimes stderr ok")
+	ret 0
+}

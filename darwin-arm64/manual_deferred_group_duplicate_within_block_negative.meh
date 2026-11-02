@@ -1,0 +1,12 @@
+@manual
+@mod manual_defer_group_duplicate_within
+class GroupDuplicateOwner { fn Read() int64 { ret 1 } }
+fn runGroupDuplicate()
+{
+	owner:GroupDuplicateOwner = new GroupDuplicateOwner
+	defer {
+		free(owner)
+		free(owner)
+	}
+}
+fn main() { runGroupDuplicate() }

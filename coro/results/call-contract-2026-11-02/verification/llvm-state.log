@@ -1,0 +1,12 @@
+BUILD SOURCE/tests/concurrency/state_transitions.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+ok testCloseWakesReceiver (1 checks)
+ok testCancelParkedReceiver (1 checks)
+ok testWaitgroupReuse (4 checks)
+ok testSynchronisationResults (3 checks)

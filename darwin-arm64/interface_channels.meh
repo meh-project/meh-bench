@@ -1,0 +1,93 @@
+mut InterfaceChannelDeaths:int64
+interface ChannelNamedValue { fn value() int64 }
+class ChannelNamedItem
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn value() int64 { ret self.code }
+	fn deinit() { InterfaceChannelDeaths += 1 }
+}
+fn interfaceChannelDrain(channel:chan[ChannelNamedValue], done:chan[int64])
+{
+	value = channel.recv()
+	done <- value.value()
+}
+fn interfaceChannelRound()
+{
+	channel = new(chan[ChannelNamedValue], 2)
+	original:ChannelNamedValue = new ChannelNamedItem(1)
+	channel <- original
+	first = channel.recv()
+	original = nil
+	if first.value() != 1 { exit(1) }
+	channel.send(new ChannelNamedItem(2))
+	second = <-channel
+	if second.value() != 2 { exit(2) }
+	channel <- new ChannelNamedItem(3)
+	free(channel)
+	ready = new(chan[ChannelNamedValue], 1)
+	blocked = new(chan[ChannelNamedValue])
+	select { case ready <- new ChannelNamedItem(4): nil; case blocked <- new ChannelNamedItem(5): exit(3) }
+	selected:ChannelNamedValue = new ChannelNamedItem(6)
+	select { case selected = <-ready: nil; default: exit(4) }
+	if selected.value() != 4 { exit(5) }
+	select { case blocked <- new ChannelNamedItem(7): exit(6); default: nil }
+	ready <- nil
+	nilValue = ready.recv()
+	if nilValue != nil { exit(7) }
+	close(ready)
+	select { case selected = <-ready: nil }
+	if selected != nil { exit(8) }
+	free(ready)
+	free(blocked)
+	unbuffered = new(chan[ChannelNamedValue])
+	done = new(chan[int64], 1)
+	worker = co interfaceChannelDrain(unbuffered, done)
+	select { case unbuffered <- new ChannelNamedItem(8): nil }
+	if done.recv() != 8 { exit(9) }
+	wait(worker)
+	free(unbuffered)
+	free(done)
+	functions = new(chan[fn () int64], 1)
+	capture = new ChannelNamedItem(9)
+	callback = fn () int64 { ret capture.value() }
+	functions <- callback
+	called = functions.recv()
+	if called() != 9 { exit(10) }
+	select { case functions <- callback: nil }
+	select { case called = <-functions: nil }
+	if called() != 9 { exit(14) }
+	functions <- callback
+	free(functions)
+	boxed = new(chan[any], 2)
+	boxed <- new ChannelNamedItem(10)
+	value = boxed.recv()
+	stored = new(map[string]any)
+	stored["class"] = value
+	item, classFound = stored["class":ChannelNamedItem]
+	if !classFound or item.value() != 10 { exit(11) }
+	select { case boxed <- 42: nil }
+	scalar = boxed.recv()
+	stored["scalar"] = scalar
+	integer, found = stored["scalar":int64]
+	if !found or integer != 42 { exit(12) }
+	mixed = new(chan[ChannelNamedValue], 1)
+	primitive = new(chan[int64])
+	blockedBox = new(chan[any])
+	select { case primitive <- 7: exit(15); case mixed <- first: nil; case blockedBox <- new ChannelNamedItem(12): exit(16) }
+	mixedValue:ChannelNamedValue = nil
+	select { case <-primitive: exit(17); case mixedValue = <-mixed: nil; default: exit(18) }
+	if mixedValue.value() != 1 { exit(19) }
+	free(mixed)
+	free(primitive)
+	free(blockedBox)
+	boxed <- new ChannelNamedItem(11)
+	free(boxed)
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { interfaceChannelRound() }
+	if InterfaceChannelDeaths != 120000 { println(InterfaceChannelDeaths); exit(13) }
+	println("interface channels ok")
+	eprintln("interface channels stderr ok")
+}

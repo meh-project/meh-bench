@@ -1,0 +1,107 @@
+diff --git a/stdlib/deflate/inflate.meh b/stdlib/deflate/inflate.meh
+index da79f493..60099af1 100644
+--- a/stdlib/deflate/inflate.meh
++++ b/stdlib/deflate/inflate.meh
+@@ -183,6 +183,12 @@ fn dfdeflateInflateCopyMatch(outitems:uint64, start:int64, length:int64, distanc
+ // block until the blockEnd-of-block symbol.
+ fn dfdeflateInflateCodes(br:dfdeflateBitReader, lit:dfdeflateHuffman, dist:dfdeflateHuffman, out:[]byte, lbase:[]int64, lextra:[]int64, dbase:[]int64, dextra:[]int64, limit:int64) error
+ {
++	lbaseitems = rawLoadPtr(rawAddr(lbase), 24)
++	lextraitems = rawLoadPtr(rawAddr(lextra), 24)
++	dbaseitems = rawLoadPtr(rawAddr(dbase), 24)
++	// These private RFC tables remain alive and unchanged for this call.
++	// Symbols are range-checked before the corresponding item reads.
++	dextraitems = rawLoadPtr(rawAddr(dextra), 24)
+ 	braddr = rawAddr(br)
+ 	litaddr = rawAddr(lit)
+ 	distaddr = rawAddr(dist)
+@@ -233,16 +239,16 @@ fn dfdeflateInflateCodes(br:dfdeflateBitReader, lit:dfdeflateHuffman, dist:dfdef
+ 			ret error(dfdeflateMehLiteralStdlibGzipInflateMeh004)
+ 		}
+ 		lc = sym - 257
+-		extra = dfdeflateInflateBitsFast(braddr, lextra[lc])
++		extra = dfdeflateInflateBitsFast(braddr, rawLoad64(lextraitems, lc * 8))
+ 		if extra < 0
+ 		{
+-			extra = br.bits(lextra[lc])
++			extra = br.bits(rawLoad64(lextraitems, lc * 8))
+ 		}
+ 		if br.err != nil
+ 		{
+ 			ret br.err
+ 		}
+-		length = lbase[lc] + extra
++		length = rawLoad64(lbaseitems, lc * 8) + extra
+ 		d = dfdeflateHuffmanDecodeFast(distaddr, braddr)
+ 		if d == -2
+ 		{
+@@ -260,16 +266,16 @@ fn dfdeflateInflateCodes(br:dfdeflateBitReader, lit:dfdeflateHuffman, dist:dfdef
+ 		{
+ 			ret error(dfdeflateMehLiteralStdlibGzipInflateMeh005)
+ 		}
+-		de = dfdeflateInflateBitsFast(braddr, dextra[d])
++		de = dfdeflateInflateBitsFast(braddr, rawLoad64(dextraitems, d * 8))
+ 		if de < 0
+ 		{
+-			de = br.bits(dextra[d])
++			de = br.bits(rawLoad64(dextraitems, d * 8))
+ 		}
+ 		if br.err != nil
+ 		{
+ 			ret br.err
+ 		}
+-		distance = dbase[d] + de
++		distance = rawLoad64(dbaseitems, d * 8) + de
+ 		start = outlen
+ 		if distance > start
+ 		{
+diff --git a/tests/gzip/codec_regressions.meh b/tests/gzip/codec_regressions.meh
+index e0f5afdd..1caae1a3 100644
+--- a/tests/gzip/codec_regressions.meh
++++ b/tests/gzip/codec_regressions.meh
+@@ -37,6 +37,37 @@ fn rejectTruncated(raw:[]byte)
+ 	}
+ }
+ 
++fn expectInflateError(raw:[]byte, message:string)
++{
++	_, e = deflate.Inflate(raw)
++	if e == nil { eprintln("accepted stream: expected {}", message); exit(45) }
++	if e.str() != message { eprintln("expected {}, got {}", message, e.str()); exit(46) }
++}
++
++fn reservedCodes()
++{
++	// Fixed trees contain reserved symbols too. Reject them before indexing
++	// the 29-entry length and 30-entry distance tables.
++	// Reversed eight-bit codes for symbols 286 and 287.
++	for wire = [0x63, 0xe3]
++	{
++		w = new gzip.BitWriter(16)
++		w.bits(3, 3) // Final fixed block.
++		w.bits(wire, 8)
++		expectInflateError(w.finish(), "deflate: invalid length code")
++	}
++	// Reversed five-bit distance codes 30 and 31.
++	for wire = [15, 31]
++	{
++		w = new gzip.BitWriter(16)
++		w.bits(3, 3)
++		w.bits(0x8e, 8) // Literal A supplies valid history.
++		w.bits(64, 7) // Length code 257: three bytes, no extra bits.
++		w.bits(wire, 5)
++		expectInflateError(w.finish(), "deflate: invalid distance code")
++	}
++}
++
+ fn backwardMatchLimit()
+ {
+ 	// Sparse repeated fax rows exercise the end-of-match probe and backwards
+@@ -229,6 +260,7 @@ fn main()
+ 	want = bytes(4)
+ 	want[0] = 0x63; want[1] = 0x18; want[2] = 0x05; want[3] = 0x00
+ 	equalBytes(raw, want)
++	reservedCodes()
+ 	huffmanLookups()
+ 	backwardMatchLimit()
+ 	streamingMatchCopies()

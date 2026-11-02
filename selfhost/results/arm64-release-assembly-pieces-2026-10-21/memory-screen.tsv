@@ -1,0 +1,5 @@
+cache	builder	kernel_root_peak_rss_bytes	kernel_peak_footprint_bytes	native_wait4_peak_rss_bytes	samples
+fresh	baseline	890568704	882656192	890568704	4998
+fresh	candidate	877510656	869598144	877510656	4950
+warm	baseline	841924608	834470848	841924608	3799
+warm	candidate	828882944	821429184	828882944	3803

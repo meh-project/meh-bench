@@ -1,0 +1,8 @@
+@mod entries
+
+mut Values:map[string]string
+
+fn Reset() { Values = new(map[string]string) }
+fn Store(key:string, value:string) { Values[key] = value }
+fn Read(key:string) string { ret Values[key] }
+fn Alias() map[string]string { ret Values }

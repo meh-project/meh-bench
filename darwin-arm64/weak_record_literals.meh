@@ -1,0 +1,32 @@
+mut WeakLiteralDestroyed:int64
+class WeakLiteralValue { fn deinit() { WeakLiteralDestroyed += 1 } }
+struct WeakLiteralRecord { label:string; target:weak WeakLiteralValue }
+struct WeakLiteralOuter { inner:WeakLiteralRecord }
+mut WeakLiteralGlobal:WeakLiteralRecord = new WeakLiteralRecord{target:new WeakLiteralValue}
+fn weakLiteralFresh() WeakLiteralValue { ret new WeakLiteralValue }
+fn weakLiteralPass(value:WeakLiteralRecord) WeakLiteralRecord { ret value }
+fn weakLiteralWork()
+{
+	first = new WeakLiteralValue
+	original = new WeakLiteralRecord{label:"original", target:(first)}
+	copy = original
+	returned = weakLiteralPass(new WeakLiteralRecord{target:first})
+	if weakLiteralPass(new WeakLiteralRecord{target:first}).target != first { exit(1) }
+	fresh = new WeakLiteralRecord{target:new WeakLiteralValue, label:"fresh"}
+	nested = new WeakLiteralOuter{inner:weakLiteralPass(new WeakLiteralRecord{target:weakLiteralFresh()})}
+	empty = new WeakLiteralRecord{target:nil}
+	if original.target != first or copy.target != first or returned.target != first { exit(2) }
+	if fresh.target != nil or nested.inner.target != nil or empty.target != nil { exit(3) }
+	if original.label != "original" or fresh.label != "fresh" { exit(4) }
+	free(first)
+	if original.target != nil or copy.target != nil or returned.target != nil { exit(5) }
+	if (new WeakLiteralValue) == nil or nil == (new WeakLiteralValue) { exit(8) }
+	if (new WeakLiteralValue) == (new WeakLiteralValue) { exit(9) }
+}
+fn main()
+{
+	if WeakLiteralDestroyed != 1 or WeakLiteralGlobal.target != nil { exit(6) }
+	for i = 0; i < 100000; i += 1 { weakLiteralWork() }
+	if WeakLiteralDestroyed != 700001 { exit(7) }
+	println("weak record literals ok")
+}

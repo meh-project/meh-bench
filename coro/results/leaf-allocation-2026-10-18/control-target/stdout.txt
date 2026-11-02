@@ -1,0 +1,808 @@
+1-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41741000
+bench_peak_rss_bytes 20480000
+1-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 72548000
+bench_peak_rss_bytes 18382848
+10-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 55975000
+bench_peak_rss_bytes 18137088
+10-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 60822000
+bench_peak_rss_bytes 18268160
+100-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41273000
+bench_peak_rss_bytes 18333696
+100-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28461000
+bench_peak_rss_bytes 19628032
+101-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 34196000
+bench_peak_rss_bytes 18415616
+101-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28715000
+bench_peak_rss_bytes 19677184
+11-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 68407000
+bench_peak_rss_bytes 18038784
+11-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 63499000
+bench_peak_rss_bytes 18513920
+12-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 46716000
+bench_peak_rss_bytes 17989632
+12-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 60087000
+bench_peak_rss_bytes 18432000
+13-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41480000
+bench_peak_rss_bytes 18300928
+13-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 35071000
+bench_peak_rss_bytes 19365888
+14-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 35198000
+bench_peak_rss_bytes 17760256
+14-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28639000
+bench_peak_rss_bytes 19955712
+15-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 35322000
+bench_peak_rss_bytes 19693568
+15-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28685000
+bench_peak_rss_bytes 19791872
+16-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41248000
+bench_peak_rss_bytes 18284544
+16-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 34216000
+bench_peak_rss_bytes 18071552
+17-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28432000
+bench_peak_rss_bytes 20692992
+17-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 35205000
+bench_peak_rss_bytes 19824640
+18-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 56411000
+bench_peak_rss_bytes 17842176
+18-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 55527000
+bench_peak_rss_bytes 17022976
+19-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 64066000
+bench_peak_rss_bytes 17842176
+19-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 43138000
+bench_peak_rss_bytes 17776640
+2-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 58470000
+bench_peak_rss_bytes 17465344
+2-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 66949000
+bench_peak_rss_bytes 18284544
+20-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 57599000
+bench_peak_rss_bytes 18513920
+20-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28670000
+bench_peak_rss_bytes 19759104
+21-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 61338000
+bench_peak_rss_bytes 17989632
+21-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 53768000
+bench_peak_rss_bytes 18186240
+22-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 47183000
+bench_peak_rss_bytes 18317312
+22-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 61043000
+bench_peak_rss_bytes 18382848
+23-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28615000
+bench_peak_rss_bytes 18137088
+23-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28383000
+bench_peak_rss_bytes 20529152
+24-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28682000
+bench_peak_rss_bytes 19529728
+24-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 59280000
+bench_peak_rss_bytes 18153472
+25-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28623000
+bench_peak_rss_bytes 17973248
+25-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28533000
+bench_peak_rss_bytes 19709952
+26-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 34496000
+bench_peak_rss_bytes 16859136
+26-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28448000
+bench_peak_rss_bytes 19480576
+27-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28461000
+bench_peak_rss_bytes 19873792
+27-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28560000
+bench_peak_rss_bytes 17793024
+28-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 50648000
+bench_peak_rss_bytes 18169856
+28-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28642000
+bench_peak_rss_bytes 18219008
+29-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 51443000
+bench_peak_rss_bytes 17924096
+29-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 70038000
+bench_peak_rss_bytes 17989632
+3-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28597000
+bench_peak_rss_bytes 19775488
+3-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 31883000
+bench_peak_rss_bytes 20070400
+30-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28605000
+bench_peak_rss_bytes 20086784
+30-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 47836000
+bench_peak_rss_bytes 19693568
+31-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28541000
+bench_peak_rss_bytes 18612224
+31-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 47181000
+bench_peak_rss_bytes 18071552
+32-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 56156000
+bench_peak_rss_bytes 17825792
+32-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 55430000
+bench_peak_rss_bytes 18022400
+33-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 61602000
+bench_peak_rss_bytes 17989632
+33-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28773000
+bench_peak_rss_bytes 19808256
+34-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41964000
+bench_peak_rss_bytes 19709952
+34-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28554000
+bench_peak_rss_bytes 19660800
+35-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28580000
+bench_peak_rss_bytes 19349504
+35-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28719000
+bench_peak_rss_bytes 18710528
+36-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 35524000
+bench_peak_rss_bytes 18317312
+36-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28549000
+bench_peak_rss_bytes 20889600
+37-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 34948000
+bench_peak_rss_bytes 19300352
+37-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28389000
+bench_peak_rss_bytes 19726336
+38-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 34612000
+bench_peak_rss_bytes 17956864
+38-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28391000
+bench_peak_rss_bytes 19480576
+39-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 46439000
+bench_peak_rss_bytes 18038784
+39-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 53835000
+bench_peak_rss_bytes 18333696
+4-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28466000
+bench_peak_rss_bytes 18300928
+4-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28540000
+bench_peak_rss_bytes 20365312
+40-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 53496000
+bench_peak_rss_bytes 17858560
+40-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 63602000
+bench_peak_rss_bytes 18497536
+41-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 58535000
+bench_peak_rss_bytes 18137088
+41-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 51300000
+bench_peak_rss_bytes 18497536
+42-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 52987000
+bench_peak_rss_bytes 18661376
+42-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 67547000
+bench_peak_rss_bytes 17940480
+43-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 75371000
+bench_peak_rss_bytes 18481152
+43-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 65968000
+bench_peak_rss_bytes 18366464
+44-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 49098000
+bench_peak_rss_bytes 18399232
+44-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 66513000
+bench_peak_rss_bytes 17891328
+45-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 35224000
+bench_peak_rss_bytes 19742720
+45-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28478000
+bench_peak_rss_bytes 17776640
+46-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28326000
+bench_peak_rss_bytes 19742720
+46-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 42505000
+bench_peak_rss_bytes 17891328
+47-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 37599000
+bench_peak_rss_bytes 19693568
+47-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28428000
+bench_peak_rss_bytes 18759680
+48-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 54104000
+bench_peak_rss_bytes 17940480
+48-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 42933000
+bench_peak_rss_bytes 19120128
+49-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 58727000
+bench_peak_rss_bytes 18366464
+49-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 44336000
+bench_peak_rss_bytes 17776640
+5-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28399000
+bench_peak_rss_bytes 18268160
+5-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 31454000
+bench_peak_rss_bytes 20578304
+50-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41449000
+bench_peak_rss_bytes 20004864
+50-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 33498000
+bench_peak_rss_bytes 19513344
+51-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 65076000
+bench_peak_rss_bytes 18464768
+51-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 61418000
+bench_peak_rss_bytes 18022400
+52-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 68972000
+bench_peak_rss_bytes 17678336
+52-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 55371000
+bench_peak_rss_bytes 18268160
+53-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 67237000
+bench_peak_rss_bytes 18006016
+53-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 51610000
+bench_peak_rss_bytes 18432000
+54-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 45401000
+bench_peak_rss_bytes 17891328
+54-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 48354000
+bench_peak_rss_bytes 18055168
+55-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 62534000
+bench_peak_rss_bytes 17596416
+55-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 48870000
+bench_peak_rss_bytes 17891328
+56-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 39476000
+bench_peak_rss_bytes 18219008
+56-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 32064000
+bench_peak_rss_bytes 18694144
+57-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 62481000
+bench_peak_rss_bytes 18186240
+57-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 52360000
+bench_peak_rss_bytes 18251776
+58-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 55979000
+bench_peak_rss_bytes 17776640
+58-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 64148000
+bench_peak_rss_bytes 17907712
+59-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 63751000
+bench_peak_rss_bytes 17973248
+59-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 72567000
+bench_peak_rss_bytes 18169856
+6-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28369000
+bench_peak_rss_bytes 18825216
+6-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28451000
+bench_peak_rss_bytes 19791872
+60-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 53807000
+bench_peak_rss_bytes 18202624
+60-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 54287000
+bench_peak_rss_bytes 18284544
+61-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 51528000
+bench_peak_rss_bytes 18317312
+61-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 32985000
+bench_peak_rss_bytes 20070400
+62-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28274000
+bench_peak_rss_bytes 18169856
+62-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28401000
+bench_peak_rss_bytes 18415616
+63-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 34524000
+bench_peak_rss_bytes 17760256
+63-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 29755000
+bench_peak_rss_bytes 20217856
+64-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 35233000
+bench_peak_rss_bytes 18186240
+64-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28397000
+bench_peak_rss_bytes 19595264
+65-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28565000
+bench_peak_rss_bytes 20152320
+65-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28668000
+bench_peak_rss_bytes 19513344
+66-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28723000
+bench_peak_rss_bytes 18120704
+66-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28603000
+bench_peak_rss_bytes 18186240
+67-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 49640000
+bench_peak_rss_bytes 17465344
+67-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 58948000
+bench_peak_rss_bytes 18661376
+68-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 31520000
+bench_peak_rss_bytes 19906560
+68-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 52287000
+bench_peak_rss_bytes 18169856
+69-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28528000
+bench_peak_rss_bytes 19218432
+69-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 44983000
+bench_peak_rss_bytes 18087936
+7-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 35319000
+bench_peak_rss_bytes 19578880
+7-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 41541000
+bench_peak_rss_bytes 18038784
+70-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 59080000
+bench_peak_rss_bytes 18087936
+70-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 63338000
+bench_peak_rss_bytes 18546688
+71-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 51734000
+bench_peak_rss_bytes 18317312
+71-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 46806000
+bench_peak_rss_bytes 18251776
+72-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28709000
+bench_peak_rss_bytes 17776640
+72-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 32481000
+bench_peak_rss_bytes 19693568
+73-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28499000
+bench_peak_rss_bytes 19955712
+73-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28499000
+bench_peak_rss_bytes 20086784
+74-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 49611000
+bench_peak_rss_bytes 19611648
+74-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 35313000
+bench_peak_rss_bytes 18055168
+75-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28567000
+bench_peak_rss_bytes 18612224
+75-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28430000
+bench_peak_rss_bytes 18251776
+76-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 31848000
+bench_peak_rss_bytes 18808832
+76-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 32854000
+bench_peak_rss_bytes 19808256
+77-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 44539000
+bench_peak_rss_bytes 17924096
+77-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 57494000
+bench_peak_rss_bytes 17842176
+78-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 59008000
+bench_peak_rss_bytes 18268160
+78-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 62361000
+bench_peak_rss_bytes 17547264
+79-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 54541000
+bench_peak_rss_bytes 17760256
+79-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 56755000
+bench_peak_rss_bytes 18055168
+8-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 64058000
+bench_peak_rss_bytes 17203200
+8-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 35516000
+bench_peak_rss_bytes 20496384
+80-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 63783000
+bench_peak_rss_bytes 17580032
+80-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 58576000
+bench_peak_rss_bytes 18087936
+81-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 55365000
+bench_peak_rss_bytes 16973824
+81-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 54495000
+bench_peak_rss_bytes 17842176
+82-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 44698000
+bench_peak_rss_bytes 18563072
+82-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28678000
+bench_peak_rss_bytes 20021248
+83-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 62763000
+bench_peak_rss_bytes 18399232
+83-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 55142000
+bench_peak_rss_bytes 17465344
+84-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 53053000
+bench_peak_rss_bytes 19955712
+84-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 58310000
+bench_peak_rss_bytes 18169856
+85-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 44365000
+bench_peak_rss_bytes 18153472
+85-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 56358000
+bench_peak_rss_bytes 17973248
+86-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 52702000
+bench_peak_rss_bytes 17956864
+86-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 63360000
+bench_peak_rss_bytes 18579456
+87-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 47087000
+bench_peak_rss_bytes 18677760
+87-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 63221000
+bench_peak_rss_bytes 18563072
+88-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 57496000
+bench_peak_rss_bytes 17842176
+88-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 60567000
+bench_peak_rss_bytes 18350080
+89-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 65416000
+bench_peak_rss_bytes 18366464
+89-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 61106000
+bench_peak_rss_bytes 17956864
+9-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 63832000
+bench_peak_rss_bytes 18251776
+9-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 70078000
+bench_peak_rss_bytes 18219008
+90-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 28524000
+bench_peak_rss_bytes 20774912
+90-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28699000
+bench_peak_rss_bytes 20430848
+91-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 34951000
+bench_peak_rss_bytes 20250624
+91-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 34538000
+bench_peak_rss_bytes 17891328
+92-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 46125000
+bench_peak_rss_bytes 19365888
+92-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28577000
+bench_peak_rss_bytes 18120704
+93-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 60020000
+bench_peak_rss_bytes 18382848
+93-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 47235000
+bench_peak_rss_bytes 18366464
+94-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 36987000
+bench_peak_rss_bytes 18087936
+94-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 43242000
+bench_peak_rss_bytes 19693568
+95-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 66342000
+bench_peak_rss_bytes 18087936
+95-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 53620000
+bench_peak_rss_bytes 18153472
+96-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 68169000
+bench_peak_rss_bytes 18186240
+96-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 55005000
+bench_peak_rss_bytes 18219008
+97-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 53909000
+bench_peak_rss_bytes 19841024
+97-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 56897000
+bench_peak_rss_bytes 18219008
+98-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 58061000
+bench_peak_rss_bytes 18022400
+98-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 60867000
+bench_peak_rss_bytes 18219008
+99-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 40555000
+bench_peak_rss_bytes 17793024
+99-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 28540000
+bench_peak_rss_bytes 20201472

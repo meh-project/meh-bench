@@ -1,0 +1,6 @@
+b44f55fdf063f3e982fb8d7730a3cc2339e58c186ab7a2e9393869faf78b734e  $CHECKOUT/.bench-work/coro-native-recovery/memory2-fanout
+a324d3814d98f74fcc09bb365a89ca7d21a3cb4a1f729bca833d5c423ef9bf5b  $CHECKOUT/.bench-work/coro-native-recovery/hardware-fanout
+86f59567be11fa90af02d53d264f4b1c57a38dc37303b8157c59e9b361c64507  $CHECKOUT/.bench-work/coro-native-recovery/memory2-spawnlocal
+ca4073885336a98e5b84b1fdb2023e38be5f0aa9aac1a2d89d2a1aa0d1b0759c  $CHECKOUT/.bench-work/coro-native-recovery/hardware-spawnlocal
+2c61cd37b5cb1c57345448e76a2e3c9b6b989c2d4817fe4e742140bdef2f6120  $CHECKOUT/.bench-work/coro-native-recovery/memory2-pingpong
+f69cc2b8e045bcb4dc2c8fd66bcb444ca8760d61df04d1aabe1d9f6fe07402a0  $CHECKOUT/.bench-work/coro-native-recovery/hardware-pingpong

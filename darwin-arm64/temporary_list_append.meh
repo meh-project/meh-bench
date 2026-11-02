@@ -1,0 +1,93 @@
+mut AppendDeaths:int64
+mut AppendReceivers:int64
+mut AppendArguments:int64
+mut AppendGlobal:[]AppendProbe
+
+class AppendProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn read() int64 { ret self.code }
+	fn deinit() { AppendDeaths += 1 }
+}
+interface AppendSource { fn items() []AppendProbe }
+interface AppendReader { fn read() int64 }
+class AppendMaker
+{
+	fn items() []AppendProbe { ret makeAppendList() }
+}
+struct AppendRecord { probe:AppendProbe; label:string }
+
+fn makeAppendList() []AppendProbe
+{
+	AppendReceivers += 1
+	ret [new AppendProbe(1)]
+}
+fn appendProbe() AppendProbe
+{
+	AppendArguments += 1
+	ret new AppendProbe(2)
+}
+fn borrowAppendList(values:borrow[[]AppendProbe]) borrow(values) []AppendProbe { ret values }
+fn returnAppendGlobal() []AppendProbe { ret AppendGlobal }
+fn replaceAppendGlobal() AppendProbe { AppendGlobal = nil; ret appendProbe() }
+fn nilAppendBytes() []byte { ret nil }
+fn appendPairs()
+{
+	reader:AppendReader = new AppendProbe(11)
+	append([reader], new AppendProbe(12))
+	probe = new AppendProbe(13)
+	callback = fn () int64 { ret probe.code }
+	append([callback], callback)
+}
+
+@unsafe
+fn appendRound()
+{
+	before = AppendDeaths
+	makeAppendList().append(appendProbe())
+	append(makeAppendList(), appendProbe())
+	append([new AppendProbe(3)], new AppendProbe(4))
+	makeAppendList()[:].append(appendProbe())
+	if AppendDeaths != before + 8 { exit(1) }
+	factory = fn () []AppendProbe { ret makeAppendList() }
+	factory().append(appendProbe())
+	maker = new AppendMaker
+	maker.items().append(appendProbe())
+	source:AppendSource = maker
+	source.items().append(appendProbe())
+	if AppendDeaths != before + 14 { exit(2) }
+	AppendGlobal = [new AppendProbe(5)]
+	append((AppendGlobal), replaceAppendGlobal())
+	if AppendDeaths != before + 16 { exit(3) }
+	AppendGlobal = [new AppendProbe(6)]
+	borrowAppendList(AppendGlobal).append(replaceAppendGlobal())
+	if AppendDeaths != before + 18 { exit(4) }
+	AppendGlobal = [new AppendProbe(7)]
+	returnAppendGlobal().append(appendProbe())
+	if len(AppendGlobal) != 2 or AppendGlobal[1].code != 2 or AppendDeaths != before + 18 { exit(5) }
+	AppendGlobal = nil
+	if AppendDeaths != before + 20 { exit(6) }
+	// Literal receivers use the same element ownership as stored lists.
+	append([new AppendRecord{probe:new AppendProbe(8), label:"first"}], new AppendRecord{probe:new AppendProbe(9), label:"second"})
+	if AppendDeaths != before + 22 { exit(7) }
+	append([new([]AppendProbe)], [new AppendProbe(10)])
+	if AppendDeaths != before + 23 { exit(8) }
+	owned = "owned " + int64(7).str()
+	refs = rawLoad32(rawAddr(owned), 0)
+	append([owned], owned)
+	if rawLoad32(rawAddr(owned), 0) != refs { exit(9) }
+	append(bytes(0), uint8(255))
+	nilAppendBytes().append(uint8(7))
+	append([float32(1.25)], float32(2.5))
+	appendPairs()
+	if AppendDeaths != before + 26 { exit(11) }
+}
+
+fn main()
+{
+	for i = 0; i < 10000; i += 1 { appendRound() }
+	if AppendDeaths != 260000 or AppendReceivers != 60000 or AppendArguments != 90000 { exit(10) }
+	println("temporary list append ok")
+	eprintln("temporary list append stderr ok")
+}

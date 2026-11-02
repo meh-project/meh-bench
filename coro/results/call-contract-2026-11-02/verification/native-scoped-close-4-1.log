@@ -1,0 +1,3 @@
+BUILD EVIDENCE/verification-cache/runtime-static/darwin-arm64/auto/d8a8b685/libmeh_runtime.a: up to date (cached)
+BUILD SOURCE/tests/concurrency/scoped_close_broadcast.meh -> TMP: compiling
+ok testScopedCloseBroadcast (1 checks)

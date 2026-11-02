@@ -1,0 +1,64 @@
+mut Word:string
+mut OperandDestroyed:int64
+
+class OperandOwner
+{
+	text:string
+	fn deinit() { OperandDestroyed += 1 }
+}
+
+fn replaceWord(i:int64, result:string) string
+{
+	Word = "changed " + i.str()
+	noise = "noise " + i.str()
+	if noise == "" { exit(1) }
+	ret result
+}
+
+fn replaceField(owner:OperandOwner, i:int64, result:string) string
+{
+	owner.text = "changed " + i.str()
+	noise = "noise " + i.str()
+	if noise == "" { exit(2) }
+	ret result
+}
+
+fn operandWork(i:int64)
+{
+	Word = "original " + i.str()
+	joined = Word + replaceWord(i, "rhs")
+	if joined != "original " + i.str() + "rhs" { exit(3) }
+	Word = "original " + i.str()
+	joined = (Word + ":") + replaceWord(i, "rhs")
+	if joined != "original " + i.str() + ":rhs" { exit(13) }
+	Word = "middle " + i.str()
+	if Word != replaceWord(i, "middle " + i.str()) { exit(4) }
+	Word = "middle " + i.str()
+	if !(Word == replaceWord(i, "middle " + i.str())) { exit(5) }
+	Word = "middle " + i.str()
+	if !(Word < replaceWord(i, "z")) { exit(6) }
+	Word = "middle " + i.str()
+	if !(Word <= replaceWord(i, "middle " + i.str())) { exit(7) }
+	Word = "middle " + i.str()
+	if !(Word > replaceWord(i, "a")) { exit(8) }
+	Word = "middle " + i.str()
+	if !(Word >= replaceWord(i, "middle " + i.str())) { exit(9) }
+	owner = new OperandOwner
+	owner.text = "original " + i.str()
+	joined = owner.text + replaceField(owner, i, "rhs")
+	if joined != "original " + i.str() + "rhs" { exit(10) }
+	owner.text = "original " + i.str()
+	joined = (owner.text + ":") + replaceField(owner, i, "rhs")
+	if joined != "original " + i.str() + ":rhs" { exit(14) }
+	owner.text = "original " + i.str()
+	if owner.text != replaceField(owner, i, "original " + i.str()) { exit(11) }
+}
+
+fn main() int64
+{
+	for i = 0; i < 100000; i += 1 { operandWork(i) }
+	if OperandDestroyed != 100000 { ret 12 }
+	Word = ""
+	println("string operand lifetimes ok")
+	ret 0
+}

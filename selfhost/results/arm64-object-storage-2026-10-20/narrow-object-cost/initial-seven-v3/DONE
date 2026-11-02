@@ -1,0 +1,1 @@
+Initial seven rotating retained-object cost samples complete, plus separate initial observations and exact stdout/application-destructor/source/tool guards. Reported job RSS is not heap; inspect and confirm suspected regressions with fifteen paired samples. No automatic promotion.

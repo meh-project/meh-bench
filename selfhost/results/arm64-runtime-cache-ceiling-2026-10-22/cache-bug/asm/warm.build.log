@@ -1,0 +1,3 @@
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh: starting
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/baseline-asm/program: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh

@@ -1,0 +1,13 @@
+struct LoopChannelRecord { nested:chan[int64]; code:int64 }
+fn main()
+{
+	outer = new(chan[LoopChannelRecord], 1)
+	inner = new(chan[int64], 1)
+	outer <- new LoopChannelRecord{nested:inner, code:7}
+	close(outer)
+	sum = 0
+	for value = outer { sum += value.code; free(value.nested) }
+	free(outer)
+	if sum != 7 { exit(1) }
+	println("channel record loops ok")
+}

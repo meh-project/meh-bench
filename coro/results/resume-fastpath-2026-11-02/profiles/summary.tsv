@@ -1,0 +1,11 @@
+variant	repeat	thread_samples	prepare_run_stack_samples	prepare_start_stack_samples
+control	1	0	0	0
+control	2	72	2	0
+control	3	76	8	1
+control	4	82	5	1
+control	5	81	5	1
+candidate	1	49	0	0
+candidate	2	55	0	0
+candidate	3	54	0	0
+candidate	4	51	0	0
+candidate	5	57	0	0

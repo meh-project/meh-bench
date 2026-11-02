@@ -1,0 +1,30 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 9b583126..56093c39 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -2011,9 +2011,10 @@ fn arm64ExprType(n:Node, s:Arm64State) SType
+ 	}
+ 	if n.kind == N.New
+ 	{
+-		if arm64SyncType(arm64DeclaredType(n.text, s)) { ret arm64DeclaredType(n.text, s) }
++		constructedType = arm64DeclaredType(n.text, s)
++		if arm64SyncType(constructedType) { ret constructedType }
+ 		if n.text == "buffer" { ret new SType(TK.Buffer, 0, "") }
+-		if arm64DeclaredType(n.text, s).kind == TK.Struct { ret arm64DeclaredType(n.text, s) }
++		if constructedType.kind == TK.Struct { ret constructedType }
+ 		for className, isClass = s.classTypes { if isClass and HasSuffix(className, "." + n.text) { ret new SType(TK.Struct, 0, n.text) } }
+ 	}
+ 	if n.kind == N.New and len(n.extra) > 0
+@@ -2021,9 +2022,10 @@ fn arm64ExprType(n:Node, s:Arm64State) SType
+ 		declared = n.extra[0].text
+ 		if HasPrefix(declared, "list:") { ret new SType(TK.List, 0, declared) }
+ 		if HasPrefix(declared, "map:") { ret new SType(TK.Map, 0, declared) }
+-		if arm64DeclaredType(declared, s).kind == TK.Struct { ret arm64DeclaredType(declared, s) }
++		declaredType = arm64DeclaredType(declared, s)
++		if declaredType.kind == TK.Struct { ret declaredType }
+ 		for name, isClass = s.classTypes { if isClass and HasSuffix(name, "." + declared) { ret new SType(TK.Struct, 0, declared) } }
+-		ret arm64DeclaredType(declared, s)
++		ret declaredType
+ 	}
+ 	if n.kind == N.Index and len(n.parts) == 2
+ 	{

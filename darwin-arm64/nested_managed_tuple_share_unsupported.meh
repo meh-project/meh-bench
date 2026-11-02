@@ -1,0 +1,6 @@
+fn main()
+{
+	value = (("nested-" + int64(1).str(), int64(2)), int64(3))
+	copy = share(value)
+	_, _ = copy
+}

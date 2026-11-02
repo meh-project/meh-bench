@@ -1,0 +1,108 @@
+mut LocalCleanups:int64
+
+fn localCleanup() { LocalCleanups += 1 }
+fn returnedLocal(branch:bool) string
+{
+	value = "returned" + " local"
+	defer localCleanup()
+	if branch
+	{
+		branchValue = "branch" + " local"
+		ret branchValue
+	}
+	ret value
+}
+fn returnedPair() string, error
+{
+	value = "paired" + " local"
+	failure = error("paired" + " error")
+	defer localCleanup()
+	ret value, failure
+}
+fn returnedNumber() float64, int64
+{
+	value = "numeric" + " local"
+	if value != "numeric local" { exit(80) }
+	ret 1.25, 42
+}
+interface LocalReader { fn read() int64 }
+class LocalPayload { fn read() int64 { ret 19 } }
+fn returnedInterface() LocalReader
+{
+	value = "interface" + " local"
+	if value != "interface local" { exit(81) }
+	ret new LocalPayload
+}
+fn returnedClosure() fn () string
+{
+	value = "captured" + " local"
+	ret fn () string { ret value }
+}
+fn returnedWide() string, int64, int64, int64, int64, int64, int64, int64, int64
+{
+	value = "indirect" + " local"
+	ret value, 1, 2, 3, 4, 5, 6, 7, 8
+}
+fn borrowedLocal(value:string) borrow(value) string { ret value }
+
+fn main() int64
+{
+	left = "left" + " value"
+	right = "right" + " value"
+	alias = left
+	left, right = right, left
+	left = left
+	right += "!"
+	if alias != "left value" or left != "right value" or right != "left value!" { ret 1 }
+	left = borrowedLocal(alias)
+	if left != alias { ret 2 }
+	for i = 0; i < 1000; i += 1
+	{
+		// Shared slots must release the previous iteration's strings.
+		local = "iteration" + " value"
+		zero:string
+		zero += local
+		if zero != local { ret 3 }
+		if i % 2 == 0
+		{
+			branchValue = "branch" + " value"
+			if branchValue != "branch value" { ret 3 }
+		}
+		if local != "iteration value" { ret 4 }
+		match local
+		{
+			case "iteration value": { matched = local; if matched != local { ret 5 } }
+			default: { ret 6 }
+		}
+		if i < 998 { continue }
+		break
+	}
+	items:[]string = [alias, left, right]
+	for alias = items { if len(alias) == 0 { ret 7 } }
+	if alias != "left value" { ret 7 }
+	values = new(map[string]string)
+	values[alias] = right
+	values["other"] = alias
+	for key, value = values { if len(key) == 0 or len(value) == 0 { ret 8 } }
+	lookup, found = values[alias]
+	if !found or lookup != right { ret 9 }
+	lookup, found = values["other"]
+	if !found or lookup != alias { ret 10 }
+	lookup, found = values["missing"]
+	if found or lookup != "" { ret 11 }
+	plain = returnedLocal(false)
+	branched = returnedLocal(true)
+	paired, failure = returnedPair()
+	if plain != "returned local" or branched != "branch local" or paired != "paired local" or failure.str() != "paired error" or LocalCleanups != 3 { ret 12 }
+	fraction, number = returnedNumber()
+	if fraction != 1.25 or number != 42 { ret 13 }
+	reader = returnedInterface()
+	if reader.read() != 19 { ret 14 }
+	callback = returnedClosure()
+	if callback() != "captured local" { ret 15 }
+	wide, a, b, c, d, e, f, g, h = returnedWide()
+	if wide != "indirect local" or a + b + c + d + e + f + g + h != 36 { ret 16 }
+	println("string local lifetimes ok")
+	eprintln("string local lifetimes stderr ok")
+	ret 0
+}

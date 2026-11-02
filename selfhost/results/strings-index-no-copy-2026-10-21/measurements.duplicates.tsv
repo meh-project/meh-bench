@@ -1,0 +1,5 @@
+removed_relative_path	bytes	sha256	canonical
+compiler-pairs/builders/baseline	8904944	87c3b696a43cfab01d94441998ecbe33972dca04aa84335e2cad33a3ccbe430f	.bench-work/evidence/strings-prefix-no-copy/selfhost/stages/third
+compiler-pairs/builders/candidate	8905136	ca65ced69ddacef0249460fd0d866f27ecc11400471f2eb8e564c63e8b7ccb37	.bench-work/evidence/strings-index-no-copy/selfhost/stages/third
+compiler-pairs-sandbox-denied/builders/baseline	8904944	87c3b696a43cfab01d94441998ecbe33972dca04aa84335e2cad33a3ccbe430f	.bench-work/evidence/strings-prefix-no-copy/selfhost/stages/third
+compiler-pairs-sandbox-denied/builders/candidate	8905136	ca65ced69ddacef0249460fd0d866f27ecc11400471f2eb8e564c63e8b7ccb37	.bench-work/evidence/strings-index-no-copy/selfhost/stages/third

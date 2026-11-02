@@ -1,0 +1,169 @@
+const CoroScopePreviousOffset:int64 = 0
+const CoroScopeFirstBlockOffset:int64 = 8
+const CoroScopeLastBlockOffset:int64 = 16
+const CoroScopeTrackedCountOffset:int64 = 24
+const CoroScopeLockOffset:int64 = 32
+const CoroScopeSharedOffset:int64 = 36
+const CoroScopeChildCountOffset:int64 = 40
+const CoroScopeWaiterHeadOffset:int64 = 48
+const CoroScopeParkedOffset:int64 = 56
+const CoroScopeWaiterNodeOffset:int64 = 64
+const CoroScopeOwnerOffset:int64 = 80
+const CoroScopeDiscoveryBudgetOffset:int64 = 88
+const CoroScopeRecordSize:int64 = 104
+const CoroScopeOwnerFlag:int64 = 1
+const CoroScopeGuardUnit:int64 = 2
+const probeRetainsBlock:bool = true
+@unsafe
+fn probeScopePop()
+{
+	coro = probeScopeCurrent()
+	if coro == uint(0) { ret }
+	frame = probeScopeFrameGet(coro)
+	if frame == uint(0)
+	{
+		ret
+	}
+	previous = rawLoadPtr(frame, CoroScopePreviousOffset)
+	group = frame
+	block = rawLoadPtr(frame, CoroScopeFirstBlockOffset)
+	for block != uint(0)
+	{
+		count = rawLoad64(block, 8)
+		for i = 0; i < count; i += 1
+		{
+			value = rawLoad64(block, 16 + i * 8)
+			probeJoin(int(value))
+		}
+		block = rawLoadPtr(block, 0)
+	}
+	// Joining can suspend. Keep the entire chain valid for owner cancellation
+	// until every join has returned, then retain one empty block for reuse.
+	first = rawLoadPtr(frame, CoroScopeFirstBlockOffset)
+	if first != uint(0)
+	{
+		block = rawLoadPtr(first, 0)
+		for block != uint(0)
+		{
+			next = rawLoadPtr(block, 0)
+			probeFree(block)
+			block = next
+		}
+		rawStorePtr(first, 0, 0)
+		rawStore64(first, 8, 0)
+	}
+	rawStorePtr(frame, CoroScopeLastBlockOffset, first)
+	rawStore64(frame, CoroScopeTrackedCountOffset, 0)
+	probeScopeGroupWait(group)
+	probeScopeFrameSet(coro, previous)
+	probeScopeRecordReclaim(frame)
+}
+@unsafe
+fn probePoolScopeRecordFree(record:uint64)
+{
+	block = rawLoadPtr(record, CoroScopeFirstBlockOffset)
+	for block != uint(0)
+	{
+		next = rawLoadPtr(block, 0)
+		probeFree(block)
+		block = next
+	}
+	probeFree(record)
+}
+mut probeCurrentFrame:uint64 = 0
+mut probeFreed:uint64 = 0
+mut probeFreedCount:int64 = 0
+mut probeInvalidChains:int64 = 0
+mut probeDoubleFrees:int64 = 0
+mut probeJoins:int64 = 0
+@unsafe
+fn probeWasFreed(address:uint64) bool
+{
+	for i = 0; i < probeFreedCount; i += 1 { if rawLoadPtr(probeFreed, i * 8) == address { ret true } }
+	ret false
+}
+@unsafe
+fn probeFree(address:uint64)
+{
+	if probeWasFreed(address) { probeDoubleFrees += 1 }
+	rawStorePtr(probeFreed, probeFreedCount * 8, address)
+	probeFreedCount += 1
+}
+@unsafe
+fn probeCheckChain()
+{
+	block = rawLoadPtr(probeCurrentFrame, CoroScopeFirstBlockOffset)
+	for block != uint(0)
+	{
+		if probeWasFreed(block) { probeInvalidChains += 1; ret }
+		block = rawLoadPtr(block, 0)
+	}
+}
+@unsafe
+fn probeJoin(id:int64)
+{
+	probeJoins += 1
+	if id != probeJoins { exit(10) }
+	probeCheckChain()
+}
+@unsafe
+fn probeScopeCurrent() uint64 { ret 1 }
+@unsafe
+fn probeScopeFrameGet(coro:uint64) uint64 { _ = coro; ret probeCurrentFrame }
+@unsafe
+fn probeScopeFrameSet(coro:uint64, frame:uint64) { _ = coro; probeCurrentFrame = frame }
+@unsafe
+fn probeScopeGroupWait(group:uint64) { _ = group; probeCheckChain() }
+@unsafe
+fn probeScopeRecordReclaim(record:uint64) { _ = record }
+@unsafe
+fn main()
+{
+	for count = [0, 1, 64, 65, 128, 129]
+	{
+		probeFreed = rawAlloc(64)
+		probeFreedCount = 0
+		probeInvalidChains = 0; probeDoubleFrees = 0; probeJoins = 0
+		frame = rawAlloc(CoroScopeRecordSize)
+		probeCurrentFrame = frame
+		rawStorePtr(frame, CoroScopePreviousOffset, 0)
+		blocks = new([]uint64)
+		remaining = count
+		for remaining > 0
+		{
+			block = rawAlloc(16 + 64 * 8)
+			if len(blocks) > 0 { rawStorePtr(blocks[len(blocks) - 1], 0, block) }
+			rawStorePtr(block, 0, 0)
+			n = remaining; if n > 64 { n = 64 }
+			rawStore64(block, 8, n)
+			for i = 0; i < n; i += 1 { rawStore64(block, 16 + i * 8, count - remaining + i + 1) }
+			append(blocks, block)
+			remaining -= n
+		}
+		first:uint64 = 0; last:uint64 = 0
+		if len(blocks) > 0 { first = blocks[0]; last = blocks[len(blocks) - 1] }
+		rawStorePtr(frame, CoroScopeFirstBlockOffset, first)
+		rawStorePtr(frame, CoroScopeLastBlockOffset, last)
+		rawStore64(frame, CoroScopeTrackedCountOffset, count)
+		probeScopePop()
+		if probeJoins != count or probeCurrentFrame != uint(0) or probeDoubleFrees != 0 { exit(11) }
+		if probeRetainsBlock
+		{
+			if probeInvalidChains != 0 { exit(12) }
+			if rawLoadPtr(frame, CoroScopeFirstBlockOffset) != first or rawLoadPtr(frame, CoroScopeLastBlockOffset) != first or rawLoad64(frame, CoroScopeTrackedCountOffset) != 0 { exit(13) }
+			if first != uint(0) and (rawLoadPtr(first, 0) != uint(0) or rawLoad64(first, 8) != 0) { exit(14) }
+			probePoolScopeRecordFree(frame)
+			if probeFreedCount != len(blocks) + 1 or probeDoubleFrees != 0 { exit(15) }
+		}
+		else
+		{
+			expected = 0
+			if count > 0 { expected = 1 }
+			if count > 64 { expected += count - 64 }
+			if probeInvalidChains != expected { exit(16) }
+		}
+		println("pop chain {} invalid {}", count, probeInvalidChains)
+		for block = blocks { rawFree(block) }
+		rawFree(frame); free(blocks); rawFree(probeFreed)
+	}
+}

@@ -1,0 +1,34 @@
+@mod defer_generic_loop_function_value_receiver
+
+mut FunctionValueLoopReceiverDeaths: int64 = 0
+
+class FunctionValueLoopReceiver
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { FunctionValueLoopReceiverDeaths += 1 }
+}
+
+fn makeFunctionValueLoopReceiver(value: int64) FunctionValueLoopReceiver
+{
+	ret new FunctionValueLoopReceiver(value)
+}
+
+fn captureFunctionValueLoopReceivers()
+{
+	factory: fn (int64) FunctionValueLoopReceiver = makeFunctionValueLoopReceiver
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = factory(index + 10)
+		defer println(value.read())
+	}
+}
+
+fn main()
+{
+	captureFunctionValueLoopReceivers()
+	if FunctionValueLoopReceiverDeaths != 2 { exit(1) }
+	println("defer generic loop function value receiver ok")
+	eprintln("defer generic loop function value receiver stderr ok")
+}

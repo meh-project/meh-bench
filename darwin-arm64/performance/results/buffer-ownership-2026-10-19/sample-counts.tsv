@@ -1,0 +1,5 @@
+cohort	samples	inputs	rounds
+compress-confirmed-samples.tsv	4950	22	75
+compress-extended-samples.tsv	6750	6	375
+compress-pilot-samples.tsv	990	22	15
+repeat-pilot-samples.tsv	135	3	15

@@ -1,0 +1,85 @@
+mut BorrowedParameterDestroyed:int64
+class BorrowedParameterProbe
+{
+	label:string
+	fn deinit() { BorrowedParameterDestroyed += 1 }
+}
+fn borrowedParameterPair() BorrowedParameterProbe, int64
+{
+	value = new BorrowedParameterProbe
+	value.label = "replacement"
+	ret value, 7
+}
+fn borrowedParameterFunction(value:borrow[BorrowedParameterProbe], change:bool) int64
+{
+	if change
+	{
+		value = new BorrowedParameterProbe
+		value.label = "replacement"
+	}
+	if change and value.label != "replacement" { ret 7 }
+	if !change and value.label != "caller" { ret 8 }
+	ret 0
+}
+fn borrowedParameterString(value:borrow[string], change:bool) int64
+{
+	if change { value = "replacement" + " value" }
+	if change and value != "replacement value" { ret 9 }
+	if !change and value != "caller value" { ret 10 }
+	ret 0
+}
+class BorrowedParameterWorker
+{
+	fn choose(value:BorrowedParameterProbe, change:bool) int64
+	{
+		if change
+		{
+			value = new BorrowedParameterProbe
+			value.label = "replacement"
+		}
+		if change and value.label != "replacement" { ret 1 }
+		if !change and value.label != "caller" { ret 2 }
+		ret 0
+	}
+	fn pair(value:BorrowedParameterProbe, change:bool) int64
+	{
+		count:int64
+		if change { value, count = borrowedParameterPair() }
+		if change and (value.label != "replacement" or count != 7) { ret 3 }
+		if !change and value.label != "caller" { ret 4 }
+		ret 0
+	}
+	fn list(values:[]string, change:bool) int64
+	{
+		if change { values = ["replacement"] }
+		if change and values[0] != "replacement" { ret 5 }
+		if !change and values[0] != "caller" { ret 6 }
+		ret 0
+	}
+}
+fn borrowedParameterCases() int64
+{
+	worker = new BorrowedParameterWorker
+	value = new BorrowedParameterProbe
+	value.label = "caller"
+	if worker.choose(value, false) != 0 or BorrowedParameterDestroyed != 0 { ret 1 }
+	if worker.choose(value, true) != 0 or BorrowedParameterDestroyed != 1 or value.label != "caller" { ret 2 }
+	if worker.pair(value, false) != 0 or BorrowedParameterDestroyed != 1 { ret 3 }
+	if worker.pair(value, true) != 0 or BorrowedParameterDestroyed != 2 or value.label != "caller" { ret 4 }
+	if borrowedParameterFunction(value, false) != 0 or BorrowedParameterDestroyed != 2 { ret 7 }
+	if borrowedParameterFunction(value, true) != 0 or BorrowedParameterDestroyed != 3 or value.label != "caller" { ret 8 }
+	text = "caller" + " value"
+	if borrowedParameterString(text, false) != 0 or borrowedParameterString(text, true) != 0 or text != "caller value" { ret 9 }
+	values = ["caller"]
+	if worker.list(values, false) != 0 or worker.list(values, true) != 0 or values[0] != "caller" { ret 5 }
+	ret 0
+}
+fn main() int64
+{
+	status = borrowedParameterCases()
+	if status != 0 { ret status }
+	if BorrowedParameterDestroyed != 4 { ret 6 }
+	println("borrowed parameter reassignment ok")
+	eprintln("borrowed parameter reassignment stderr ok")
+	ret 0
+}

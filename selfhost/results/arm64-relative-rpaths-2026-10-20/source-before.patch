@@ -1,0 +1,67 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 76061178..578ade89 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -6972,15 +6972,16 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 	}
+ 	TracePhaseEnd(outPath, "arm64-assemble", assembleStarted, true)
+ 	if isDarwinArm64ObjectOnly(o) { ret 0 }
++	assemblyNeedsRuntime = arm64AssemblyNeedsRuntime(source)
+ 	// Ownership calls can require runtime support without an allocating expression.
+-	if arm64AssemblyNeedsRuntime(source) and len(o.externalRuntimePath) == 0 and !o.staticRuntime
++	if assemblyNeedsRuntime and len(o.externalRuntimePath) == 0 and !o.staticRuntime
+ 	{
+ 		runtime, _ = findInstalledMehLibraries(dirOf(outPath), o, false)
+ 		if len(runtime) > 0 { o.externalRuntimePath = runtime }
+ 	}
+ 	if libraryMode
+ 	{
+-		rc = buildArm64Library(a, libraryItems, s, o, triple, tmp, obj, outPath, assets, arm64AssemblyNeedsRuntime(source), collectLinks(items))
++		rc = buildArm64Library(a, libraryItems, s, o, triple, tmp, obj, outPath, assets, assemblyNeedsRuntime, collectLinks(items))
+ 		if rc != 0 or !o.sharedLibrary { ret rc }
+ 		ret arm64DebugBundle(outPath, o)
+ 	}
+@@ -6990,6 +6991,12 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 	if len(o.sysroot) > 0 { append(args, "--sysroot=" + o.sysroot) }
+ 	for arg = targetLinkerArgs(triple, o.linker) { append(args, arg) }
+ 	append(args, obj)
++	// Prefer copied or installed libraries before absolute build directories.
++	if assemblyNeedsRuntime and !o.staticRuntime and (len(o.sysroot) == 0 or !HasPrefix(o.externalRuntimePath, o.sysroot))
++	{
++		append(args, "-Wl,-rpath,@loader_path")
++		append(args, "-Wl,-rpath,@loader_path/../lib")
++	}
+ 	if len(o.externalStdlibPath) > 0
+ 	{
+ 		append(args, o.externalStdlibPath)
+@@ -6999,7 +7006,7 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 			append(args, "-Wl,-rpath," + dirOf(o.externalStdlibPath))
+ 		}
+ 	}
+-	if arm64AssemblyNeedsRuntime(source)
++	if assemblyNeedsRuntime
+ 	{
+ 		if len(o.externalRuntimePath) == 0
+ 		{
+@@ -7011,8 +7018,6 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 		if !o.staticRuntime { append(args, "-Wl,-needed_library," + o.externalRuntimePath) }
+ 		if !o.staticRuntime and (len(o.sysroot) == 0 or !HasPrefix(o.externalRuntimePath, o.sysroot))
+ 		{
+-			append(args, "-Wl,-rpath,@loader_path")
+-			append(args, "-Wl,-rpath,@loader_path/../lib")
+ 			append(args, "-Wl,-rpath," + dirOf(o.externalRuntimePath))
+ 		}
+ 	}
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index 475858c6..6b6add95 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -21,7 +21,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = cacheField(resolvedBackend(o)) + cacheField(llvmBuildIdentity(o)) + cacheField(selectedTarget(o)) + cacheField(sysroot)
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+-	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v2") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
++	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v11") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)
+ 	s = s + cacheField(o.macosVersion)

@@ -1,0 +1,38 @@
+@mod manualborrowedpairresult
+
+mut Destroyed:int64
+class Probe
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn deinit() { Destroyed += 1 }
+}
+
+@manual
+fn borrowPair[T](pair:borrow[T]) borrow(pair) T
+{
+	ret pair
+}
+
+fn namedSource()
+{
+	source = (new Probe(1), "named")
+	view = borrowPair(source)
+	probe, label = view
+	if probe.number != 1 or label != "named" or Destroyed != 0 { exit(1) }
+}
+
+fn temporarySource()
+{
+	view = borrowPair((new Probe(3), "temporary"))
+	probe, label = view
+	if probe.number != 3 or label != "temporary" or Destroyed != 1 { exit(2) }
+}
+
+fn main()
+{
+	namedSource()
+	temporarySource()
+	if Destroyed != 2 { exit(3) }
+	println("manual borrowed pair result ok: " + Destroyed.str())
+}

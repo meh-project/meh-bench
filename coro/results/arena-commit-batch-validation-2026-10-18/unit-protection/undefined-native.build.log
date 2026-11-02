@@ -1,0 +1,6 @@
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit.meh: starting
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit.meh -> /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-native: compiling
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/cache/runtime-static/cb2efd01/meh_runtime_static.meh -> /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/cache/runtime-static/cb2efd01/libmeh_runtime.a: compiling
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/cache/runtime-static/cb2efd01/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/cache/runtime-static/cb2efd01/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /tmp/meh-codegen-overhaul/arena-commit-batch/unit.meh

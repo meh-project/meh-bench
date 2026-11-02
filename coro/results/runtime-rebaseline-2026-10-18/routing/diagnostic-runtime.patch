@@ -1,0 +1,27 @@
+--- a/stdlib/runtime/coro.meh
++++ b/stdlib/runtime/coro.meh
+@@ -1808,0 +1809,7 @@
++	// Diagnostic-only: configure once before native workers are created.
++	coroDiagnosticTakeBatch = envint("MEH_DIAGNOSTIC_TAKE_BATCH", SchedWorkerTakeBatch)
++	if coroDiagnosticTakeBatch < 1 or coroDiagnosticTakeBatch > SchedWorkerTakeBatch
++	{
++		eprintln("diagnostic take batch must be 1..256")
++		exit(2)
++	}
+@@ -2000 +2007,8 @@
+-	coroShareThreshold = SchedWorkerTakeBatch
++	// Diagnostic-only: keep descriptor registration and publication locking.
++	threshold = envint("MEH_DIAGNOSTIC_SHARE_THRESHOLD", SchedWorkerTakeBatch)
++	if threshold < 2 or threshold > 1024
++	{
++		eprintln("diagnostic share threshold must be 2..1024")
++		exit(2)
++	}
++	coroShareThreshold = threshold
+--- a/stdlib/runtime/sched.meh
++++ b/stdlib/runtime/sched.meh
+@@ -23,0 +24 @@
++mut coroDiagnosticTakeBatch:int64 = 256
+@@ -286 +287 @@
+-	_ = meh_sched_take_global(worker, SchedWorkerTakeBatch)
++	_ = meh_sched_take_global(worker, coroDiagnosticTakeBatch)

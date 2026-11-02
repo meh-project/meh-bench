@@ -1,0 +1,18 @@
+@manual
+@mod manual_defer_group_return_owner
+class GroupReturnOwner { fn Read() int64 { ret 1 } }
+fn returnGroupOwner() GroupReturnOwner
+{
+	owner:GroupReturnOwner = new GroupReturnOwner
+	other:GroupReturnOwner = new GroupReturnOwner
+	defer {
+		free(owner)
+		free(other)
+	}
+	ret owner
+}
+fn main()
+{
+	owner = returnGroupOwner()
+	free(owner)
+}

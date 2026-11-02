@@ -1,0 +1,107 @@
+mut NilSelectDeaths:int64
+mut NilSelectCalls:int64
+
+class NilSelectItem
+{
+	fn deinit() { NilSelectDeaths += 1 }
+}
+
+fn nilSelectChannel(c:chan[NilSelectItem]) chan[NilSelectItem]
+{
+	NilSelectCalls += 1
+	ret c
+}
+
+fn nilSelectDefaults()
+{
+	numbers:chan[int64]
+	items:chan[NilSelectItem]
+	select { case <-numbers: exit(1); default: nil }
+	select { case numbers <- 1: exit(2); default: nil }
+	select { case <-numbers: exit(3); case numbers <- 2: exit(4); default: nil }
+	select
+	{
+		case nilSelectChannel(items) <- new NilSelectItem(): exit(5)
+		case <-numbers: exit(6)
+		case numbers <- 3: exit(7)
+		default: nil
+	}
+}
+
+fn nilSelectReady()
+{
+	numbers:chan[int64]
+	ready = new(chan[int64], 1)
+	ready <- 17
+	value = 0
+	select { case <-numbers: exit(8); case value = <-ready: nil }
+	if value != 17 { exit(9) }
+	ready <- 23
+	select { case value = <-ready: nil; case numbers <- 3: exit(10); case <-numbers: exit(11) }
+	if value != 23 { exit(12) }
+	close(ready)
+	select { case <-numbers: exit(13); case value = <-ready: nil }
+	if value != 0 { exit(14) }
+	free(ready)
+}
+
+fn nilSelectBlocked(c:chan[int64], ready:chan[int64], general:bool)
+{
+	disabled:chan[int64]
+	ready <- 1
+	value = 0
+	if general
+	{
+		select { case <-disabled: exit(15); case value = <-c: nil; case disabled <- 1: exit(16) }
+	}
+	else
+	{
+		select { case value = <-c: nil; case <-disabled: exit(17) }
+	}
+	if value != 31 { exit(18) }
+}
+
+fn nilSelectCancelled(ready:chan[int64], general:bool)
+{
+	disabled:chan[int64]
+	ready <- 1
+	if general
+	{
+		select { case <-disabled: exit(19); case disabled <- 1: exit(20); case <-disabled: exit(21) }
+	}
+	else
+	{
+		select { case <-disabled: exit(22); case disabled <- 1: exit(23) }
+	}
+	exit(24)
+}
+
+fn main()
+{
+	for round = 0; round < 1000; round += 1
+	{
+		nilSelectDefaults()
+		nilSelectReady()
+	}
+	if NilSelectDeaths != 1000 or NilSelectCalls != 1000 { exit(25) }
+	c = new(chan[int64])
+	ready = new(chan[int64], 1)
+	for round = 0; round < 100; round += 1
+	{
+		for form = 0; form < 2; form += 1
+		{
+			handle = co nilSelectBlocked(c, ready, form == 1)
+			<-ready
+			sleep(1)
+			c <- 31
+			wait(handle)
+			handle = co nilSelectCancelled(ready, form == 1)
+			<-ready
+			sleep(1)
+			if !cancel(handle, 1000) { exit(27) }
+		}
+	}
+	free(c)
+	free(ready)
+	println("nil select ok")
+}

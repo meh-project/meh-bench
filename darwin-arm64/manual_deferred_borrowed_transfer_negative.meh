@@ -1,0 +1,18 @@
+@manual
+@mod manual_defer_linear_live_borrow
+class LinearBorrowProbe { fn Read() int64 { ret 1 } }
+fn consumeLinearBorrow(value:take LinearBorrowProbe) { free(value) }
+fn runLinearBorrowed(value:borrow[LinearBorrowProbe])
+{
+	owner:LinearBorrowProbe = new LinearBorrowProbe
+	defer {
+		consumeLinearBorrow(owner)
+		consumeLinearBorrow(value)
+	}
+}
+fn main()
+{
+	owner = new LinearBorrowProbe
+	runLinearBorrowed(owner)
+	free(owner)
+}

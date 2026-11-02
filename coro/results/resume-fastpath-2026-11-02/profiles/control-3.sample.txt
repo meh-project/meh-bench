@@ -1,0 +1,172 @@
+Analysis of sampling control-pingpong (pid 95248) every 1 millisecond
+Process:         control-pingpong [95248]
+Path:            /Users/USER/*/control-pingpong
+Load Address:    0x1045b0000
+Identifier:      control-pingpong
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  bash [95236]
+Target Type:     live task
+
+Date/Time:       2026-11-02 09:34:39.053 +0100
+Launch Time:     2026-11-02 09:34:39.023 +0100
+OS Version:      macOS 26.7.1 (25G241)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+----
+
+Call graph:
+    76 Thread_57696214   DispatchQueue_1: com.apple.main-thread  (serial)
+      40 meh_current_fp  (in control-pingpong) + 8  [0x1045f8e38]
+      + 40 mehfn.coroStart  (in control-pingpong) + 52  [0x1045ddd20]
+      +   23 main  (in control-pingpong) + 224  [0x1045b0df8]
+      +   ! 13 meh.user.main  (in control-pingpong) + 464  [0x1045b07b8]
+      +   ! : 10 mehfn.chanRecvOwned  (in control-pingpong) + 280  [0x1045f3328]
+      +   ! : | 7 mehfn.chanRecv  (in control-pingpong) + 1536  [0x1045cd120]
+      +   ! : | + 6 mehfn.coroParkChannel  (in control-pingpong) + 560  [0x1045c24fc]
+      +   ! : | + ! 6 mehfn.meh_coro_park_context  (in control-pingpong) + 248,0  [0x1045e99c4,0x1045e98cc]
+      +   ! : | + 1 mehfn.coroParkChannel  (in control-pingpong) + 420  [0x1045c2470]
+      +   ! : | 1 mehfn.chanRecv  (in control-pingpong) + 1508  [0x1045cd104]
+      +   ! : | + 1 mehfn.chanWake  (in control-pingpong) + 0  [0x1045d5d08]
+      +   ! : | 1 mehfn.chanRecv  (in control-pingpong) + 228  [0x1045ccc04]
+      +   ! : | 1 mehfn.coroParkChannel  (in control-pingpong) + 564  [0x1045c2500]
+      +   ! : 1 mehfn.chanRecvOwned  (in control-pingpong) + 308  [0x1045f3344]
+      +   ! : | 1 mehfn.coroChannelPayloadDone  (in control-pingpong) + 240  [0x1045cd4a4]
+      +   ! : 1 mehfn.chanRecvOwned  (in control-pingpong) + 208  [0x1045f32e0]
+      +   ! : 1 mehfn.coroChannelPayloadDone  (in control-pingpong) + 348  [0x1045cd510]
+      +   ! 8 meh.user.main  (in control-pingpong) + 416  [0x1045b0788]
+      +   ! : 5 mehfn.chanSendOwned  (in control-pingpong) + 664  [0x1045eb450]
+      +   ! : | 4 mehfn.chanDirectReceive  (in control-pingpong) + 224,280,...  [0x1045cea0c,0x1045cea44,...]
+      +   ! : | 1 mehfn.chanDirectReceive  (in control-pingpong) + 1212  [0x1045cede8]
+      +   ! : |   1 mehfn.chanDirectReceive  (in control-pingpong) + 1212  [0x1045cede8]
+      +   ! : |     1 mehfn.chanRemoveNode  (in control-pingpong) + 296  [0x1045de510]
+      +   ! : 1 mehfn.chanDirectReceive  (in control-pingpong) + 1440  [0x1045ceecc]
+      +   ! : 1 mehfn.chanSendOwned  (in control-pingpong) + 224  [0x1045eb298]
+      +   ! : | 1 meh_tls_coro_get  (in control-pingpong) + 4  [0x1045f872c]
+      +   ! : 1 mehfn.chanSendOwned  (in control-pingpong) + 788  [0x1045eb4cc]
+      +   ! :   1 mehfn.coroChannelPayloadDone  (in control-pingpong) + 240  [0x1045cd4a4]
+      +   ! 2 meh.user.main  (in control-pingpong) + 488  [0x1045b07d0]
+      +   !   1 mehfn.coroChannelTransferRelease  (in control-pingpong) + 216  [0x1045bce60]
+      +   !   | 1 meh_tls_coro_get  (in control-pingpong) + 20  [0x1045f873c]
+      +   !   1 mehfn.coroChannelTransferRelease  (in control-pingpong) + 268  [0x1045bce94]
+      +   6 Partner  (in control-pingpong) + 256  [0x1045b0ab0]
+      +   ! 3 mehfn.chanRecvOwned  (in control-pingpong) + 280  [0x1045f3328]
+      +   ! : 1 mehfn.chanRecv  (in control-pingpong) + 220  [0x1045ccbfc]
+      +   ! : | 1 meh_tls_coro_get  (in control-pingpong) + 4  [0x1045f872c]
+      +   ! : 1 mehfn.chanRecv  (in control-pingpong) + 1492  [0x1045cd0f4]
+      +   ! : | 1 mehfn.chanWaitPush  (in control-pingpong) + 260  [0x1045ee8fc]
+      +   ! : 1 mehfn.chanRecv  (in control-pingpong) + 1536  [0x1045cd120]
+      +   ! :   1 mehfn.meh_coro_park_context  (in control-pingpong) + 252  [0x1045e99c8]
+      +   ! 2 mehfn.chanRecv  (in control-pingpong) + 1620  [0x1045cd174]
+      +   ! 1 mehfn.chanRecvOwned  (in control-pingpong) + 4  [0x1045f3214]
+      +   5 Partner  (in control-pingpong) + 380  [0x1045b0b2c]
+      +   ! 4 mehfn.chanSendOwned  (in control-pingpong) + 664  [0x1045eb450]
+      +   ! : 3 mehfn.chanDirectReceive  (in control-pingpong) + 12,308,...  [0x1045ce938,0x1045cea60,...]
+      +   ! : 1 mehfn.coroTryWakeLocked  (in control-pingpong) + 484  [0x1045f3544]
+      +   ! 1 mehfn.chanSendOwned  (in control-pingpong) + 696  [0x1045eb470]
+      +   2 Partner  (in control-pingpong) + 388  [0x1045b0b34]
+      +   ! 1 mehfn.coroChannelTransferRelease  (in control-pingpong) + 212  [0x1045bce5c]
+      +   ! : 1 mehfn.coroChannelForget  (in control-pingpong) + 212  [0x1045b13e0]
+      +   ! :   1 meh_tls_coro_get  (in control-pingpong) + 20  [0x1045f873c]
+      +   ! 1 mehfn.coroChannelTransferRelease  (in control-pingpong) + 216  [0x1045bce60]
+      +   !   1 meh_tls_coro_get  (in control-pingpong) + 20  [0x1045f873c]
+      +   2 Partner  (in control-pingpong) + 256  [0x1045b0ab0]
+      +   1 Partner  (in control-pingpong) + 280  [0x1045b0ac8]
+      +   ! 1 mehfn.coroChannelTransferRelease  (in control-pingpong) + 212  [0x1045bce5c]
+      +   !   1 mehfn.coroChannelForget  (in control-pingpong) + 212  [0x1045b13e0]
+      +   !     1 meh_tls_coro_get  (in control-pingpong) + 20  [0x1045f873c]
+      +   1 mehfn.coroChannelTransferAcquire  (in control-pingpong) + 192  [0x1045d9c80]
+      36 start  (in dyld) + 6992  [0x18c4384e4]
+        36 main  (in control-pingpong) + 188  [0x1045b0dd4]
+          36 mehfn.coroRuntimeMain  (in control-pingpong) + 988  [0x1045f3200]
+            36 mehfn.meh_sched_run  (in control-pingpong) + 296  [0x1045cbeac]
+              18 mehfn.coroWorkerLoop  (in control-pingpong) + 1120  [0x1045e59ac]
+              ! 8 mehfn.coroWorkerRun  (in control-pingpong) + 424  [0x1045d5c10]
+              ! : 7 mehfn.coroPrepareRun  (in control-pingpong) + 476,440,...  [0x1045c3604,0x1045c35e0,...]
+              ! : 1 mehfn.coroPrepareStart  (in control-pingpong) + 248  [0x1045bf3e4]
+              ! 6 mehfn.coroWorkerRun  (in control-pingpong) + 368,436,...  [0x1045d5bd8,0x1045d5c1c,...]
+              ! 3 mehfn.coroWorkerRun  (in control-pingpong) + 436  [0x1045d5c1c]
+              ! : 1 mehfn.meh_coro_context_run  (in control-pingpong) + 280  [0x1045bc8b4]
+              ! : | 1 meh_ctx_switch  (in control-pingpong) + 72  [0x1045f8db8]
+              ! : 1 mehfn.meh_coro_context_run  (in control-pingpong) + 292  [0x1045bc8c0]
+              ! : | 1 meh_tls_coro_set  (in control-pingpong) + 4  [0x1045f8768]
+              ! : 1 mehfn.meh_coro_context_run  (in control-pingpong) + 280  [0x1045bc8b4]
+              ! 1 mehfn.coroPrepareRun  (in control-pingpong) + 532  [0x1045c363c]
+              7 mehfn.coroWorkerLoop  (in control-pingpong) + 1124  [0x1045e59b0]
+              ! 7 mehfn.coroWorkerFlushPending  (in control-pingpong) + 308  [0x1045dea2c]
+              !   4 mehfn.coroFlushPendingWakes  (in control-pingpong) + 320  [0x1045bb4a8]
+              !   : 4 mehfn.coroEnqueue  (in control-pingpong) + 264  [0x1045f7784]
+              !   :   2 mehfn.coroEnqueueMode  (in control-pingpong) + 264,476  [0x1045e1ca0,0x1045e1d74]
+              !   :   1 mehfn.coroEnqueueMode  (in control-pingpong) + 236  [0x1045e1c84]
+              !   :   | 1 meh_tls_worker_get  (in control-pingpong) + 4  [0x1045f86a8]
+              !   :   1 mehfn.coroEnqueueMode  (in control-pingpong) + 684  [0x1045e1e44]
+              !   :     1 mehfn.schedWorkerEnqueue  (in control-pingpong) + 372  [0x1045e6698]
+              !   3 mehfn.coroFlushPendingWakes  (in control-pingpong) + 0,208,...  [0x1045bb368,0x1045bb438,...]
+              6 mehfn.coroWorkerLoop  (in control-pingpong) + 1120,1640,...  [0x1045e59ac,0x1045e5bb4,...]
+              3 mehfn.coroWorkerLoop  (in control-pingpong) + 1372  [0x1045e5aa8]
+              ! 2 mehfn.coroWorkerResume  (in control-pingpong) + 632  [0x1045df430]
+              ! : 2 mehfn.coroSecrecyScrubPark  (in control-pingpong) + 0,216  [0x1045d64cc,0x1045d65a4]
+              ! 1 mehfn.coroWorkerResume  (in control-pingpong) + 364  [0x1045df324]
+              1 mehfn.coroWorkerLoop  (in control-pingpong) + 264  [0x1045e5654]
+              ! 1 mehfn.schedWorkerDequeue  (in control-pingpong) + 304  [0x1045c81cc]
+              1 mehfn.schedWorkerDequeue  (in control-pingpong) + 324  [0x1045c81e0]
+
+Total number in stack (recursive counted multiple, when >=5):
+        6       meh_tls_coro_get  (in control-pingpong) + 0  [0x1045f8728]
+
+Sort by top of stack, same collapsed (when >= 5):
+        mehfn.chanDirectReceive  (in control-pingpong)        8
+        mehfn.coroPrepareRun  (in control-pingpong)        8
+        mehfn.meh_coro_park_context  (in control-pingpong)        7
+        meh_tls_coro_get  (in control-pingpong)        6
+        mehfn.coroWorkerLoop  (in control-pingpong)        6
+        mehfn.coroWorkerRun  (in control-pingpong)        6
+
+Binary Images:
+       0x1045b0000 -        0x1045f9877 +control-pingpong (0) <0951E606-5DFB-3E72-A2EB-892498240949> /Users/*/control-pingpong
+       0x18c390000 -        0x18c3e2b4b  libobjc.A.dylib (951.7) <1D62B376-2303-376A-B993-9432A2004EB6> /usr/lib/libobjc.A.dylib
+       0x18c3e3000 -        0x18c417d58  libdyld.dylib (1387) <70073E6E-4CDD-314F-BBDF-EC7FF6CE2DFC> /usr/lib/system/libdyld.dylib
+       0x18c418000 -        0x18c4cb4ff  dyld (1.0.0 - 1387) <0263B88E-0B22-3B33-BBC0-483BE879B513> /usr/lib/dyld
+       0x18c4cc000 -        0x18c4cf228  libsystem_blocks.dylib (96) <B33F1440-9364-38E4-AF85-8A21BFF24324> /usr/lib/system/libsystem_blocks.dylib
+       0x18c4d0000 -        0x18c52455f  libxpc.dylib (3102.160.5) <E26A36A6-4B8F-321C-AE17-54353F9EEE84> /usr/lib/system/libxpc.dylib
+       0x18c525000 -        0x18c5459ff  libsystem_trace.dylib (1861.160.4) <314A8A89-4715-32B9-ABC2-B3087149C8B7> /usr/lib/system/libsystem_trace.dylib
+       0x18c546000 -        0x18c5f45f7  libcorecrypto.dylib (1922.160.10) <057A41E9-2A2E-39CD-B198-387734EED870> /usr/lib/system/libcorecrypto.dylib
+       0x18c5f5000 -        0x18c645257  libsystem_malloc.dylib (812.160.5) <B7ED74D2-5A24-3F39-9296-EE5688FF4B63> /usr/lib/system/libsystem_malloc.dylib
+       0x18c646000 -        0x18c68d23f  libdispatch.dylib (1542.160.2) <80E75F3F-333F-38A8-A3DD-6279FCDB771B> /usr/lib/system/libdispatch.dylib
+       0x18c68e000 -        0x18c690ffb  libsystem_featureflags.dylib (103) <5725BCFE-07F3-3629-9B44-551A435E2DE2> /usr/lib/system/libsystem_featureflags.dylib
+       0x18c691000 -        0x18c7121e7  libsystem_c.dylib (1752.160.4) <3498CA79-EF40-3587-AD44-75187CEE7D95> /usr/lib/system/libsystem_c.dylib
+       0x18c713000 -        0x18c7a3ae7  libc++.1.dylib (2100.43) <32327062-C3A2-389E-ABFE-68A9942422E3> /usr/lib/libc++.1.dylib
+       0x18c7a4000 -        0x18c7be75f  libc++abi.dylib (2100.43) <CCDE1614-20B7-354C-B201-99C5C4CC589D> /usr/lib/libc++abi.dylib
+       0x18c7bf000 -        0x18c7fc2f7  libsystem_kernel.dylib (12377.161.15.700.19) <EE805B14-29F2-360D-9A2C-3221A1211833> /usr/lib/system/libsystem_kernel.dylib
+       0x18c7fd000 -        0x18c809b3b  libsystem_pthread.dylib (539.100.4) <A58BEABD-7AC0-35F8-BCFF-E4FFBD79E938> /usr/lib/system/libsystem_pthread.dylib
+       0x18c80a000 -        0x18c812963  libsystem_platform.dylib (375.120.2) <3AF14164-15FE-3623-9EE3-46DE29FD5B5A> /usr/lib/system/libsystem_platform.dylib
+       0x18c813000 -        0x18c8426eb  libsystem_info.dylib (600) <0037F576-2C50-36F0-9F36-6CB7A049D5B1> /usr/lib/system/libsystem_info.dylib
+       0x1907e3000 -        0x1907ece5f  libsystem_darwin.dylib (1752.160.4) <B808D04B-2798-36C9-96F6-35534BDFCF11> /usr/lib/system/libsystem_darwin.dylib
+       0x190c4e000 -        0x190c601b6  libsystem_notify.dylib (348.160.3) <922BDCF4-CD33-3EEB-BC56-9DCAE54F8F65> /usr/lib/system/libsystem_notify.dylib
+       0x192f1f000 -        0x192f39f7b  libsystem_networkextension.dylib (2226.161.1.700.2) <83F224A4-40C4-3106-A97B-788D1D961DCB> /usr/lib/system/libsystem_networkextension.dylib
+       0x192fbc000 -        0x192fd3fdf  libsystem_asl.dylib (406) <FF6BE113-1093-3D23-8A55-E0A5B327CA8E> /usr/lib/system/libsystem_asl.dylib
+       0x194b75000 -        0x194b7d387  libsystem_symptoms.dylib (2169.160.3.701.1) <7F0D4E31-268A-3EBB-8A2C-30CCC771A5A5> /usr/lib/system/libsystem_symptoms.dylib
+       0x198e1a000 -        0x198e52373  libsystem_containermanager.dylib (725.160.3.701.2) <118BC21E-B17D-32A2-9B65-16256131974F> /usr/lib/system/libsystem_containermanager.dylib
+       0x19a22c000 -        0x19a2305d7  libsystem_configuration.dylib (1405.160.3.701.3) <7725D903-1D37-33E7-82AF-2260661C81A8> /usr/lib/system/libsystem_configuration.dylib
+       0x19a231000 -        0x19a23799f  libsystem_sandbox.dylib (2680.160.6.700.3) <7B54AAA3-EB32-3853-8F0E-EB956EC957A1> /usr/lib/system/libsystem_sandbox.dylib
+       0x19b88c000 -        0x19b88f1fb  libquarantine.dylib (196.160.2.700.3) <45146171-F0C1-3104-AE01-6AAD841A70B5> /usr/lib/system/libquarantine.dylib
+       0x19c02b000 -        0x19c031d03  libsystem_coreservices.dylib (191.5.1) <BF51842C-BC69-3725-9EB2-7A52804963F8> /usr/lib/system/libsystem_coreservices.dylib
+       0x19c5ba000 -        0x19c5f7a77  libsystem_m.dylib (3312.100.1) <A2858495-5B01-3D11-955D-FF6F25E88A6E> /usr/lib/system/libsystem_m.dylib
+       0x19c5f9000 -        0x19c5fc527  libmacho.dylib (1387) <95DEC6C1-4480-3303-8A52-9AFC3D8C9219> /usr/lib/system/libmacho.dylib
+       0x19c616000 -        0x19c6233a7  libcommonCrypto.dylib (600035) <EBA6E4D0-4DD2-33BB-BF95-48A58591AAAD> /usr/lib/system/libcommonCrypto.dylib
+       0x19c624000 -        0x19c62dca3  libunwind.dylib (2100.2) <201827AE-90B0-38B1-9729-50455B607293> /usr/lib/system/libunwind.dylib
+       0x19c636000 -        0x19c640c1f  libcopyfile.dylib (240.160.2.702.1) <BA7266A8-BF4B-32BF-A323-F4B2EBCDC0B0> /usr/lib/system/libcopyfile.dylib
+       0x19c641000 -        0x19c644987  libcompiler_rt.dylib (103.3) <9EE26D98-97BF-3BE0-B6BE-425284AB2D24> /usr/lib/system/libcompiler_rt.dylib
+       0x19c645000 -        0x19c64978b  libsystem_collections.dylib (1752.160.4) <34CEFA68-1E15-32F2-A5B1-97C0170A77C5> /usr/lib/system/libsystem_collections.dylib
+       0x19c64a000 -        0x19c64d4cf  libsystem_secinit.dylib (168.100.7) <B6B286B6-6E08-3578-8AFC-E4C55697C760> /usr/lib/system/libsystem_secinit.dylib
+       0x19c64e000 -        0x19c650bf7  libremovefile.dylib (85.100.6) <33530415-3DB6-3556-A59A-24C22681D632> /usr/lib/system/libremovefile.dylib
+       0x19c651000 -        0x19c651f27  libkeymgr.dylib (31) <AD45B9EE-CE2B-3E1F-B96B-15F7F9FA3712> /usr/lib/system/libkeymgr.dylib
+       0x19c652000 -        0x19c65ae3f  libsystem_dnssd.dylib (2881.160.4.700.1) <71833E65-58B3-3C06-A4F3-D69D476CCC3C> /usr/lib/system/libsystem_dnssd.dylib
+       0x19c65b000 -        0x19c66009b  libcache.dylib (95) <A13AF0DC-5928-38BE-97FF-E04C29EF96AF> /usr/lib/system/libcache.dylib
+       0x19c661000 -        0x19c662ce3  libSystem.B.dylib (1356) <E9E4C9A6-16BB-392C-96AA-07797764E2A1> /usr/lib/libSystem.B.dylib
+       0x290339000 -        0x290340349  libRosetta.dylib (367.9) <3DBB2990-262D-3776-8FAC-B88C0373DCF0> /usr/lib/libRosetta.dylib
+       0x291f4c000 -        0x291f4fa4b  libsystem_darwindirectory.dylib (122) <6246210A-5279-391D-8F58-E62A87CAB309> /usr/lib/system/libsystem_darwindirectory.dylib
+       0x291f50000 -        0x291f5a39b  libsystem_eligibility.dylib (319.160.17) <85C0486B-60BE-3E10-ABBF-DD74341B7376> /usr/lib/system/libsystem_eligibility.dylib
+       0x291f5b000 -        0x291f6288b  libsystem_sanitizers.dylib (26.1) <A8C4F7FC-3443-35F7-B306-068D06237ED0> /usr/lib/system/libsystem_sanitizers.dylib
+       0x291f63000 -        0x291f63bbf  libsystem_trial.dylib (474.2.18.2.1) <83FF8DEB-1153-35BA-99C3-2AEF9B7559CD> /usr/lib/system/libsystem_trial.dylib

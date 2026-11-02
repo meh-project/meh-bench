@@ -1,0 +1,19 @@
+class BranchBorrowProbe
+{
+ value: int64
+ fn init(value: int64) { self.value = value }
+ fn Read() int64 { ret self.value }
+}
+fn borrowBranchProbe(value: borrow[BranchBorrowProbe]) borrow(value) BranchBorrowProbe { ret value }
+fn branchBorrowCapture(enabled: bool)
+{
+ owner: BranchBorrowProbe = new BranchBorrowProbe(3)
+ alias: BranchBorrowProbe = nil
+ for index: int64 = 0; index < 1; index += 1
+ {
+  defer { _ = alias.Read() }
+  if enabled { alias = borrowBranchProbe(owner) }
+  owner = new BranchBorrowProbe(4)
+ }
+}
+fn main() { branchBorrowCapture(true) }

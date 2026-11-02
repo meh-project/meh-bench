@@ -1,0 +1,13 @@
+Archive payload verification completed: 2994 files, full independent sequential
+extraction, sizes/SHA, PAX paths, links, inventory, gzip trailer and closing originals.
+Archive SHA ce2db99708c6abf8aba32dd389d362182fa99e21e6362c58b404ae637d71a332.
+Both completed build-cache and test-cache were retired after verification.
+The archiver then returned1 because object-only emission never created emitted/cache;
+that final path was already absent, not deleted. No verification failure and no
+restart. Keep original driver/script unchanged as part of the captured evidence.
+Clean completed checkout retirement remains a separate Git operation:
+arm64-field-indexes b20892ebb44ccf433edb162f1c111e3bb609be0d
+arm64-string-result-accumulators ee35ed0ab7a3b542c31799d91440b90d39597e26.
+Both have empty porcelain status and empty git clean -ndx; all their regular
+source payloads (excluding Git pointer files) were independently verified in the
+same archive before retirement. Branches, commits and all producers remain.

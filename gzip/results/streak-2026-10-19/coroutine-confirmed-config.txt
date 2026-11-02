@@ -1,0 +1,6 @@
+fixture=coroutine
+rounds=75
+inputs=8
+warmups=2
+baseline=d8b4fecc
+candidate=43671991

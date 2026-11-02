@@ -1,0 +1,3 @@
+role	instructions	frame_bytes	normalised_instruction_sha256
+baseline	439	304	54d1863f4d3ddb9864c069fe7af09dcd1256ddf24d1bc203664f7bc2dbe60296
+candidate	455	304	86b288edcb4015d84f4b9a998ad1f75c3bf44e7b906b7048bcfd57e848cb5fa3

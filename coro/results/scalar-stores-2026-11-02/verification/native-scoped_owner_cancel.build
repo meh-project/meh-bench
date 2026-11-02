@@ -1,0 +1,5 @@
+BUILD SOURCE/tests/concurrency/scoped_owner_cancel.meh: starting
+BUILD EVIDENCE/verification-cache/runtime-static/darwin-arm64/full/8135cffd/meh_runtime_static.meh -> EVIDENCE/verification-cache/runtime-static/darwin-arm64/full/8135cffd/libmeh_runtime.a: compiling
+BUILD EVIDENCE/verification-cache/runtime-static/darwin-arm64/full/8135cffd/libmeh_runtime.a: linked
+BUILD SOURCE/tests/concurrency/scoped_owner_cancel.meh -> EVIDENCE/bin/native-scoped_owner_cancel: compiling
+BUILD SUCCEEDED: SOURCE/tests/concurrency/scoped_owner_cancel.meh

@@ -1,0 +1,13 @@
+fn main()
+{
+	first = new buffer(1)
+	first.appendByte(65)
+	buffers = [move(first)]
+	buffers[0].appendByte(66)
+
+	second = new buffer(1)
+	second.appendByte(67)
+	append(buffers, move(second))
+	if buffers[0].len() != 2 or buffers[1].len() != 1 { exit(1) }
+	println("affine buffer list ok")
+}

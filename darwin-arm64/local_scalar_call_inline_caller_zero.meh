@@ -1,0 +1,10 @@
+fn step(state:int64, value:int64, divisor:int64) int64
+{
+	ret (state * 31 + value) % divisor
+}
+
+fn main() int64
+{
+	divisor:int64 = 0
+	ret step(1, 2, 65521) / divisor
+}

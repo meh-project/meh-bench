@@ -1,0 +1,50 @@
+mut TupleListDestroyed:int64
+
+class TupleListProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { TupleListDestroyed += 1 }
+}
+
+fn exerciseTupleList()
+{
+	values = [(new TupleListProbe(10), "first")]
+	append(values, (new TupleListProbe(20), "second"))
+
+	first = values[0]
+	firstProbe, firstText = first
+	second = values[1]
+	secondProbe, secondText = second
+	snapshot = values[0]
+	values[0] = (new TupleListProbe(30), "replacement")
+	snapshotProbe, snapshotText = snapshot
+	if firstProbe.value != 10 or firstText != "first" { exit(1) }
+	if secondProbe.value != 20 or secondText != "second" { exit(2) }
+	replacement = values[0]
+	replacementProbe, replacementText = replacement
+	if snapshotProbe.value != 10 or snapshotText != "first" or replacementProbe.value != 30 or replacementText != "replacement" { exit(3) }
+	wideValues = [(1, 2, 3)]
+	append(wideValues, (4, 5, 6))
+	wideFirst = wideValues[0]
+	wideA, wideB, wideC = wideFirst
+	wideSecond = wideValues[1]
+	wideD, wideE, wideF = wideSecond
+	wideValues[0] = (7, 8, 9)
+	wideReplacement = wideValues[0]
+	wideG, wideH, wideI = wideReplacement
+	if wideA != 1 or wideB != 2 or wideC != 3 or wideD != 4 or wideE != 5 or wideF != 6 or wideG != 7 or wideH != 8 or wideI != 9 { exit(5) }
+	println(format("{}:{}", firstProbe.value, firstText))
+	println(format("{}:{}", secondProbe.value, secondText))
+	println(format("{}:{}", replacementProbe.value, replacementText))
+	println(format("{}:{}:{}", wideA, wideB, wideC))
+	println(format("{}:{}:{}", wideD, wideE, wideF))
+	println(format("{}:{}:{}", wideG, wideH, wideI))
+}
+
+fn main()
+{
+	exerciseTupleList()
+	if TupleListDestroyed != 3 { exit(4) }
+	println(format("destroyed={}", TupleListDestroyed))
+}

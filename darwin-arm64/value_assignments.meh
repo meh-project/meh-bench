@@ -1,0 +1,70 @@
+mut GlobalCount:int64
+mut GlobalText:string
+mut GlobalFlag:bool
+mut Trace:int64
+
+fn number(value:int64) int64 { Trace = Trace * 10 + value; ret value }
+fn sideEffect() { Trace = Trace * 10 + 9 }
+fn globals() string { ret format("{}:{}:{}", GlobalCount, GlobalText, GlobalFlag) }
+fn shadow(GlobalCount:int64) int64
+{
+	GlobalCount, other = GlobalCount + 1, 7
+	ret GlobalCount + other
+}
+class Box { value:int64 }
+
+fn main() int64
+{
+	label, ready = "", false
+	if label != "" or ready { ret 1 }
+	label, ready = "ready", true
+	if label != "ready" or !ready { ret 2 }
+	a, b, c = 1, 2, 3
+	a, b, c = c, a, b
+	if a != 3 or b != 1 or c != 2 { ret 3 }
+	x, y = (4, 5)
+	if x != 4 or y != 5 { ret 4 }
+	x, y = y, x
+	if x != 5 or y != 4 { ret 5 }
+	Trace = 0
+	a, b, c = number(1), number(2), number(3)
+	if Trace != 123 or a != 1 or b != 2 or c != 3 { ret 6 }
+	_, a, _ = number(4), number(5), number(6)
+	if Trace != 123456 or a != 5 { ret 7 }
+	_, b = sideEffect(), 7
+	if Trace != 1234569 or b != 7 { ret 8 }
+	_, c = nil, 8
+	if c != 8 { ret 9 }
+	low:int8 = 0
+	high:uint8 = 0
+	large = 255
+	low, high = int8(large), uint8(large)
+	if low != -1 or high != 255 { ret 10 }
+	fraction, other = 1.25, 3.5
+	fraction, other = other, fraction
+	if fraction != 3.5 or other != 1.25 { ret 11 }
+	values, more = [1, 2], [3]
+	values, more = more, values
+	if len(values) != 1 or values[0] != 3 or len(more) != 2 or more[1] != 2 { ret 12 }
+	box, empty = new Box, new Box
+	box.value = 42
+	box, empty = empty, box
+	if box.value != 0 or empty.value != 42 { ret 13 }
+	for i = 0; i < 3; i += 1
+	{
+		loop, valid = i + 1, true
+		if loop != i + 1 or !valid { ret 14 }
+	}
+	if ready
+	{
+		branch, present = "branch", true
+		if branch != "branch" or !present { ret 15 }
+	}
+	GlobalCount, GlobalText, GlobalFlag = 42, "global", true
+	if globals() != "42:global:true" or shadow(10) != 18 { ret 16 }
+	GlobalCount, GlobalText = GlobalCount + 1, format("{}", GlobalCount)
+	if globals() != "43:42:true" { ret 17 }
+	println("value assignments ok")
+	eprintln("value assignments stderr ok")
+	ret 0
+}

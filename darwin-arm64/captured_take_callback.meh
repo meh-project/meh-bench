@@ -1,0 +1,31 @@
+mut CapturedTakeTrace: string = ""
+mut CapturedTakeDeaths: int64 = 0
+class CapturedTakeProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { CapturedTakeDeaths += 1 }
+}
+fn consumeCapturedTake(value: take CapturedTakeProbe) { }
+fn runCapturedTake()
+{
+	value: CapturedTakeProbe = new CapturedTakeProbe(1)
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer { CapturedTakeTrace += value.Read().str() + ";" }
+	}
+	consumeCapturedTake(value)
+	value = new CapturedTakeProbe(2)
+	callback:fn (value:take CapturedTakeProbe) = consumeCapturedTake
+	callback(value)
+	value = new CapturedTakeProbe(3)
+}
+fn main()
+{
+	runCapturedTake()
+	if CapturedTakeTrace != "3;3;" or CapturedTakeDeaths != 3 { exit(1) }
+	CapturedTakeTrace = ""
+	println("captured take cell ok")
+	eprintln("captured take cell stderr ok")
+}

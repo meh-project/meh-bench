@@ -1,0 +1,74 @@
+mut FunctionMatchCalls:int64
+mut FunctionMatchDeaths:int64
+mut FunctionMatchGlobal:fn (int64) FunctionMatchValue, error
+class FunctionMatchValue
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { FunctionMatchDeaths += 1 }
+}
+class FunctionMatchHolder { callback:fn (int64) FunctionMatchValue, error }
+fn functionMatchOutcome(value:int64) FunctionMatchValue, error
+{
+	FunctionMatchCalls += 1
+	if value < 0 { ret new FunctionMatchValue(value), error("negative") }
+	ret new FunctionMatchValue(value), nil
+}
+fn functionMatchArgument() int64 { FunctionMatchCalls += 10; ret 7 }
+fn functionMatchCurrent(holder:FunctionMatchHolder) FunctionMatchHolder { FunctionMatchCalls += 100; ret holder }
+fn functionMatchReturn(callback:fn (int64) FunctionMatchValue, error) FunctionMatchValue
+{
+	ret match callback(8) { OK(value): value; Err(_): nil }
+}
+fn functionMatchFactory() fn (int64) FunctionMatchValue, error { ret functionMatchOutcome }
+fn functionMatchShadow(functionMatchOutcome:fn (int64) float64,error)
+{
+	floating = match functionMatchOutcome(3) { OK(value): value; Err(_): -1.0 }
+	if floating != 3.5 { exit(18) }
+}
+fn functionMatchRound()
+{
+	callback:fn (int64) FunctionMatchValue, error = functionMatchOutcome
+	FunctionMatchCalls = 0
+	match callback(functionMatchArgument()) { OK(value): { if value.value != 7 { exit(1) } }; Err(_): exit(2) }
+	if FunctionMatchCalls != 11 { exit(3) }
+	match (callback(1)) { OK(value): { if value.value != 1 { exit(4) } }; Err(_): exit(5) }
+	failed = match callback(-1) { OK(_): "wrong"; Err(problem): problem.str() }
+	if failed != "negative" { exit(6) }
+	selected = match (callback)(2) { OK(value): value; Err(_): nil }
+	if selected.value != 2 { exit(7) }
+	returned = functionMatchReturn(callback)
+	if returned.value != 8 { exit(8) }
+	holder = new FunctionMatchHolder
+	holder.callback = callback
+	FunctionMatchCalls = 0
+	field = match functionMatchCurrent(holder).callback(functionMatchArgument()) { OK(value): value; Err(_): nil }
+	if field.value != 7 or FunctionMatchCalls != 111 { exit(9) }
+	match (holder.callback)(-2) { OK(_): exit(10); Err(problem): { if problem.str() != "negative" { exit(11) } } }
+	FunctionMatchGlobal = callback
+	globalValue = match FunctionMatchGlobal(3) { OK(value): value; Err(_): nil }
+	if globalValue.value != 3 { exit(12) }
+	FunctionMatchGlobal = nil
+	capture = new FunctionMatchValue(4)
+	closure = fn (value:int64) FunctionMatchValue, error { ret functionMatchOutcome(capture.value + value) }
+	captured = match closure(1) { OK(value): value; Err(_): nil }
+	if captured.value != 5 { exit(13) }
+	factory = match functionMatchFactory()(9) { OK(value): value; Err(_): nil }
+	if factory.value != 9 { exit(19) }
+	functionMatchShadow(fn (value:int64) float64,error { ret float64(value) + 0.5,nil })
+	callbacks = [callback, closure]
+	indexed = match callbacks[1](2) { OK(value): value; Err(_): nil }
+	if indexed.value != 6 { exit(14) }
+	for index = 0; (match callback(index) { OK(value): value.value < 2; Err(_): false }); index += 1
+	{
+		match callback(index) { OK(_): { if index == 0 { continue }; break }; Err(_): exit(15) }
+		exit(16)
+	}
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { functionMatchRound() }
+	if FunctionMatchDeaths != 160000 { println(FunctionMatchDeaths); exit(17) }
+	println("result match functions ok")
+	eprintln("result match functions stderr ok")
+}

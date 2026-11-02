@@ -1,0 +1,9 @@
+@mod inferred_alias_incompatible_reassign
+fn invalidAliasReassign()
+{
+	source:int64 = 3
+	value = source
+	for index:int64 = 0; index < 1; index += 1 { defer { println(value) } }
+	value = "wrong type"
+}
+fn main() { invalidAliasReassign() }

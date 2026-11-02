@@ -1,0 +1,15 @@
+fn temporaryFormatTemplate(prefix:string) string { ret prefix + ":{}" }
+fn temporaryFormatRound(template:string, value:string)
+{
+	if format(temporaryFormatTemplate("{}"), format("{}", value), value) != "left:left" { exit(1) }
+	if format(template, value, format("{}", value)) != "left:left" { exit(2) }
+	if format(temporaryFormatTemplate("text")) != "text:{}" { exit(3) }
+	if template != "{}:{}" or value != "left" { exit(4) }
+}
+fn main()
+{
+	template = temporaryFormatTemplate("{}")
+	value = format("{}", "left")
+	for i = 0; i < 300000; i += 1 { temporaryFormatRound(template, value) }
+	println("format temporary memory ok")
+}

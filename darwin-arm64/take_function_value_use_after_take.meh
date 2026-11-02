@@ -1,0 +1,20 @@
+mut TakeFnRegressionGlobal:TakeFnRegressionRecord
+class TakeFnRegressionPayload
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+}
+struct TakeFnRegressionRecord { code:int64; payload:TakeFnRegressionPayload }
+@manual
+fn takeFnRegressionTransfer(value:take TakeFnRegressionRecord)
+{
+	TakeFnRegressionGlobal = move(value)
+}
+fn main() int64
+{
+	callback = takeFnRegressionTransfer
+	source = new TakeFnRegressionRecord{code:7, payload:new TakeFnRegressionPayload(7)}
+	callback(source)
+	println(source.code)
+	ret 0
+}

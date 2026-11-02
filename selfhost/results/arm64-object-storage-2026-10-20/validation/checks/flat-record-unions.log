@@ -1,0 +1,5 @@
+flat record unions: none passed on darwin-arm64 llvm with zero leaks
+flat record unions: address passed on darwin-arm64 llvm with zero leaks
+flat record unions: undefined passed on darwin-arm64 llvm with zero leaks
+flat record unions: thread passed on darwin-arm64 llvm with zero leaks
+flat record unions: unsupported record arms rejected promptly with source locations on both backends

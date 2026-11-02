@@ -1,0 +1,9 @@
+@mod defer_plain_struct_function_field
+struct PlainFunctionField { callback:fn (int64) int64 }
+fn plainCallback(seed:int64) int64 { ret seed + 1 }
+fn main()
+{
+	receiver = new PlainFunctionField{callback:plainCallback}
+	value = receiver.callback(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

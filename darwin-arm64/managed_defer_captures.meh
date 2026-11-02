@@ -1,0 +1,144 @@
+mut DeferredDeaths:int64
+mut DeferredTrace:string = ""
+mut ExpectedCallbackDeaths:int64
+interface DeferredReader { fn read() int64 }
+class DeferredProbe
+{
+	value:int64
+	fn read() int64 { ret self.value }
+	fn deinit() { DeferredDeaths += 1 }
+}
+fn checkDeferredDeathOrder()
+{
+	if DeferredDeaths != ExpectedCallbackDeaths { exit(92) }
+}
+fn recordProbe(tag:string, value:DeferredProbe)
+{
+	checkDeferredDeathOrder()
+	DeferredTrace += tag + value.read().str() + "/" + DeferredDeaths.str() + ";"
+}
+fn recordReader(tag:string, value:DeferredReader)
+{
+	checkDeferredDeathOrder()
+	DeferredTrace += tag + value.read().str() + "/" + DeferredDeaths.str() + ";"
+}
+fn recordList(tag:string, value:[]DeferredProbe)
+{
+	checkDeferredDeathOrder()
+	DeferredTrace += tag + value[0].read().str() + "/" + DeferredDeaths.str() + ";"
+}
+fn recordMap(tag:string, value:map[string]DeferredProbe)
+{
+	checkDeferredDeathOrder()
+	DeferredTrace += tag + value["probe"].read().str() + "/" + DeferredDeaths.str() + ";"
+}
+fn recordSet(value:set[string])
+{
+	checkDeferredDeathOrder()
+	if value.contains("late") { DeferredTrace += "S1;" }
+	else { DeferredTrace += "S0;" }
+}
+fn recordText(value:string)
+{
+	checkDeferredDeathOrder()
+	DeferredTrace += "T" + value + ";"
+}
+fn bumpProbe(value:DeferredProbe)
+{
+	checkDeferredDeathOrder()
+	value.value += 1
+}
+
+fn activeFallthrough()
+{
+	ExpectedCallbackDeaths = DeferredDeaths
+	if true
+	{
+		owner = new DeferredProbe
+		owner.value = 10
+		reader:DeferredReader = owner
+		items = [owner]
+		table = new(map[string]DeferredProbe)
+		table["probe"] = owner
+		tags = new(set[string])
+		tags.add("early")
+		text = "before"
+		defer recordProbe("C", owner)
+		defer bumpProbe(owner)
+		defer recordReader("I", reader)
+		defer recordList("L", items)
+		defer recordMap("M", table)
+		defer recordSet(tags)
+		defer recordText(text)
+		owner.value = 12
+		tags.add("late")
+		text = "after"
+	}
+}
+fn replaceCapturedBinding()
+{
+	ExpectedCallbackDeaths = DeferredDeaths + 1
+	if true
+	{
+		owner = new DeferredProbe
+		owner.value = 60
+		defer recordProbe("R", owner)
+		owner = new DeferredProbe
+		owner.value = 61
+	}
+}
+fn nestedTypedShadow()
+{
+	ExpectedCallbackDeaths = DeferredDeaths
+	if true
+	{
+		owner:DeferredProbe = new DeferredProbe
+		owner.value = 20
+		defer recordProbe("O", owner)
+		if true
+		{
+			owner:DeferredProbe = new DeferredProbe
+			owner.value = 30
+			defer recordProbe("N", owner)
+		}
+	}
+}
+fn earlyReturn()
+{
+	ExpectedCallbackDeaths = DeferredDeaths
+	if true
+	{
+		owner = new DeferredProbe
+		owner.value = 40
+		defer recordProbe("E", owner)
+		ret
+	}
+}
+fn inactiveRegistration()
+{
+	ExpectedCallbackDeaths = DeferredDeaths
+	if true
+	{
+		owner = new DeferredProbe
+		owner.value = 50
+		if false { defer recordProbe("X", owner) }
+	}
+	if DeferredDeaths != 7 { exit(91) }
+}
+fn main() int64
+{
+	activeFallthrough()
+	if DeferredDeaths != 1 { ret 1 }
+	replaceCapturedBinding()
+	if DeferredDeaths != 3 { ret 2 }
+	nestedTypedShadow()
+	if DeferredDeaths != 5 { ret 3 }
+	earlyReturn()
+	if DeferredDeaths != 6 { ret 4 }
+	inactiveRegistration()
+	if DeferredTrace != "Tafter;S1;M12/0;L12/0;I12/0;C13/0;R61/2;N30/3;O20/3;E40/5;" { ret 5 }
+	DeferredTrace = ""
+	println("managed defer captures ok")
+	eprintln("managed defer captures stderr ok")
+	ret 0
+}

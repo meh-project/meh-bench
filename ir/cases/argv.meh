@@ -1,0 +1,8 @@
+fn main()
+{
+	println("{} arguments", len(argv))
+	for i = 0; i < len(argv); i += 1
+	{
+		println("argv[{}] = {}", i, argv[i])
+	}
+}

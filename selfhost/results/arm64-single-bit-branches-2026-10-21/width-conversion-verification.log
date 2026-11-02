@@ -1,0 +1,2 @@
+marked output check: scalar_local_cache matches both backends
+scalar local cache check: cached homes, zero comparisons and literal single-bit branches retain semantics and conservative fallbacks

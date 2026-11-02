@@ -1,0 +1,22 @@
+fn sum9(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int8, h:bool, i:bool) int64
+{
+	if h and i { ret a + b + c + d + e + f + g }
+	ret -1
+}
+
+fn sum17(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int8, h:bool, i:bool, j:int8, k:uint16, l:int32, m:int64, n:int64, o:int16, p:bool, q:bool) int64
+{
+	if h and i and p and q { ret a + b + c + d + e + f + g + j + int64(k) + l + m + n + o }
+	ret -1
+}
+
+fn main() int64
+{
+	if sum17(1, 2, 3, 4, 5, 6, int8(-7), true, true, int8(-9), uint16(10), int32(11), 12, 13, int16(sum9(1, 2, 3, 4, 5, 6, int8(-7), true, true)), true, true) != 65
+	{
+		eprintln("seventeen argument ABI failed")
+		ret 1
+	}
+	println("seventeen argument ABI ok")
+	ret 0
+}

@@ -1,0 +1,20 @@
+@mod record_list_append_imports_main
+@inc ./records
+
+fn Make() int64 { ret 99 }
+fn work()
+{
+	value = records.Make()
+	value.items.append(records.NewProbe(2))
+	if len(value.items) != 2 or value.items[1].code != 2 { exit(1) }
+	if !records.CheckGlobal() { exit(2) }
+	records.Make().items.append(records.NewProbe(4))
+}
+fn main()
+{
+	if Make() != 99 { exit(4) }
+	work()
+	if records.Count() != 9 { println(records.Count()); exit(3) }
+	println("record list append imports ok")
+	eprintln("record list append imports stderr ok")
+}

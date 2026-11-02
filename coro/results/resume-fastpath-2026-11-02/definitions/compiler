@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+work=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$work/../.." && pwd)
+compiler="$root/.bench-work/coro-native-recovery/cfg-all-fixpoint/third"
+unset MEH_RUNTIME MEH_RUNTIME_LIB
+variant=${RESUME_VARIANT:-candidate}
+stdlib="$work/$variant-stdlib"
+export MEH_BACKEND=
+if [[ $variant == llvm ]]; then stdlib="$work/control-stdlib"; export MEH_BACKEND=llvm; fi
+if [[ $variant == llvm-candidate ]]; then stdlib="$work/candidate-stdlib"; export MEH_BACKEND=llvm; fi
+# Existing fixtures pass checkout --stdlib; substitute the isolated snapshot.
+args=()
+while (( $# )); do
+ if [[ $1 == --stdlib ]]; then shift 2; else args+=("$1"); shift; fi
+done
+if [[ ${args[0]:-} == run ]]; then cd "$work/test-run"; fi
+case ${args[0]:-} in
+ build|run|test|emit-ir) exec "$compiler" "${args[@]}" --stdlib "$stdlib" --static-runtime --static-stdlib ;;
+ *) exec "$compiler" "${args[@]}" ;;
+esac

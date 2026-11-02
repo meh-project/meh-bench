@@ -1,0 +1,8 @@
+darwin/arm64 instruction sequence:
+context relocation boundary and signed-delta checks passed
+linux/arm64 instruction sequence:
+context relocation boundary and signed-delta checks passed
+darwin/x86_64 instruction sequence:
+context relocation boundary and signed-delta checks passed
+linux/x86_64 instruction sequence:
+context relocation boundary and signed-delta checks passed

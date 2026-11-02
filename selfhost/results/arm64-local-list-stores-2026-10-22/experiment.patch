@@ -1,0 +1,72 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 56093c39..4fb9c1d9 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -5103,7 +5103,8 @@ fn arm64EmitStatementSequence(statements:[]Node, s:Arm64State, epilogue:string,
+ 					ret
+ 				}
+ 				base = (s.scratchBase + s.scratchStride) * 8
+-				indexCode = arm64ListIndexAddress(targetNode, s, 1)
++				borrowReceiver = arm64BorrowLocalListStore(n, element, s)
++				indexCode = arm64ListIndexAddressWithLifetime(targetNode, s, 1, borrowReceiver)
+ 				if n.kind == N.Compound
+ 				{
+ 					if element.kind == TK.Bool or !arm64SupportedOperator(n.text, false) or arm64ScalarFloatType(element) and len(arm64FloatArithmetic(n.text)) == 0
+@@ -5150,7 +5151,7 @@ fn arm64EmitStatementSequence(statements:[]Node, s:Arm64State, epilogue:string,
+ 					}
+ 					else { s.out += "  add x12, x9, x10, lsl #3\n" + arm64TsanWriteHook(8, "x12", 1, s) + "  str x0, [x12]\n" }
+ 				}
+-				s.out += arm64CleanupListReceiver(targetNode, s, 1)
++				if !borrowReceiver { s.out += arm64CleanupListReceiver(targetNode, s, 1) }
+ 				continue
+ 			}
+ 			isLocal = targetNode.kind == N.Name and s.localTypes[targetNode.text] != nil
+diff --git a/mehc/arm64_list_lifetimes.meh b/mehc/arm64_list_lifetimes.meh
+index e2a6980b..3413f012 100644
+--- a/mehc/arm64_list_lifetimes.meh
++++ b/mehc/arm64_list_lifetimes.meh
+@@ -33,7 +33,7 @@ fn arm64StableListReadIndex(n:Node, s:Arm64State, depth:int64) bool
+ }
+ 
+ // An owning local keeps the list alive until this primitive read finishes.
+-// Stores still require protection across their later value evaluation.
++// Stores also need to prove that their later value evaluation is stable.
+ fn arm64BorrowLocalListRead(n:Node, element:SType, s:Arm64State) bool
+ {
+ 	if !s.allocateLocals or s.tsanUserFunction or !arm64IntegerType(element) or !arm64OwnedListRead(n, s) { ret false }
+@@ -47,6 +47,22 @@ fn arm64BorrowLocalListRead(n:Node, element:SType, s:Arm64State) bool
+ 	ret !borrowed and arm64StableListReadIndex(n.parts[1], s, 0)
+ }
+ 
++// The owning destination slot remains live across these side-effect-free
++// integer values. Indexed values must satisfy the existing read lifetime proof.
++fn arm64StableListStoreValue(n:Node, s:Arm64State, depth:int64) bool
++{
++	if depth > 8 { ret false }
++	if n.kind == N.Group and len(n.parts) == 1 { ret arm64StableListStoreValue(n.parts[0], s, depth + 1) }
++	if n.kind == N.Index { ret arm64BorrowLocalListRead(n, arm64ExprType(n, s), s) }
++	ret arm64StableListReadIndex(n, s, depth)
++}
++
++fn arm64BorrowLocalListStore(n:Node, element:SType, s:Arm64State) bool
++{
++	if n.kind != N.Assign or len(n.parts) != 2 or s.currentSignature == nil or s.currentSignature.unsafe { ret false }
++	ret arm64BorrowLocalListRead(n.parts[0], element, s) and arm64StableListStoreValue(n.parts[1], s, 0)
++}
++
+ fn arm64FinishListRead(n:Node, t:SType, s:Arm64State, depth:int64, borrowReceiver:bool) string
+ {
+ 	if borrowReceiver { ret "" }
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index afe5cb52..2f97ef93 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -21,7 +21,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = cacheField(resolvedBackend(o)) + cacheField(llvmBuildIdentity(o)) + cacheField(selectedTarget(o)) + cacheField(sysroot)
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+-	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v21") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
++	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v22") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+ 	else { s += cacheField("llvm-instructions-v1") }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)

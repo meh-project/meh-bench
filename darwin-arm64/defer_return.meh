@@ -1,0 +1,34 @@
+mut DeferredVoidTrace:int64 = 0
+
+fn returnFromDeferred() int64
+{
+	defer { ret 9 }
+	ret 7
+}
+
+fn returnFromUnreachedDeferred(register:bool) int64
+{
+	if register { defer { ret 9 } }
+	ret 7
+}
+
+fn returnFromDeferredVoid()
+{
+	defer
+	{
+		DeferredVoidTrace = 1
+		ret
+	}
+	DeferredVoidTrace = 2
+}
+
+fn main()
+{
+	if returnFromDeferred() != 9 { exit(1) }
+	if returnFromUnreachedDeferred(false) != 7 { exit(2) }
+	if returnFromUnreachedDeferred(true) != 9 { exit(3) }
+	returnFromDeferredVoid()
+	if DeferredVoidTrace != 1 { exit(4) }
+	println("defer return ok")
+	eprintln("defer return stderr ok")
+}

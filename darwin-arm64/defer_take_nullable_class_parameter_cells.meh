@@ -1,0 +1,41 @@
+@mod defer_take_nullable_class_parameter_cells
+
+mut TakeNullableClassDeferDeaths: int64 = 0
+mut TakeNullableClassDeferTrace: int64 = 0
+
+class TakeNullableClassDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { TakeNullableClassDeferDeaths += 1 }
+}
+
+@manual
+fn captureTakeNullableClassDefer(value: take TakeNullableClassDeferProbe?, returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { TakeNullableClassDeferTrace = TakeNullableClassDeferTrace * 100 + 1 }
+			else if value.value == 11 { TakeNullableClassDeferTrace = TakeNullableClassDeferTrace * 100 + 11 }
+			else { exit(1) }
+			value = nil
+		}
+		value = new TakeNullableClassDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeNullableClassDeferDeaths = 0
+	TakeNullableClassDeferTrace = 0
+	captureTakeNullableClassDefer(nil, false)
+	if TakeNullableClassDeferTrace != 1101 or TakeNullableClassDeferDeaths != 2 { exit(2) }
+	TakeNullableClassDeferTrace = 0
+	captureTakeNullableClassDefer(new TakeNullableClassDeferProbe(1), true)
+	if TakeNullableClassDeferTrace != 1101 or TakeNullableClassDeferDeaths != 5 { exit(3) }
+	TakeNullableClassDeferTrace = 0
+	println("defer take nullable class parameter cells ok")
+	eprintln("defer take nullable class parameter cells stderr ok")
+}

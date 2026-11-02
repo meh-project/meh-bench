@@ -1,0 +1,92 @@
+mut AnyChannelPayloadDeaths:int64
+
+class AnyChannelPayload
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { AnyChannelPayloadDeaths += 1 }
+}
+
+fn anyTakeChannel(channel:take chan[int64]) any { ret take(channel) }
+fn anyForwardChannel(value:any) any { ret value }
+
+fn anyChannelContainerCheck(box:any) int64
+{
+	values = map[string]any{ "channel":box }
+	items:[]any = [box]
+	fromMap, mapFound = values["channel":chan[AnyChannelPayload]]
+	if !mapFound { ret 1 }
+	listBox = items[0]
+	values["list-channel"] = listBox
+	fromList, listFound = values["list-channel":chan[AnyChannelPayload]]
+	if !listFound { ret 2 }
+	wrong, wrongFound = values["channel":chan[int64]]
+	if wrongFound { ret 3 }
+	ret 0
+}
+
+fn anyTypedNilChannelCheck() int64
+{
+	nilChannel:chan[int64]
+	boxed:any = take(nilChannel)
+	values = map[string]any{ "nil-channel":boxed }
+	fromMap, found = values["nil-channel":chan[int64]]
+	if !found { ret 4 }
+	wrong, wrongFound = values["nil-channel":chan[string]]
+	if wrongFound { ret 5 }
+	ret 0
+}
+
+fn anyTakeChannelRead(box:any) int64
+{
+	values = map[string]any{ "taken":box }
+	channel, found = values["taken":chan[int64]]
+	if !found { ret -1 }
+	ret <-channel
+}
+
+fn anyTakeChannelCase() int64
+{
+	channel = new(chan[int64], 1)
+	channel <- 41
+	boxed = anyTakeChannel(channel)
+	forwarded = anyForwardChannel(boxed)
+	boxed = nil
+	value = anyTakeChannelRead(forwarded)
+	forwarded = nil
+	ret value
+}
+
+fn anyChannelAliasCheck() bool
+{
+	channel = new(chan[int], 1)
+	channel <- 17
+	boxed:any = take(channel)
+	values = map[string]any{ "alias":boxed }
+	asserted, found = values["alias":chan[int64]]
+	if !found { ret false }
+	ret <-asserted == 17
+}
+
+fn main()
+{
+	// The box owns the moved channel. Local, map and list aliases keep one box
+	// alive; the typed channel results below are borrowed and never freed.
+	buffered = new(chan[AnyChannelPayload], 1)
+	buffered <- new AnyChannelPayload(7)
+	movedChannel = move(buffered)
+	boxed:any = take(movedChannel)
+	localAlias = anyForwardChannel(boxed)
+	boxed = nil
+	if anyChannelContainerCheck(localAlias) != 0 { exit(1) }
+	if AnyChannelPayloadDeaths != 0 { exit(2) }
+	localAlias = nil
+	if AnyChannelPayloadDeaths != 1 { exit(3) }
+
+	// A typed nil channel preserves its dynamic type; an unrelated assertion
+	// fails without manufacturing a second channel owner.
+	if anyTypedNilChannelCheck() != 0 { exit(4) }
+	if anyTakeChannelCase() != 41 { exit(5) }
+	if !anyChannelAliasCheck() { exit(6) }
+	println("any channels ok")
+}

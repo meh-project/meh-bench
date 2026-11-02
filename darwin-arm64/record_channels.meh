@@ -1,0 +1,65 @@
+mut RecordChannelDeaths:int64
+class RecordChannelProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { RecordChannelDeaths += 1 }
+}
+struct RecordChannelLeaf { text:string; probe:RecordChannelProbe }
+struct RecordChannelValue { leaf:RecordChannelLeaf; code:int64; values:[]int64 }
+fn recordChannelValue(code:int64) RecordChannelValue
+{
+	ret new RecordChannelValue{leaf:new RecordChannelLeaf{text:format("record {}", code), probe:new RecordChannelProbe(code)}, code:code, values:[1,2]}
+}
+fn recordChannelDrain(c:chan[RecordChannelValue], done:chan[int64])
+{
+	value = c.recv()
+	if value.code != 8 or value.leaf.probe.code != 8 { exit(9) }
+	done <- value.code
+}
+fn recordChannelRound()
+
+{
+	c = new(chan[RecordChannelValue], 2)
+	original = recordChannelValue(1)
+	c <- original
+	original.code = 99
+	original.leaf.text = "changed"
+	got = c.recv()
+	if got.code != 1 or got.leaf.text != "record 1" or got.leaf.probe.code != 1 { exit(1) }
+	got.values = [3,4]
+	if original.values[0] != 1 { exit(2) }
+	c.send(recordChannelValue(2))
+	second = <-c
+	if second.code != 2 { exit(3) }
+	c <- recordChannelValue(3)
+	free(c)
+	ready = new(chan[RecordChannelValue], 1)
+	blocked = new(chan[RecordChannelValue])
+	select { case ready <- original: nil; case blocked <- recordChannelValue(4): exit(4) }
+	selected = recordChannelValue(5)
+	select { case selected = <-ready: nil; default: exit(5) }
+	if selected.code != 99 or selected.leaf.text != "changed" { exit(6) }
+	select { case blocked <- recordChannelValue(6): exit(7); default: nil }
+	ready <- recordChannelValue(7)
+	select { case <-ready: nil }
+	close(ready)
+	select { case <-ready: nil }
+	free(ready)
+	free(blocked)
+	unbuffered = new(chan[RecordChannelValue])
+	done = new(chan[int64], 1)
+	worker = co recordChannelDrain(unbuffered, done)
+	select { case unbuffered <- recordChannelValue(8): nil }
+	if done.recv() != 8 { exit(10) }
+	wait(worker)
+	free(unbuffered)
+	free(done)
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { recordChannelRound() }
+	if RecordChannelDeaths != 80000 { println(RecordChannelDeaths); exit(8) }
+	println("record channels ok")
+	eprintln("record channels stderr ok")
+}

@@ -1,0 +1,94 @@
+@mod manualborrowedtupleresults
+
+mut Destroyed:int64
+class Probe
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn deinit() { Destroyed += 1 }
+}
+struct Record { probe:Probe; label:string }
+
+fn fresh(number:int64) Record
+{
+	value = new(Record)
+	value.probe = new Probe(number)
+	value.label = "record-" + number.str()
+	ret value
+}
+@manual
+fn around[T](pair:borrow[T]) int64, borrow(pair) T, int64 { ret 7, pair, 8 }
+@manual
+fn twice[T](pair:borrow[T]) borrow(pair) T, borrow(pair) T { ret pair, pair }
+@manual
+fn wide[T](pair:borrow[T]) int64, int64, int64, int64, int64, int64, int64, borrow(pair) T
+{
+	ret 11, 12, 13, 14, 15, 16, 17, pair
+}
+
+fn retained()
+{
+	source = (new Probe(1), "label-" + int64(1).str())
+	before, view, after = around(source)
+	source = (new Probe(2), "next")
+	if Destroyed != 0 { eprintln("retained early destruction: " + Destroyed.str()); exit(1) }
+	probe, label = view
+	if before != 7 or after != 8 or probe.number != 1 or label != "label-1" { exit(2) }
+	_, _, _ = around(source)
+	before, temporary, after = around((new Probe(3), "temporary"))
+	if Destroyed != 0 { exit(3) }
+	probe, label = temporary
+	if probe.number != 3 or label != "temporary" { exit(4) }
+	_, _, _ = around((new Probe(4), "discarded"))
+	if Destroyed != 1 { exit(5) }
+	first, second = twice((new Probe(5), "twice"))
+	probe, label = first
+	other, otherLabel = second
+	if probe.number != 5 or other.number != 5 or label != "twice" or otherLabel != label or Destroyed != 1 { exit(6) }
+}
+
+fn indirectResults()
+{
+	source = (new Probe(6), "wide")
+	a, b, c, d, e, f, g, view = wide(source)
+	source = (new Probe(7), "replacement")
+	if Destroyed != 5 { exit(7) }
+	probe, label = view
+	if a != 11 or b != 12 or c != 13 or d != 14 or e != 15 or f != 16 or g != 17 or probe.number != 6 or label != "wide" { exit(8) }
+	_, _, _, _, _, _, _, _ = wide((new Probe(8), "discarded wide"))
+	if Destroyed != 6 { exit(9) }
+}
+
+fn records()
+{
+	source = (fresh(9), int64(9))
+	before, view, after = around(source)
+	source = (fresh(10), int64(10))
+	if Destroyed != 8 { eprintln("record early destruction: " + Destroyed.str()); exit(10) }
+	record, marker = view
+	if before != 7 or after != 8 or marker != 9 or record.label != "record-9" or record.probe.number != 9 { exit(11) }
+	first, second = twice(source)
+	source = (fresh(11), int64(11))
+	if Destroyed != 8 { exit(12) }
+	left, leftMarker = first
+	left.label = "private"
+	right, rightMarker = second
+	if leftMarker != 10 or rightMarker != 10 or right.label != "record-10" or right.probe.number != 10 { exit(13) }
+	before, temporary, after = around((fresh(12), int64(12)))
+	if Destroyed != 8 { exit(14) }
+	record, marker = temporary
+	if marker != 12 or record.probe.number != 12 or record.label != "record-12" { exit(15) }
+	_, _, _ = around((fresh(13), int64(13)))
+	if Destroyed != 9 { exit(16) }
+}
+
+fn main()
+{
+	retained()
+	if Destroyed != 5 { eprintln("retained destructions: " + Destroyed.str()); exit(17) }
+	indirectResults()
+	if Destroyed != 8 { exit(18) }
+	records()
+	if Destroyed != 13 { eprintln("total destructions: " + Destroyed.str()); exit(19) }
+	println("manual borrowed tuple results ok: " + Destroyed.str())
+}

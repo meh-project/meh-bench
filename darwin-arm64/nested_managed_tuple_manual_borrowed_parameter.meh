@@ -1,0 +1,38 @@
+@mod nestedmanagedtuplemanualborrowedparameter
+
+mut Destroyed:int64
+
+class NestedManualBorrowedProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+@manual
+fn inspect[T](value:T) int64
+{
+	pair, outer = value
+	probe, marker = pair
+	label, flag = outer
+	ret probe.value + marker + int64(label.len()) + int64(flag)
+}
+
+fn check(value:int64, marker:int64, label:string)
+{
+	nested = ((new NestedManualBorrowedProbe(value), marker), (label, true))
+	result = inspect(nested)
+	pair, outer = nested
+	probe, observedMarker = pair
+	observedLabel, flag = outer
+	if result != value + marker + int64(label.len()) + 1 or probe.value != value or observedMarker != marker or observedLabel != label or !flag { exit(1) }
+}
+
+fn main()
+{
+	check(1, 2, "x")
+	if Destroyed != 1 { exit(2) }
+	check(3, 4, "nested")
+	if Destroyed != 2 { exit(3) }
+	println("manual borrowed nested tuple parameter ok")
+}

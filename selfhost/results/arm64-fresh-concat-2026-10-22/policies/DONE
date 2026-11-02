@@ -1,0 +1,1 @@
+Existing string/manual/borrow/typed-shadow families pass direct/LLVM; native none/debug-DWARF/size/ASan/UBSan/TSan/A76 accumulator table passes exact output and zero leaks. No new permanent runner.

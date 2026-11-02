@@ -1,0 +1,4 @@
+Median paired wall saving: 1.653%; range -0.736..3.984%.
+builder	warm_samples	median_wall_s	median_user_s	median_system_s	median_peak_rss_KiB
+baseline	7	32.10	28.54	3.55	831664
+candidate	7	31.49	28.09	3.38	831760

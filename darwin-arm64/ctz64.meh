@@ -1,0 +1,39 @@
+mut Trace:int64 = 0
+
+fn mark(value:int64) int64 { Trace = Trace * 10 + value; ret value }
+@unsafe
+fn pair(value:int64) int64, int64 { ret rawCtz64(value), value + 1 }
+
+@unsafe
+fn main() int64
+{
+	if rawCtz64(0) != 64 or rawCtz64(-1) != 0 { ret 1 }
+	for bit = 0; bit < 64; bit += 1
+	{
+		value = uint64(1) << bit
+		if rawCtz64(value) != bit { ret 2 }
+	}
+	if rawCtz64(int8(-128)) != 7 or rawCtz64(byte(128)) != 7 { ret 3 }
+	if rawCtz64(int16(-32768)) != 15 or rawCtz64(uint16(32768)) != 15 { ret 4 }
+	if rawCtz64(int32(-2147483648)) != 31 or rawCtz64(uint32(2147483648)) != 31 { ret 5 }
+	if rawCtz64(-9223372036854775807 - 1) != 63 { ret 6 }
+	if rawCtz64(byte(1) << uint64(12)) != 12 { ret 11 }
+	if rawCtz64(mark(rawCtz64(mark(8)) + 1)) != 2 or Trace != 84 { ret 7 }
+	zeros, next = pair(16)
+	if zeros != 4 or next != 17 { ret 8 }
+	value:uint64 = 1
+	total = 0
+	for rawCtz64(value) < 10
+	{
+		total += rawCtz64(value)
+		value <<= 1
+	}
+	if total != 45 or rawCtz64(value) != 10 { ret 9 }
+	rawCtz64(mark(1))
+	if Trace != 841 { ret 10 }
+	println("ctz64 ok")
+	eprintln("ctz64 stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

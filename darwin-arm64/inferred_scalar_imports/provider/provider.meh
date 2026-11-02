@@ -1,0 +1,3 @@
+@mod provider
+mut SeedGlobal:int64 = 4
+const SeedConstant:int64 = 7

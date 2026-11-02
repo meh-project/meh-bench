@@ -1,0 +1,13 @@
+// Runtime-backed scalar map operations.
+fn main() int64
+{
+	flags = new(map[int64]bool)
+	flags[3] = true
+	flags[9] = false
+	alias = flags
+	if !alias[3] or alias[9] { ret 1 }
+	flags[11] = true
+	if !alias[11] { ret 2 }
+	println("scalar maps ok")
+	ret 0
+}

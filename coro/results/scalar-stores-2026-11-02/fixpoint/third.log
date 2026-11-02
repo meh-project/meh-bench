@@ -1,0 +1,8 @@
+BUILD EVIDENCE/source/mehc: starting
+BUILD EVIDENCE/fixpoint/third-cache/runtime-static/darwin-arm64/auto/9037d015/meh_runtime_static.meh -> EVIDENCE/fixpoint/third-cache/runtime-static/darwin-arm64/auto/9037d015/libmeh_runtime.a: compiling
+BUILD EVIDENCE/fixpoint/third-cache/runtime-static/darwin-arm64/auto/9037d015/libmeh_runtime.a: linked
+BUILD EVIDENCE/source/mehc/./arm64_aggregate_callbacks_code.meh -> EVIDENCE/fixpoint/third: compiling
+BUILD SUCCEEDED: EVIDENCE/source/mehc
+real 83.29
+user 79.75
+sys 1.87

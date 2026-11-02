@@ -1,0 +1,8 @@
+==> self-host first build (log: <repo>/.bench-work/evidence/arm64-declared-names/selfhost/stages/first.log)
+timing: self-host first 44s
+==> self-host second build (log: <repo>/.bench-work/evidence/arm64-declared-names/selfhost/stages/second.log)
+timing: self-host second 43s
+==> self-host third build (log: <repo>/.bench-work/evidence/arm64-declared-names/selfhost/stages/third.log)
+timing: self-host third 42s
+ok: second and third builds have identical content (fixpoint)
+timing: self-host gate 130s

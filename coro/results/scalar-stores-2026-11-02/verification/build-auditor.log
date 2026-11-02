@@ -1,0 +1,5 @@
+BUILD .bench-work/coro-scalar-stores/audit-source/mehc: starting
+BUILD EVIDENCE/audit-build-cache/runtime-static/darwin-arm64/auto/9815eaa3/meh_runtime_static.meh -> EVIDENCE/audit-build-cache/runtime-static/darwin-arm64/auto/9815eaa3/libmeh_runtime.a: compiling
+BUILD EVIDENCE/audit-build-cache/runtime-static/darwin-arm64/auto/9815eaa3/libmeh_runtime.a: linked
+BUILD .bench-work/coro-scalar-stores/audit-source/mehc/./arm64_aggregate_callbacks_code.meh -> EVIDENCE/auditor: compiling
+BUILD SUCCEEDED: .bench-work/coro-scalar-stores/audit-source/mehc

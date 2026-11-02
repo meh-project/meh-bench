@@ -1,0 +1,145 @@
+mut CollectionAnyDestroyed:int64
+mut CollectionAnyHoldersDestroyed:int64
+mut CollectionAnyGlobal:any
+mut CollectionAnySource:[]CollectionAnyValue
+mut CollectionAnyMaps:map[string]any
+interface CollectionAnyReader { fn Read() int64 }
+struct CollectionAnyRecord { text:string; items:[]int64 }
+class CollectionAnyValue
+{
+	value:int64
+	fn init(i:int64) { self.value = i }
+	fn Read() int64 { ret self.value }
+	fn deinit() { CollectionAnyDestroyed += 1 }
+}
+class CollectionAnyHolder
+{
+	boxed:any
+	fn deinit() { CollectionAnyHoldersDestroyed += 1 }
+}
+fn collectionAnyIdentity(value:any) any { ret value }
+fn collectionAnyConsume(value:any, ignored:int64) any { ret value }
+fn collectionAnyReplace() int64 { CollectionAnySource = nil; ret 0 }
+fn collectionAnyReplaceMap() string { CollectionAnyMaps = map[string]any{}; ret "value" }
+fn collectionAnyWork(i:int64)
+{
+	values = new(map[string]any)
+	numbers = [i, i + 1]
+	boxed:any = numbers
+	boxed = numbers
+	values["numbers"] = collectionAnyIdentity(boxed)
+	numbers = nil
+	boxed = nil
+	integers, found = values["numbers":[]int64]
+	delete(values, "numbers")
+	if !found or integers[0] != i or integers[1] != i + 1 { exit(1) }
+	values["words"] = ["word " + i.str()]
+	words, found = values["words":[]string]
+	values["words"] = ["replacement"]
+	if !found or words[0] != "word " + i.str() { exit(2) }
+	values["bytes"] = strbytes("bytes")
+	data, found = values["bytes":[]byte]
+	delete(values, "bytes")
+	if !found or len(data) != 5 or data[0] != byte(98) { exit(3) }
+	values["aliases"] = map[int]string{ i: "alias" }
+	aliases, found = values["aliases":map[int64]string]
+	if !found or aliases[i] != "alias" { exit(22) }
+	values["runes"] = set(rune(65))
+	runes, found = values["runes":set[int32]]
+	if !found or !runes.contains(int32(65)) { exit(23) }
+	values["floats"] = [1.25, -2.5]
+	floats, found = values["floats":[]float64]
+	if !found or floats[1] != -2.5 { exit(4) }
+	values["nested"] = [["nested " + i.str()]]
+	nested, found = values["nested":[][]string]
+	delete(values, "nested")
+	if !found or nested[0][0] != "nested " + i.str() { exit(5) }
+	values["slice"] = words[0:1]
+	slice, found = values["slice":[]string]
+	delete(values, "slice")
+	if !found or slice[0] != "word " + i.str() { exit(24) }
+	record = new CollectionAnyRecord{ text: "record " + i.str(), items: [i] }
+	values["records"] = [record]
+	records, found = values["records":[]CollectionAnyRecord]
+	delete(values, "records")
+	if !found or records[0].text != "record " + i.str() or records[0].items[0] != i { exit(25) }
+	readers:[]CollectionAnyReader = [new CollectionAnyValue(i)]
+	values["interfaces"] = readers
+	readers = nil
+	readers, found = values["interfaces":[]CollectionAnyReader]
+	delete(values, "interfaces")
+	if !found or readers[0].Read() != i { exit(26) }
+	callback = fn (n:int64) int64 { ret i + n }
+	values["callbacks"] = [callback]
+	callbacks, found = values["callbacks":[]fn (int64) int64]
+	delete(values, "callbacks")
+	if !found or callbacks[0](2) != i + 2 { exit(27) }
+	values["set"] = set("key " + i.str())
+	keys, found = values["set":set[string]]
+	delete(values, "set")
+	if !found or !keys.contains("key " + i.str()) { exit(6) }
+	values["map"] = map[float64]string{ 1.25: "mapped " + i.str() }
+	mapped, found = values["map":map[float64]string]
+	delete(values, "map")
+	if !found or mapped[1.25] != "mapped " + i.str() { exit(7) }
+	missing:[]int64
+	values["nil"] = missing
+	integers, found = values["nil":[]int64]
+	if !found or integers != nil { exit(8) }
+	integers, found = values["absent":[]int64]
+	if found or integers != nil { exit(9) }
+	integers, found = values["words":[]int64]
+	if found or integers != nil { exit(10) }
+	values["classes"] = [new CollectionAnyValue(i)]
+	objects, found = values["classes":[]CollectionAnyValue]
+	_, found = values["classes":[]CollectionAnyValue]
+	if !found { exit(11) }
+	delete(values, "classes")
+	if objects[0].value != i { exit(12) }
+	values["classmap"] = map[string]CollectionAnyValue{ "value": new CollectionAnyValue(i + 1) }
+	objectMap, found = values["classmap":map[string]CollectionAnyValue]
+	_, found = values["classmap":map[string]CollectionAnyValue]
+	if !found { exit(13) }
+	delete(values, "classmap")
+	if objectMap["value"].value != i + 1 { exit(14) }
+	_, found = values["absent":map[string]CollectionAnyValue]
+	if found { exit(29) }
+	CollectionAnySource = [new CollectionAnyValue(i + 2)]
+	CollectionAnyGlobal = collectionAnyConsume(CollectionAnySource, collectionAnyReplace())
+	CollectionAnyGlobal = CollectionAnyGlobal
+	values["global"] = CollectionAnyGlobal
+	CollectionAnyGlobal = nil
+	objects, found = values["global":[]CollectionAnyValue]
+	if !found or objects[0].value != i + 2 or CollectionAnySource != nil { exit(15) }
+	CollectionAnyMaps = map[string]any{ "value": map[string]any{ "item": new CollectionAnyValue(i + 3) } }
+	inner, found = CollectionAnyMaps[collectionAnyReplaceMap():map[string]any]
+	if !found or len(CollectionAnyMaps) != 0 { exit(16) }
+	object, found = inner["item":CollectionAnyValue]
+	if !found or object.value != i + 3 { exit(17) }
+	holder = new CollectionAnyHolder
+	holder.boxed = inner
+	copy = collectionAnyIdentity(holder.boxed)
+	holder.boxed = set(i)
+	holder.boxed = nil
+	captured = fn () any { ret copy }
+	values["captured"] = captured()
+	inner, found = values["captured":map[string]any]
+	delete(values, "captured")
+	if !found { exit(18) }
+	object, found = inner["item":CollectionAnyValue]
+	if !found or object.value != i + 3 { exit(19) }
+	for j = 0; j < 3; j += 1
+	{
+		values["loop"] = [i + j]
+		loopValue, present = values["loop":[]int64]
+		if !present or loopValue[0] != i + j { exit(20) }
+	}
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { collectionAnyWork(i) }
+	if CollectionAnyDestroyed != 500000 or CollectionAnyHoldersDestroyed != 100000 { exit(21) }
+	empty:map[string]any
+	CollectionAnyMaps = empty
+	println("collection any ok")
+}

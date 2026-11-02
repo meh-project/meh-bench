@@ -1,0 +1,39 @@
+@mod defer_take_class_parameter_cells
+
+mut TakeClassDeferDeaths: int64 = 0
+mut TakeClassDeferTrace: int64 = 0
+
+class TakeClassDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { TakeClassDeferDeaths += 1 }
+}
+
+@manual
+fn captureTakeClassDefer(value: take TakeClassDeferProbe, returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			TakeClassDeferTrace = TakeClassDeferTrace * 100 + value.value
+			value = new TakeClassDeferProbe(30)
+		}
+		value = new TakeClassDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeClassDeferDeaths = 0
+	TakeClassDeferTrace = 0
+	captureTakeClassDefer(new TakeClassDeferProbe(1), false)
+	if TakeClassDeferTrace != 1130 or TakeClassDeferDeaths != 5 { exit(2) }
+	TakeClassDeferTrace = 0
+	captureTakeClassDefer(new TakeClassDeferProbe(1), true)
+	if TakeClassDeferTrace != 1130 or TakeClassDeferDeaths != 10 { exit(3) }
+	TakeClassDeferTrace = 0
+	println("defer take class parameter cells ok")
+	eprintln("defer take class parameter cells stderr ok")
+}

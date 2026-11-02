@@ -1,0 +1,14 @@
+BUILD SOURCE/tests/concurrency/scoped_close_broadcast.meh: starting
+BUILD TMP -> TMP: compiling
+BUILD TMP: linked
+BUILD SOURCE/tests/concurrency/scoped_close_broadcast.meh -> EVIDENCE/bin/native-scoped_close_broadcast: compiling
+BUILD EVIDENCE/bin/native-scoped_close_broadcast: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/scoped_close_broadcast.meh
+warning: could not use static runtime cache 'USERHOME/Library/Caches/meh/runtime-static/darwin-arm64/full/5c858113': errno 1; building in a temporary directory
+
+----------------------------------------
+warning: could not create build cache directory 'USERHOME/Library/Caches/meh/buildTMP: errno 1
+
+----------------------------------------
+warning: could not create build cache directory 'USERHOME/Library/Caches/meh/buildSOURCE/tests/concurrency/darwin-arm64': errno 1
+0 errors, 3 warnings

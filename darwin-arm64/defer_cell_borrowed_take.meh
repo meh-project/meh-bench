@@ -1,0 +1,16 @@
+class CapturedBorrowedTakeProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+}
+fn borrowCapturedBorrowedTake(value: borrow[CapturedBorrowedTakeProbe]) borrow(value) CapturedBorrowedTakeProbe { ret value }
+fn consumeCapturedBorrowedTake(value: take CapturedBorrowedTakeProbe) { }
+fn main()
+{
+	owner: CapturedBorrowedTakeProbe = new CapturedBorrowedTakeProbe(5)
+	for index = 0; index < 1; index += 1 { defer { _ = owner.Read() } }
+	borrowed: CapturedBorrowedTakeProbe = borrowCapturedBorrowedTake(owner)
+	consumeCapturedBorrowedTake(owner)
+	_ = borrowed.Read()
+}

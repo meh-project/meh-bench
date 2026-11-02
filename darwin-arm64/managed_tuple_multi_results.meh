@@ -1,0 +1,52 @@
+@mod managed_tuple_multi_results
+
+mut MultiResultTupleDestroyed:int64
+
+class MultiResultTupleProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { MultiResultTupleDestroyed += 1 }
+}
+
+fn leading[T](pair:T, before:int64, after:int64) T, int64, int64
+{
+	ret pair, before, after
+}
+
+fn middle[T](before:int64, pair:T, after:int64) int64, T, int64
+{
+	ret before, pair, after
+}
+
+fn indirect[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, pair:T) int64, int64, int64, int64, int64, int64, int64, T
+{
+	ret a, b, c, d, e, f, g, pair
+}
+
+fn checkMultiResults()
+{
+	pair = (new MultiResultTupleProbe(1), "one")
+	first, before, after = leading(pair, 11, 12)
+	firstProbe, firstText = first
+	if firstProbe.value != 1 or firstText != "one" or before != 11 or after != 12 { exit(1) }
+
+	before, middlePair, after = middle(21, (new MultiResultTupleProbe(2), "two"), 22)
+	middleProbe, middleText = middlePair
+	if before != 21 or middleProbe.value != 2 or middleText != "two" or after != 22 { exit(2) }
+
+	a, b, c, d, e, f, g, indirectPair = indirect(31, 32, 33, 34, 35, 36, 37, (new MultiResultTupleProbe(3), "three"))
+	indirectProbe, indirectText = indirectPair
+	if a != 31 or b != 32 or c != 33 or d != 34 or e != 35 or f != 36 or g != 37 or indirectProbe.value != 3 or indirectText != "three" { exit(3) }
+
+	_, _, _ = leading((new MultiResultTupleProbe(4), "discard"), 41, 42)
+	if MultiResultTupleDestroyed != 1 { exit(4) }
+}
+
+fn main()
+{
+	checkMultiResults()
+	if MultiResultTupleDestroyed != 4 { exit(5) }
+	println("managed tuple multi-results ok")
+	eprintln("managed tuple multi-results stderr ok")
+}

@@ -1,0 +1,22 @@
+mut TombstoneDestroyed:int64
+class TombstoneValue { fn deinit() { TombstoneDestroyed += 1 } }
+fn main()
+{
+	values = map[string]TombstoneValue{}
+	for i = 0; i < 100000; i += 1
+	{
+		key = "key " + i.str()
+		values[key] = new TombstoneValue
+		delete(values, key)
+		if len(values) != 0 { exit(1) }
+		missing, found = values["absent"]
+		if found or missing != nil { exit(2) }
+		delete(values, "missing")
+	}
+	if TombstoneDestroyed != 100000 { exit(3) }
+	values["after churn"] = new TombstoneValue
+	if len(values) != 1 { exit(4) }
+	delete(values, "after churn")
+	if TombstoneDestroyed != 100001 { exit(5) }
+	println("map tombstones ok")
+}

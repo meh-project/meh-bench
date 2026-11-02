@@ -1,0 +1,27 @@
+@mod defer_generic_result_match_concat
+
+fn genericResultConcatPair[T](value: T, fail: bool) T, error
+{
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+
+fn captureGenericResultMatchConcatInitializers()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		text = match genericResultConcatPair("ok", index == 1)
+		{
+			OK(value, _): value + "!"
+			Err(_): "fallback"
+		}
+		defer { println(text) }
+	}
+}
+
+fn main()
+{
+	captureGenericResultMatchConcatInitializers()
+	println("generic result match concatenation defer ok")
+	eprintln("generic result match concatenation defer stderr ok")
+}

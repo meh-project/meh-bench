@@ -1,0 +1,3 @@
+@mod flags
+const Disabled:bool = false
+const Enabled:bool = !Disabled

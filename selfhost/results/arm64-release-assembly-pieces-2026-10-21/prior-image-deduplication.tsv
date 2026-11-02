@@ -1,0 +1,17 @@
+phase	removed_relative_path	sha256	bytes	surviving_canonical
+arm64-register-field-scan	./compiler-pairs/outputs/baseline	ba075e28413444dc015983524262457cf68d9a9d3ba81a7ed6a34df26adef320	8922192	.bench-work/evidence/arm64-register-field-scan/compiler-pairs/outputs/candidate
+arm64-register-field-scan	./profiles/baseline/mehc	98cc2f1fb9b4f1bd62bff6da95252cb850e6d69f5a17b5d439f017ff0d3d0409	8922192	.bench-work/evidence/arm64-register-field-scan/profiles/candidate/mehc
+arm64-borrowed-signature-index	./compiler-pairs/mehc	822793a47ca4cd6b33939a5dac5cc0716440f02e739c14be8cec1eac30c38167	8922256	.bench-work/evidence/arm64-borrowed-signature-index/compiler-pairs/outputs/candidate
+arm64-borrowed-signature-index	./compiler-pairs/outputs/baseline	822793a47ca4cd6b33939a5dac5cc0716440f02e739c14be8cec1eac30c38167	8922256	.bench-work/evidence/arm64-borrowed-signature-index/compiler-pairs/outputs/candidate
+arm64-borrowed-signature-index	./profiles-v2/baseline/mehc	7ae569ebd93ee0e4ddc5d5c6f316dadab8f9bcce9983726c2a7fdb7056bae5ef	8922256	.bench-work/evidence/arm64-borrowed-signature-index/profiles-v2/candidate/mehc
+arm64-borrowed-signature-index	./profiles-v2/mehc	7ae569ebd93ee0e4ddc5d5c6f316dadab8f9bcce9983726c2a7fdb7056bae5ef	8922256	.bench-work/evidence/arm64-borrowed-signature-index/profiles-v2/candidate/mehc
+writefile-deferred-copies	./profiles/baseline/mehc	4566e2e170872ecf9fa39979de7fe5a081943e85ae8e0c1387febbde4968ca5b	8922256	.bench-work/evidence/writefile-deferred-copies/profiles/candidate/mehc
+writefile-deferred-copies	./profiles/mehc	4566e2e170872ecf9fa39979de7fe5a081943e85ae8e0c1387febbde4968ca5b	8922256	.bench-work/evidence/writefile-deferred-copies/profiles/candidate/mehc
+cache-key-streaming-hash	./compiler-pairs/builders/candidate	bc55db588252248821bd6cc10b71f0e648437b8f65281aca59b087b9f277dfde	8904816	.bench-work/evidence/cache-key-streaming-hash/selfhost/stages/third
+cache-key-streaming-hash	./profiles/builders/candidate	bc55db588252248821bd6cc10b71f0e648437b8f65281aca59b087b9f277dfde	8904816	.bench-work/evidence/cache-key-streaming-hash/selfhost/stages/third
+cache-key-streaming-hash	./compiler-pairs/builders/baseline	5ebeaa596f8dce3a7b432709a2cedc82d6ee10d84a7d754258439f83820acc68	8904816	.bench-work/evidence/arm64-qualified-suffix-no-copy/selfhost/stages/third
+cache-key-streaming-hash	./profiles/builders/baseline	5ebeaa596f8dce3a7b432709a2cedc82d6ee10d84a7d754258439f83820acc68	8904816	.bench-work/evidence/arm64-qualified-suffix-no-copy/selfhost/stages/third
+cache-key-streaming-hash	./compiler-pairs/mehc	5705e024e99c6a50fb0d860fdd9684142ffa519d828a23be4bdb992636b924d2	8922192	.bench-work/evidence/cache-key-streaming-hash/compiler-pairs/outputs/candidate
+cache-key-streaming-hash	./compiler-pairs/outputs/baseline	5705e024e99c6a50fb0d860fdd9684142ffa519d828a23be4bdb992636b924d2	8922192	.bench-work/evidence/cache-key-streaming-hash/compiler-pairs/outputs/candidate
+cache-key-streaming-hash	./profiles/baseline/mehc	42873af3b865611b8a28495d3ea20ff6c2d8fb54322cb129e348ac528ab75f8f	8922192	.bench-work/evidence/cache-key-streaming-hash/profiles/candidate/mehc
+cache-key-streaming-hash	./profiles/mehc	42873af3b865611b8a28495d3ea20ff6c2d8fb54322cb129e348ac528ab75f8f	8922192	.bench-work/evidence/cache-key-streaming-hash/profiles/candidate/mehc

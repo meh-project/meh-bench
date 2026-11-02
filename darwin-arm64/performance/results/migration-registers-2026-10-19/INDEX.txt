@@ -1,0 +1,44 @@
+Migration repair evidence staging, 2026-10-19.
+README intentionally left for the root agent.
+
+scalar/ABI-FINDINGS.txt: original ABI investigation and precise environment
+matrix. The initial apparent floating-point mismatch was length/seed argument
+corruption. Serial CRC and the old compiler reproduce it. Arena size 1280 is
+ignored below the 1536 minimum, so the affected actual class is default 1600.
+scalar/abi*, argument-integer/: original, serial, old-compiler and private
+fixed controls with sources, commands, stdout/stderr and statuses.
+scalar/argument-polished/: permanent scalar regression candidate, arithmetic
+expected values, true-default arena proof, binary identities and evidence.
+scalar/repo-validation/: current repository runtime proof: all 32 native/LLVM
+fixture cases pass exact output and zero leaks, plus existing native/LLVM
+stack migration and stack reserve tests. Its EVIDENCE.txt explains static
+library wrappers and preserves original shared-library discovery failures.
+
+cross-platform/morestack-regression/: original ARM64 and Rosetta register
+mask failures, fixed native/Rosetta passes, and the standalone C/ASM mocks.
+cross-platform/x86-proof/: earlier independent x86 layout proof.
+cross-platform/runtime-layout-patch/: proposed ten-stub layout patch,
+standalone regression and initial per-target assembly logs, without objects.
+cross-platform/repo-runtime-validation/: current five-OS audit logs and
+native/Rosetta mock passes. Actual Rosetta LLVM stack regression completes
+all three builds and seven cases; x86-stack.log ends 'stack migration: ok'.
+The outer collector then failed assigning zsh's read-only 'status' variable.
+The raw child exit was therefore not captured; validation status 0 derives
+from the set-e test script reaching its final marker. The collector error,
+status 1 and precise explanation are archived separately, never hidden.
+
+sources/original/: all ten context ASM files from compiler-phase commit
+6490210c, before the runtime repair.
+sources/fixed/: tested repository context ASM files, relevant runtime policy,
+permanent mock regression and the existing stack regression source/drivers.
+
+Scripts retain exact original private paths for provenance. Sources and text
+logs are included; executables, caches, object files, large copied inputs and
+benchmark samples are excluded. There is no timing work in this staging step.
+SHA256SUMS covers every staged file except itself. The root agent may add
+README and regenerate the manifest/archive before committing the evidence.
+
+Final append: sources/fixed/tests/toolchain/stage2_runtime_matrix_test.sh
+includes the new invocation of the independently passing permanent mock.
+The current permanent mock script and its complete nested fixture are
+also refreshed from the repository. Root reports shell syntax checks pass.

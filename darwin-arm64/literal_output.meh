@@ -1,0 +1,23 @@
+fn main() int64
+{
+	print("plain")
+	print("")
+	print()
+	println(" line")
+	println("")
+	println()
+	print(" 100%% ready")
+	println("values: {} {} {} {}", int64(42), true, "text", float64(3.5))
+	dynamic = "dynamic"
+	println(dynamic)
+	println("left" + " right")
+	eprint("error plain")
+	eprint("")
+	eprint()
+	eprintln(" line")
+	eprintln("")
+	eprintln()
+	eprint(" 100%% ready")
+	eprintln("values: {} {}", int64(-7), false)
+	ret 0
+}

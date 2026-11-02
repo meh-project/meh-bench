@@ -1,0 +1,65 @@
+mut InterfaceTaskDeaths:int64
+interface TaskWorker
+{
+	fn A(out:chan[int64])
+	fn ZRun(text:string, values:[]int64, other:InterfaceTaskBox, out:chan[int64])
+	fn floats(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64, j:float64, out:chan[int64])
+}
+class InterfaceTaskBox
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { InterfaceTaskDeaths += 1 }
+	fn A(out:chan[int64]) { out <- self.code }
+	fn ZRun(text:string, values:[]int64, other:InterfaceTaskBox, out:chan[int64])
+	{
+		if text != "work" { exit(1) }
+		out <- self.code + values[0] + other.code
+	}
+	fn floats(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64, j:float64, out:chan[int64])
+	{
+		if a + b + c + d + e + f + g + h + i + j != 55.0 { exit(2) }
+		out <- self.code
+	}
+}
+class InterfaceTaskHolder { worker:TaskWorker }
+fn replaceTaskWorker(holder:InterfaceTaskHolder) string
+{
+	holder.worker = new InterfaceTaskBox(4)
+	ret "work"
+}
+fn taskNumber(value:int64) int64 { ret value }
+fn interfaceTaskRound()
+{
+	out = new(chan[int64], 1)
+	worker:TaskWorker = new InterfaceTaskBox(1)
+	other = new InterfaceTaskBox(2)
+	values = [10]
+	text = "work"
+	handle = co worker.ZRun(text, values, other, out)
+	worker = nil
+	other = nil
+	values = nil
+	text = ""
+	if out.recv() != 13 { exit(3) }
+	wait(handle)
+	holder = new InterfaceTaskHolder
+	holder.worker = new InterfaceTaskBox(3)
+	handle = co holder.worker.ZRun(replaceTaskWorker(holder), [10], new InterfaceTaskBox(5), out)
+	if out.recv() != 18 { exit(4) }
+	wait(handle)
+	handle = co holder.worker.A(out)
+	if out.recv() != 4 { exit(5) }
+	wait(handle)
+	handle = co (holder.worker.floats(taskNumber(1), 2, 3, 4, 5, 6, 7, 8, 9, 10, out))
+	if out.recv() != 4 { exit(6) }
+	wait(handle)
+	free(out)
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { interfaceTaskRound() }
+	if InterfaceTaskDeaths != 50000 { println(InterfaceTaskDeaths); exit(7) }
+	println("coroutine interfaces ok")
+	eprintln("coroutine interfaces stderr ok")
+}

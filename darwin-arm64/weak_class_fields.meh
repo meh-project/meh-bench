@@ -1,0 +1,35 @@
+mut WeakFieldDestroyed:int64
+class WeakFieldValue
+{
+	fn Read() int64 { ret 7 }
+	fn deinit() { WeakFieldDestroyed += 1 }
+}
+class WeakFieldHolder { target:weak WeakFieldValue }
+fn weakFieldWork()
+{
+	first = new WeakFieldValue
+	second = new WeakFieldValue
+	holder = new WeakFieldHolder
+	if holder.target != nil { exit(1) }
+	holder.target = first
+	if holder.target.Read() != 7 { exit(2) }
+	holder.target = second
+	free(first)
+	if holder.target != second { exit(3) }
+	free(second)
+	if holder.target != nil { exit(4) }
+	last = new WeakFieldValue
+	early = new WeakFieldHolder
+	early.target = last
+	early.target = nil
+	if early.target != nil { exit(5) }
+	early.target = last
+	free(early)
+	free(last)
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { weakFieldWork() }
+	if WeakFieldDestroyed != 300000 { exit(6) }
+	println("weak class fields ok")
+}

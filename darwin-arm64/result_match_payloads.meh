@@ -1,0 +1,79 @@
+mut ResultPayloadDeaths:int64 = 0
+class ResultPayload
+{
+	code:int64
+	fn deinit() { ResultPayloadDeaths += 1 }
+}
+fn resultPayload(fail:bool) ResultPayload, error
+{
+	value = new ResultPayload
+	value.code = 7
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+fn resultPayloadReturn() ResultPayload
+{
+	match resultPayload(false) { OK(value): ret value; Err(_): ret nil }
+	ret nil
+}
+fn resultPayloadExpressionReturn() ResultPayload
+{
+	ret match resultPayload(false) { OK(value): value; Err(_): nil }
+}
+fn resultPayloadText(fail:bool) string, error
+{
+	text = format("result payload {} with an allocated message", 7)
+	if fail { ret text, error("failed") }
+	ret text, nil
+}
+fn resultPayloadList(fail:bool) []ResultPayload, error
+{
+	values:[]ResultPayload = [new ResultPayload]
+	if fail { ret values, error("failed") }
+	ret values, nil
+}
+fn resultPayloadBorrowedText(text:borrow[string]) borrow(text) string, error { ret text, nil }
+fn resultPayloadRound()
+{
+	match resultPayload(false) { OK(value): { if value.code != 7 { exit(1) }; value = nil }; Err(_): exit(2) }
+	match resultPayload(true) { OK(_): exit(3); Err(_): nil }
+	match resultPayload(false) { OK(_): nil; Err(_): exit(4) }
+	returned = resultPayloadReturn()
+	selected = resultPayloadExpressionReturn()
+	if returned.code != 7 or selected.code != 7 { exit(5) }
+	ignored = match resultPayload(true) { OK(_): 1; Err(_): 2 }
+	if ignored != 2 { exit(6) }
+	nested = match resultPayload(false)
+	{
+		OK(value): match resultPayload(false) { OK(inner): value.code + inner.code; Err(_): -1 }
+		Err(_): -2
+	}
+	if nested != 14 { exit(7) }
+	for index = 0; index < 3; index += 1
+	{
+		match resultPayload(false) { OK(_): { if index == 0 { continue }; break }; Err(_): exit(8) }
+		exit(9)
+	}
+	match resultPayloadList(false) { OK(values): { if len(values) != 1 { exit(10) } }; Err(_): exit(11) }
+	match resultPayloadList(true) { OK(_): exit(12); Err(_): nil }
+	list = match resultPayloadList(false) { OK(values): values; Err(_): nil }
+	if len(list) != 1 { exit(13) }
+	match resultPayloadText(false) { OK(text): { if text != "result payload 7 with an allocated message" { exit(14) } }; Err(_): exit(15) }
+	text = match resultPayloadText(false) { OK(value): value; Err(_): "unexpected" }
+	if text != "result payload 7 with an allocated message" { exit(16) }
+	match resultPayloadText(true) { OK(_): exit(17); Err(_): nil }
+	discarded = match resultPayloadText(true) { OK(_): 1; Err(_): 2 }
+	if discarded != 2 { exit(18) }
+	source = format("borrowed payload {}", 7)
+	match resultPayloadBorrowedText(source) { OK(alias): { source = "replacement"; if alias != "borrowed payload 7" { exit(19) } }; Err(_): exit(20) }
+	source = format("borrowed payload {}", 9)
+	borrowed = match resultPayloadBorrowedText(source) { OK(alias): alias; Err(_): "unexpected" }
+	source = "replacement"
+	if borrowed != "borrowed payload 9" { exit(21) }
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { resultPayloadRound() }
+	if ResultPayloadDeaths != 130000 { println(ResultPayloadDeaths); exit(22) }
+	println("result match payloads ok")
+}

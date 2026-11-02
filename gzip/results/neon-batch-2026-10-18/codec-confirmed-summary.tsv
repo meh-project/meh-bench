@@ -1,0 +1,17 @@
+input	variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes	output_bytes
+/tmp/meh-compression-audit/mixed.input	baseline	44047000	44956000	14008320	14008320	2689792
+/tmp/meh-compression-audit/mixed.input	c64	42521000	43614000	14008320	14008320	2689792
+/tmp/meh-compression-audit/mixed.input	prefix8	43021000	43687000	14008320	14008320	2689792
+/tmp/meh-compression-audit/mixed.input	prefix16	43044000	43949000	14024704	14024704	2689792
+/tmp/meh-compression-audit/source.input	baseline	58352000	60739000	4866048	4866048	284402
+/tmp/meh-compression-audit/source.input	c64	56654000	58710000	4866048	4866048	284402
+/tmp/meh-compression-audit/source.input	prefix8	56736000	58558000	4866048	4882432	284402
+/tmp/meh-compression-audit/source.input	prefix16	56637000	58810000	4882432	4882432	284402
+/tmp/meh-compression-audit/text.input	baseline	55631000	56788000	11354112	11354112	33423
+/tmp/meh-compression-audit/text.input	c64	53496000	54587000	11354112	11354112	33423
+/tmp/meh-compression-audit/text.input	prefix8	54252000	55279000	11354112	11354112	33423
+/tmp/meh-compression-audit/text.input	prefix16	54235000	55368000	11370496	11370496	33423
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	baseline	54731000	56763000	11337728	11354112	13734
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	c64	52469000	55609000	11337728	11337728	13734
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	prefix8	53208000	57522000	11337728	11354112	13734
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	prefix16	53327000	56799000	11354112	11354112	13734

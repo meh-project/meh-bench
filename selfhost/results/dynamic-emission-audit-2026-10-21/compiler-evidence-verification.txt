@@ -1,0 +1,2 @@
+Verified 95 compiler payload files after archive extraction; source/tool guards and report totals passed.
+compiler-evidence.tgz 80851157 bytes SHA256 5d64341d28447e35237f21d941466bcc26a753cb8254172121b44125fac0d734

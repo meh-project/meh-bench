@@ -1,0 +1,12 @@
+.bench-work/coro-resume-fastpath/check-negative.sh: line 6: 90369 Abort trap: 6           MEHPROCS=4 perl -e 'alarm 15; exec @ARGV' "$log.bin" > "$log.out" 2>&1
+passed control waitgroup_negative_add (exit 134)
+.bench-work/coro-resume-fastpath/check-negative.sh: line 6: 90410 Abort trap: 6           MEHPROCS=4 perl -e 'alarm 15; exec @ARGV' "$log.bin" > "$log.out" 2>&1
+passed control waitgroup_negative_done (exit 134)
+.bench-work/coro-resume-fastpath/check-negative.sh: line 6: 90447 Abort trap: 6           MEHPROCS=4 perl -e 'alarm 15; exec @ARGV' "$log.bin" > "$log.out" 2>&1
+passed candidate waitgroup_negative_add (exit 134)
+.bench-work/coro-resume-fastpath/check-negative.sh: line 6: 90499 Abort trap: 6           MEHPROCS=4 perl -e 'alarm 15; exec @ARGV' "$log.bin" > "$log.out" 2>&1
+passed candidate waitgroup_negative_done (exit 134)
+.bench-work/coro-resume-fastpath/check-negative.sh: line 6: 90685 Abort trap: 6           MEHPROCS=4 perl -e 'alarm 15; exec @ARGV' "$log.bin" > "$log.out" 2>&1
+passed llvm waitgroup_negative_add (exit 134)
+.bench-work/coro-resume-fastpath/check-negative.sh: line 6: 90855 Abort trap: 6           MEHPROCS=4 perl -e 'alarm 15; exec @ARGV' "$log.bin" > "$log.out" 2>&1
+passed llvm waitgroup_negative_done (exit 134)

@@ -1,0 +1,26 @@
+// Integer maps and ordered float32/float64 reductions deliberately exercise
+// eight-byte list slots, tails and conversion without reassociating sums.
+fn main() int64
+{
+	xs = new([]int64)
+	fs = new([]float32)
+	for i = 0; i < 4099; i += 1
+	{
+		append(xs, i % 97)
+		append(fs, float32(i % 16))
+	}
+	total:int64 = 0
+	floating:float64 = 0.0
+	for repeat = 0; repeat < 512; repeat += 1
+	{
+		for i = 0; i < len(xs); i += 1
+		{
+			xs[i] = (xs[i] * 3 + 1) % 97
+			total += xs[i]
+			floating += float64(fs[i]) * 0.5
+		}
+	}
+	println(total)
+	println(int64(floating))
+	ret 0
+}

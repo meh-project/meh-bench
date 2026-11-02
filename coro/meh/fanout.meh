@@ -1,0 +1,44 @@
+@inc os
+@inc benchmark
+
+fn Fanout(tasks:int64, returned:waitgroup)
+{
+	if tasks > 1
+	{
+		left = (tasks - 1) / 2
+		right = tasks - 1 - left
+		if left > 0
+		{
+			task = co Fanout(left, returned)
+			detach(task)
+		}
+		if right > 0
+		{
+			task = co Fanout(right, returned)
+			detach(task)
+		}
+	}
+	returned.done()
+}
+
+fn main()
+{
+	n = benchmark.CoroTaskCount(100000)
+	procs = os.Envint("MEHPROCS", 1)
+	if benchmark.CoroPoolStart() < 0 { eprintln("fanout: worker pool readiness timed out"); exit(1) }
+	returned = new waitgroup
+	returned.add(n)
+	previous = benchmark.CoroForcePublication()
+	t0 = nano()
+	root = co Fanout(n, returned)
+	returned.join()
+	wait(root)
+	total = n
+	elapsed = nano() - t0
+	benchmark.CoroRestorePublication(previous)
+	if total != n { eprintln("fanout: completed {}, wanted {}", total, n); exit(1) }
+	println("fanout {} -> {}", n, total)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+	free(returned)
+}

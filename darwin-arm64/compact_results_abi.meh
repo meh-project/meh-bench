@@ -1,0 +1,30 @@
+extern fn llvmCompactForABI() int64, bool, bool
+extern fn llvmNineForABI() bool, bool, bool, bool, bool, bool, bool, bool, bool
+extern fn llvmMixedForABI() float64, bool, int64, float64
+extern fn checkCompactABI() int64
+
+fn compactForABI() int64, bool, bool { ret -17, true, false }
+fn wideForABI() int64, int64, int64 { ret 3, 5, 7 }
+fn mixedForABI() float64, bool, int64, float64 { ret 1.25, false, -5, 2.5 }
+fn nineForABI() bool, bool, bool, bool, bool, bool, bool, bool, bool
+{
+	a, b, c, d, e, f, g, h, i = llvmNineForABI()
+	ret !a, !b, !c, !d, !e, !f, !g, !h, !i
+}
+
+fn main() int64
+{
+	value, first, second = compactForABI()
+	if value != -17 or !first or second { ret 1 }
+	value, first, second = llvmCompactForABI()
+	if value != 29 or first or !second { ret 2 }
+	a, b, c = wideForABI()
+	if a != 3 or b != 5 or c != 7 { ret 3 }
+	fraction, valid, count, other = mixedForABI()
+	if fraction != 1.25 or valid or count != -5 or other != 2.5 { ret 4 }
+	fraction, valid, count, other = llvmMixedForABI()
+	if fraction != 4.5 or !valid or count != 11 or other != 6.25 { ret 5 }
+	p, q, r, s, t, u, v, w, x = nineForABI()
+	if !p or q or !r or s or !t or u or !v or w or !x { ret 6 }
+	ret checkCompactABI()
+}

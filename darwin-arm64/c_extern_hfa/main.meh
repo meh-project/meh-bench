@@ -1,0 +1,94 @@
+// The current C bridge represents Meh float32 fields as C double, matching
+// llvmType. These source-type cases exercise HFA register/stack placement
+// under that ABI representation rather than native C float storage.
+struct Hfa32One { a:float32 }
+struct Hfa32Two { a:float32; b:float32 }
+struct Hfa32Three { a:float32; b:float32; c:float32 }
+struct Hfa32Four { a:float32; b:float32; c:float32; d:float32 }
+struct Hfa64One { a:float64 }
+struct Hfa64Two { a:float64; b:float64 }
+struct Hfa64Three { a:float64; b:float64; c:float64 }
+struct Hfa64Four { a:float64; b:float64; c:float64; d:float64 }
+struct HfaMixedFields { a:float32; b:float64; c:float32; d:float64 }
+struct HfaLargeArgs { first:int64; second:int64; third:int64 }
+
+extern fn cHfa32One(value:Hfa32One) Hfa32One
+extern fn cHfa32Two(value:Hfa32Two) Hfa32Two
+extern fn cHfa32Three(value:Hfa32Three) Hfa32Three
+extern fn cHfa32Four(value:Hfa32Four) Hfa32Four
+extern fn cHfa64One(value:Hfa64One) Hfa64One
+extern fn cHfa64Two(value:Hfa64Two) Hfa64Two
+extern fn cHfa64Three(value:Hfa64Three) Hfa64Three
+extern fn cHfa64Four(value:Hfa64Four) Hfa64Four
+extern fn cHfaMixedFields(value:HfaMixedFields) HfaMixedFields
+extern fn cHfaMixed(before:int64, scalar:float64, value:Hfa64Two, middle:uint64,
+	ratio:float32, after:int64) Hfa64Two
+extern fn cHfaSpill(a:float64, b:float64, c:float64, d:float64, e:float64,
+	f:float64, g:float64, value:Hfa64Two, tail:float64) float64
+extern fn cHfaMany(a:Hfa64Four, b:Hfa64Four, c:Hfa64Four, d:Hfa64Four,
+	e:Hfa64Four, f:Hfa64Four) Hfa64Four
+extern fn cHfaLargeInteger(value:Hfa64Four, marker:int64) Hfa64Four
+extern fn cHfaOwnedString(value:HfaLargeArgs, text:string) Hfa64Four
+
+fn makeHfa64Four(seed:float64) Hfa64Four
+{
+	ret new Hfa64Four{a:seed, b:seed * 2, c:seed * 3, d:seed * 4}
+}
+
+fn main() int64
+{
+	result32One = cHfa32One(new Hfa32One{a:1})
+	if result32One.a != 1.5 { exit(1) }
+	result32Two = cHfa32Two(new Hfa32Two{a:1, b:2})
+	if result32Two.a != 2 or result32Two.b != 4 { exit(2) }
+	result32Three = cHfa32Three(new Hfa32Three{a:1, b:2, c:3})
+	if result32Three.a != 2 or result32Three.b != 4 or result32Three.c != 6 { exit(3) }
+	result32Four = cHfa32Four(new Hfa32Four{a:1, b:2, c:3, d:4})
+	if result32Four.a != 2 or result32Four.b != 4 or result32Four.c != 6 or result32Four.d != 8 { exit(4) }
+
+	result64One = cHfa64One(new Hfa64One{a:1})
+	if result64One.a != 1.25 { exit(5) }
+	local64Two = new Hfa64Two{a:1, b:2}
+	result64Two = cHfa64Two(local64Two)
+	if result64Two.a != 1.5 or result64Two.b != 2.5 or local64Two.a != 1 or local64Two.b != 2 { exit(6) }
+	result64Three = cHfa64Three(new Hfa64Three{a:1, b:2, c:3})
+	if result64Three.a != 1.25 or result64Three.b != 2.5 or result64Three.c != 3.75 { exit(7) }
+	result64Four = cHfa64Four(new Hfa64Four{a:1, b:2, c:3, d:4})
+	if result64Four.a != 1.5 or result64Four.b != 3 or result64Four.c != 4.5 or result64Four.d != 6 { exit(8) }
+	mixedFields = cHfaMixedFields(new HfaMixedFields{a:1, b:2, c:3, d:4})
+	if mixedFields.a != 1.25 or mixedFields.b != 2.5 or mixedFields.c != 3.75 or mixedFields.d != 5 { exit(15) }
+
+	zero = new Hfa32Four{}
+	zeroResult = cHfa32Four(zero)
+	if zeroResult.a != 1 or zeroResult.b != 2 or zeroResult.c != 3 or zeroResult.d != 4 { exit(9) }
+
+	nested = cHfa64Four(cHfa64Four(makeHfa64Four(1)))
+	if nested.a != 2 or nested.b != 4 or nested.c != 6 or nested.d != 8 { exit(10) }
+
+	mixed = cHfaMixed(2, 1.5, local64Two, uint64(4), float32(5.5), 6)
+	if mixed.a != 12.5 or mixed.b != 15 { exit(11) }
+
+	spilled = cHfaSpill(1, 2, 3, 4, 5, 6, 7, new Hfa64Two{a:2, b:3}, 4)
+	if spilled != 4348 { exit(12) }
+
+	base = new Hfa64Four{a:1, b:2, c:3, d:4}
+	many = cHfaMany(base, base, base, base, base, base)
+	if many.a != 6 or many.b != 12 or many.c != 18 or many.d != 24 { exit(13) }
+
+	large = cHfaLargeInteger(base, 1234567890123)
+	if large.a != 1234567890124 or large.b != 1234567890125 or
+		large.c != 1234567890126 or large.d != 1234567890127 { exit(14) }
+	largeInput = new HfaLargeArgs{first:11, second:13, third:17}
+	ownedText = "owned " + int64(7).str()
+	ownedResult = cHfaOwnedString(largeInput, ownedText)
+	if ownedResult.a != 18 or ownedResult.b != 27 or ownedResult.c != 38 or ownedResult.d != 48 or
+		largeInput.first != 11 or largeInput.second != 13 or largeInput.third != 17 or ownedText != "owned 7" { exit(16) }
+	inlineOwnedResult = cHfaOwnedString(new HfaLargeArgs{first:11, second:13, third:17},
+		"owned " + int64(7).str())
+	if inlineOwnedResult.a != 18 or inlineOwnedResult.b != 27 or
+		inlineOwnedResult.c != 38 or inlineOwnedResult.d != 48 { exit(17) }
+
+	println("C extern hfa ok")
+	eprintln("C extern hfa stderr ok")
+	ret 0
+}

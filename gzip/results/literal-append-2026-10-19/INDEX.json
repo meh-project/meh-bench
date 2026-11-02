@@ -1,0 +1,13 @@
+{
+  "production_commit": "db9aa875",
+  "library_commit": "2d95d6ce",
+  "baseline_compiler_sha256": "bddea9b7cb189d4541603d128a353d2119062fc36957270d4172d8a59a15ddd2",
+  "candidate_compiler_sha256": "15438d4c36a7a8ab24d5cba45f2b046f6c6115ea39a6df7111206e8b607e0bbe",
+  "cohorts": 109,
+  "measured_calls": 64848,
+  "warmup_calls": 5232,
+  "comparisons": 763,
+  "eligible_comparisons": 545,
+  "original_followups": 21,
+  "archive_files": 2878
+}

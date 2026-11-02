@@ -1,0 +1,57 @@
+mut StringLoopCalls:int64
+mut StringLoopDeaths:int64
+class StringLoopProbe { fn deinit() { StringLoopDeaths += 1 } }
+fn stringLoopSource() string { StringLoopCalls += 1; ret "a" + "ø🙂z" }
+fn stringLoopReturn() int64
+{
+	for rune = stringLoopSource() { probe = new StringLoopProbe; ret rune }
+	ret -1
+}
+fn stringLoopRound(index:int64)
+{
+	text = stringLoopSource()
+	sum = 0
+	count = 0
+	rune = "outer"
+	for rune = text
+	{
+		probe = new StringLoopProbe
+		text = "changed " + index.str()
+		sum += rune
+		count += 1
+		if rune == 248 { continue }
+	}
+	if count != 4 or sum != 129045 or rune != "outer" { exit(1) }
+	positions = [0,1,3,7]
+	codes = [97,248,128578,122]
+	count = 0
+	StringLoopCalls = 0
+	for position, rune = stringLoopSource()
+	{
+		if position != positions[count] or rune != codes[count] { exit(2) }
+		count += 1
+	}
+	if count != 4 or StringLoopCalls != 1 { exit(3) }
+	for _, rune = "ø" { if rune != 248 { exit(4) } }
+	for position, _ = "🙂" { if position != 0 { exit(5) } }
+	for rune = "" { exit(6) }
+	missing:string = nil
+	for rune = missing { exit(7) }
+	count = 0
+	for outer = "ab" { for inner = "ø🙂" { count += 1 } }
+	if count != 4 { exit(8) }
+	for rune = format("{}{}", "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", index)
+	{
+		probe = new StringLoopProbe
+		if rune != 97 { exit(9) }
+		break
+	}
+	if stringLoopReturn() != 97 { exit(10) }
+}
+fn main()
+{
+	for index = 0; index < 100000; index += 1 { stringLoopRound(index) }
+	if StringLoopDeaths != 600000 { println(StringLoopDeaths); exit(11) }
+	println("string loops ok")
+	eprintln("string loops stderr ok")
+}

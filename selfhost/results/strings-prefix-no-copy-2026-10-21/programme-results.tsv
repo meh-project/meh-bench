@@ -1,0 +1,14 @@
+fixture	baseline_bytes	candidate_bytes	raw_image_equal	llvm_result	candidate_result
+hot_loop	119184	119184	false	pass	pass
+float_math	119184	119184	false	pass	pass
+string_scan	119232	119232	false	pass	pass
+interface_dispatch	119280	119280	false	pass	pass
+numeric_arrays	119232	119232	false	pass	pass
+numeric_maps	119296	119296	false	pass	pass
+numeric_calls	119296	119296	false	pass	pass
+parse_records	119344	119344	false	pass	pass
+syntax_tool	371424	371424	false	pass	pass
+register_pressure	119248	119248	false	pass	pass
+width_branches	119184	119184	false	pass	pass
+aggregate_calls	119232	119232	false	pass	pass
+ownership_allocations	119328	119328	false	pass	pass

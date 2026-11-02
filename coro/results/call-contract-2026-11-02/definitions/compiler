@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+work=$(cd "$(dirname "$0")" && pwd)
+unset MEH_RUNTIME MEH_RUNTIME_LIB
+args=()
+while (( $# )); do
+ if [[ $1 == --stdlib ]]; then shift 2; else args+=("$1"); shift; fi
+done
+case ${args[0]:-} in
+ test) exec gtimeout -k 5 600 "$work/fixpoint/third" "${args[@]}" --timeout 60 --stdlib "$work/source/stdlib" --static-runtime --static-stdlib ;;
+ build|emit-ir) exec gtimeout -k 5 600 "$work/fixpoint/third" "${args[@]}" --stdlib "$work/source/stdlib" --static-runtime --static-stdlib ;;
+ *) exec "$work/fixpoint/third" "${args[@]}" ;;
+esac

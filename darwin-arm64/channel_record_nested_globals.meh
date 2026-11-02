@@ -1,0 +1,62 @@
+mut NestedChannelRecordInits:int64
+mut NestedChannelRecordDeaths:int64
+
+class NestedChannelRecordProbe
+{
+	code:int64
+	fn init(code:int64)
+	{
+		self.code = code
+		NestedChannelRecordInits += 1
+		println("channel record constructor {}", code)
+	}
+	fn deinit() { NestedChannelRecordDeaths += 1 }
+}
+
+struct NestedChannelRecordLeaf
+{
+	channel:chan[int64]
+	probe:NestedChannelRecordProbe
+}
+
+struct NestedChannelRecordEnvelope
+{
+	leaf:NestedChannelRecordLeaf
+	code:int64
+}
+
+mut InitializedChannelRecord:NestedChannelRecordEnvelope = new NestedChannelRecordEnvelope{
+	leaf:new NestedChannelRecordLeaf{channel:new(chan[int64], 1), probe:new NestedChannelRecordProbe(1)},
+	code:11,
+}
+mut ZeroChannelRecord:NestedChannelRecordEnvelope
+mut UnreadChannelRecord:NestedChannelRecordEnvelope = new NestedChannelRecordEnvelope{
+	leaf:new NestedChannelRecordLeaf{probe:new NestedChannelRecordProbe(3)},
+	code:31,
+}
+
+fn main()
+{
+	if ZeroChannelRecord.leaf.probe != nil { exit(1) }
+	if InitializedChannelRecord.code != 11 or InitializedChannelRecord.leaf.probe.code != 1 { exit(2) }
+	InitializedChannelRecord.leaf.channel.send(37)
+	if InitializedChannelRecord.leaf.channel.recv() != 37 { exit(3) }
+
+	local = new NestedChannelRecordEnvelope{
+		leaf:new NestedChannelRecordLeaf{channel:new(chan[int64], 1), probe:new NestedChannelRecordProbe(2)},
+		code:23,
+	}
+	if NestedChannelRecordInits != 3 { exit(4) }
+	ZeroChannelRecord = local
+	local = new NestedChannelRecordEnvelope
+	ZeroChannelRecord.leaf.channel.send(59)
+	if ZeroChannelRecord.leaf.channel.recv() != 59 { exit(5) }
+	free(ZeroChannelRecord.leaf.channel)
+	ZeroChannelRecord = new NestedChannelRecordEnvelope
+	if NestedChannelRecordDeaths != 1 { exit(6) }
+
+	free(InitializedChannelRecord.leaf.channel)
+	InitializedChannelRecord = new NestedChannelRecordEnvelope
+	if NestedChannelRecordDeaths != 2 { exit(7) }
+	println("nested channel record globals ok")
+}

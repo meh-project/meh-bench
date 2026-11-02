@@ -1,0 +1,33 @@
+--- a/stdlib/runtime/coro.meh
++++ b/stdlib/runtime/coro.meh
+@@ -1704,0 +1705,5 @@
++		if action == 2 and !fastScoped and coroConfiguredWorkerTotal() > 1
++		{
++			ready = schedWorkerCount(rawLoadPtr(worker, 0))
++			if ready > 1 and ready <= CoroSmallReadyLimit { coroWorkerPublishSmallReady(worker, ready) }
++		}
+--- a/stdlib/runtime/sched.meh
++++ b/stdlib/runtime/sched.meh
+@@ -257 +257 @@
+-fn schedWorkerPop(worker:uint64) uint64
++fn schedWorkerTakeHead(worker:uint64) uint64
+@@ -269 +269,7 @@
+-	if schedStatsEnabled { schedStatsAdd(SchedStatsLocalDequeue, 1) }
++	ret coro
++}
++
++fn schedWorkerPop(worker:uint64) uint64
++{
++	coro = schedWorkerTakeHead(worker)
++	if coro != uint(0) and schedStatsEnabled { schedStatsAdd(SchedStatsLocalDequeue, 1) }
+@@ -368 +374,2 @@
+-	for count < maximum
++	limit = maximum
++	if maximum > 1
+@@ -369,0 +377,6 @@
++		workers = coroConfiguredWorkerTotal()
++		// Do not hide a small global backlog in one worker's private batch.
++		if workers > 1 and rawLoad64(schedGlobalCounts, offset) <= workers { limit = 1 }
++	}
++	for count < limit
++	{

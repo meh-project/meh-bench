@@ -1,0 +1,26 @@
+extern fn strcspn(value:string, rejected:string) uint64
+extern fn strstr(value:string, fragment:string) string
+extern fn getenv(name:string) error
+
+fn text() string { ret "prefix snow-☃" }
+
+fn main() int64
+{
+	if strcspn(text(), "!") != uint64(15) { ret 1 }
+	value = strstr(text(), "snow")
+	if value != "snow-☃" { ret 2 }
+	missingString = strstr(text(), "missing")
+	if len(missingString) != 0 { ret 3 }
+	present = getenv("MEH_C_EXTERN_TEST")
+	if present == nil or present.str() != "native value" { ret 4 }
+	if len(present.str()) != 12 { ret 6 }
+	absent = getenv("MEH_C_EXTERN_MISSING")
+	if absent != nil { ret 5 }
+	if len(absent.str()) != 0 { ret 7 }
+	strcspn(text(), "!")
+	println("C externs ok")
+	eprintln("C externs stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

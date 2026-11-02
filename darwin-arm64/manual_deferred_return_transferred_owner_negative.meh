@@ -1,0 +1,15 @@
+@manual
+@mod manual_defer_linear_return_owner
+class LinearReturnProbe { fn Read() int64 { ret 1 } }
+fn consumeLinearReturn(value:take LinearReturnProbe) { free(value) }
+fn returnLinearOwner() LinearReturnProbe
+{
+	owner:LinearReturnProbe = new LinearReturnProbe
+	defer { consumeLinearReturn(owner) }
+	ret owner
+}
+fn main()
+{
+	owner = returnLinearOwner()
+	free(owner)
+}

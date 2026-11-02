@@ -1,0 +1,79 @@
+mut IndexedLoopDeaths:int64
+mut IndexedLoopCalls:int64
+class IndexedLoopItem
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn value() int64 { ret self.code }
+	fn deinit() { IndexedLoopDeaths += 1 }
+}
+interface IndexedLoopNamed { fn value() int64 }
+struct IndexedLoopRecord { item:IndexedLoopItem; text:string; values:[]int64 }
+fn indexedLoopSource() []int64 { IndexedLoopCalls += 1; ret [3,4] }
+fn indexedLoopReturn() IndexedLoopItem
+{
+	for index, value = [new IndexedLoopItem(8)] { if index != 0 { exit(1) }; ret value }
+	ret nil
+}
+fn indexedLoopRound()
+{
+	IndexedLoopCalls = 0
+	sum = 0
+	count = 0
+	index = "outer"
+	for index, value = indexedLoopSource() { sum += index + value; index = 99; count += 1 }
+	if sum != 8 or count != 2 or IndexedLoopCalls != 1 or index != "outer" { exit(2) }
+	missing:[]int64 = nil
+	for index, value = missing { exit(15) }
+	empty = new([]int64)
+	for index, value = empty { exit(16) }
+	for index, problem = [error("loop error")] { if index != 0 or problem.str() != "loop error" { exit(17) } }
+	packed = bytes(2)
+	packed[0] = 255
+	packed[1] = 7
+	for index, value = packed { if (index == 0 and value != 255) or (index == 1 and value != 7) { exit(3) } }
+	floating:[]float32 = [1.25,2.5]
+	sumFloat = 0.0
+	for index, value = floating { sumFloat += value }
+	if sumFloat != 3.75 { exit(4) }
+	for _, value = ["first", "second"] { if value != "first" and value != "second" { exit(5) } }
+	for index, _ = [1,2] { if index < 0 or index > 1 { exit(6) } }
+	items = [new IndexedLoopItem(1), new IndexedLoopItem(2)]
+	count = 0
+	for index, item = items
+	{
+		local = new IndexedLoopItem(index + 3)
+		items = new([]IndexedLoopItem)
+		if item.code != index + 1 { exit(7) }
+		count += 1
+		if index == 0 { continue }
+		break
+	}
+	if count != 2 { exit(8) }
+	records = [new IndexedLoopRecord{item:new IndexedLoopItem(5), text:"record", values:[1,2]}]
+	for index, record = records
+	{
+		records = new([]IndexedLoopRecord)
+		if index != 0 or record.item.code != 5 or record.text != "record" or record.values[1] != 2 { exit(9) }
+	}
+	named = new([]IndexedLoopNamed)
+	named.append(new IndexedLoopItem(6))
+	for index, value = named { named = new([]IndexedLoopNamed); if index != 0 or value.value() != 6 { exit(10) } }
+	capture = new IndexedLoopItem(7)
+	callbacks = [fn () int64 { ret capture.value() }]
+	for index, callback = callbacks { if index != 0 or callback() != 7 { exit(11) } }
+	callback = fn () []IndexedLoopItem { ret [new IndexedLoopItem(9)] }
+	for callback, item = callback() { if callback != 0 or item.code != 9 { exit(18) } }
+	single = fn () []IndexedLoopItem { ret [new IndexedLoopItem(10)] }
+	for single = single() { if single.code != 10 { exit(19) } }
+	returned = indexedLoopReturn()
+	if returned.code != 8 { exit(12) }
+	for outer, values = [[1,2], [3,4]] { for inner, value = values { if outer < 0 or inner < 0 or value < 1 { exit(13) } } }
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { indexedLoopRound() }
+	if IndexedLoopDeaths != 100000 { println(IndexedLoopDeaths); exit(14) }
+	println("indexed list loops ok")
+	eprintln("indexed list loops stderr ok")
+}

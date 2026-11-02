@@ -1,0 +1,13 @@
+workload	workers	variant	median_ns	p95_ns	peak_rss_bytes
+fanout	1	inline-leaf	28972000	30422000	17317888
+fanout	1	simple-condition	28722000	64671000	17317888
+spawnlocal	1	inline-leaf	70151000	73683000	222576640
+spawnlocal	1	simple-condition	69941000	108108000	222593024
+pingpong	1	inline-leaf	288250000	291290000	1835008
+pingpong	1	simple-condition	280694000	319404000	1818624
+fanout	10	inline-leaf	105203000	107741000	21512192
+fanout	10	simple-condition	105570000	107110000	21200896
+spawnlocal	10	inline-leaf	82809000	84009000	222576640
+spawnlocal	10	simple-condition	81973000	84848000	222593024
+pingpong	10	inline-leaf	352365000	356899000	2048000
+pingpong	10	simple-condition	349752000	355169000	2031616

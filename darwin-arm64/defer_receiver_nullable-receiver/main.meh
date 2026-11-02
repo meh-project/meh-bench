@@ -1,0 +1,8 @@
+@mod grouped_callback_nullable_receiver
+class NullableCallbackOwner { callback:fn (int64) int64 }
+fn main()
+{
+	owner:NullableCallbackOwner? = nil
+	value = (owner.callback)(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

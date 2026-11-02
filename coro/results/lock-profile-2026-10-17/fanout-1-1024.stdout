@@ -1,0 +1,3 @@
+fanout 100000 -> 100000
+bench_time_ns 19765000
+bench_peak_rss_bytes 17268736

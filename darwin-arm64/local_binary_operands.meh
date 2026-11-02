@@ -1,0 +1,41 @@
+mut trace:int64 = 0
+
+fn marked(value:int64) int64
+{
+	trace = trace * 10 + value
+	ret value * 10
+}
+
+fn difference(left:int64, right:int64) int64
+{
+	ret left - right
+}
+
+fn narrow(left:int8, right:int8) int8
+{
+	ret left + right
+}
+
+fn main() int64
+{
+	left:int64 = -37
+	right:int64 = 5
+	if left + right != -32 or left - right != -42 or left * right != -185 { ret 1 }
+	if left / right != -7 or left % right != -2 { ret 2 }
+	if difference(marked(1), marked(2)) != -10 or trace != 12 { ret 3 }
+	if (left * 3 + marked(3)) - right != -86 or trace != 123 { ret 4 }
+	if narrow(int8(120), int8(1)) != int8(121) { ret 5 }
+	bits:uint64 = uint64(10)
+	mask:uint64 = uint64(3)
+	shift:uint64 = uint64(2)
+	if (bits & mask) != uint64(2) or (bits | mask) != uint64(11) or (bits ^ mask) != uint64(9) { ret 6 }
+	if (bits << shift) != uint64(40) or (bits >> shift) != uint64(2) { ret 7 }
+	large:uint64 = uint64(-1)
+	if large / mask != uint64(6148914691236517205) or large % mask != uint64(0) { ret 8 }
+	if left < right and right > left and left != right and left <= right and right >= left
+	{
+		println("local binary operands ok")
+		ret 0
+	}
+	ret 9
+}

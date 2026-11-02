@@ -1,0 +1,149 @@
+fn wideChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn checkSevenWordSelectedTransfers()
+{
+	value = (int64(1), int64(2), int64(3), int64(4), int64(5), int64(6), int64(7))
+	channel = wideChannel(value, 2)
+	select { case channel <- value: nil; default: exit(13) }
+	channel.send((int64(11), int64(12), int64(13), int64(14), int64(15), int64(16), int64(17)))
+	received = channel.recv()
+	a, b, c, d, e, f, g = received
+	if a != 1 or b != 2 or c != 3 or d != 4 or e != 5 or f != 6 or g != 7 { exit(14) }
+	selected = (int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0))
+	select { case selected = <-channel: nil; default: exit(15) }
+	a, b, c, d, e, f, g = selected
+	if a != 11 or b != 12 or c != 13 or d != 14 or e != 15 or f != 16 or g != 17 { exit(16) }
+	free(channel)
+}
+
+fn checkSevenWordClosedReceive()
+{
+	value = (int64(1), int64(2), int64(3), int64(4), int64(5), int64(6), int64(7))
+	emptyChannel = wideChannel(value, 0)
+	close(emptyChannel)
+	empty = emptyChannel.recv()
+	a, b, c, d, e, f, g = empty
+	if a != 0 or b != 0 or c != 0 or d != 0 or e != 0 or f != 0 or g != 0 { exit(17) }
+	free(emptyChannel)
+}
+
+fn checkSevenWordRange()
+{
+	rangeChannel = wideChannel((int64(1), int64(2), int64(3), int64(4), int64(5), int64(6), int64(7)), 2)
+	rangeChannel.send((int64(1), int64(2), int64(3), int64(4), int64(5), int64(6), int64(7)))
+	rangeChannel.send((int64(2), int64(3), int64(4), int64(5), int64(6), int64(7), int64(8)))
+	close(rangeChannel)
+	rangeSum = int64(0)
+	for item = rangeChannel
+	{
+		a, b, c, d, e, f, g = item
+		rangeSum += a + b + c + d + e + f + g
+	}
+	if rangeSum != 63 { exit(18) }
+	free(rangeChannel)
+}
+
+fn checkMixedWidthSelect()
+{
+	smallChannel = wideChannel((int64(0), int64(0), int64(0)), 1)
+	largeChannel = wideChannel((int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0)), 1)
+	smallChannel.send((int64(81), int64(82), int64(83)))
+	largeChannel.send((int64(91), int64(92), int64(93), int64(94), int64(95), int64(96), int64(97)))
+	small = (int64(0), int64(0), int64(0))
+	large = (int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0))
+	chosen = int64(0)
+	select
+	{
+		case small = <-smallChannel:
+			chosen = 1
+		case large = <-largeChannel:
+			chosen = 2
+	}
+	if chosen == 1
+	{
+		first, second, third = small
+		lastLarge = largeChannel.recv()
+		fourth, fifth, sixth, seventh, eighth, ninth, tenth = lastLarge
+		if first != 81 or second != 82 or third != 83 or fourth != 91 or fifth != 92 or sixth != 93 or seventh != 94 or eighth != 95 or ninth != 96 or tenth != 97 { exit(19) }
+	}
+	else
+	{
+		first, second, third, fourth, fifth, sixth, seventh = large
+		lastSmall = smallChannel.recv()
+		eighth, ninth, tenth = lastSmall
+		if first != 91 or second != 92 or third != 93 or fourth != 94 or fifth != 95 or sixth != 96 or seventh != 97 or eighth != 81 or ninth != 82 or tenth != 83 { exit(20) }
+	}
+	free(smallChannel)
+	free(largeChannel)
+}
+
+fn main()
+{
+	pairChannel = wideChannel((int64(0), int64(0)), 2)
+	pairChannel.send((int64(7), int64(8)))
+	pair = pairChannel.recv()
+	firstPair, secondPair = pair
+	if firstPair != 7 or secondPair != 8 { exit(8) }
+	select { case pairChannel <- (int64(9), int64(10)): nil; default: exit(9) }
+	selectedPair = (int64(0), int64(0))
+	select { case selectedPair = <-pairChannel: nil; default: exit(10) }
+	firstPair, secondPair = selectedPair
+	if firstPair != 9 or secondPair != 10 { exit(11) }
+	pairChannel.send((int64(11), int64(12)))
+	close(pairChannel)
+	pairSum = int64(0)
+	for pair = pairChannel { firstPair, secondPair = pair; pairSum += firstPair + secondPair }
+	if pairSum != 23 { exit(12) }
+	free(pairChannel)
+
+	channel = wideChannel((int64(0), int64(0), int64(0)), 3)
+	channel.send((int64(11), int64(22), int64(33)))
+	first = channel.recv()
+	a, b, c = first
+	if a != 11 or b != 22 or c != 33 { exit(1) }
+
+	selectedChannel = wideChannel((int64(0), int64(0), int64(0)), 1)
+	selectedChannel.send((int64(41), int64(42), int64(43)))
+	selected = (int64(0), int64(0), int64(0))
+	select { case selected = <-selectedChannel: nil; default: exit(2) }
+	a, b, c = selected
+	if a != 41 or b != 42 or c != 43 { exit(3) }
+
+	sentChannel = wideChannel((int64(0), int64(0), int64(0)), 1)
+	select { case sentChannel <- (int64(51), int64(52), int64(53)): nil; default: exit(4) }
+	sent = sentChannel.recv()
+	a, b, c = sent
+	if a != 51 or b != 52 or c != 53 { exit(5) }
+
+	rangeChannel = wideChannel((int64(0), int64(0), int64(0)), 2)
+	rangeChannel.send((int64(61), int64(62), int64(63)))
+	rangeChannel.send((int64(71), int64(72), int64(73)))
+	close(rangeChannel)
+	sum = int64(0)
+	for item = rangeChannel
+	{
+		a, b, c = item
+		sum += a + b + c
+	}
+	if sum != 402 { exit(6) }
+
+	closedChannel = wideChannel((int64(0), int64(0), int64(0)), 0)
+	close(closedChannel)
+	zero = closedChannel.recv()
+	a, b, c = zero
+	if a != 0 or b != 0 or c != 0 { exit(7) }
+
+	free(channel)
+	free(selectedChannel)
+	free(sentChannel)
+	free(rangeChannel)
+	free(closedChannel)
+	checkSevenWordSelectedTransfers()
+	checkSevenWordClosedReceive()
+	checkSevenWordRange()
+	checkMixedWidthSelect()
+	println("scalar wide channel select and range ok")
+}

@@ -1,0 +1,2 @@
+error: nonzero literal divisor retains a per-iteration zero check
+preserving failed Darwin/arm64 check artifacts: /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T//meh-darwin-arm64-bench.FdMUsR (exit 1)

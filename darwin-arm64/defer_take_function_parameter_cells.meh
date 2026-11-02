@@ -1,0 +1,37 @@
+@mod defer_take_function_parameter_cells
+mut TakeFunctionNilReads: int64 = 0
+mut TakeFunctionCalls: int64 = 0
+mut TakeFunctionDeaths: int64 = 0
+class TakeFunctionOwner
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { TakeFunctionDeaths += 1 }
+}
+fn takeFunctionNoop() int64 { ret 0 }
+@manual
+fn captureTakeFunctionParameter(callback: take fn() int64)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer
+		{
+			if callback == nil { TakeFunctionNilReads += 1 }
+			else { TakeFunctionCalls += callback() }
+			callback = nil
+		}
+	}
+}
+fn main()
+{
+	captureTakeFunctionParameter(nil)
+	if TakeFunctionNilReads != 2 or TakeFunctionCalls != 0 { exit(1) }
+	owner = new TakeFunctionOwner(9)
+	callback = fn() int64 { ret owner.value }
+	captureTakeFunctionParameter(callback)
+	if TakeFunctionNilReads != 3 or TakeFunctionCalls != 9 or TakeFunctionDeaths != 0 { exit(2) }
+	free(owner)
+	if TakeFunctionDeaths != 1 { exit(3) }
+	println("defer take function parameter cells ok")
+	eprintln("defer take function parameter cells stderr ok")
+}

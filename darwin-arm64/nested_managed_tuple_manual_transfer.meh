@@ -1,0 +1,58 @@
+@mod nested_managed_tuple_manual_transfer
+
+mut NestedForwardDeaths:int64
+
+class NestedForwardProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { NestedForwardDeaths += 1 }
+}
+
+class NestedForwardOther
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { NestedForwardDeaths += 1 }
+}
+
+@manual
+fn releaseForwardProbe(probe:take NestedForwardProbe)
+{
+	free(probe)
+}
+
+@manual
+fn releaseForwardOther(probe:take NestedForwardOther)
+{
+	free(probe)
+}
+
+@manual
+fn consumeForwarded[T](value:take T) int64
+{
+	moved = take(value)
+	pair, marker = moved
+	inner = take(pair)
+	left, right = inner
+	if left.value != 41 or right.value != 43 or marker != 42 { exit(1) }
+	releaseForwardProbe(take(left))
+	releaseForwardOther(take(right))
+	ret marker
+}
+
+@manual
+fn forwardNested[T](value:take T) int64
+{
+	ret consumeForwarded(take(value))
+}
+
+fn main()
+{
+	named = ((new NestedForwardProbe(41), new NestedForwardOther(43)), int64(42))
+	namedResult = forwardNested(take(named))
+	if namedResult != 42 or NestedForwardDeaths != 2 { exit(2) }
+	temporaryResult = forwardNested(((new NestedForwardProbe(41), new NestedForwardOther(43)), int64(42)))
+	if temporaryResult != 42 or NestedForwardDeaths != 4 { exit(3) }
+	println("nested managed tuple manual transfer ok: " + NestedForwardDeaths.str())
+}

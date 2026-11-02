@@ -1,0 +1,32 @@
+class CollectionMemory
+{
+	words:[]string
+	data:[]byte
+	values:map[string]string
+	fn init(payload:string)
+	{
+		self.words = new([]string)
+		append(self.words, "s" + payload)
+		self.data = bytes(4096)
+		self.values = new(map[string]string)
+		self.values["k" + payload] = "v" + payload
+	}
+}
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 20000; i += 1
+	{
+		owner = new CollectionMemory(payload)
+		owner.words = ["replacement" + payload]
+		owner.data = bytes(4096)
+		owner.values = new(map[string]string)
+		owner.values["replacement"] = "v" + payload
+		free(owner)
+	}
+	println("collection field memory ok")
+	eprintln("collection field memory stderr ok")
+	ret 0
+}

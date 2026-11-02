@@ -1,0 +1,118 @@
+mut ActivationCellTrace:string = ""
+mut ActivationCellCallbacks:int64
+mut ActivationCellFinalOuter:int64
+
+fn repeatedMutableCells()
+{
+	ActivationCellTrace = ""
+	ActivationCellCallbacks = 0
+	ActivationCellFinalOuter = 0
+	repeatedOuter:int64 = 10
+	for repeatedIndex = 0; repeatedIndex < 2; repeatedIndex += 1
+	{
+		repeatedLocal:int64 = repeatedIndex * 10
+		defer {
+			repeatedLocal += 100
+			repeatedOuter += 1
+			ActivationCellCallbacks += 1
+			ActivationCellTrace += "B" + repeatedLocal.str() + "/" + repeatedOuter.str() + ";"
+			ActivationCellFinalOuter = repeatedOuter
+		}
+		defer {
+			repeatedLocal += 1
+			repeatedOuter += 10
+			ActivationCellCallbacks += 1
+			ActivationCellTrace += "A" + repeatedLocal.str() + "/" + repeatedOuter.str() + ";"
+			ActivationCellFinalOuter = repeatedOuter
+		}
+		repeatedLocal += 5
+		repeatedOuter += 1
+	}
+	repeatedOuter = 50
+}
+
+fn conditionalBreakContinueCells()
+{
+	ActivationCellTrace = ""
+	ActivationCellCallbacks = 0
+	ActivationCellFinalOuter = 0
+	conditionOuter:int64 = 0
+	for conditionIndex = 0; conditionIndex < 5; conditionIndex += 1
+	{
+		if conditionIndex % 2 == 0
+		{
+			defer {
+				conditionOuter += 1
+				ActivationCellCallbacks += 1
+				ActivationCellTrace += "Q" + conditionOuter.str() + ";"
+				ActivationCellFinalOuter = conditionOuter
+			}
+		}
+		conditionOuter += 1
+		if conditionIndex == 1 { continue }
+		if conditionIndex == 3 { break }
+	}
+	conditionOuter = 10
+}
+
+fn zeroIterationCells()
+{
+	ActivationCellTrace = ""
+	ActivationCellCallbacks = 0
+	ActivationCellFinalOuter = 0
+	zeroOuter:int64 = 0
+	for zeroIndex = 0; zeroIndex < 0; zeroIndex += 1
+	{
+		zeroLocal:int64 = zeroIndex
+		defer {
+			zeroLocal += 1
+			zeroOuter += 1
+			ActivationCellCallbacks += 1
+			ActivationCellTrace += "Z" + zeroLocal.str() + ";"
+			ActivationCellFinalOuter = zeroOuter
+		}
+	}
+	zeroOuter = 10
+}
+
+fn earlyReturnMutableCells() int64
+{
+	ActivationCellTrace = ""
+	ActivationCellCallbacks = 0
+	ActivationCellFinalOuter = 0
+	earlyOuter:int64 = 4
+	for earlyIndex = 0; earlyIndex < 4; earlyIndex += 1
+	{
+		earlyLocal:int64 = earlyIndex * 10
+		defer {
+			earlyLocal += 10
+			earlyOuter += 1
+			ActivationCellCallbacks += 1
+			ActivationCellTrace += "R" + earlyLocal.str() + "/" + earlyOuter.str() + ";"
+			ActivationCellFinalOuter = earlyOuter
+		}
+		earlyLocal += 2
+		earlyOuter += 1
+		if earlyIndex == 1
+		{
+			earlyOuter = 20
+			ret 123
+		}
+	}
+	ret -1
+}
+
+fn main() int64
+{
+	repeatedMutableCells()
+	if ActivationCellTrace != "A16/60;B116/61;A6/71;B106/72;" or ActivationCellCallbacks != 4 or ActivationCellFinalOuter != 72 { ret 1 }
+	conditionalBreakContinueCells()
+	if ActivationCellTrace != "Q11;Q12;" or ActivationCellCallbacks != 2 or ActivationCellFinalOuter != 12 { ret 2 }
+	zeroIterationCells()
+	if ActivationCellTrace != "" or ActivationCellCallbacks != 0 or ActivationCellFinalOuter != 0 { ret 3 }
+	if earlyReturnMutableCells() != 123 or ActivationCellTrace != "R22/21;R12/22;" or ActivationCellCallbacks != 2 or ActivationCellFinalOuter != 22 { ret 4 }
+	ActivationCellTrace = ""
+	println("activation cells ok")
+	eprintln("activation cells stderr ok")
+	ret 0
+}

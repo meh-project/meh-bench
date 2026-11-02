@@ -1,0 +1,31 @@
+mode	input	selection_basis	later_work
+memory	/tmp/meh-compression-corpora/inputs/canterbury/fields.c	ambiguous_positive	not_run;CRCheld
+memory	/tmp/meh-compression-corpora/inputs/canterbury/grammar.lsp	ambiguous_positive	not_run;CRCheld
+memory	/tmp/meh-compression-corpora/inputs/canterbury/plrabn12.txt	ambiguous_positive	not_run;CRCheld
+memory	/tmp/meh-compression-corpora/inputs/canterbury/sum	ambiguous_positive	not_run;CRCheld
+memory	/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	ambiguous_positive	not_run;CRCheld
+stream	/tmp/meh-compression-corpora/inputs/canterbury/asyoulik.txt	ambiguous_positive	not_run;CRCheld
+stream	/tmp/meh-compression-corpora/inputs/canterbury/cp.html	ambiguous_positive	not_run;CRCheld
+stream	/tmp/meh-compression-corpora/inputs/canterbury/fields.c	ambiguous_positive	not_run;CRCheld
+stream	/tmp/meh-compression-corpora/inputs/canterbury/grammar.lsp	ambiguous_positive	not_run;CRCheld
+stream	/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	ambiguous_positive	not_run;CRCheld
+stream	/tmp/meh-compression-corpora/inputs/oracc/saa01.utf8.txt	ambiguous_positive	not_run;CRCheld
+coroutine	/tmp/meh-compression-corpora/inputs/canterbury/asyoulik.txt	ambiguous_positive	not_run;CRCheld
+coroutine	/tmp/meh-compression-corpora/inputs/canterbury/fields.c	ambiguous_positive	not_run;CRCheld
+coroutine	/tmp/meh-compression-corpora/inputs/canterbury/grammar.lsp	confirmed_loss_both_controls	v4:375/1875;v5/v6:1875andbalanced1878
+coroutine	/tmp/meh-compression-corpora/inputs/canterbury/sum	ambiguous_positive	not_run;CRCheld
+coroutine	/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	loss_one_control	not_run;CRCheld
+compress	/tmp/meh-compression-audit/source.input	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/aozora/haru-to-shura.utf8.txt	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/alice29.txt	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/cp.html	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/fields.c	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/grammar.lsp	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/kennedy.xls	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/lcet10.txt	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/sum	ambiguous_positive	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	loss_one_control	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/oracc/saa01.utf8.txt	ambiguous_positive	not_run;CRCheld
+memory	/tmp/meh-compression-corpora/inputs/canterbury/alice29.txt	positive unpaired median, not confirmed gain vs both controls	not_run;CRCheld
+coroutine	/tmp/meh-compression-corpora/inputs/canterbury/alice29.txt	positive unpaired median, not confirmed gain vs both controls	not_run;CRCheld
+compress	/tmp/meh-compression-corpora/inputs/canterbury/ptt5	positive unpaired median, not confirmed gain vs both controls	not_run;CRCheld

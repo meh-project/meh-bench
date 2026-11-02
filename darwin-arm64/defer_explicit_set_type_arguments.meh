@@ -1,0 +1,28 @@
+@mod defer_explicit_set_type_arguments
+
+mut ExplicitSetDeferTrace: int64 = 0
+
+fn identityExplicitSet[T](value: T) T { ret value }
+
+@manual
+fn captureExplicitSetResults()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		values: set[string] = new(set[string])
+		values.add("item-" + index.str())
+		captured = identityExplicitSet[set[string]](move(values))
+		defer {
+			ExplicitSetDeferTrace = ExplicitSetDeferTrace * 10 + captured.len()
+			free(captured)
+		}
+	}
+}
+
+fn main()
+{
+	captureExplicitSetResults()
+	if ExplicitSetDeferTrace != 11 { exit(1) }
+	println("defer explicit set type arguments ok")
+	eprintln("defer explicit set type arguments stderr ok")
+}

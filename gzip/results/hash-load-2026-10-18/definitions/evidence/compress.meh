@@ -1,0 +1,44 @@
+@inc gzip
+@inc os
+
+// Compresses a file with the gzip module, writing the .gz to the second
+// argument and printing the compressed size. Usage: compress <in> <out.gz>
+fn main()
+{
+	args = argv
+	if len(args) != 2
+	{
+		println("usage: compress <in> <out.gz>")
+		exit(1)
+	}
+	raw, e = os.ReadfileBytes(args[0])
+	if e != nil
+	{
+		println("read: {}", e.str())
+		exit(1)
+	}
+	start = nano()
+	out = gzip.Gzip(raw)
+	eprintln("bench_time_ns {}", nano() - start)
+	eprintln("bench_peak_rss_bytes {}", os.PeakRSS())
+	dst, we = os.Create(args[1], 0o644)
+	if we != nil
+	{
+		println("write: {}", we.str())
+		exit(1)
+	}
+	written, we = dst.write(out)
+	if we != nil or written != len(out)
+	{
+		dst.close()
+		if we != nil { println("write: {}", we.str()) } else { println("write: short write") }
+		exit(1)
+	}
+	we = dst.close()
+	if we != nil
+	{
+		println("write: {}", we.str())
+		exit(1)
+	}
+	println(len(out))
+}

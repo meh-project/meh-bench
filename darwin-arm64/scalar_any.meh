@@ -1,0 +1,130 @@
+mut Evaluations:int64 = 0
+
+class AnyHolder
+{
+	values:map[string]any
+	value:any
+}
+
+fn key(value:string) string { Evaluations += 1; ret value }
+fn number(value:int64) int64 { Evaluations += 1; ret value }
+fn maps(value:map[string]any) map[string]any { Evaluations += 1; ret value }
+fn copy(value:any, values:map[string]any) { values["copy"] = value }
+
+fn narrowWidths(values:map[string]any) bool
+{
+	values["int16"] = int16(-32500)
+	values["int32"] = int32(-2000000000)
+	values["uint8"] = uint8(255)
+	values["uint16"] = uint16(65535)
+	values["uint32"] = uint32(4294967295)
+	signed16, ok = values["int16":int16]
+	if !ok or signed16 != -32500 { ret false }
+	signed32, ok = values["int32":rune]
+	if !ok or signed32 != -2000000000 { ret false }
+	unsigned8, ok = values["uint8":byte]
+	if !ok or unsigned8 != 255 { ret false }
+	unsigned16, ok = values["uint16":uint16]
+	if !ok or unsigned16 != 65535 { ret false }
+	unsigned32, ok = values["uint32":uint32]
+	ret ok and unsigned32 == 4294967295
+}
+
+fn main() int64
+{
+	values = new(map[string]any)
+	if !narrowWidths(values) { ret 30 }
+	values["number"] = 42
+	values["small"] = int8(-7)
+	values["unsigned"] = uint64(18446744073709551615)
+	values["truth"] = true
+	values["falsehood"] = false
+	values["float"] = 1.25
+	values["text"] = format("text{}", 7)
+	values["error"] = error("any error")
+	values["nil"] = nil
+	nilError:error = nil
+	values["nilError"] = nilError
+	integer, ok = values["number":int64]
+	if !ok or integer != 42 { ret 1 }
+	small, ok = values["small":int8]
+	if !ok or small != -7 { ret 2 }
+	unsigned, ok = values["unsigned":uint64]
+	if !ok or unsigned != uint64(18446744073709551615) { ret 3 }
+	truth, ok = values["truth":bool]
+	if !ok or !truth { ret 4 }
+	falsehood, ok = values["falsehood":bool]
+	if !ok or falsehood { ret 5 }
+	floating, ok = values["float":float64]
+	if !ok or floating != 1.25 { ret 6 }
+	text, ok = values["text":string]
+	if !ok or text != "text7" { ret 7 }
+	err, ok = values["error":error]
+	if !ok or err == nil or err.str() != "any error" { ret 8 }
+	gotNilError, ok = values["nilError":error]
+	if !ok or gotNilError != nil { ret 27 }
+	wrongWidth, ok = values["small":int64]
+	if ok or wrongWidth != 0 { ret 28 }
+	wrong, ok = values["text":int64]
+	if ok or wrong != 0 { ret 9 }
+	wrongText, ok = values["truth":string]
+	if ok or wrongText != "" { ret 10 }
+	wrongFloat, ok = values["number":float64]
+	if ok or wrongFloat != 0.0 { ret 11 }
+	missing, ok = values["missing":string]
+	if ok or missing != "" { ret 12 }
+	nothing, ok = values["nil":int64]
+	if ok or nothing != 0 { ret 13 }
+	raw, present = values["number"]
+	if !present or raw == nil { ret 14 }
+	rawNil, present = values["nil"]
+	if !present or rawNil != nil { ret 15 }
+	rawMissing, present = values["missing"]
+	if present or rawMissing != nil { ret 16 }
+	copy(raw, values)
+	delete(values, "number")
+	integer, ok = values["copy":int64]
+	if !ok or integer != 42 { ret 17 }
+	_, present = values["copy"]
+	if !present { ret 18 }
+	integer, _ = values["copy":int64]
+	if integer != 42 { ret 19 }
+	_, _ = values["missing"]
+	holder = new AnyHolder
+	holder.values = values
+	holder.value = 23
+	copy(holder.value, holder.values)
+	integer, ok = holder.values["copy":int64]
+	if !ok or integer != 23 { ret 20 }
+	boxed:any = "local"
+	boxed = false
+	copy(boxed, values)
+	falsehood, ok = values["copy":bool]
+	if !ok or falsehood { ret 21 }
+	maps(values)[key("nested")] = number(9)
+	integer, ok = maps(holder.values)[key("nested"):int64]
+	if !ok or integer != 9 or Evaluations != 5 { ret 22 }
+	single = values["nested"]
+	copy(single, values)
+	integer, ok = values["copy":int64]
+	if !ok or integer != 9 { ret 23 }
+	i = 0
+	for i < 3
+	{
+		values["loop"] = number(i)
+		loopValue, loopOK = values[key("loop"):int64]
+		if !loopOK or loopValue != i { ret 24 }
+		i += 1
+	}
+	values["text"] = "replacement"
+	if Evaluations != 11 { ret 29 }
+	delete(values, "text")
+	if text != "text7" { ret 25 }
+	free(values)
+	if text != "text7" or err.str() != "any error" { ret 26 }
+	println("scalar any ok")
+	eprintln("scalar any stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported(values:map[string]any) { values["list"] = new([]float32) }

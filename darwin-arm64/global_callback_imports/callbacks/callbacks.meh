@@ -1,0 +1,5 @@
+@mod callbacks
+mut Callback:fn (int64) int64
+fn increment(i:int64) int64 { ret i + 1 }
+fn Set() { Callback = increment }
+fn Inside(i:int64) int64 { ret Callback(i) }

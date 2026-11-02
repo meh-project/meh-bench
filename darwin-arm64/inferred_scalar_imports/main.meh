@@ -1,0 +1,20 @@
+@mod main
+@dot ./provider
+fn runImportedNames() int64
+{
+	globalCopy = SeedGlobal
+	constantCopy = SeedConstant
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { globalCopy += 1; constantCopy += 2; println("deferred=" + globalCopy.str() + ":" + constantCopy.str()) }
+	}
+	globalCopy = 10
+	constantCopy = 20
+	ret globalCopy + constantCopy
+}
+fn main()
+{
+	if runImportedNames() != 30 { exit(1) }
+	println("imported name defer ok")
+	eprintln("imported name defer stderr ok")
+}

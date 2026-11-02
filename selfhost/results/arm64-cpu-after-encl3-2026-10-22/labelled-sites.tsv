@@ -1,0 +1,7 @@
+operation	call_address	weight_ns	percentage
+allocation epilogue to marker	0x100067ec0	259000000	1.0121141070730755
+allocated marker to final epilogue	0x100068698	98000000	0.3829620945681907
+compaction analysis epilogue removal	0x1000688ac	188000000	0.7346619773348965
+compacted final epilogue	0x100068b70	91000000	0.35560765924189136
+leaf final epilogue	0x100068fc0	1000000	0.003907776475185619
+statement debug-location append	0x10023726c	229000000	0.8948808128175069

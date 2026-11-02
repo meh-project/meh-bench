@@ -1,0 +1,109 @@
+mut InterfaceTupleDestroyed:int64
+interface TupleReader { fn read() int64 }
+interface ReaderSource
+{
+	fn pair(n:int64) TupleReader, int64
+	fn many(n:int64) TupleReader, bool, TupleReader, bool, TupleReader, TupleReader, TupleReader, float64
+}
+class ReaderProbe
+{
+	value:int64
+	fn init(n:int64) { self.value = n }
+	fn read() int64 { ret self.value }
+	fn deinit() { InterfaceTupleDestroyed += 1 }
+}
+fn readerPair(n:int64) TupleReader, int64
+{
+	value = new ReaderProbe(n)
+	defer { if value.read() != n { exit(20) } }
+	ret value, n + 1
+}
+class ReaderFactory
+{
+	fn pair(n:int64) TupleReader, int64 { ret readerPair(n) }
+	fn many(n:int64) TupleReader, bool, TupleReader, bool, TupleReader, TupleReader, TupleReader, float64 { ret readerMany(n) }
+}
+class ReaderHolder { source:ReaderSource }
+fn readerAliases(value:TupleReader, n:int64) TupleReader, TupleReader, int64
+{
+	ret value, value, n
+}
+fn readerMany(n:int64) TupleReader, bool, TupleReader, bool, TupleReader, TupleReader, TupleReader, float64
+{
+	ret new ReaderProbe(n), true, new ReaderProbe(n + 1), false, new ReaderProbe(n + 2), new ReaderProbe(n + 3), new ReaderProbe(n + 4), float64(n) + 0.5
+}
+fn readerForward(n:int64) TupleReader, bool, TupleReader, bool, TupleReader, TupleReader, TupleReader, float64
+{
+	ret readerMany(n)
+}
+fn readerNil() TupleReader, int64 { ret nil, 7 }
+fn readerMixed(n:int64) bool, TupleReader, float64, error, TupleReader
+{
+	ret true, new ReaderProbe(n), float64(n) + 0.25, error("tuple error"), new ReaderProbe(n + 1)
+}
+fn readerCallback(n:int64) any, fn (int64) int64
+{
+	ret n, fn (value:int64) int64 { ret value + n }
+}
+fn readerIteration(factory:ReaderFactory, source:ReaderSource, holder:ReaderHolder, n:int64)
+{
+	reader, number = readerPair(n)
+	if reader.read() != n or number != n + 1 { exit(1) }
+	reader, number = factory.pair(n + 1)
+	if reader.read() != n + 1 or number != n + 2 { exit(2) }
+	_, number = readerPair(n + 2)
+	if number != n + 3 { exit(3) }
+	a, b, number = readerAliases(new ReaderProbe(n + 3), n)
+	if a.read() != n + 3 or b.read() != n + 3 or number != n { exit(4) }
+	c, yes, d, no, e, f, g, floating = readerForward(n)
+	if c.read() != n or !yes or d.read() != n + 1 or no or e.read() != n + 2 or f.read() != n + 3 or g.read() != n + 4 or floating != float64(n) + 0.5 { exit(5) }
+	_, _, _, _, _, _, _, floating = readerMany(n + 1)
+	if floating != float64(n) + 1.5 { exit(6) }
+	reader, number = readerNil()
+	if reader != nil or number != 7 { exit(7) }
+	yes, a, floating, problem, b = readerMixed(n)
+	if !yes or a.read() != n or floating != float64(n) + 0.25 or problem == nil or problem.str() != "tuple error" or b.read() != n + 1 { exit(9) }
+	boxed, callback = readerCallback(n)
+	if callback(3) != n + 3 { exit(10) }
+	values = new(map[string]any)
+	values["number"] = boxed
+	number, found = values["number":int64]
+	if !found or number != n { exit(11) }
+	_, _ = readerCallback(n)
+	reader, number = source.pair(n)
+	if reader.read() != n or number != n + 1 { exit(12) }
+	reader, number = holder.source.pair(n + 1)
+	if reader.read() != n + 1 or number != n + 2 { exit(13) }
+	paired = readerPair
+	reader, number = paired(n + 2)
+	if reader.read() != n + 2 or number != n + 3 { exit(14) }
+	c, yes, d, no, e, f, g, floating = source.many(n)
+	if c.read() != n or !yes or d.read() != n + 1 or no or e.read() != n + 2 or f.read() != n + 3 or g.read() != n + 4 or floating != float64(n) + 0.5 { exit(15) }
+	sources:[]ReaderSource = [source]
+	reader, number = sources[0].pair(n + 4)
+	if reader.read() != n + 4 or number != n + 5 { exit(18) }
+	_, _, _, _, _, _, _, floating = sources[0].many(n + 1)
+	if floating != float64(n) + 1.5 { exit(16) }
+	captured = fn () TupleReader, int64 { ret readerPair(n + 3) }
+	reader, number = captured()
+	if reader.read() != n + 3 or number != n + 4 { exit(17) }
+	many = readerMany
+	_, _, _, _, _, _, _, floating = many(n + 2)
+	if floating != float64(n) + 2.5 { exit(19) }
+	callbacks = readerCallback
+	boxed, callback = callbacks(n + 1)
+	if callback(3) != n + 4 { exit(21) }
+	values["number"] = boxed
+	number, found = values["number":int64]
+	if !found or number != n + 1 { exit(22) }
+}
+fn main()
+{
+	factory = new ReaderFactory
+	source:ReaderSource = factory
+	holder = new ReaderHolder
+	holder.source = factory
+	for n = 0; n < 10000; n += 1 { readerIteration(factory, source, holder, n) }
+	if InterfaceTupleDestroyed != 360000 { exit(8) }
+	println("interface tuple results ok")
+}

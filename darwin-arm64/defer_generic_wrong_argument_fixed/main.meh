@@ -1,0 +1,7 @@
+@mod generic_wrong_argument
+@inc ./provider
+fn main()
+{
+	value = provider.WithCode(1, "bad")
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

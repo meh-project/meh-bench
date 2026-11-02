@@ -1,0 +1,2 @@
+input	baseline_ns	candidate_ns	median_change_percent	paired_median_percent	paired_low95_percent	paired_high95_percent	candidate_faster_pairs	pairs	baseline_rss	candidate_rss
+/tmp/meh-gzip-overlap-flush-20261018/periodic-5.input	53343000	53292000	-0.0956	0.0222	-0.0718	0.0999	178	375	11354112	11354112

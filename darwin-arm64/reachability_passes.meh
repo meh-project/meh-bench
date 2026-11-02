@@ -1,0 +1,41 @@
+struct PassInitial { value:int64 }
+mut PassLateGlobal:PassInitial = new PassInitial{value:37}
+interface PassValue { fn read() int64 }
+class PassImplementation
+{
+	fn read() int64 { ret PassLateGlobal.value }
+}
+class PassLast
+{
+	fn run() int64
+	{
+		value:PassValue = new PassImplementation
+		callback:fn () int64 = fn () int64 { ret value.read() }
+		ret callback()
+	}
+}
+class PassMiddle
+{
+	fn run() int64
+	{
+		worker = new PassLast
+		ret worker.run()
+	}
+}
+class PassFirst
+{
+	fn run() int64
+	{
+		worker = new PassMiddle
+		ret worker.run()
+	}
+}
+fn main()
+{
+	for i = 0; i < 10000; i += 1
+	{
+		worker = new PassFirst
+		if worker.run() != 37 { exit(1) }
+	}
+	println("reachability passes ok")
+}

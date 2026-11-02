@@ -1,0 +1,2 @@
+input	baseline_ns	candidate_ns	change_pct	baseline_p95	candidate_p95	baseline_rss	candidate_rss
+/tmp/meh-compression-corpora/inputs/canterbury/alice29.txt	13072000	13113000	0.31	13469000	13817000	3538944	3522560

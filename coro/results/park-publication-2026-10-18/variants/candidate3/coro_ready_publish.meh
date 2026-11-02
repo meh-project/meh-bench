@@ -1,0 +1,37 @@
+@mod runtime
+
+const CoroSmallReadyLimit:int64 = 16
+
+// Called only on the scheduler stack after parking and releasing lifecycle
+// and object locks. Local queue links remain exclusive to this worker.
+fn coroWorkerPublishSmallReady(worker:uint64, count:int64)
+{
+	if worker == uint(0) or count < 2 or count > CoroSmallReadyLimit { ret }
+	workers = coroConfiguredWorkerTotal()
+	if workers <= 1 or coroBenchmarkWorkersDisabled or coroShareThreshold >= 9223372036854775807 { ret }
+	if workers < 8 and count > workers * 2 { ret }
+	if rawLoadPtr(worker, CoroWorkerDiscoveryGroupOffset) != uint(0) { ret }
+	sched = rawLoadPtr(worker, 0)
+	if sched == uint(0) or schedWorkerCount(sched) != count { ret }
+	// Leave scope-owned and ID-free work on its established publication path.
+	node = rawLoadPtr(sched, 0)
+	for i = 0; i < count; i += 1
+	{
+		if node == uint(0) or coroIsScoped(node) or int(rawLoad64(node, CoroDescriptorIDOffset)) < 0 { ret }
+		node = rawLoadPtr(node, CoroDescriptorScheduleNextOffset)
+	}
+	if node != uint(0) { ret }
+	keep = (count - 1) / workers + 1
+	move = count - keep
+	firstShard = schedGlobalShard(sched)
+	for i = 0; i < move; i += 1
+	{
+		coro = schedWorkerTakeHead(sched)
+		if coro == uint(0) { ret }
+		// Existing consumers probe every shard; keep this small batch dispersed.
+		shard = (firstShard + i) % SchedGlobalShardCount
+		schedPublishShard(shard, coro, coro, 1, count - i - 1)
+		schedStatsAdd(SchedStatsOrdinaryPublication, 1)
+		coroSchedulerWake()
+	}
+}

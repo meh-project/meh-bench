@@ -1,0 +1,21 @@
+@manual
+fn FirstGeneric[T](values:...T) T { ret share(values[0]) }
+
+@manual
+fn main()
+{
+	for iteration:int64 = 1; iteration <= 2; iteration += 1
+	{
+		callbacks:[]fn () int64 = [fn () int64 { ret iteration }]
+		defer { free(callbacks) }
+		selected = FirstGeneric(callbacks...)
+		defer
+		{
+			message = selected().str()
+			println(message)
+			unsafe { strRelease(rawAddr(take(message))) }
+		}
+	}
+	println("generic function spread loop defer ok")
+	eprintln("generic function spread loop defer stderr ok")
+}

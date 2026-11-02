@@ -1,0 +1,50 @@
+@mod imported_enums_main
+@inc ./codes
+
+enum LocalStatus { Empty; Ready = 4 }
+
+class Holder
+{
+	code:int64
+	fn read() int64 { ret self.code + codes.Status.Begin }
+}
+
+fn identity(value:int64) int64 { ret value }
+
+class StateValue { Ready:int64 }
+class ModuleValue { Status:StateValue }
+
+fn main() int64
+{
+	if codes.Status.Begin != 17 or codes.Status.Ready != 18 or codes.Status.Done != 21 { ret 1 }
+	if codes.Value() != codes.Status.Ready or codes.Next(codes.Status.Ready) != 35 { ret 2 }
+	box = new Holder
+	box.code = codes.Status.Ready
+	if box.code != 18 or box.read() != 35 { ret 3 }
+	values = [codes.Status.Begin, codes.Status.Ready, codes.Status.Done]
+	if values[0] + values[1] + values[2] != 56 { ret 4 }
+	if identity((codes.Status.Ready)) != 18 { ret 5 }
+	count = 0
+	for value = codes.Status.Begin; value < codes.Status.Done; value += 1 { count += 1 }
+	if count != 4 { ret 6 }
+	match box.code
+	{
+		case codes.Status.Ready: count += 10
+		default: ret 7
+	}
+	if count != 14 { ret 8 }
+	if LocalStatus.Empty != 0 or LocalStatus.Ready != 4 { ret 9 }
+	box.code = LocalStatus.Ready
+	if box.read() != 21 { ret 10 }
+	if count == 14
+	{
+		codes = new ModuleValue
+		codes.Status = new StateValue
+		codes.Status.Ready = 404
+		if codes.Status.Ready != 404 { ret 11 }
+	}
+	if codes.Status.Ready != 18 { ret 12 }
+	println("imported enums ok")
+	eprintln("imported enums stderr ok")
+	ret 0
+}

@@ -1,0 +1,3 @@
+/tmp/meh-codegen-overhaul/coro-leaf/numeric-baseline: OK
+/tmp/meh-codegen-overhaul/coro-leaf/numeric-candidate: OK
+/tmp/meh-codegen-overhaul/coro-leaf/numeric-llvm: OK

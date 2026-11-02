@@ -1,0 +1,6 @@
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh: starting
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh -> /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/baseline-asm/program: compiling
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/baseline-asm/cache/runtime-static/2a8434ef/meh_runtime_static.meh -> /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/baseline-asm/cache/runtime-static/2a8434ef/libmeh_runtime.a: compiling
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/baseline-asm/cache/runtime-static/2a8434ef/libmeh_runtime.a: generating LLVM IR
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/baseline-asm/cache/runtime-static/2a8434ef/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh

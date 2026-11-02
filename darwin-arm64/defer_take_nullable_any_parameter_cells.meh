@@ -1,0 +1,33 @@
+@mod defer_take_nullable_any_parameter_cells
+mut NullableAnyNilReads: int64 = 0
+mut NullableAnyValueReads: int64 = 0
+mut NullableAnyDeaths: int64 = 0
+class NullableAnyOwner
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { NullableAnyDeaths += 1 }
+}
+@manual
+fn captureTakeNullableAnyParameter(value: take any?)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer
+		{
+			if value == nil { NullableAnyNilReads += 1 }
+			else { NullableAnyValueReads += 1 }
+			value = nil
+		}
+	}
+}
+fn main()
+{
+	captureTakeNullableAnyParameter(nil)
+	if NullableAnyNilReads != 2 or NullableAnyValueReads != 0 or NullableAnyDeaths != 0 { exit(1) }
+	owner = new NullableAnyOwner(9)
+	captureTakeNullableAnyParameter(owner)
+	if NullableAnyNilReads != 3 or NullableAnyValueReads != 1 or NullableAnyDeaths != 1 { exit(2) }
+	println("defer take nullable any parameter cells ok")
+	eprintln("defer take nullable any parameter cells stderr ok")
+}

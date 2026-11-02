@@ -1,0 +1,20 @@
+interface NumberSource
+{
+	fn read() int64
+}
+
+class NumberBox
+{
+	value:int64
+	fn read() int64 { ret self.value }
+}
+
+fn main() int64
+{
+	box = new NumberBox
+	box.value = 41
+	source:NumberSource = box
+	if source.read() != 41 { ret 1 }
+	println("interface dispatch ok")
+	ret 0
+}

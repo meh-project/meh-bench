@@ -1,0 +1,28 @@
+@mod main
+mut Deaths:int64 = 0
+
+class SharedSyncProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn Value() int64 { ret self.value }
+	fn deinit() { Deaths += 1 }
+}
+
+fn Share[T](value:shared T) int64 { ret 1 }
+fn Synchronise[T](value:sync T) int64 { ret 2 }
+
+fn main()
+{
+	defer {
+		if Deaths != 2 { exit(3) }
+		println("inferred shared sync generic arguments ok")
+		eprintln("inferred shared sync generic arguments stderr ok")
+	}
+	sharedOwner:SharedSyncProbe = new SharedSyncProbe(11)
+	if Share(sharedOwner) != 1 or sharedOwner.Value() != 11 { exit(4) }
+	free(sharedOwner)
+	syncOwner:SharedSyncProbe = new SharedSyncProbe(22)
+	if Synchronise(syncOwner) != 2 or syncOwner.Value() != 22 { exit(5) }
+	free(syncOwner)
+}

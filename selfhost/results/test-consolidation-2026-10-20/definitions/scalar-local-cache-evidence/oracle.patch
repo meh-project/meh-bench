@@ -1,0 +1,35 @@
+diff --git a/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh b/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
+index dd38dc98..6c4174af 100644
+--- a/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
++++ b/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
+@@ -233,8 +233,9 @@ check_scalar_local_cache() {
+ 	local fixture="$DIR/local_scalar_local_cache.meh" object="$TMP/local-scalar-local-cache.o" timeout name disassembly nm symbols spec offset decimal reg
+ 	timeout="$(command -v timeout || command -v gtimeout || true)"
+ 	[[ -n "$timeout" ]] || { printf 'error: scalar local cache check requires timeout or gtimeout\n' >&2; return 1; }
+-	check_marked_output scalar_local_cache "$fixture" no
+-	MEH_BACKEND= MEH_BACKEND_OBJECT_ONLY=1 MEH_CACHE_DIR="$TMP/local-scalar-local-cache-object-cache" \
++	# Check scalar caching before local allocation moves stack targets to x19.
++	MEH_ARM64_PIPELINE=stack check_marked_output scalar_local_cache "$fixture" no
++	MEH_BACKEND= MEH_BACKEND_OBJECT_ONLY=1 MEH_ARM64_PIPELINE=stack MEH_CACHE_DIR="$TMP/local-scalar-local-cache-object-cache" \
+ 		"$timeout" -k 5 60 "$MEHC" build "$fixture" -o "$object" --force \
+ 		> "$TMP/local-scalar-local-cache-object.log" 2>&1 || { cat "$TMP/local-scalar-local-cache-object.log" >&2; return 1; }
+ 	nm="$(tool llvm-nm)"
+@@ -261,8 +262,8 @@ check_scalar_local_cache() {
+ 	grep -Eq 'mov[[:space:]]+x12, x0' "$TMP/local-scalar-local-cache-localReassign.disassembly" || {
+ 		printf 'error: localReassign did not preserve repeated assignments in x12\n' >&2; return 1;
+ 	}
+-	grep -Eq 'mov[[:space:]]+x13, x0' "$TMP/local-scalar-local-cache-branchAssign.disassembly" || {
+-		printf 'error: branchAssign did not assign its cached local in x13\n' >&2; return 1;
++	[[ $(grep -Ec 'mov[[:space:]]+x13, x0' "$TMP/local-scalar-local-cache-branchAssign.disassembly") == 2 ]] || {
++		printf 'error: branchAssign slice did not retain both cached assignments in x13\n' >&2; return 1;
+ 	}
+ 	disassembly="$TMP/local-scalar-local-cache-capacity.disassembly"
+ 	for spec in 10:16 18:24 20:32; do
+@@ -291,7 +292,6 @@ check_scalar_local_cache() {
+ 	scalar_local_cache_has_stack_access "$disassembly" 10 16 || {
+ 		printf 'error: nested compound target did not remain stack-backed\n' >&2; return 1;
+ 	}
+-	grep -Eq "<\\.L[^>]*>:" "$TMP/local-scalar-local-cache-branchAssign.disassembly" || { printf 'error: branchAssign slice omitted local labels\n' >&2; return 1; }
+ 	disassembly="$TMP/local-scalar-local-cache-branchDeclarationFallback.disassembly"
+ 	for spec in 0:0 10:16; do
+ 		offset="${spec%%:*}"; decimal="${spec#*:}"

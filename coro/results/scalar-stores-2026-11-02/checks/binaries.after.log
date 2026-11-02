@@ -1,0 +1,12 @@
+EVIDENCE/bin/control-pingpong: OK
+EVIDENCE/bin/control-select: OK
+EVIDENCE/bin/control-fanout: OK
+EVIDENCE/bin/control-spawnlocal: OK
+EVIDENCE/bin/candidate-pingpong: OK
+EVIDENCE/bin/candidate-select: OK
+EVIDENCE/bin/candidate-fanout: OK
+EVIDENCE/bin/candidate-spawnlocal: OK
+EVIDENCE/bin/llvm-pingpong: OK
+EVIDENCE/bin/llvm-select: OK
+EVIDENCE/bin/llvm-fanout: OK
+EVIDENCE/bin/llvm-spawnlocal: OK

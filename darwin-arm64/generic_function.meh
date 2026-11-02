@@ -1,0 +1,12 @@
+fn identity[T](value:T) T { ret value }
+
+fn main() int64
+{
+	if identity(42) != 42 { ret 1 }
+	if identity("generic") != "generic" { ret 2 }
+	if identity(true) != true { ret 3 }
+	if identity(1.25) != 1.25 { ret 4 }
+	println("generic function ok")
+	eprintln("generic function stderr ok")
+	ret 0
+}

@@ -1,0 +1,55 @@
+@manual
+@mod defer_nullable_string_cells
+
+mut NullableStringDeferTrace: int64 = 0
+
+fn captureNullableStringDefer()
+{
+	value: string? = nil
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { NullableStringDeferTrace = NullableStringDeferTrace * 10 + 1 }
+			else if value == "latest" { NullableStringDeferTrace = NullableStringDeferTrace * 10 + 2 }
+			else { NullableStringDeferTrace = NullableStringDeferTrace * 10 + 3 }
+			value = nil
+		}
+		if index == 0 { value = "old" } else { value = "latest" }
+	}
+}
+
+fn captureNullableStringParameter(value: string?, replace: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { NullableStringDeferTrace = NullableStringDeferTrace * 10 + 1 }
+			else if value == "latest" { NullableStringDeferTrace = NullableStringDeferTrace * 10 + 2 }
+			else { NullableStringDeferTrace = NullableStringDeferTrace * 10 + 3 }
+			value = nil
+		}
+		if replace and index == 0 { value = "old" }
+		else if replace and index == 1 { value = "latest" }
+	}
+}
+
+fn main()
+{
+	NullableStringDeferTrace = 0
+	captureNullableStringDefer()
+	if NullableStringDeferTrace != 21 { exit(1) }
+	NullableStringDeferTrace = 0
+	captureNullableStringParameter("initial", false)
+	if NullableStringDeferTrace != 31 { exit(2) }
+	NullableStringDeferTrace = 0
+	captureNullableStringParameter(nil, false)
+	if NullableStringDeferTrace != 11 { exit(3) }
+	NullableStringDeferTrace = 0
+	captureNullableStringParameter("initial", true)
+	if NullableStringDeferTrace != 21 { exit(4) }
+	NullableStringDeferTrace = 0
+	captureNullableStringParameter(nil, true)
+	if NullableStringDeferTrace != 21 { exit(5) }
+	println("deferred nullable string cells ok")
+	eprintln("deferred nullable string cells stderr ok")
+}

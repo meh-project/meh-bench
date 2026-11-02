@@ -1,0 +1,19 @@
+@mod main
+mut Trace:int64 = 0
+fn Identity[T](value:T) T { ret value }
+fn main()
+{
+	defer {
+		if Trace != 2211 { exit(2) }
+		println("loop generic move argument ok")
+		eprintln("loop generic move argument stderr ok")
+	}
+	for index:int64 = 0; index < 2; index += 1
+	{
+		moveValue:int64 = index + 1
+		takeValue:int64 = index + 1
+		moved = Identity(move(moveValue))
+		taken = Identity(take(takeValue))
+		defer { Trace = Trace * 10 + moved; Trace = Trace * 10 + taken }
+	}
+}

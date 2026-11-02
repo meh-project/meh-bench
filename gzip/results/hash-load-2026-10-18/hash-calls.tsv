@@ -1,0 +1,8 @@
+variant	caller	callee	static_calls
+baseline	_mehfn.deflate.dfdeflateMatchRange	_mehfn.deflate.dfdeflateMatchHashLong	1
+shared	_mehfn.deflate.dfdeflateMatchRange	_mehfn.deflate.dfdeflateMatchHashLong	1
+values	_mehfn.deflate.dfdeflateMatchInsert	_mehfn.deflate.dfdeflateMatchHashLong	1
+values	_mehfn.deflate.dfdeflateMatchInsert	_mehfn.deflate.dfdeflateMatchHashShort	1
+values	_mehfn.deflate.dfdeflateMatchRange	_mehfn.deflate.dfdeflateMatchHashLong	2
+values	_mehfn.deflate.dfdeflateMatchRange	_mehfn.deflate.dfdeflateMatchHashShort	1
+locals	all	hash helpers	0

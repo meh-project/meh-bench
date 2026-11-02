@@ -1,0 +1,6 @@
+/tmp/meh-arm64-resume-20261020/bloat-review/measure-narrow-object-cost.sh: OK
+/opt/homebrew/bin/gtimeout: OK
+/tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/hardware.txt: OK
+/tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/selfhost/stages/third: OK
+/tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/selfhost/stages/third: OK
+/tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/batch.sh: OK

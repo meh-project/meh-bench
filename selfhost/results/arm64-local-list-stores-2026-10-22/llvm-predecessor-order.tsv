@@ -1,0 +1,4 @@
+role	case	status	first_diagnostic
+llvm-reference	both-negative	134	runtime: list index -2 out of range (length 3)
+llvm-reference	nil-destination-negative-source	134	runtime: list index -2 out of range (length 3)
+llvm-reference	negative-destination-nil-source	134	runtime: nil dereference (list index)

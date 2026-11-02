@@ -1,0 +1,47 @@
+fn main()
+{
+	bufferChannel = new(chan[buffer], 1)
+	bufferValue = new buffer(1)
+	bufferValue.appendByte(65)
+	bufferChannel.send(move(bufferValue))
+	receivedBuffer = bufferChannel.recv()
+	if receivedBuffer.len() != 1 { exit(1) }
+	free(receivedBuffer)
+	free(bufferChannel)
+
+	queuedChannel = new(chan[buffer], 1)
+	queuedBuffer = new buffer(1)
+	queuedBuffer.appendByte(66)
+	queuedChannel.send(move(queuedBuffer))
+	free(queuedChannel)
+
+	closedChannel = new(chan[buffer], 1)
+	closedChannel.close()
+	closedBuffer = new buffer(1)
+	closedBuffer.appendByte(67)
+	closedChannel.send(move(closedBuffer))
+	selectBuffer = new buffer(1)
+	selectBuffer.appendByte(68)
+	select { case closedChannel <- move(selectBuffer): exit(4); default: nil }
+	free(closedChannel)
+
+	mutexChannel = new(chan[mutex], 1)
+	mutexValue = new mutex
+	mutexChannel.send(move(mutexValue))
+	receivedMutex = mutexChannel.recv()
+	receivedMutex.lock()
+	receivedMutex.unlock()
+	free(receivedMutex)
+	free(mutexChannel)
+
+	waitgroupChannel = new(chan[waitgroup], 1)
+	waitgroupValue = new waitgroup
+	waitgroupChannel.send(move(waitgroupValue))
+	receivedWaitgroup = waitgroupChannel.recv()
+	receivedWaitgroup.add(1)
+	receivedWaitgroup.done()
+	receivedWaitgroup.join()
+	free(receivedWaitgroup)
+	free(waitgroupChannel)
+	println("affine resource channels ok")
+}

@@ -1,0 +1,102 @@
+@auto
+@mod defer_function_field_initializer_probe
+
+mut FunctionFieldCalls: int64 = 0
+mut FunctionFieldArguments: int64 = 0
+mut FunctionFieldTrace: int64 = 0
+
+fn nextFunctionFieldArgument(index: int64) int64
+{
+	FunctionFieldArguments += 1
+	ret index
+}
+
+class FunctionFieldOwner
+{
+	boolCallback:fn (int64) bool
+	narrowCallback:fn (int64) int8
+	highCallback:fn (int64) uint64
+	floatCallback:fn (int64) float32
+}
+
+fn makeFunctionFieldOwner() FunctionFieldOwner
+{
+	boolBias: int64 = 0
+	narrowBase: int8 = int8(120)
+	highBase: uint64 = uint64(0x8000000000000000)
+	floatBase: float32 = float32(1.5)
+	owner: FunctionFieldOwner = new FunctionFieldOwner
+	owner.boolCallback = fn (index: int64) bool
+	{
+		FunctionFieldCalls += 1
+		ret index == boolBias
+	}
+	owner.narrowCallback = fn (index: int64) int8
+	{
+		FunctionFieldCalls += 1
+		ret narrowBase + int8(index)
+	}
+	owner.highCallback = fn (index: int64) uint64
+	{
+		FunctionFieldCalls += 1
+		ret highBase + uint64(index)
+	}
+	owner.floatCallback = fn (index: int64) float32
+	{
+		FunctionFieldCalls += 1
+		ret floatBase + float32(index)
+	}
+	ret owner
+}
+
+fn captureFunctionFieldResults()
+{
+	owner: FunctionFieldOwner = makeFunctionFieldOwner()
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		capturedBool = owner.boolCallback(nextFunctionFieldArgument(index))
+		initialBool = capturedBool
+		capturedNarrow = owner.narrowCallback(nextFunctionFieldArgument(index))
+		initialNarrow = capturedNarrow
+		capturedHigh = owner.highCallback(nextFunctionFieldArgument(index))
+		initialHigh = capturedHigh
+		capturedFloat = owner.floatCallback(nextFunctionFieldArgument(index))
+		initialFloat = capturedFloat
+		defer {
+			if FunctionFieldCalls != 8 or FunctionFieldArguments != 8 { exit(31) }
+			if label == 0
+			{
+				if !initialBool or initialNarrow != int8(120) or initialHigh != uint64(0x8000000000000000) or initialFloat != float32(1.5) or !capturedBool or capturedNarrow != int8(41) or capturedHigh != uint64(0x8000000000000101) or capturedFloat != float32(11.0) { exit(32) }
+			}
+			else
+			{
+				if initialBool or initialNarrow != int8(121) or initialHigh != uint64(0x8000000000000001) or initialFloat != float32(2.5) or capturedBool or capturedNarrow != int8(42) or capturedHigh != uint64(0x8000000000000102) or capturedFloat != float32(12.0) { exit(33) }
+			}
+			FunctionFieldTrace = FunctionFieldTrace * 10 + label + 1
+		}
+		defer {
+			if FunctionFieldCalls != 8 or FunctionFieldArguments != 8 { exit(34) }
+			capturedBool = !capturedBool
+			capturedNarrow += int8(1)
+			capturedHigh += uint64(1)
+			capturedFloat += float32(0.5)
+		}
+		capturedBool = !initialBool
+		capturedNarrow = int8(40) + int8(label)
+		capturedHigh = uint64(0x8000000000000100) + uint64(label)
+		capturedFloat = float32(10.5) + float32(label)
+	}
+}
+
+fn main()
+{
+	FunctionFieldCalls = 0
+	FunctionFieldArguments = 0
+	FunctionFieldTrace = 0
+	captureFunctionFieldResults()
+	if FunctionFieldCalls != 8 or FunctionFieldArguments != 8 or FunctionFieldTrace != 21 { exit(1) }
+	FunctionFieldTrace = 0
+	println("defer function field initializers ok")
+	eprintln("defer function field initializers stderr ok")
+}

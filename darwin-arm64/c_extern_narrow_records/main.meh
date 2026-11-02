@@ -1,0 +1,83 @@
+struct NarrowOne { value:int8 }
+struct NarrowTwo { signedValue:int16; unsignedValue:uint32 }
+struct NarrowEight
+{
+	s8:int8
+	u8:uint8
+	s16:int16
+	u16:uint16
+	s32:int32
+	u32:uint32
+	s64:int64
+	u64:uint64
+}
+
+extern fn cNarrowOne(value:NarrowOne) NarrowOne
+extern fn cNarrowTwo(value:NarrowTwo) NarrowTwo
+extern fn cNarrowValidate(value:NarrowEight) int64
+extern fn cNarrowRoundTrip(value:NarrowEight) NarrowEight
+extern fn cNarrowBoundaries(value:NarrowEight) NarrowEight
+extern fn cNarrowPairSpill(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64,
+	value:NarrowTwo, tail:int64) NarrowTwo
+extern fn cNarrowWideStack(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64,
+	value:NarrowEight, tail:int64) int64
+
+fn makeNarrowEight() NarrowEight
+{
+	ret new NarrowEight{
+		s8:-128,
+		u8:255,
+		s16:-32768,
+		u16:65535,
+		s32:-2147483648,
+		u32:4294967295,
+		s64:-9223372036854775808,
+		u64:18446744073709551615
+	}
+}
+
+fn main() int64
+{
+	one = new NarrowOne{value:-128}
+	changedOne = cNarrowOne(one)
+	if changedOne.value != -127 or one.value != -128 { exit(1) }
+
+	two = new NarrowTwo{signedValue:-32768, unsignedValue:4294967295}
+	changedTwo = cNarrowTwo(two)
+	if changedTwo.signedValue != -32767 or changedTwo.unsignedValue != 4294967294 or
+		two.signedValue != -32768 or two.unsignedValue != 4294967295 { exit(2) }
+
+	wide = makeNarrowEight()
+	if cNarrowValidate(wide) != 1 { exit(3) }
+	copy = cNarrowRoundTrip(wide)
+	if copy.s8 != -128 or copy.u8 != 255 or copy.s16 != -32768 or copy.u16 != 65535 or
+		copy.s32 != -2147483648 or copy.u32 != 4294967295 or
+		copy.s64 != -9223372036854775808 or copy.u64 != 18446744073709551615 { exit(4) }
+	if wide.s8 != -128 or wide.u8 != 255 or wide.s16 != -32768 or wide.u16 != 65535 or
+		wide.s32 != -2147483648 or wide.u32 != 4294967295 or
+		wide.s64 != -9223372036854775808 or wide.u64 != 18446744073709551615 { exit(5) }
+
+	boundaries = cNarrowBoundaries(wide)
+	if boundaries.s8 != 127 or boundaries.u8 != 0 or boundaries.s16 != 32767 or boundaries.u16 != 0 or
+		boundaries.s32 != 2147483647 or boundaries.u32 != 0 or
+		boundaries.s64 != 9223372036854775807 or boundaries.u64 != 0 { exit(6) }
+
+	nested = cNarrowRoundTrip(cNarrowRoundTrip(makeNarrowEight()))
+	if cNarrowValidate(nested) != 1 { exit(7) }
+
+	pair = cNarrowPairSpill(1, 2, 3, 4, 5, 6, 7,
+		new NarrowTwo{signedValue:-2, unsignedValue:3}, 8)
+	if pair.signedValue != 34 or pair.unsignedValue != 10 { exit(8) }
+	if cNarrowWideStack(1, 2, 3, 4, 5, 6, 7, wide, 8) != 1 { exit(9) }
+
+	for i = 0; i < 64; i += 1
+	{
+		_ = cNarrowRoundTrip(wide)
+		cNarrowRoundTrip(wide)
+	}
+	if cNarrowValidate(wide) != 1 { exit(10) }
+
+	println("C extern narrow records ok")
+	eprintln("C extern narrow records stderr ok")
+	ret 0
+}

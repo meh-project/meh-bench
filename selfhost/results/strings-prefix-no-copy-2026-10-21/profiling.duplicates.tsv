@@ -1,0 +1,3 @@
+removed_relative_path	sha256	bytes	surviving_canonical
+profiles/baseline/mehc	6d7c48c9dc749cd1812628f21b386e4f2c7f8982f8edc9fb510bb62543190f6c	8922256	profiles/candidate/mehc
+profiles/mehc	6d7c48c9dc749cd1812628f21b386e4f2c7f8982f8edc9fb510bb62543190f6c	8922256	profiles/candidate/mehc

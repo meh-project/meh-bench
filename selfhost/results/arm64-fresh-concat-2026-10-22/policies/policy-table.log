@@ -1,0 +1,7 @@
+none: accumulator return semantics and zero leaks pass
+dwarf: accumulator return semantics and zero leaks pass
+size: accumulator return semantics and zero leaks pass
+asan: accumulator return semantics and zero leaks pass
+ubsan: accumulator return semantics and zero leaks pass
+tsan: accumulator return semantics and zero leaks pass
+a76: accumulator return semantics and zero leaks pass

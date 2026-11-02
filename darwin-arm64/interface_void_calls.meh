@@ -1,0 +1,30 @@
+interface VoidSink { fn put(n:int64) }
+class VoidBox
+{
+	value:int64
+	fn put(n:int64) { self.value += n }
+}
+class VoidHolder { sink:VoidSink }
+fn voidArgument(n:int64) int64 { ret n + 1 }
+fn replaceVoidSink(holder:VoidHolder, replacement:VoidSink) int64
+{
+	holder.sink = replacement
+	ret 10
+}
+fn main()
+{
+	box = new VoidBox
+	sink:VoidSink = box
+	sink.put(voidArgument(2))
+	holder = new VoidHolder
+	holder.sink = box
+	for i = 0; i < 3; i += 1 { holder.sink.put(voidArgument(i)) }
+	if box.value != 9 { exit(1) }
+	replacement = new VoidBox
+	holder.sink.put(replaceVoidSink(holder, replacement))
+	if box.value != 19 or replacement.value != 0 { exit(2) }
+	holder.sink.put(7)
+	if replacement.value != 7 { exit(3) }
+	println("interface void calls ok")
+	eprintln("interface void calls stderr ok")
+}

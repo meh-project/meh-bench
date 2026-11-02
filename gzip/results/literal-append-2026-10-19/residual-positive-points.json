@@ -1,0 +1,74 @@
+[
+  {
+    "name": "memory-01",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "memory",
+    "rounds": 420,
+    "prefix": "literal420-memory-01",
+    "input": "/tmp/meh-compression-audit/random.input"
+  },
+  {
+    "name": "stream-00",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "stream",
+    "rounds": 420,
+    "prefix": "literal420-stream-00",
+    "input": "/tmp/meh-compression-audit/mixed.input"
+  },
+  {
+    "name": "stream-01",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "stream",
+    "rounds": 420,
+    "prefix": "literal420-stream-01",
+    "input": "/tmp/meh-compression-audit/random.input"
+  },
+  {
+    "name": "stream-15",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "stream",
+    "rounds": 420,
+    "prefix": "literal420-stream-15",
+    "input": "/tmp/meh-compression-corpora/inputs/canterbury/sum"
+  },
+  {
+    "name": "stream-18",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "stream",
+    "rounds": 420,
+    "prefix": "literal420-stream-18",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input"
+  },
+  {
+    "name": "stream-20",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "stream",
+    "rounds": 420,
+    "prefix": "literal420-stream-20",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-5.input"
+  },
+  {
+    "name": "coroutine-01",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "coroutine",
+    "rounds": 420,
+    "prefix": "literal420-coroutine-01",
+    "input": "/tmp/meh-compression-audit/random.input"
+  },
+  {
+    "name": "coroutine-03",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/followup/results",
+    "fixture": "coroutine",
+    "rounds": 420,
+    "prefix": "literal420-coroutine-03",
+    "input": "/tmp/meh-compression-audit/text.input"
+  }
+]

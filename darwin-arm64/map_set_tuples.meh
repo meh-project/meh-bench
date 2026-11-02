@@ -1,0 +1,19 @@
+fn exerciseMapSetTuple() int64
+{
+	values = map[string]int64{"answer":42}
+	labels = set("blue", "green")
+	pair = (values, labels)
+	values = new(map[string]int64)
+	labels = new(set[string])
+	ownedValues, ownedLabels = pair
+	if ownedValues["answer"] != 42 or !ownedLabels.contains("blue") or !ownedLabels.contains("green") { ret 1 }
+	ownedValues["after"] = 7
+	if ownedValues["after"] != 7 { ret 2 }
+	ret 0
+}
+
+fn main()
+{
+	if exerciseMapSetTuple() != 0 { exit(1) }
+	println("map/set tuple ownership ok")
+}

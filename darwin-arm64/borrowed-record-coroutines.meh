@@ -1,0 +1,140 @@
+mut BorrowedRecordDeaths:int64
+
+class BorrowedRecordPayload
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { BorrowedRecordDeaths += 1 }
+}
+
+struct BorrowedRecord
+{
+	code:int64
+	label:string
+	payload:BorrowedRecordPayload
+}
+
+struct BorrowedRecordNest { record:BorrowedRecord }
+class BorrowedRecordHolder { nested:BorrowedRecordNest }
+
+fn makeBorrowedRecord(code:int64) BorrowedRecord
+{
+	ret new BorrowedRecord{code:code, label:"record", payload:new BorrowedRecordPayload(code)}
+}
+
+fn borrowedRecordWorker(a:int64, b:int64, c:int64, d:int64, e:int64,
+	record:borrow[BorrowedRecord], ready:chan[int64], release:chan[int64], done:chan[int64])
+{
+	ready <- a + b + c + d + e
+	_ = <-release
+	record.code += 3
+	record.label = record.label + " child"
+	record.payload.value += 5
+	done <- record.code + record.payload.value
+}
+
+class BorrowedRecordTarget
+{
+	fn update(record:borrow[BorrowedRecord], ready:chan[int64], release:chan[int64], done:chan[int64])
+	{
+		ready <- 1
+		_ = <-release
+		record.code += 4
+		record.label = record.label + " child"
+		record.payload.value += 6
+		done <- record.code + record.payload.value
+	}
+}
+
+fn borrowedRecordFunction(record:borrow[BorrowedRecord], output:chan[int64])
+{
+	record.code += 1
+	record.label = record.label + " child"
+	record.payload.value += 2
+	output <- record.code + record.payload.value
+}
+
+fn borrowedRecordForward(record:borrow[BorrowedRecord], output:chan[int64])
+{
+	callback = borrowedRecordFunction
+	pool { co callback(record, output) }
+}
+
+fn runLocalBorrowedRecord() int64
+{
+	record = makeBorrowedRecord(10)
+	ready = new(chan[int64], 1)
+	release = new(chan[int64])
+	done = new(chan[int64], 1)
+	handle = co borrowedRecordWorker(1, 2, 3, 4, 5, record, ready, release, done)
+	if <-ready != 15 { ret 1 }
+	record.code = 20
+	record.label = "parent"
+	record.payload.value = 30
+	release <- 1
+	wait(handle)
+	if record.code != 23 or record.label != "parent child" or record.payload.value != 35 or <-done != 58 { ret 2 }
+	free(ready)
+	free(release)
+	free(done)
+	if BorrowedRecordDeaths != 0 { ret 3 }
+	ret 0
+}
+
+fn runNestedBorrowedRecord() int64
+{
+	holder = new BorrowedRecordHolder
+	holder.nested.record = makeBorrowedRecord(40)
+	ready = new(chan[int64], 1)
+	release = new(chan[int64])
+	done = new(chan[int64], 1)
+	target = new BorrowedRecordTarget
+	handle = co target.update(holder.nested.record, ready, release, done)
+	if <-ready != 1 { ret 4 }
+	holder.nested.record.code = 50
+	holder.nested.record.label = "parent"
+	holder.nested.record.payload.value = 60
+	release <- 1
+	wait(handle)
+	if holder.nested.record.code != 54 or holder.nested.record.label != "parent child" or holder.nested.record.payload.value != 66 or <-done != 120 { ret 5 }
+	free(ready)
+	free(release)
+	free(done)
+	holder = nil
+	target = nil
+	if BorrowedRecordDeaths != 2 { ret 6 }
+	ret 0
+}
+
+fn runForwardedBorrowedRecord() int64
+{
+	record = makeBorrowedRecord(70)
+	output = new(chan[int64], 1)
+	borrowedRecordForward(record, output)
+	if record.code != 71 or record.label != "record child" or record.payload.value != 72 or <-output != 143 { ret 7 }
+	free(output)
+	ret 0
+}
+
+fn runTemporaryBorrowedRecord() int64
+{
+	output = new(chan[int64], 1)
+	handle = co borrowedRecordFunction(makeBorrowedRecord(80), output)
+	wait(handle)
+	if <-output != 163 { ret 8 }
+	free(output)
+	ret 0
+}
+
+fn main() int64
+{
+	if runLocalBorrowedRecord() != 0 { ret 10 }
+	if BorrowedRecordDeaths != 1 { ret 11 }
+	if runNestedBorrowedRecord() != 0 { ret 12 }
+	if runForwardedBorrowedRecord() != 0 { ret 13 }
+	if BorrowedRecordDeaths != 3 { ret 14 }
+	if runTemporaryBorrowedRecord() != 0 { ret 15 }
+	if BorrowedRecordDeaths != 4 { println(BorrowedRecordDeaths); ret 16 }
+	println("borrowed record coroutines ok")
+	ret 0
+}

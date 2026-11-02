@@ -1,0 +1,9 @@
+@mod defer_receiver_module_shadow
+@inc ./provider
+class Receiver { fn Read(value:int64) int64 { ret value + 1 } }
+fn main()
+{
+	provider:Receiver = new Receiver
+	value = provider.Read(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

@@ -1,0 +1,12 @@
+cohort	mode	inputs	rounds	timed_executions	warmups
+pilot	memory	5	15	225	30
+pilot	stream	5	15	225	30
+pilot	coroutine	5	15	225	30
+pilot	compress	5	15	225	30
+confirmed	memory	22	75	4950	132
+confirmed	stream	22	75	4950	132
+confirmed	coroutine	22	75	4950	132
+confirmed	compress	22	75	4950	132
+followup	memory	1	375	1125	6
+followup	stream	3	375	3375	18
+followup	compress	7	375	7875	42

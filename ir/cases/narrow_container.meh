@@ -1,0 +1,12 @@
+// mehc represents all scalar collection values as eight-byte words. The
+// runtime slot size must follow that IR representation rather than the source
+// type's nominal width.
+m = new(map[int32]float32)
+m[7] = 3.5
+println("{}", m[7])
+free(m)
+
+s = new(set[int32])
+s.add(11)
+println("{} {}", s.len(), s.contains(11))
+free(s)

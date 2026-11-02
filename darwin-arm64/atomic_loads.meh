@@ -1,0 +1,42 @@
+mut AtomicLoadCalls:int64
+fn atomicLoadAddress(address:uint64) uint64
+{
+	AtomicLoadCalls += 1
+	ret address
+}
+@unsafe
+fn atomicLoadWriter(address:uint64, done:chan[int64])
+{
+	_ = rawAtomicCAS32(address, 0, 4294967295)
+	_ = rawAtomicAdd64(address + uint64(8), -1)
+	done <- 1
+}
+@unsafe
+fn main()
+{
+	address = rawAlloc(uint64(16))
+	rawStore32(address, 0, 2147483648)
+	rawStore32(address, 4, 123456789)
+	rawStore64(address, 8, -9223372036854775807)
+	if rawAtomicLoad32(atomicLoadAddress(address)) != 2147483648 or AtomicLoadCalls != 1 { exit(1) }
+	if rawAtomicLoad64(atomicLoadAddress(address + uint64(8))) != -9223372036854775807 or AtomicLoadCalls != 2 { exit(2) }
+	for rawAtomicLoad32(address) != 2147483658
+	{
+		rawCpuRelax()
+		_ = rawAtomicAdd32(address, 1)
+	}
+	if rawAtomicLoad32(address + uint64(4)) != 123456789 { exit(3) }
+	done = new(chan[int64], 1)
+	for round = 0; round < 1000; round += 1
+	{
+		rawStore32(address, 0, 0)
+		rawStore64(address, 8, 0)
+		handle = co atomicLoadWriter(address, done)
+		if <-done != 1 { exit(4) }
+		wait(handle)
+		if rawAtomicLoad32(address) != 4294967295 or rawAtomicLoad64(address + uint64(8)) != -1 { exit(5) }
+	}
+	free(done)
+	rawFree(address)
+	println("atomic loads ok")
+}

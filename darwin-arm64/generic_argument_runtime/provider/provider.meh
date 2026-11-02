@@ -1,0 +1,7 @@
+@mod provider
+
+mut IdentityCalls:int64 = 0
+mut ValueCalls:int64 = 0
+
+fn Identity[T](value:T) T { IdentityCalls += 1; ret value }
+fn HighValue(index:int64) uint64 { ValueCalls += 1; ret uint64(0x8000000000000000) + uint64(index) }

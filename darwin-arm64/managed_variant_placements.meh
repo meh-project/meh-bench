@@ -1,0 +1,90 @@
+mut PlacementDestroyed:int64
+interface PlacementFace { fn Read() int64 }
+class PlacementOwner
+{
+	id:int64
+	fn init(id:int64) { self.id = id }
+	fn Read() int64 { ret self.id }
+	fn deinit() { PlacementDestroyed += 1 }
+}
+variant PlacementValue
+{
+	Bundle(text:string, owner:PlacementOwner, face:PlacementFace)
+	Empty
+}
+mut GlobalPlacement:PlacementValue
+fn makePlacement(id:int64) PlacementValue
+{
+	owner = new PlacementOwner(id)
+	ret PlacementValue.Bundle("payload-" + id.str(), owner, owner)
+}
+fn payloadCode(value:PlacementValue) int64
+{
+	match value
+	{
+		Bundle(text, owner, face): { if text != "payload-" + owner.id.str() or face.Read() != owner.id { ret -1 }; ret owner.id }
+		case Empty: { ret 0 }
+	}
+	ret -2
+}
+fn main() int64
+{
+	// List slots and independent aliases survive replacement and list release.
+	values = new([]PlacementValue)
+	values.append(makePlacement(1))
+	listAlias:PlacementValue = values[0]
+	values[0] = PlacementValue.Empty()
+	if payloadCode(listAlias) != 1 or PlacementDestroyed != 0 { ret 1 }
+	values = new([]PlacementValue)
+	if payloadCode(listAlias) != 1 or PlacementDestroyed != 0 { ret 2 }
+	listAlias = PlacementValue.Empty()
+	if PlacementDestroyed != 1 { ret 3 }
+
+	// Map values and any boxes survive replacement/deletion through aliases.
+	mapped = new(map[string]PlacementValue)
+	mapped["item"] = makePlacement(2)
+	mapAlias:PlacementValue = mapped["item"]
+	mapped["item"] = PlacementValue.Empty()
+	if payloadCode(mapAlias) != 2 or PlacementDestroyed != 1 { ret 4 }
+	mapped = new(map[string]PlacementValue)
+	if payloadCode(mapAlias) != 2 { ret 5 }
+	mapAlias = PlacementValue.Empty()
+	if PlacementDestroyed != 2 { ret 6 }
+
+	boxed:any = makePlacement(3)
+	boxedAlias = boxed
+	boxed = nil
+	boxMap = new(map[string]any)
+	boxMap["value"] = boxedAlias
+	boxedValue, boxedOK = boxMap["value":PlacementValue]
+	if !boxedOK or payloadCode(boxedValue) != 3 or PlacementDestroyed != 2 { ret 7 }
+	boxedAlias = nil
+	boxMap["value"] = nil
+	if payloadCode(boxedValue) != 3 { ret 8 }
+	boxedValue = PlacementValue.Empty()
+	if PlacementDestroyed != 3 { ret 9 }
+
+	// Global replacement leaves an independent local copy alive.
+	GlobalPlacement = makePlacement(4)
+	globalAlias:PlacementValue = GlobalPlacement
+	GlobalPlacement = PlacementValue.Empty()
+	if payloadCode(globalAlias) != 4 or PlacementDestroyed != 3 { ret 10 }
+	globalAlias = PlacementValue.Empty()
+	if PlacementDestroyed != 4 { ret 11 }
+
+	// A consumed buffered value is independently owned; a queued value is
+	// released when the channel is freed without being received.
+	channel = new(chan[PlacementValue], 2)
+	channel <- makePlacement(5)
+	channel <- makePlacement(6)
+	received:PlacementValue = <-channel
+	if payloadCode(received) != 5 or PlacementDestroyed != 4 { ret 12 }
+	free(channel)
+	if payloadCode(received) != 5 or PlacementDestroyed != 5 { ret 13 }
+	received = PlacementValue.Empty()
+	if PlacementDestroyed != 6 { ret 14 }
+
+	println("managed variant placements ok")
+	eprintln("managed variant placements stderr ok")
+	ret 0
+}

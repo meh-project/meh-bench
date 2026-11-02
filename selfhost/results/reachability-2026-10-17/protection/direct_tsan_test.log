@@ -1,0 +1,1 @@
+direct_tsan_test: eight protected controls passed on LLVM and direct; sixteen races reported; normal direct build is unsanitized

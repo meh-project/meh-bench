@@ -1,0 +1,9 @@
+fn main() int64
+{
+	base = 8
+	factor = 6
+	product = factor * 3
+	total = (base + factor) * 3
+	total = total - 2
+	ret total + product
+}

@@ -1,0 +1,1 @@
+runtime identity: only the exact wrapper filename cache key is canonicalised; other differences and malformed objects are rejected

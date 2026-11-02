@@ -1,0 +1,50 @@
+// Scalar list arguments and returns use one pointer-sized ABI word.
+fn makeValues() []int64 { ret [7, 8] }
+
+fn forwardValues(values:[]int64) []int64 { ret values }
+
+fn addToFirst(values:[]int64) int64
+{
+	values[0] += 3
+	ret values[0]
+}
+
+fn forwardFlags(flags:[]bool) []bool { ret flags }
+
+fn forwardNames(names:[]string) []string { ret names }
+
+fn forwardNested(values:[][]int64) [][]int64 { ret values }
+
+fn toggleFirst(flags:[]bool) bool
+{
+	flags[0] = !flags[0]
+	ret flags[0]
+}
+
+fn listLength(values:[]int64) int64 { ret values.len() }
+
+fn main() int64
+{
+	values = makeValues()
+	alias = forwardValues(values)
+	if addToFirst(alias) != 10 or values[0] != 10 { ret 1 }
+	if listLength(nil) != 0 { ret 2 }
+
+	flags = [true, false]
+	flagAlias = forwardFlags(flags)
+	if toggleFirst(flagAlias) or flags[0] { ret 3 }
+
+	names = forwardNames(["darwin", "arm64"])
+	if len(strbytes(names[0])) != 6 { ret 4 }
+
+	nested = [[3, 4]]
+	nestedAlias = forwardNested(nested)
+	if nestedAlias[0][1] != 4 { ret 5 }
+	total = 0
+	for value = values { total += value }
+	if total != 18 { ret 6 }
+	for name = names { total += len(strbytes(name)) }
+	if total != 29 { ret 7 }
+	println("scalar list calls ok")
+	ret 0
+}

@@ -1,0 +1,2 @@
+call contract metadata ok
+call contract metadata ok

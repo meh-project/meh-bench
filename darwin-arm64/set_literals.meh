@@ -1,0 +1,30 @@
+mut LiteralTrace:int64
+fn literalKey(value:int64) int64
+{
+	LiteralTrace = LiteralTrace * 10 + value
+	ret value
+}
+fn literalText(value:int64) string
+{
+	LiteralTrace = LiteralTrace * 10 + value
+	ret "key" + value.str()
+}
+fn main() int64
+{
+	numbers = set(literalKey(1), literalKey(2), literalKey(3))
+	if LiteralTrace != 123 or len(numbers) != 3 or !numbers.contains(1) { ret 1 }
+	LiteralTrace = 0
+	texts = set(literalText(1), literalText(2), literalText(1))
+	if LiteralTrace != 121 or len(texts) != 2 or !texts.contains("key1") { ret 2 }
+	alias = texts
+	texts = set("replacement" + " key")
+	if !alias.contains("key2") or !texts.contains("replacement key") { ret 3 }
+	floats = set(1.25, -2.5, 1.25)
+	if len(floats) != 2 or !floats.contains(-2.5) { ret 4 }
+	bits = set(true, false, true)
+	if len(bits) != 2 or !bits.contains(false) { ret 5 }
+	if !set("fresh" + " key").contains("fresh key") { ret 7 }
+	println("set literals ok")
+	eprintln("set literals stderr ok")
+	ret 0
+}

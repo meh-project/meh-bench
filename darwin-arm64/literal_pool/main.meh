@@ -1,0 +1,56 @@
+@inc ./values
+
+mut LiteralGlobal:string = "shared literal"
+mut LiteralGlobalError:error
+mut LiteralOwned:error
+fn sameLiteral() error { ret error("shared literal") }
+fn replaceLiteralOwned() error
+{
+	previous = LiteralOwned
+	LiteralOwned = nil
+	ret previous
+}
+class LiteralSource { fn read() error { ret error("shared literal") } }
+interface LiteralReader { fn read() error }
+
+@unsafe
+fn literalRound()
+{
+	first = error("shared literal")
+	second = sameLiteral()
+	if first != second or first != values.Shared() { exit(1) }
+	if first == error(LiteralGlobal) or first != LiteralGlobalError { exit(2) }
+	reader:LiteralReader = new LiteralSource
+	if first != reader.read() { exit(3) }
+	callback = fn () error { ret error("shared literal") }
+	if first != callback() { exit(4) }
+	keys = map[error]int64{ first:1, second:2, values.Shared():3 }
+	if len(keys) != 1 or keys[first] != 3 { exit(5) }
+	identities = set(first, second, values.Shared())
+	if len(identities) != 1 { exit(6) }
+	if error("") != values.Empty() { exit(7) }
+	if error("a\nb") != values.Escaped() or error("blå") != values.Unicode() { exit(8) }
+	if rawAddr("shared literal") == rawAddr(LiteralGlobal) { exit(9) }
+	if error("different") == first or error("a") == values.Escaped() { exit(10) }
+	// Fresh equal messages remain distinct objects.
+	fresh = error("fresh " + int64(7).str())
+	other = error("fresh " + int64(7).str())
+	if fresh == other or fresh.str() != other.str() { exit(11) }
+	owned = "owned " + int64(3).str()
+	refs = rawLoad32(rawAddr(owned), 0)
+	if error(owned) != error(owned) or error(owned) == nil or nil == error(owned) { exit(12) }
+	if rawLoad32(rawAddr(owned), 0) != refs { exit(13) }
+	LiteralOwned = error("replaced " + int64(4).str())
+	keep = LiteralOwned
+	refs = rawLoad32(rawAddr(keep.str()), 0)
+	if LiteralOwned != replaceLiteralOwned() or LiteralOwned != nil { exit(14) }
+	if rawLoad32(rawAddr(keep.str()), 0) != refs - 1 { exit(15) }
+}
+
+fn main()
+{
+	LiteralGlobalError = error("shared literal")
+	for i = 0; i < 10000; i += 1 { literalRound() }
+	println("literal pool ok")
+	eprintln("literal pool stderr ok")
+}

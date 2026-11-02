@@ -1,0 +1,75 @@
+@inc os
+
+struct Pair { first:uint32; second:int16 }
+union PairOverlay { record:Pair; bits:uint64 }
+struct Five { a:uint8; b:uint8; c:uint8; d:uint8; e:uint8 }
+struct Parent { child:Five }
+union NestedOverlay { record:Parent; bits:uint64 }
+mut destroyed:int64
+mut globalPair:PairOverlay
+class Holder
+{
+	value:PairOverlay
+	nested:NestedOverlay
+	fn deinit() { destroyed += 1 }
+}
+
+@manual
+fn update(holder:Holder)
+{
+	holder.value.record.first = uint32(9)
+	holder.value.record.second += int16(1)
+	holder.nested.record.child.e = uint8(6)
+}
+
+@manual
+fn read(value:PairOverlay) int16
+{
+	ret value.record.second
+}
+
+fn makePair() PairOverlay
+{
+	ret new PairOverlay{record:new Pair{first:uint32(0x12345678), second:int16(-2)}}
+}
+
+fn check() int64
+{
+	holder = new Holder
+	holder.value.record = new Pair{first:uint32(7), second:int16(-2)}
+	holder.nested.record = new Parent{child:new Five{a:uint8(1), b:uint8(2), c:uint8(3), d:uint8(4), e:uint8(5)}}
+	if holder.nested.bits != uint64(0x0504030201) { ret 1 }
+	update(holder)
+	if holder.value.bits != uint64(0x0000ffff00000009) { ret 2 }
+	if holder.nested.bits != uint64(0x0604030201) { ret 3 }
+	for i = 0; i < 100; i += 1 { if read(holder.value) != -1 { ret 4 } }
+	values = [new PairOverlay]
+	values[0].record = new Pair{first:uint32(11), second:int16(-3)}
+	values[0].record.second += int16(1)
+	if values[0].bits != uint64(0x0000fffe0000000b) { ret 5 }
+	globalPair.record = new Pair{first:uint32(13), second:int16(-4)}
+	globalPair.record.second += int16(1)
+	if globalPair.bits != uint64(0x0000fffd0000000d) { ret 6 }
+	detached = holder.nested.record.child
+	detached.e = uint8(99)
+	if holder.nested.record.child.e != uint8(6) { ret 7 }
+	if makePair().record.second != -2 { ret 8 }
+	copy = makePair().record
+	if copy.first != uint32(0x12345678) or copy.second != -2 { ret 9 }
+	ret 0
+}
+
+fn main() int64
+{
+	count:int64 = 32
+	repeat, present = os.Getenv("MEH_OBJECT_REPEAT")
+	if present and repeat == "2" { count = 128 }
+	for i = 0; i < count; i += 1
+	{
+		status = check()
+		if status != 0 { eprintln("inline root failure " + status.str()); ret status }
+	}
+	if destroyed != count { ret 10 }
+	println("inline roots ok")
+	ret 0
+}

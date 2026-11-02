@@ -1,0 +1,13 @@
+class FreeBorrowProbe { fn Read() int64 { ret 1 } }
+fn borrowedFreeCell(value: borrow[FreeBorrowProbe]) borrow(value) FreeBorrowProbe { ret value }
+fn runLiveBorrowFree()
+{
+ owner: FreeBorrowProbe = new FreeBorrowProbe
+ alias: FreeBorrowProbe = borrowedFreeCell(owner)
+ for index: int64 = 0; index < 1; index += 1
+ {
+  defer { _ = owner.Read() + alias.Read() }
+ }
+ free(owner)
+}
+fn main() { runLiveBorrowFree() }

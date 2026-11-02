@@ -1,0 +1,63 @@
+mut CollectionDestroyed:int64
+
+class CollectionFields
+{
+	words:[]string
+	data:[]byte
+	values:map[string]string
+	fn init()
+	{
+		self.words = ["first" + " value", "second" + " value"]
+		self.data = strbytes("bytes")
+		self.values = new(map[string]string)
+		self.values["key"] = "map" + " value"
+	}
+	fn deinit()
+	{
+		if len(self.words) > 0 and self.words[0] == "" { exit(1) }
+		CollectionDestroyed += 1
+	}
+}
+
+fn collectionFieldReturn() []string
+{
+	owner = new CollectionFields
+	result = owner.words
+	defer free(owner)
+	ret result
+}
+
+fn main() int64
+{
+	owner = new CollectionFields
+	words = owner.words
+	data = owner.data
+	values = owner.values
+	owner.words = owner.words
+	owner.data = owner.data
+	owner.values = owner.values
+	owner.words = ["replacement" + " value"]
+	owner.data = bytes(32)
+	owner.values = new(map[string]string)
+	owner.values["other"] = "new" + " map"
+	free(owner)
+	if len(words) != 2 or words[0] != "first value" or words[1] != "second value" { ret 1 }
+	if str(data) != "bytes" or values["key"] != "map value" { ret 2 }
+	returned = collectionFieldReturn()
+	if len(returned) != 2 or returned[1] != "second value" { ret 3 }
+	slicedOwner = new CollectionFields
+	sliced = slicedOwner.words[0:1]
+	slicedOwner.words = sliced
+	free(slicedOwner)
+	if len(sliced) != 1 or sliced[0] != "first value" { ret 4 }
+	for i = 0; i < 1000; i += 1
+	{
+		probe = new CollectionFields
+		free(probe)
+		if words[0] != "first value" or returned[1] != "second value" or sliced[0] != "first value" { ret 5 }
+	}
+	if CollectionDestroyed != 1003 { ret 6 }
+	println("collection field lifetimes ok")
+	eprintln("collection field lifetimes stderr ok")
+	ret 0
+}

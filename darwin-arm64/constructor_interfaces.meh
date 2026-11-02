@@ -1,0 +1,58 @@
+mut Evaluations:int64
+
+interface CtorReader { fn Value() int64 }
+class CtorPayload
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn Value() int64 { ret self.value }
+}
+class CtorHolder
+{
+	reader:CtorReader
+	tag:int64
+	fn init(reader:CtorReader, tag:int64) { self.reader = reader; self.tag = tag }
+}
+class CtorBoundary
+{
+	reader:CtorReader
+	sum:int64
+	fraction:float64
+	fn init(a:int8, b:int16, c:int32, d:int64, e:uint64, f:bool, reader:CtorReader, tail:int64, fraction:float64)
+	{
+		self.reader = reader
+		self.sum = int64(a) + int64(b) + int64(c) + d + int64(e) + int64(f) + tail
+		self.fraction = fraction
+	}
+}
+class CtorCallback
+{
+	callback:fn () int64
+	fn init(callback:fn () int64) { self.callback = callback }
+}
+class UnusedCtor
+{
+	fn init(value:float32) {}
+}
+
+fn number(value:int64) int64 { Evaluations += 1; ret value }
+fn reader(value:int64) CtorReader { ret new CtorPayload(value) }
+
+fn main() int64
+{
+	payload = new CtorPayload(7)
+	holder = new CtorHolder(payload, number(4))
+	if holder.reader.Value() != 7 or holder.tag != 4 or Evaluations != 1 { ret 1 }
+	Evaluations = 0
+	nested = new CtorHolder(new CtorPayload(number(8)), number(5))
+	if nested.reader.Value() != 8 or nested.tag != 5 or Evaluations != 2 { ret 2 }
+	Evaluations = 0
+	boundary = new CtorBoundary(int8(-3), int16(-1234), int32(20), number(30), uint64(40), true, reader(number(7)), number(50), 1.25)
+	if boundary.reader.Value() != 7 or boundary.sum != -1096 or boundary.fraction != 1.25 or Evaluations != 3 { ret 3 }
+	value = 17
+	callback = new CtorCallback(fn () int64 { ret value })
+	if callback.callback() != 17 { ret 4 }
+	println("constructor interfaces ok")
+	eprintln("constructor interfaces stderr ok")
+	ret 0
+}

@@ -1,0 +1,73 @@
+@mod mapmanagedtuplevalues
+
+mut Destroyed:int64
+class MapManagedTupleProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+fn makeMap[T](value:T) map[string]T
+{
+	ret map[string]T{"seed":value}
+}
+
+fn makeFiveWordMap[T](value:T) map[string]T
+{
+	ret map[string]T{"seed":value}
+}
+
+fn fiveWordMapKey() string { ret "seed" }
+
+fn verifyFiveWordMapValue[T](value:T)
+{
+	first, second, third, fourth, fifth = value
+	if first != 6 or second != 7 or third != 8 or fourth != 9 or fifth != 10 { exit(12) }
+}
+
+fn exerciseMap()
+{
+	original = (new MapManagedTupleProbe(1), "original")
+	values = makeMap(original)
+	values["second"] = (new MapManagedTupleProbe(2), "second")
+	held = values["seed"]
+	values["seed"] = (new MapManagedTupleProbe(3), "replacement")
+	if Destroyed != 0 { exit(1) }
+	probe, label = held
+	if probe.value != 1 or label != "original" { exit(2) }
+	original = (new MapManagedTupleProbe(4), "changed")
+	if Destroyed != 0 { exit(3) }
+	delete(values, "seed")
+	if Destroyed != 1 { exit(4) }
+	probe, label = held
+	if probe.value != 1 or label != "original" { exit(5) }
+	free(values)
+	if Destroyed != 2 { eprintln("map-free destructions: " + Destroyed.str()); exit(7) }
+}
+
+fn exerciseFiveWordMap()
+{
+	values = makeFiveWordMap((int64(1), int64(2), int64(3), int64(4), int64(5)))
+	held = values["seed"]
+	values["seed"] = (6, 7, 8, 9, 10)
+	first, second, third, fourth, fifth = held
+	if first != 1 or second != 2 or third != 3 or fourth != 4 or fifth != 5 { exit(8) }
+	current = values["seed"]
+	first, second, third, fourth, fifth = current
+	if first != 6 or second != 7 or third != 8 or fourth != 9 or fifth != 10 { exit(9) }
+	lookedUp, found = values["seed"]
+	if !found { exit(10) }
+	first, second, third, fourth, fifth = lookedUp
+	if first != 6 or second != 7 or third != 8 or fourth != 9 or fifth != 10 { exit(11) }
+	verifyFiveWordMapValue(values[fiveWordMapKey()])
+	free(values)
+}
+
+fn main()
+{
+	exerciseMap()
+	exerciseFiveWordMap()
+	if Destroyed != 4 { eprintln("map managed tuple destructions: " + Destroyed.str()); exit(6) }
+	println("map managed tuple values ok: " + Destroyed.str() + ", five-word map tuple ok")
+}

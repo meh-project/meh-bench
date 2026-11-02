@@ -1,0 +1,39 @@
+@mod defer_generic_function_value_interface_receiver
+
+mut InterfaceFunctionValueDeferTrace: int64 = 0
+mut InterfaceFunctionValueDeferDeaths: int64 = 0
+
+interface InterfaceFunctionValueDeferReader { fn read() int64 }
+
+class InterfaceFunctionValueDeferValue
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { InterfaceFunctionValueDeferDeaths += 1 }
+}
+
+fn makeInterfaceFunctionValueDeferReader(value:int64) InterfaceFunctionValueDeferReader
+{
+	ret new InterfaceFunctionValueDeferValue(value)
+}
+
+fn identityInterfaceFunctionValueDefer[T](value:T) T { ret value }
+
+fn captureInterfaceFunctionValueDefer()
+{
+	factory:fn (int64) InterfaceFunctionValueDeferReader = makeInterfaceFunctionValueDeferReader
+	for index:int64 = 0; index < 2; index += 1
+	{
+		value = identityInterfaceFunctionValueDefer(factory(index + 1).read())
+		defer { InterfaceFunctionValueDeferTrace = InterfaceFunctionValueDeferTrace * 10 + value }
+	}
+}
+
+fn main()
+{
+	captureInterfaceFunctionValueDefer()
+	if InterfaceFunctionValueDeferTrace != 21 or InterfaceFunctionValueDeferDeaths != 2 { exit(1) }
+	println("generic function-value interface receiver defer ok")
+	eprintln("generic function-value interface receiver defer stderr ok")
+}

@@ -1,0 +1,43 @@
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision.meh: starting
+BUILD FAILED: /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision.meh
+/Users/orb/src/meh/stdlib/runtime/coro_arena.meh:53:1: error: cannot assign uint64 to global 'coroArenaLock' of type int64
+  52 |     {
+> 53 |         coroArenaLock = rawAlloc(4)
+  54 |         rawStore32(coroArenaLock, 0, 0)
+
+----------------------------------------
+/Users/orb/src/meh/stdlib/runtime/coro_arena.meh:155:1: error: argument 1 to function 'coroLockAcquire' requires uint64, got int64
+  154 |     stride = coroArenaClassInfo(index) >> uint(32)
+> 155 |     coroLockAcquire(coroArenaLock)
+  156 |     count:int64 = 0
+
+----------------------------------------
+/Users/orb/src/meh/stdlib/runtime/coro_arena.meh:192:1: error: argument 1 to function 'coroLockRelease' requires uint64, got int64
+  191 |     }
+> 192 |     coroLockRelease(coroArenaLock)
+  193 |     if coroArenaStatsEnabled and count > 0
+
+----------------------------------------
+/Users/orb/src/meh/stdlib/runtime/coro_arena.meh:208:1: error: argument 1 to function 'coroLockAcquire' requires uint64, got int64
+  207 |     if index < 0 or index >= 5 or slot == uint(0) { ret }
+> 208 |     coroLockAcquire(coroArenaLock)
+  209 |     rawStorePtr(slot, 0, rawLoadPtr(coroArenaFreeLists, index * 8))
+
+----------------------------------------
+/Users/orb/src/meh/stdlib/runtime/coro_arena.meh:211:1: error: argument 1 to function 'coroLockRelease' requires uint64, got int64
+  210 |     rawStorePtr(coroArenaFreeLists, index * 8, slot)
+> 211 |     coroLockRelease(coroArenaLock)
+  212 |     if coroArenaStatsEnabled
+
+----------------------------------------
+/Users/orb/src/meh/stdlib/runtime/coro_arena.meh:226:1: error: argument 1 to function 'coroLockAcquire' requires uint64, got int64
+  225 |     released:int64 = 0
+> 226 |     coroLockAcquire(coroArenaLock)
+  227 |     for i = 0; i < capacity; i += 1
+
+----------------------------------------
+/Users/orb/src/meh/stdlib/runtime/coro_arena.meh:237:1: error: argument 1 to function 'coroLockRelease' requires uint64, got int64
+  236 |     }
+> 237 |     coroLockRelease(coroArenaLock)
+  238 |     if coroArenaStatsEnabled and released > 0
+7 errors, 0 warnings

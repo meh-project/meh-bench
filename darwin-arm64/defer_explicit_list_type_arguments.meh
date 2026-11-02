@@ -1,0 +1,36 @@
+@mod defer_explicit_list_type_arguments
+mut ExplicitListCalls:int64 = 0
+mut ExplicitListTrace:string = ""
+
+fn explicitListLength[T](value:T) int64
+{
+	ExplicitListCalls += 1
+	ret len(value)
+}
+
+fn captureExplicitListLengths(returnEarly:bool)
+{
+	for index:int64 = 0; index < 3; index += 1
+	{
+		items:[]int64 = [index, index + 1]
+		nested:[][]int64 = [items]
+		length = explicitListLength[[]int64](items) + index
+		nestedLength = explicitListLength[[][]int64](nested)
+		defer { ExplicitListTrace += length.str() + ":" + nestedLength.str() + "," }
+		length += 10
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	captureExplicitListLengths(false)
+	if ExplicitListCalls != 6 or ExplicitListTrace != "14:1,13:1,12:1," { exit(1) }
+	ExplicitListCalls = 0
+	ExplicitListTrace = ""
+	captureExplicitListLengths(true)
+	if ExplicitListCalls != 4 or ExplicitListTrace != "13:1,12:1," { exit(2) }
+	println("defer explicit list type arguments ok")
+	eprintln("defer explicit list type arguments stderr ok")
+	ExplicitListTrace = ""
+}

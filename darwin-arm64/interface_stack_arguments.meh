@@ -1,0 +1,56 @@
+mut StackArgumentDestroyed:int64
+class StackArgumentProbe { fn deinit() { StackArgumentDestroyed += 1 } }
+struct StackArgumentRecord { value:int64; probe:StackArgumentProbe }
+interface StackArgumentSource
+{
+	fn mixed(a:int64, k:float64, b:int64, l:float64, c:int64, m:float64, d:int64, n:float64, e:int64, o:float64, f:int64, p:float64, g:int64, q:float64, h:int64, r:float64, i:int64, s:float64, j:int64, t:float64) int64, float64
+	fn set(a:int64, k:float64, b:int64, l:float64, c:int64, m:float64, d:int64, n:float64, e:int64, o:float64, f:int64, p:float64, g:int64, q:float64, h:int64, r:float64, i:int64, s:float64, j:int64, t:float64)
+	fn floats(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64) float64
+	fn record(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, value:borrow[StackArgumentRecord], fraction:float64) int64, float64
+}
+class StackArgumentFactory
+{
+	integer:int64
+	fraction:float64
+	fn mixed(a:int64, k:float64, b:int64, l:float64, c:int64, m:float64, d:int64, n:float64, e:int64, o:float64, f:int64, p:float64, g:int64, q:float64, h:int64, r:float64, i:int64, s:float64, j:int64, t:float64) int64, float64 { ret a * 1 + b * 2 + c * 3 + d * 4 + e * 5 + f * 6 + g * 7 + h * 8 + i * 9 + j * 10, k * 1.0 + l * 2.0 + m * 3.0 + n * 4.0 + o * 5.0 + p * 6.0 + q * 7.0 + r * 8.0 + s * 9.0 + t * 10.0 }
+	fn set(a:int64, k:float64, b:int64, l:float64, c:int64, m:float64, d:int64, n:float64, e:int64, o:float64, f:int64, p:float64, g:int64, q:float64, h:int64, r:float64, i:int64, s:float64, j:int64, t:float64) { self.integer = a * 1 + b * 2 + c * 3 + d * 4 + e * 5 + f * 6 + g * 7 + h * 8 + i * 9 + j * 10; self.fraction = k * 1.0 + l * 2.0 + m * 3.0 + n * 4.0 + o * 5.0 + p * 6.0 + q * 7.0 + r * 8.0 + s * 9.0 + t * 10.0 }
+	fn floats(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64) float64 { ret a + b * 2.0 + c * 3.0 + d * 4.0 + e * 5.0 + f * 6.0 + g * 7.0 + h * 8.0 + i * 9.0 }
+	fn record(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, value:borrow[StackArgumentRecord], fraction:float64) int64, float64 { ret a + b * 2 + c * 3 + d * 4 + e * 5 + f * 6 + g * 7 + value.value * 8, fraction + 0.5 }
+}
+class StackArgumentHolder { source:StackArgumentSource; callback:fn (int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64, int64, float64) int64, float64 }
+fn stackArgumentMixed(a:int64, k:float64, b:int64, l:float64, c:int64, m:float64, d:int64, n:float64, e:int64, o:float64, f:int64, p:float64, g:int64, q:float64, h:int64, r:float64, i:int64, s:float64, j:int64, t:float64) int64, float64 { ret a * 1 + b * 2 + c * 3 + d * 4 + e * 5 + f * 6 + g * 7 + h * 8 + i * 9 + j * 10, k * 1.0 + l * 2.0 + m * 3.0 + n * 4.0 + o * 5.0 + p * 6.0 + q * 7.0 + r * 8.0 + s * 9.0 + t * 10.0 }
+fn stackArgumentInteger(n:int64) int64 { ret n + 1 }
+fn stackArgumentFloat(n:float64) float64 { ret n + 0.25 }
+fn main()
+{
+	factory = new StackArgumentFactory
+	source:StackArgumentSource = factory
+	holder = new StackArgumentHolder
+	holder.source = factory
+	holder.callback = stackArgumentMixed
+	callback = stackArgumentMixed
+	offset:float64 = 0.5
+	captured = fn (a:int64, k:float64, b:int64, l:float64, c:int64, m:float64, d:int64, n:float64, e:int64, o:float64, f:int64, p:float64, g:int64, q:float64, h:int64, r:float64, i:int64, s:float64, j:int64, t:float64) int64, float64 { ret a * 1 + b * 2 + c * 3 + d * 4 + e * 5 + f * 6 + g * 7 + h * 8 + i * 9 + j * 10, k * 1.0 + l * 2.0 + m * 3.0 + n * 4.0 + o * 5.0 + p * 6.0 + q * 7.0 + r * 8.0 + s * 9.0 + t * 10.0 + offset }
+	sources:[]StackArgumentSource = [source]
+	for n = 0; n < 10000; n += 1
+	{
+		integer, fraction = source.mixed(1, 1.25, 2, 2.25, 3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 8, 8.25, 9, 9.25, 10, 10.25)
+		if integer != 385 or fraction != 398.75 { exit(1) }
+		integer, fraction = holder.source.mixed(1, 1.25, 2, 2.25, 3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 8, 8.25, 9, 9.25, 10, 10.25)
+		if integer != 385 or fraction != 398.75 { exit(2) }
+		integer, fraction = sources[0].mixed(1, 1.25, 2, 2.25, 3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 8, 8.25, 9, 9.25, 10, 10.25)
+		if integer != 385 or fraction != 398.75 { exit(3) }
+		integer, fraction = callback(1, 1.25, 2, 2.25, 3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 8, 8.25, 9, 9.25, 10, 10.25)
+		if integer != 385 or fraction != 398.75 { exit(4) }
+		integer, fraction = (holder.callback)(1, 1.25, 2, 2.25, 3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 8, 8.25, 9, 9.25, 10, 10.25)
+		if integer != 385 or fraction != 398.75 { exit(5) }
+		integer, fraction = captured(1, 1.25, 2, 2.25, 3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 8, 8.25, 9, 9.25, 10, 10.25)
+		if integer != 385 or fraction != 399.25 { exit(6) }
+		integer, fraction = source.record(1, 2, 3, 4, 5, 6, stackArgumentInteger(6), new StackArgumentRecord{value:8, probe:new StackArgumentProbe}, stackArgumentFloat(0.25))
+		if integer != 204 or fraction != 1.0 or StackArgumentDestroyed != n + 1 { exit(7) }
+		source.set(1, 1.25, 2, 2.25, 3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 8, 8.25, 9, 9.25, 10, 10.25)
+		if factory.integer != 385 or factory.fraction != 398.75 { exit(8) }
+		if source.floats(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, stackArgumentFloat(8.75)) != 285.0 { exit(9) }
+	}
+	println("interface stack arguments ok")
+}

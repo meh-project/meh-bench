@@ -1,0 +1,12 @@
+fn values() int64, int64, int64
+{
+	ret 3, 5, 7
+}
+
+fn main() int64
+{
+	first, second, third = values()
+	if first != 3 or second != 5 or third != 7 { ret 1 }
+	println("multi results ok")
+	ret 0
+}

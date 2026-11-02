@@ -1,0 +1,7 @@
+case	status	expected
+cold-runtime	0	0
+programme-only	0	0
+client-opt	1	1
+client-llc	1	1
+missing-assembler	1	1
+unfinished-runtime	1	1

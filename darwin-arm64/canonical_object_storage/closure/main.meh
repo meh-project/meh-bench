@@ -1,0 +1,12 @@
+extern fn inspectCapture(value:fn() int64) int64
+@impl c inspectCapture "oracle.c"
+
+fn main() int64
+{
+	captured:int8 = -1
+	callback = fn() int64 { ret int64(captured) }
+	if inspectCapture(callback) != 0 { ret 1 }
+	if callback() != -1 { ret 2 }
+	println("canonical closure capture ok")
+	ret 0
+}

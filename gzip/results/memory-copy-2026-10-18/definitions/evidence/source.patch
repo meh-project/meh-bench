@@ -1,0 +1,113 @@
+diff --git a/stdlib/deflate/inflate.meh b/stdlib/deflate/inflate.meh
+index 8b989d62..da79f493 100644
+--- a/stdlib/deflate/inflate.meh
++++ b/stdlib/deflate/inflate.meh
+@@ -123,6 +123,62 @@ fn dfdeflateInflateBitsFast(braddr:uint64, n:int64) int64
+ 	ret value
+ }
+ 
++// The caller validates distance, output limits and capacity before copying.
++fn dfdeflateInflateCopyMatch(outitems:uint64, start:int64, length:int64, distance:int64)
++{
++	dst = outitems + uint(start)
++	i:int64 = 0
++	if distance == 1 or distance == 2 or distance == 4
++	{
++		pattern:int64 = 0
++		if distance == 1
++		{
++			pattern = rawLoad8(outitems, start - 1)
++			pattern = pattern | (pattern << 8)
++			pattern = pattern | (pattern << 16)
++		}
++		else if distance == 2
++		{
++			pattern = rawLoad16(outitems, start - 2)
++			pattern = pattern | (pattern << 16)
++		}
++		else { pattern = rawLoad32(outitems, start - 4) }
++		pattern = pattern | (pattern << 32)
++		for i + 8 <= length
++		{
++			rawStore64(dst, i, pattern)
++			i += 8
++		}
++	}
++	else
++	{
++		copyDistance = distance
++		if distance < 8
++		{
++			// Seed a whole multiple of the period, then every word load
++			// comes entirely from bytes already produced by this match.
++			copyDistance = distance * 2
++			if distance == 3 { copyDistance = 9 }
++			for i < copyDistance and i < length
++			{
++				rawStore8(dst, i, rawLoad8(outitems, start + i - distance))
++				i += 1
++			}
++		}
++		src = dst - uint(copyDistance)
++		for i + 8 <= length
++		{
++			rawStore64(dst, i, rawLoad64(src, i))
++			i += 8
++		}
++	}
++	for i < length
++	{
++		rawStore8(dst, i, rawLoad8(outitems, start + i - distance))
++		i += 1
++	}
++}
++
+ // dfdeflateInflateCodes runs the literal/length-distance loop for a dfdeflateHuffman-coded
+ // block until the blockEnd-of-block symbol.
+ fn dfdeflateInflateCodes(br:dfdeflateBitReader, lit:dfdeflateHuffman, dist:dfdeflateHuffman, out:[]byte, lbase:[]int64, lextra:[]int64, dbase:[]int64, dextra:[]int64, limit:int64) error
+@@ -231,33 +287,7 @@ fn dfdeflateInflateCodes(br:dfdeflateBitReader, lit:dfdeflateHuffman, dist:dfdef
+ 			outcap = rawLoad64(outaddr, 16)
+ 			outitems = rawLoadPtr(outaddr, 24)
+ 		}
+-		i = 0
+-		if distance == 1 or distance == 2 or distance == 4
+-		{
+-			pattern:int64 = 0
+-			for p = 0; p < 8; p += 1
+-			{
+-				pattern = pattern | (rawLoad8(outitems, start - distance + (p % distance)) << (p * 8))
+-			}
+-			for i + 8 <= length
+-			{
+-				rawStore64(outitems, start + i, pattern)
+-				i = i + 8
+-			}
+-		}
+-		else if distance >= 8
+-		{
+-			for i + 8 <= length
+-			{
+-				rawStore64(outitems, start + i, rawLoad64(outitems, start + i - distance))
+-				i = i + 8
+-			}
+-		}
+-		for i < length
+-		{
+-			rawStore8(outitems, start + i, rawLoad8(outitems, start + i - distance))
+-			i = i + 1
+-		}
++		dfdeflateInflateCopyMatch(outitems, start, length, distance)
+ 	outlen = newLength
+ 	}
+ 	ret nil
+diff --git a/tests/gzip/gzip_differential_test.sh b/tests/gzip/gzip_differential_test.sh
+index 4ff6aab4..199a5def 100755
+--- a/tests/gzip/gzip_differential_test.sh
++++ b/tests/gzip/gzip_differential_test.sh
+@@ -51,5 +51,6 @@ done
+ bash "$ROOT/tests/gzip/quick_match_test.sh" "$MEH"
+ bash "$ROOT/tests/gzip/match_length_test.sh" "$MEH"
+ bash "$ROOT/tests/gzip/match_insert_test.sh" "$MEH"
++bash "$ROOT/tests/gzip/inflate_copy_test.sh" "$MEH"
+ 
+ echo "gzip differential tests ok"

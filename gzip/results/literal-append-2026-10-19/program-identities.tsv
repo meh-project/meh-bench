@@ -1,0 +1,13 @@
+mode	variant	program	bytes	sha256
+memory	baseline	/tmp/meh-append-literal-20261019/performance/programs/memory/baseline	246112	910612e5cb76e8af927f3fe9ce9b8c211f4464cb461cfcb624bc00f1f54afdf2
+stream	baseline	/tmp/meh-append-literal-20261019/performance/programs/stream/baseline	336960	1873a00b5c7507706442f5d608246ee9ba847be8abf6347845363bd959bd8192
+coroutine	baseline	/tmp/meh-append-literal-20261019/performance/programs/coroutine/baseline	623312	5e7eb440fd5cf639e9e4d576aab650999aca6697c403fa6436b949646ddc782a
+exact-stream	baseline	/tmp/meh-append-literal-20261019/performance/programs/exact-stream/baseline	340896	22317a9e1af2ea11553282aaf25574157b49e78f4360d24d007e0560cede088e
+exact-coroutine	baseline	/tmp/meh-append-literal-20261019/performance/programs/exact-coroutine/baseline	643200	d2fcb7de505e2463dec0cf505b05884d5266ebbbc25e12a9978a998333427958
+memory	candidate	/tmp/meh-append-literal-20261019/performance/programs/memory/candidate	246112	f55c2cdaafebb850d907c33d43fb667b5084c80fa010bbbe67cef7ac5f9aeb7c
+stream	candidate	/tmp/meh-append-literal-20261019/performance/programs/stream/candidate	336960	c01571bb361ae7dbf5af783e94c50dbb6869b2e0a21be060a9ff5e9f9ca5bf78
+coroutine	candidate	/tmp/meh-append-literal-20261019/performance/programs/coroutine/candidate	623312	2d0b787c671edb5650378ec7dc8bef75efc9d12de336446987279ef1a00bc91b
+exact-stream	candidate	/tmp/meh-append-literal-20261019/performance/programs/exact-stream/candidate	340896	ba55a1ccdce740fe3a5ab0c66af7df7d7a6811479678aa53542272351651527a
+exact-coroutine	candidate	/tmp/meh-append-literal-20261019/performance/programs/exact-coroutine/candidate	643200	1f237ab0946fa9a00b504de8cd487ce38097dd5f9e4655e9769b81be2d8345ce
+compress	baseline	/tmp/meh-append-literal-20261019/performance/programs/compress/baseline	340016	dbdfea07aaa14b0d52da1146057beed843833c2f7dce5420cf79cbbd325e09f8
+compress	candidate	/tmp/meh-append-literal-20261019/performance/programs/compress/candidate	340016	b6fe33daca6460f24102f5d8f85a4f1339bb0025d0df0328b74b4722ef0ec5cb

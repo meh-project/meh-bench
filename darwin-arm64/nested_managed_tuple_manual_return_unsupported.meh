@@ -1,0 +1,8 @@
+@manual
+fn echo[T](value:T) T { ret value }
+
+fn main()
+{
+	value = (("managed-" + int64(1).str(), int64(2)), int64(3))
+	_ = echo(value)
+}

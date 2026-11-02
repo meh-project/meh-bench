@@ -1,0 +1,15 @@
+{
+  "decision": "rejected",
+  "production_compiler_changed": false,
+  "baseline_compiler": "bddea9b7cb189d4541603d128a353d2119062fc36957270d4172d8a59a15ddd2",
+  "candidate_compiler": "93be2cc18aa3a39b4dd664876716bade741cec6ab3c36ef0837975f525ead51f",
+  "confirmation_cohorts": 88,
+  "followup_cohorts": 16,
+  "measured_calls": 56448,
+  "warmup_calls": 4992,
+  "comparisons": 728,
+  "competitor_measured_calls": 936,
+  "competitor_warmup_calls": 72,
+  "gate": "all four affected inputs fail same-input Go/zlib exception",
+  "confidence_intervals": "recorded; portable audit recomputes points only"
+}

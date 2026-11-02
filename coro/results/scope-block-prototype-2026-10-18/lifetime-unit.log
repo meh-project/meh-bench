@@ -1,0 +1,36 @@
+native baseline: pop chain 0 invalid 0
+pop chain 1 invalid 1
+pop chain 64 invalid 1
+pop chain 65 invalid 2
+pop chain 128 invalid 65
+pop chain 129 invalid 66
+native safety_only: pop chain 0 invalid 0
+pop chain 1 invalid 0
+pop chain 64 invalid 0
+pop chain 65 invalid 0
+pop chain 128 invalid 0
+pop chain 129 invalid 0
+native candidate: pop chain 0 invalid 0
+pop chain 1 invalid 0
+pop chain 64 invalid 0
+pop chain 65 invalid 0
+pop chain 128 invalid 0
+pop chain 129 invalid 0
+llvm baseline: pop chain 0 invalid 0
+pop chain 1 invalid 1
+pop chain 64 invalid 1
+pop chain 65 invalid 2
+pop chain 128 invalid 65
+pop chain 129 invalid 66
+llvm safety_only: pop chain 0 invalid 0
+pop chain 1 invalid 0
+pop chain 64 invalid 0
+pop chain 65 invalid 0
+pop chain 128 invalid 0
+pop chain 129 invalid 0
+llvm candidate: pop chain 0 invalid 0
+pop chain 1 invalid 0
+pop chain 64 invalid 0
+pop chain 65 invalid 0
+pop chain 128 invalid 0
+pop chain 129 invalid 0

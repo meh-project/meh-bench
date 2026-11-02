@@ -1,0 +1,53 @@
+mut FloatArgumentDestroyed:int64
+class FloatArgumentProbe { fn deinit() { FloatArgumentDestroyed += 1 } }
+struct FloatArgumentRecord { value:int64; probe:FloatArgumentProbe }
+interface FloatArgumentSource
+{
+	fn mix(a:float64, b:int64, c:float64, d:int64) float64, int64
+	fn many(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64) float64
+	fn record(value:borrow[FloatArgumentRecord], a:float64) float64, float64
+	fn set(a:float64, b:int64)
+}
+class FloatArgumentFactory
+{
+	value:float64
+	fn mix(a:float64, b:int64, c:float64, d:int64) float64, int64 { ret a + c, b + d }
+	fn many(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64) float64 { ret a + b + c + d + e + f + g }
+	fn record(value:borrow[FloatArgumentRecord], a:float64) float64, float64 { ret float64(value.value) + a, a + 0.25 }
+	fn set(a:float64, b:int64) { self.value = a + float64(b) }
+}
+class FloatArgumentHolder { source:FloatArgumentSource; callback:fn (float64, int64, float64, int64) float64, int64 }
+fn floatArgumentMix(a:float64, b:int64, c:float64, d:int64) float64, int64 { ret a + c, b + d }
+fn nestedFloatArgument(a:float64) float64 { ret a + 0.25 }
+fn main()
+{
+	factory = new FloatArgumentFactory
+	source:FloatArgumentSource = factory
+	holder = new FloatArgumentHolder
+	holder.source = factory
+	holder.callback = floatArgumentMix
+	typed:fn (float64, int64, float64, int64) float64, int64 = floatArgumentMix
+	offset:float64 = 0.5
+	captured = fn (a:float64, b:int64, c:float64, d:int64) float64, int64 { ret a + c + offset, b + d }
+	i = 0
+	for i < 10000
+	{
+		value, integer = source.mix(nestedFloatArgument(1.0), 3, nestedFloatArgument(2.0), 5)
+		if value != 3.5 or integer != 8 { exit(1) }
+		value, integer = holder.source.mix(2.0, 7, 3.0, 9)
+		if value != 5.0 or integer != 16 { exit(2) }
+		if source.many(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0) != 28.0 { exit(3) }
+		first, second = source.record(new FloatArgumentRecord{value:11, probe:new FloatArgumentProbe}, nestedFloatArgument(0.5))
+		if first != 11.75 or second != 1.0 or FloatArgumentDestroyed != i + 1 { exit(4) }
+		source.set(0.25, 13)
+		if factory.value != 13.25 { exit(5) }
+		value, integer = typed(0.5, 17, 0.75, 19)
+		if value != 1.25 or integer != 36 { exit(6) }
+		value, integer = (holder.callback)(1.25, 23, 1.5, 29)
+		if value != 2.75 or integer != 52 { exit(7) }
+		value, integer = captured(1.0, 31, 1.25, 37)
+		if value != 2.75 or integer != 68 { exit(8) }
+		i += 1
+	}
+	println("interface float arguments ok")
+}

@@ -1,0 +1,22 @@
+struct PlainStructMemory
+{
+	text:string
+	values:[]int64
+}
+fn main() int64
+{
+	for i = 0; i < 1000000; i += 1
+	{
+		_ = (new PlainStructMemory)
+		value = new PlainStructMemory
+		value.text = "value" + i.str()
+		value.values = [i, i + 1]
+		copy = value
+		copy.text = "copy" + i.str()
+		value = copy
+		if len(value.text) == 0 or copy.values[0] != i { ret 1 }
+	}
+	println("plain struct memory ok")
+	eprintln("plain struct memory stderr ok")
+	ret 0
+}

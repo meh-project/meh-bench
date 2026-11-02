@@ -1,0 +1,21 @@
+@mod defer_nullable_any_cells
+
+@manual
+fn main()
+{
+	value: any? = nil
+	for index: int64 = 0; index < 1; index += 1
+	{
+		defer
+		{
+			if value == nil { println("nil") }
+			else
+			{
+				println("value")
+				value = nil
+			}
+			eprintln("defer nullable any cells stderr ok")
+		}
+		value = 1
+	}
+}

@@ -1,0 +1,24 @@
+BUILD bench/coro/meh/pingpong.meh: starting
+BUILD EVIDENCE/audit-cache/runtime-static/darwin-arm64/auto/4e326186/meh_runtime_static.meh -> EVIDENCE/audit-cache/runtime-static/darwin-arm64/auto/4e326186/libmeh_runtime.a: compiling
+STORE-AUDIT runtimePow2 index=38 slot=24 source=x11 index=74 slot=32 source=x11
+STORE-AUDIT runtimePow10 index=39 slot=24 source=x11 index=76 slot=32 source=x11
+STORE-AUDIT chanRecv index=26 slot=96 source=x0
+STORE-AUDIT exactMul index=49 slot=56 source=x0
+STORE-AUDIT chanSelectRegister index=101 slot=88 source=x0
+STORE-AUDIT coroWorkerLoop index=122 slot=48 source=x0
+STORE-AUDIT exactDiv index=42 slot=64 source=x0
+STORE-AUDIT fmtDecimalScale index=27 slot=16 source=x11
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+BUILD EVIDENCE/audit-cache/runtime-static/darwin-arm64/auto/4e326186/libmeh_runtime.a: linked
+BUILD bench/coro/meh/pingpong.meh -> EVIDENCE/audit-pingpong: compiling
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -dynamic -arch arm64 -platform_version macos 15.0 27.2 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -o TMP TMP EVIDENCE/audit-cache/runtime-static/darwin-arm64/auto/4e326186/libmeh_runtime.a TMP -lSystem /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a -dead_strip
+BUILD SUCCEEDED: bench/coro/meh/pingpong.meh

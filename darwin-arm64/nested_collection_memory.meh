@@ -1,0 +1,34 @@
+class NestedMemoryFields { words:[][]string; data:[][]byte; values:map[string]map[string]string }
+
+fn nestedCollectionWork(payload:string) int64
+{
+	words = ["w" + payload]
+	outer = [words]
+	alias = outer
+	outer[0] = ["r" + payload]
+	data = [bytes(4096)]
+	values = new(map[string]string)
+	values["key"] = "m" + payload
+	parent = new(map[string]map[string]string)
+	parent["inner"] = values
+	parent["inner"] = new(map[string]string)
+	parent["inner"]["key"] = "n" + payload
+	maps = [parent]
+	owner = new NestedMemoryFields
+	owner.words = outer
+	owner.data = data
+	owner.values = parent
+	free(owner)
+	if len(words[0]) != 4097 or len(alias[0][0]) != 4097 or len(data[0]) != 4096 or len(maps[0]["inner"]["key"]) != 4097 { ret 1 }
+	ret 0
+}
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 10000; i += 1 { if nestedCollectionWork(payload) != 0 { ret 1 } }
+	println("nested collection memory ok")
+	eprintln("nested collection memory stderr ok")
+	ret 0
+}

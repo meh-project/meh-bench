@@ -1,0 +1,32 @@
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: optimising LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: generating native object
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: preparing runtime
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: compiling native sources
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: linking
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/debug: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: optimising LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: repairing coroutine stack checks
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: generating native object
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: preparing runtime
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: compiling native sources
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: linking
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt0: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: optimising LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: generating native object
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: preparing runtime
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: compiling native sources
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: linking
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.ubWCkLPzp6/opt3: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+stack migration: ok

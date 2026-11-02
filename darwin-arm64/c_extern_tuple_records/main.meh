@@ -1,0 +1,360 @@
+struct TuplePair
+{
+	left:int64
+	right:int64
+}
+
+struct TupleChannelRecord { channel:chan[int64]; marker:int64 }
+struct TupleManagedRecord { values:map[string]int64; items:[]int64; tags:set[string]; bytes:buffer; nested:TupleChannelRecord; marker:int64 }
+
+struct TupleBool
+{
+	value:bool
+}
+
+struct TupleLeaf
+{
+	value:int64
+}
+
+struct TupleNested
+{
+	leaf:TupleLeaf
+	tail:int64
+}
+
+struct TupleBigLeaf
+{
+	first:int64
+	second:int64
+	third:int64
+	fourth:int64
+}
+
+struct TupleBigNested
+{
+	leaf:TupleBigLeaf
+	tail:int64
+}
+
+struct ManagedTupleRecord
+{
+	text:string
+	code:int64
+}
+
+struct ManagedErrorRecord
+{
+	problem:error
+	code:int64
+}
+
+struct ManagedNestedRecord
+{
+	record:ManagedTupleRecord
+	tail:int64
+}
+
+mut ClassDeaths:int64
+class CExternProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ClassDeaths += 1 }
+}
+
+mut InterfaceRecordDeaths:int64
+interface CExternRecordReader { fn read() int64 }
+class CExternRecordProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { InterfaceRecordDeaths += 1 }
+	fn read() int64 { ret self.value }
+}
+struct CExternInterfaceOnly { source:CExternRecordReader }
+struct CExternInterfaceWide { source:CExternRecordReader; code:int64 }
+struct CExternInterfaceLeaf { source:CExternRecordReader }
+struct CExternInterfaceNestedWide { leaf:CExternInterfaceLeaf; code:int64 }
+struct CExternFlatTextRecord { text:string; left:int64; right:int64 }
+struct CExternFlatErrorRecord { problem:error; left:int64; right:int64 }
+struct CExternSyncRecord { lock:mutex; group:waitgroup; marker:int64 }
+
+struct CExternClassLeaf { object:CExternProbe }
+struct CExternClassRecord { object:CExternProbe; code:int64 }
+struct CExternNestedClassRecord { leaf:CExternClassLeaf; code:int64 }
+struct CExternClassIdentityLeaf { object:CExternProbe; marker:int64 }
+struct CExternClassIdentityRecord { leaf:CExternClassIdentityLeaf; code:int64 }
+
+extern fn cTuple(seed:int64) int64, TuplePair, int64, float64
+extern fn cManagedTuplePair(first:TupleManagedRecord, sentinel:int64, second:TupleManagedRecord) int64, TupleManagedRecord, int64, TupleManagedRecord, int64
+extern fn cScalarTuple(seed:int64) int64, int64
+extern fn cBoolTuple(seed:int64) TupleBool, bool, int64
+extern fn cNestedTuple(seed:int64) TupleNested, int64
+extern fn cBigNestedTuple(seed:int64) int64, TupleBigNested, int64
+extern fn cOwnedTuple(text:string) TuplePair, int64
+extern fn cManagedTuple() ManagedTupleRecord, int64
+extern fn cManagedSingle() ManagedTupleRecord
+extern fn cManagedInspect(record:ManagedTupleRecord) int64
+extern fn cManagedErrorTuple() ManagedErrorRecord, int64
+extern fn cManagedNestedTuple() int64, ManagedNestedRecord, int64
+extern fn cClassInspect(value:CExternNestedClassRecord) int64
+extern fn cClassResult(value:CExternProbe) CExternClassRecord
+extern fn cClassNullResult() CExternClassRecord
+extern fn cClassTuple(value:CExternProbe) int64, CExternNestedClassRecord, int64
+extern fn cClassIdentity(value:CExternClassIdentityRecord, expected:CExternProbe, wrong:CExternProbe) int64
+extern fn cInterfaceOnly(record:CExternInterfaceOnly) int64
+extern fn cInterfaceWide(record:CExternInterfaceWide) int64
+extern fn cInterfaceNestedWide(record:CExternInterfaceNestedWide) int64
+extern fn cInterfaceOnlyReturn(record:CExternInterfaceOnly) CExternInterfaceOnly
+extern fn cInterfaceNestedWideReturn(record:CExternInterfaceNestedWide) CExternInterfaceNestedWide
+extern fn cInterfaceTuple(record:CExternInterfaceOnly) CExternInterfaceOnly, int64
+extern fn cFlatText(record:CExternFlatTextRecord) int64
+extern fn cFlatError(record:CExternFlatErrorRecord) int64
+extern fn cSyncTuple(record:CExternSyncRecord) int64, CExternSyncRecord
+
+fn cInterfaceOnlyReturnProbe() int64
+{
+	value = cInterfaceOnlyReturn(new CExternInterfaceOnly{source:new CExternRecordProbe(11)})
+	ret value.source.read()
+}
+
+fn cInterfaceNestedWideReturnProbe() int64
+{
+	value = cInterfaceNestedWideReturn(new CExternInterfaceNestedWide{leaf:new CExternInterfaceLeaf{source:new CExternRecordProbe(12)}, code:13})
+	ret value.leaf.source.read() + value.code
+}
+
+fn cInterfaceTupleProbe() int64
+{
+	value, code = cInterfaceTuple(new CExternInterfaceOnly{source:new CExternRecordProbe(14)})
+	ret value.source.read() + code
+}
+
+fn cClassArgumentProbe() int64
+{
+	probe = new CExternProbe(41)
+	value = new CExternNestedClassRecord{leaf:new CExternClassLeaf{object:probe}, code:7}
+	result = cClassInspect(value)
+	probe = nil
+	ret result
+}
+
+fn cClassIdentityProbe() int64
+{
+	expected = new CExternProbe(70)
+	wrong = new CExternProbe(71)
+	value = new CExternClassIdentityRecord{leaf:new CExternClassIdentityLeaf{object:expected, marker:17}, code:23}
+	result = cClassIdentity(value, expected, wrong)
+	wrong = nil
+	ret result
+}
+
+fn cClassResultProbe() int64
+{
+	probe = new CExternProbe(52)
+	result = cClassResult(probe)
+	probe = nil
+	ret result.object.value + result.code
+}
+
+fn cClassTupleProbe() int64
+{
+	probe = new CExternProbe(61)
+	before, result, after = cClassTuple(probe)
+	probe = nil
+	ret before + result.leaf.object.value + result.code + after
+}
+
+fn cManagedTupleProbe() int64
+{
+	mapA = new(map[string]int64); mapA["a"] = 101
+	tagsA = new(set[string]); tagsA.add("alpha")
+	bytesA = new buffer(1); bytesA.appendByte(91)
+	channelA = new(chan[int64], 1); channelA <- 41
+	managedA = new TupleManagedRecord{values:mapA, items:[int64(11), 13], tags:tagsA, bytes:bytesA, nested:new TupleChannelRecord{channel:channelA, marker:31}, marker:31}
+	mapB = new(map[string]int64); mapB["b"] = 202
+	tagsB = new(set[string]); tagsB.add("beta")
+	bytesB = new buffer(1); bytesB.appendByte(92)
+	channelB = new(chan[int64], 1); channelB <- 47
+	managedB = new TupleManagedRecord{values:mapB, items:[int64(17), 19], tags:tagsB, bytes:bytesB, nested:new TupleChannelRecord{channel:channelB, marker:47}, marker:47}
+	before, resultA, middle, resultB, after = cManagedTuplePair(managedA, 53, managedB)
+	if before != 78 or middle != 53 or after != 54 or resultA.marker != 31 or resultB.marker != 47 { ret 70 }
+	if resultA.values["a"] != 101 or resultA.items[0] != 11 or !resultA.tags.contains("alpha") or resultA.bytes.len() != 1 or resultA.nested.marker != 31 or resultA.nested.channel.recv() != 41 { ret 71 }
+	if resultB.values["b"] != 202 or resultB.items[1] != 19 or !resultB.tags.contains("beta") or resultB.bytes.len() != 1 or resultB.nested.marker != 47 or resultB.nested.channel.recv() != 47 { ret 72 }
+	free(resultA.bytes)
+	free(resultA.nested.channel)
+	free(resultB.bytes)
+	free(resultB.nested.channel)
+	discardMapA = new(map[string]int64); discardMapA["drop"] = 1
+	discardTagsA = new(set[string]); discardTagsA.add("drop")
+	discardRecordA = new TupleManagedRecord{values:discardMapA, items:[int64(1)], tags:discardTagsA, marker:1}
+	discardMapB = new(map[string]int64); discardMapB["drop"] = 2
+	discardTagsB = new(set[string]); discardTagsB.add("drop")
+	discardRecordB = new TupleManagedRecord{values:discardMapB, items:[int64(2)], tags:discardTagsB, marker:2}
+	discardBefore, _, discardMiddle, _, discardAfter = cManagedTuplePair(discardRecordA, 10, discardRecordB)
+	if discardBefore != 3 or discardMiddle != 10 or discardAfter != 11 { ret 73 }
+	ret 0
+}
+
+fn main()
+{
+	managedTupleStatus = cManagedTupleProbe()
+	if managedTupleStatus != 0 { exit(managedTupleStatus) }
+	first, pair, last, ratio = cTuple(17)
+	if first != 17 or pair.left != 34 or pair.right != 51 or last != 68 or ratio != 1.5
+	{
+		println("C extern tuple record mismatch: {} {} {} {} {}", first, pair.left, pair.right, last, ratio)
+		exit(1)
+	}
+
+	left, right = cScalarTuple(9)
+	if left != 10 or right != 11
+	{
+		println("C extern scalar tuple mismatch: {} {}", left, right)
+		exit(2)
+	}
+
+	flagRecord, siblingFlag, tail = cBoolTuple(23)
+	if !flagRecord.value or siblingFlag or tail != 23
+	{
+		println("C extern bool tuple mismatch: {} {} {}", flagRecord.value, siblingFlag, tail)
+		exit(3)
+	}
+	_, _, discardedTail = cBoolTuple(31)
+	if discardedTail != 31
+	{
+		println("C extern discarded tuple record mismatch: {}", discardedTail)
+		exit(4)
+	}
+
+	nested, nestedTail = cNestedTuple(41)
+	if nested.leaf.value != 42 or nested.tail != 43 or nestedTail != 44
+	{
+		println("C extern nested tuple mismatch: {} {} {}", nested.leaf.value, nested.tail, nestedTail)
+		exit(5)
+	}
+	bigBefore, bigNested, bigAfter = cBigNestedTuple(51)
+	if bigBefore != 51 or bigNested.leaf.first != 52 or bigNested.leaf.second != 53 or bigNested.leaf.third != 54 or bigNested.leaf.fourth != 55 or bigNested.tail != 56 or bigAfter != 57
+	{
+		println("C extern large nested tuple mismatch: {} {} {} {} {} {} {}", bigBefore, bigNested.leaf.first, bigNested.leaf.second, bigNested.leaf.third, bigNested.leaf.fourth, bigNested.tail, bigAfter)
+		exit(7)
+	}
+	ownedPair, ownedTail = cOwnedTuple("owned " + int64(7).str())
+	if ownedPair.left != 70 or ownedPair.right != 71 or ownedTail != 72
+	{
+		println("C extern owned-argument tuple mismatch: {} {} {}", ownedPair.left, ownedPair.right, ownedTail)
+		exit(6)
+	}
+	managed, managedTail = cManagedTuple()
+	if len(managed.text) != 5 or managed.text != "tuple" or managed.code != 34 or managedTail != 17
+	{
+		println("C extern managed tuple mismatch: {} {} {}", managed.text, managed.code, managedTail)
+		exit(8)
+	}
+	single = cManagedSingle()
+	if len(single.text) != 6 or single.text != "single" or single.code != 23
+	{
+		println("C extern managed single result mismatch: {} {}", single.text, single.code)
+		exit(9)
+	}
+	argument = new ManagedTupleRecord{text:"borrowed", code:41}
+	if cManagedInspect(argument) != 49
+	{
+		println("C extern managed record argument mismatch")
+		exit(10)
+	}
+	errorRecord, errorTail = cManagedErrorTuple()
+	if errorRecord.problem.str() != "native error" or errorRecord.code != 27 or errorTail != 28
+	{
+		println("C extern managed error tuple mismatch")
+		exit(11)
+	}
+	before, nestedManaged, after = cManagedNestedTuple()
+	if before != 31 or nestedManaged.record.text != "nested" or nestedManaged.record.code != 32 or nestedManaged.tail != 33 or after != 34
+	{
+		println("C extern nested managed tuple mismatch")
+		exit(12)
+	}
+	if cClassArgumentProbe() != 107 or ClassDeaths != 1
+	{
+		println("C extern nested class argument mismatch: {}", ClassDeaths)
+		exit(13)
+	}
+	if cClassResultProbe() != 53 or ClassDeaths != 2
+	{
+		println("C extern owned class result mismatch: {}", ClassDeaths)
+		exit(14)
+	}
+	nullResult = cClassNullResult()
+	if nullResult.object != nil or nullResult.code != 9
+	{
+		println("C extern null class result mismatch")
+		exit(16)
+	}
+	if cClassTupleProbe() != 94 or ClassDeaths != 3
+	{
+		println("C extern tuple nested class result mismatch: {}", ClassDeaths)
+		exit(17)
+	}
+	if cClassIdentityProbe() != 140 or ClassDeaths != 5
+	{
+		println("C extern nested class identity mismatch: {}", ClassDeaths)
+		exit(25)
+	}
+	if cInterfaceOnly(new CExternInterfaceOnly{source:new CExternRecordProbe(8)}) != 3 or InterfaceRecordDeaths != 1
+	{
+		println("C extern interface-only argument mismatch: {}", InterfaceRecordDeaths)
+		exit(18)
+	}
+	if cInterfaceWide(new CExternInterfaceWide{source:new CExternRecordProbe(9), code:7}) != 307 or InterfaceRecordDeaths != 2
+	{
+		println("C extern wide interface argument mismatch: {}", InterfaceRecordDeaths)
+		exit(19)
+	}
+	if cInterfaceNestedWide(new CExternInterfaceNestedWide{leaf:new CExternInterfaceLeaf{source:new CExternRecordProbe(10)}, code:9}) != 309 or InterfaceRecordDeaths != 3
+	{
+		println("C extern nested wide interface argument mismatch: {}", InterfaceRecordDeaths)
+		exit(20)
+	}
+	if cInterfaceOnlyReturnProbe() != 11 or InterfaceRecordDeaths != 4
+	{
+		println("C extern interface-only result mismatch: {}", InterfaceRecordDeaths)
+		exit(21)
+	}
+	if cInterfaceNestedWideReturnProbe() != 25 or InterfaceRecordDeaths != 5
+	{
+		println("C extern nested wide interface result mismatch: {}", InterfaceRecordDeaths)
+		exit(22)
+	}
+	if cInterfaceTupleProbe() != 91 or InterfaceRecordDeaths != 6
+	{
+		println("C extern interface tuple result mismatch: {}", InterfaceRecordDeaths)
+		exit(23)
+	}
+	textValue = cFlatText(new CExternFlatTextRecord{text:"hello " + int64(5).str(), left:11, right:13})
+	errorValue = cFlatError(new CExternFlatErrorRecord{problem:error("failure " + int64(5).str()), left:17, right:19})
+	if textValue != 31 or errorValue != 45
+	{
+		println("C extern flat managed argument mismatch: {} {}", textValue, errorValue)
+		exit(24)
+	}
+	sync = new CExternSyncRecord()
+	sync.lock = new mutex
+	sync.group = new waitgroup
+	sync.marker = 41
+	syncCode, syncEcho = cSyncTuple(sync)
+	if syncCode != 42 or syncEcho.marker != 43
+	{
+		println("C extern synchronisation tuple mismatch: {} {}", syncCode, syncEcho.marker)
+		exit(26)
+	}
+	syncEcho.lock.lock()
+	syncEcho.lock.unlock()
+	syncEcho.group.add(1)
+	syncEcho.group.done()
+	syncEcho.group.join()
+	free(sync.lock)
+	free(sync.group)
+	println("C extern tuple records ok")
+}

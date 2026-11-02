@@ -1,0 +1,67 @@
+mut MatchSubjectDeaths:int64 = 0
+mut MatchSubjectCalls:int64 = 0
+mut MatchSubjectTextGlobal:string
+class MatchSubjectProbe { fn deinit() { MatchSubjectDeaths += 1 } }
+interface MatchSubjectNamed { fn name() string }
+class MatchSubjectUser
+{
+	value:string
+	fn name() string { ret self.value }
+	fn deinit() { MatchSubjectDeaths += 1 }
+}
+class MatchSubjectOther
+{
+	fn name() string { ret "other" }
+	fn deinit() { MatchSubjectDeaths += 1 }
+}
+fn matchSubjectOwned() MatchSubjectNamed
+{
+	user = new MatchSubjectUser
+	user.value = format("user {}", 7)
+	ret user
+}
+fn matchSubjectText() string { MatchSubjectCalls += 1; ret format("owned {}", 7) }
+fn matchSubjectReplaceText() string { MatchSubjectTextGlobal = "replaced"; ret "miss" }
+fn matchSubjectReturn() string
+{
+	ret match matchSubjectOwned() { MatchSubjectUser(user): user.value; ?: "default" }
+}
+fn matchSubjectInterfaceReturn() MatchSubjectNamed
+{
+	named = matchSubjectOwned()
+	ret match (match true { true: named; ?: named }) { MatchSubjectUser(_): named; ?: named }
+}
+fn matchSubjectRound()
+{
+	MatchSubjectCalls = 0
+	text = match matchSubjectText() { "owned 7": format("selected {}", 7); ?: "default" }
+	if text != "selected 7" or MatchSubjectCalls != 1 { exit(1) }
+	MatchSubjectTextGlobal = format("original {}", 7)
+	borrowed = match MatchSubjectTextGlobal { (matchSubjectReplaceText()): "wrong"; "original 7": "original"; ?: "fallback" }
+	if borrowed != "original" or MatchSubjectTextGlobal != "replaced" { exit(8) }
+	MatchSubjectTextGlobal = ""
+	owned = matchSubjectOwned()
+	name = match (match true { true: owned; ?: owned }) { MatchSubjectUser(user): user.value; ?: "default" }
+	if name != "user 7" or matchSubjectReturn() != "user 7" { exit(2) }
+	alias = matchSubjectInterfaceReturn()
+	if alias.name() != "user 7" { exit(3) }
+	other:MatchSubjectNamed = new MatchSubjectOther
+	fallback = match (match true { true: other; ?: other }) { MatchSubjectUser(_): "unexpected"; ?: "fallback" }
+	if fallback != "fallback" { exit(4) }
+	nilNamed:MatchSubjectNamed = nil
+	nilFallback = match (match true { true: nilNamed; ?: nilNamed }) { MatchSubjectUser(_): "unexpected"; ?: "nil" }
+	if nilFallback != "nil" { exit(5) }
+	for index = 0; match index { 0 | 1: true; ?: false }; index += 1
+	{
+		probe = new MatchSubjectProbe
+		if (match matchSubjectOwned() { MatchSubjectUser(user): user.name(); ?: "default" }) != "user 7" { exit(6) }
+		if index == 0 { continue }
+		break
+	}
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { matchSubjectRound() }
+	if MatchSubjectDeaths != 80000 { exit(7) }
+	println("match expression subjects ok")
+}

@@ -1,0 +1,79 @@
+mut Calls:int64
+
+fn integer(value:int64) int64 { Calls += 1; ret value }
+fn fraction(value:float64) float64 { Calls += 10; ret value }
+fn text(value:string) string { Calls += 100; ret value }
+fn template(value:string) string { Calls += 1000; ret value }
+fn returned(value:int64) string, error { ret format("{:04d}", value), nil }
+
+class Formatter
+{
+	value:float64
+	fn render() string { ret format("{:.17g}", self.value) }
+}
+
+@unsafe
+fn main() int64
+{
+	if format("{} {} {}", 1, 2.5, true) != "1 2.5 true" { ret 1 }
+	if format("{:x} {:X} {:o} {:b}", 255, 255, 8, 5) != "ff FF 10 101" { ret 2 }
+	if format("{:08d} {:.2f} {:+d} {:-5s}|{:5s}", 42, 3.14159, 7, "a", "b") != "00000042 3.14 +7 a    |    b" { ret 3 }
+	if format("{:.2e} {:.2E} {:.2g}", 3.14159, 3.14159, 123.456) != "3.14e+00 3.14E+00 1.2e+02" { ret 4 }
+	if format("{:.3a} {:.3A}", 1.5, 1.5) != "0x1.800p+0 0X1.800P+0" { ret 5 }
+	if format("{:+08.2f} {:-8.2f}", -1.5, 1.5) != "-0001.50 1.50    " { ret 6 }
+	if format("{{}} {} %%", 9) != "{} 9 %" { ret 7 }
+	if format("percent %%") != "percent %" { ret 8 }
+	if format("") != "" { ret 9 }
+	colour = format("{red}x{@}")
+	if colour[0] != 27 or colour[1] != 91 or colour[2] != 51 { ret 10 }
+	if format("{danger}") != format("{red}") + format("{bold}") { ret 11 }
+	if format("{fg:196}") != "\e[38;5;196m" or format("{bg:17}") != "\e[48;5;17m" { ret 12 }
+	fs = "a {} b"
+	if format(fs) != fs { ret 13 }
+	fs = "{}:{:.2f}:{}"
+	value = format(template(fs), integer(-7), fraction(1.25), text("word"))
+	if value != "-7:1.25:word" or Calls != 1111 { ret 14 }
+	Calls = 0
+	value = format("{}:{}", format("{:04d}", integer(7)), format("{:.2f}", fraction(1.25)))
+	if value != "0007:1.25" or Calls != 11 { ret 15 }
+	if format("{} {} {}", int8(-7), uint8(255), uint64(18446744073709551615)) != "-7 255 18446744073709551615" { ret 16 }
+	nilString:string = nil
+	nilError:error = nil
+	if format("{}:{}:{}", nilString, nilError, error("boom")) != "::boom" { ret 17 }
+	if format("{} {}", [1, -2, 3], [true, false]) != "[1, -2, 3] [true, false]" { ret 18 }
+	if format("{}", ["a", "b\\n"]) != "[\"a\", \"b\\\\n\"]" { ret 19 }
+	if format("{}", [[1, 2], [3]]) != "[[1, 2], [3]]" { ret 20 }
+	data = bytes(2)
+	data[0] = 7
+	data[1] = 255
+	if format("{}", data) != "[7, 255]" { ret 21 }
+	empty:[]int64 = nil
+	if format("{}", empty) != "[]" { ret 22 }
+	if format("{}", [new(chan[int64], 1)]) != "[<unformattable>]" { ret 30 }
+	m = new(map[string]int64)
+	m["b"] = 2
+	m["a"] = 1
+	n = new(map[int64]string)
+	n[2] = "two"
+	n[1] = "one"
+	if format("{} {} {}", m, n, data) != "{\"a\": 1, \"b\": 2} {1: \"one\", 2: \"two\"} [7, 255]" { ret 23 }
+	if format("{} {} {}", data, [4, 5], m) != "[7, 255] [4, 5] {\"a\": 1, \"b\": 2}" { ret 24 }
+	box = new Formatter
+	box.value = 0.1
+	if box.render() != "0.1" or box.render() != format("{:.17g}", box.value) { ret 25 }
+	value, err = returned(7)
+	if value != "0007" or err != nil { ret 26 }
+	for i = 0; i < 20; i += 1
+	{
+		value = format("{}", i)
+		if value != format("{:d}", i) { ret 27 }
+	}
+	format("{}", integer(42))
+	if Calls != 12 { ret 28 }
+	owned = format("owned {}", 7)
+	refs = rawLoad32(rawAddr(owned), 0)
+	if format("{}", owned) != owned or rawLoad32(rawAddr(owned), 0) != refs { ret 29 }
+	println("format values ok")
+	eprintln("format values stderr ok")
+	ret 0
+}

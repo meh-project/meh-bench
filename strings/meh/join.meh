@@ -1,0 +1,14 @@
+// join: concatenates a large list of strings into one, exercising the append
+// path over many operands.
+@inc strings
+
+fn main()
+{
+	xs = new([]string)
+	for i = 0; i < 200000; i += 1
+	{
+		append(xs, "xyz")
+	}
+	out = strings.Join(xs, ",")
+	println("join len {} first {}", len(out), xs[0])
+}

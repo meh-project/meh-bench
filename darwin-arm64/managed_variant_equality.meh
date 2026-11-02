@@ -1,0 +1,119 @@
+mut ManagedEqualityDeaths:int64
+mut ManagedEqualityCalls:int64
+interface ManagedEqualityFace { fn read() string }
+class ManagedEqualityProbe
+{
+	value:string
+	fn init(value:string) { self.value = value }
+	fn read() string { ret self.value }
+	fn deinit() { ManagedEqualityDeaths += 1 }
+}
+variant ManagedEqualityValue
+{
+	Mixed(flag:bool, count:int16, ratio:float64, text:string, probe:ManagedEqualityProbe, face:ManagedEqualityFace, items:[]int64, table:map[string]int64, tags:set[string])
+	Text(value:string)
+	Tiny(flag:bool)
+	Empty
+}
+struct ManagedEqualityRecord { value:ManagedEqualityValue; marker:int64 }
+class ManagedEqualityOwner { value:ManagedEqualityValue }
+fn equalityFlag() bool { ManagedEqualityCalls += 1; ret true }
+fn equalityCount() int16 { ManagedEqualityCalls += 1; ret int16(-17) }
+fn equalityRatio() float64 { ManagedEqualityCalls += 1; ret 2.75 }
+fn equalityText() string { ManagedEqualityCalls += 1; ret "text-" + int64(42).str() }
+fn makeManagedEqualityValue(probe:ManagedEqualityProbe, face:ManagedEqualityFace, items:[]int64, table:map[string]int64, tags:set[string]) ManagedEqualityValue
+{
+	ret ManagedEqualityValue.Mixed(equalityFlag(), equalityCount(), equalityRatio(), equalityText(), probe, face, items, table, tags)
+}
+fn mutateManagedEqualityOwner(owner:ManagedEqualityOwner) ManagedEqualityValue
+{
+	owner.value = ManagedEqualityValue.Text("replacement")
+	ret owner.value
+}
+@unsafe
+fn poisonInactiveTinyBytes(value:ManagedEqualityValue)
+{
+	address = rawAddr(value)
+	rawStore8(address, 5, 165)
+	rawStore8(address, 6, 90)
+}
+fn managedEqualityWork() int64
+{
+	probeA = new ManagedEqualityProbe("same instance value")
+	probeB = new ManagedEqualityProbe("same instance value")
+	faceA:ManagedEqualityFace = probeA
+	faceB:ManagedEqualityFace = probeB
+	itemsA = [1, 2]
+	itemsB = [1, 2]
+	tableA = new(map[string]int64)
+	tableA["key"] = 9
+	tableB = new(map[string]int64)
+	tableB["key"] = 9
+	tagsA = new(set[string])
+	tagsA.add("tag")
+	tagsB = new(set[string])
+	tagsB.add("tag")
+
+	ManagedEqualityCalls = 0
+	first = makeManagedEqualityValue(probeA, faceA, itemsA, tableA, tagsA)
+	if ManagedEqualityCalls != 4 { ret 1 }
+	ManagedEqualityCalls = 0
+	second = makeManagedEqualityValue(probeA, faceA, itemsA, tableA, tagsA)
+	if ManagedEqualityCalls != 4 or first != second { ret 2 }
+	if first == makeManagedEqualityValue(probeB, faceA, itemsA, tableA, tagsA) { ret 3 }
+	if first == makeManagedEqualityValue(probeA, faceB, itemsA, tableA, tagsA) { ret 4 }
+	if first == makeManagedEqualityValue(probeA, faceA, itemsB, tableA, tagsA) { ret 5 }
+	if first == makeManagedEqualityValue(probeA, faceA, itemsA, tableB, tagsA) { ret 6 }
+	if first == makeManagedEqualityValue(probeA, faceA, itemsA, tableA, tagsB) { ret 7 }
+
+	if ManagedEqualityValue.Text("equal " + int64(42).str()) != ManagedEqualityValue.Text("equal " + int64(42).str()) { ret 8 }
+	if ManagedEqualityValue.Text("same") == ManagedEqualityValue.Mixed(true, int16(-17), 2.75, "text-42", probeA, faceA, itemsA, tableA, tagsA) { ret 9 }
+	if ManagedEqualityValue.Empty() != ManagedEqualityValue.Empty() or ManagedEqualityValue.Empty() == ManagedEqualityValue.Text("") { ret 10 }
+
+	nilProbe:ManagedEqualityProbe = nil
+	nilFace:ManagedEqualityFace
+	nilItems:[]int64
+	nilTable:map[string]int64
+	emptyTags:set[string]
+	zero:ManagedEqualityValue
+	explicitZero = ManagedEqualityValue.Mixed(false, int16(0), 0.0, "", nilProbe, nilFace, nilItems, nilTable, emptyTags)
+	zeroCopy = zero
+	if zero != zeroCopy or zero == explicitZero { ret 11 }
+	notNumber = nan()
+	if ManagedEqualityValue.Mixed(false, int16(0), notNumber, "", nilProbe, nilFace, nilItems, nilTable, emptyTags) == ManagedEqualityValue.Mixed(false, int16(0), notNumber, "", nilProbe, nilFace, nilItems, nilTable, emptyTags) { ret 20 }
+	if ManagedEqualityValue.Mixed(false, int16(0), 0.0, "", nilProbe, nilFace, nilItems, nilTable, emptyTags) != ManagedEqualityValue.Mixed(false, int16(0), -0.0, "", nilProbe, nilFace, nilItems, nilTable, emptyTags) { ret 21 }
+
+	tinyA = ManagedEqualityValue.Tiny(true)
+	tinyB = ManagedEqualityValue.Tiny(true)
+	poisonInactiveTinyBytes(tinyB)
+	if tinyA != tinyB { ret 12 }
+	if tinyA == ManagedEqualityValue.Tiny(false) { ret 13 }
+
+	recordA = new ManagedEqualityRecord{value:first, marker:5}
+	recordB = new ManagedEqualityRecord{value:second, marker:5}
+	recordDifferent = new ManagedEqualityRecord{value:ManagedEqualityValue.Text("other"), marker:5}
+	if recordA != recordB or recordA == recordDifferent { ret 14 }
+
+	values = new(map[string]ManagedEqualityValue)
+	values["value"] = first
+	loaded, found = values["value"]
+	if !found or loaded != second { ret 15 }
+	delete(values, "value")
+	if len(values) != 0 { ret 16 }
+
+	owner = new ManagedEqualityOwner
+	owner.value = first
+	if owner.value == mutateManagedEqualityOwner(owner) { ret 17 }
+	if owner.value != ManagedEqualityValue.Text("replacement") { ret 18 }
+	if ManagedEqualityDeaths != 0 { ret 19 }
+	ret 0
+}
+fn main() int64
+{
+	result = managedEqualityWork()
+	if result != 0 { eprintln("managed equality assertion {} failed", result); ret 1 }
+	if ManagedEqualityDeaths != 2 { eprintln("managed equality destructor count " + ManagedEqualityDeaths.str()); ret 2 }
+	println("managed variant equality ok")
+	eprintln("managed variant equality stderr ok")
+	ret 0
+}

@@ -1,0 +1,40 @@
+mut OwningBorrowCellTrace: string = ""
+mut OwningBorrowCellDeaths: int64 = 0
+
+class OwningBorrowCellProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { OwningBorrowCellDeaths += 1 }
+}
+
+fn borrowOwningBorrowCell(value: borrow[OwningBorrowCellProbe]) borrow(value) OwningBorrowCellProbe { ret value }
+
+fn runOwningBorrowCell(owner: OwningBorrowCellProbe)
+{
+	alias: OwningBorrowCellProbe = borrowOwningBorrowCell(owner)
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if alias.Read() != 20 { exit(80) }
+			OwningBorrowCellTrace += alias.Read().str() + ";"
+		}
+	}
+	moved: OwningBorrowCellProbe = move(alias)
+	if moved.Read() != 10 or owner.Read() != 10 { exit(81) }
+	alias = new OwningBorrowCellProbe(20)
+	if moved.Read() != 10 or owner.Read() != 10 { exit(82) }
+}
+
+fn main()
+{
+	owner: OwningBorrowCellProbe = new OwningBorrowCellProbe(10)
+	runOwningBorrowCell(owner)
+	if OwningBorrowCellTrace != "20;20;" or OwningBorrowCellDeaths != 1 or owner.Read() != 10 { exit(1) }
+	owner = nil
+	if OwningBorrowCellDeaths != 2 { exit(2) }
+	OwningBorrowCellTrace = ""
+	println("owning borrow result cells ok")
+	eprintln("owning borrow result cells stderr ok")
+}

@@ -1,0 +1,18 @@
+@mod objects
+
+class Object
+{
+	value:int64
+	fn add(delta:int64) int64 { self.value += delta; ret self.value }
+}
+mut SharedObject:Object = nil
+fn Empty() bool { ret SharedObject == nil }
+fn Set(value:int64)
+{
+	object = new Object
+	object.value = value
+	SharedObject = object
+}
+fn Get() Object { ret SharedObject }
+fn Add(delta:int64) int64 { ret SharedObject.add(delta) }
+fn Clear() { SharedObject = nil }

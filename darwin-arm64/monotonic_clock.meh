@@ -1,0 +1,37 @@
+@mod runtime
+@inc runtime
+
+fn clockWaiter(c:chan[int64], ready:chan[int64])
+{
+	ready <- 1
+	<-c
+}
+
+fn main()
+{
+	start = runtimeMonotonic()
+	if start == 0 { exit(1) }
+	previous = start
+	for round = 0; round < 10000; round += 1
+	{
+		current = runtimeMonotonic()
+		if current < previous { exit(2) }
+		previous = current
+	}
+	sleep(10)
+	elapsed = runtimeMonotonic() - start
+	if elapsed < 1000000 or elapsed > 2000000000 { exit(3) }
+	c = new(chan[int64])
+	ready = new(chan[int64], 1)
+	handle = co clockWaiter(c, ready)
+	<-ready
+	if wait(handle, 0) { exit(4) }
+	start = runtimeMonotonic()
+	if wait(handle, 10) { exit(5) }
+	elapsed = runtimeMonotonic() - start
+	if elapsed < 10000000 or elapsed > 2000000000 { exit(6) }
+	if !cancel(handle, 1000) or !wait(handle, 0) or !wait(-1, 0) { exit(7) }
+	free(c)
+	free(ready)
+	println("monotonic clock ok")
+}

@@ -1,0 +1,17 @@
+fn churn(seed:string) int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	value = seed
+	for i = 0; i < 100000; i += 1 { value = seed + payload }
+	if len(value) != 4097 { ret 1 }
+	ret 0
+}
+
+fn main() int64
+{
+	if churn("s") != 0 { ret 1 }
+	println("string local memory ok")
+	eprintln("string local memory stderr ok")
+	ret 0
+}

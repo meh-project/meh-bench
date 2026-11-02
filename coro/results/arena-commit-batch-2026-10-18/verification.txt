@@ -1,0 +1,5 @@
+Verified all 3308 ordinary outputs in five completed cohorts, source/compiler/program guards, three byte-identical native caller comparisons and forty zero-leak smokes.
+Native/LLVM differential harness passes 201744 cases; mutation removing failure fallback is rejected.
+Coroutine argument69, leaf32 and benchmark controls pass. Root arena stress and native/LLVM direct stack reserve pass.
+Native three-generation compiler fixpoint passes; source identities match before/after.
+Isolated installation, refreshed sanitizer coverage and Linux execution remain separate follow-up gates.

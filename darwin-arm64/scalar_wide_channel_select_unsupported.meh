@@ -1,0 +1,16 @@
+fn scalarWideSelectChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn main()
+{
+	channel = scalarWideSelectChannel((int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0)), 1)
+	select { case channel <- (int64(1), int64(2), int64(3), int64(4), int64(5), int64(6), int64(7), int64(8)): nil; default: exit(3) }
+	selected = (int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0), int64(0))
+	select { case selected = <-channel: nil; default: exit(1) }
+	a, b, c, d, e, f, g, h = selected
+	if a != 1 or b != 2 or c != 3 or d != 4 or e != 5 or f != 6 or g != 7 or h != 8 { exit(2) }
+	free(channel)
+	println("scalar eight-word channel select probe ok")
+}

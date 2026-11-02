@@ -1,0 +1,10 @@
+metric	value
+median_paired_time_change_pct	-10.468350205807099
+median_paired_rss_change_pct	-9.130480942775243
+baseline_median_wall_s	89.72
+baseline_median_rss_bytes	925908992.0
+baseline_executable_bytes	11613872
+candidate_median_wall_s	80.39
+candidate_median_rss_bytes	841383936.0
+candidate_executable_bytes	8922096
+executable_change_pct	-23.17724872462862

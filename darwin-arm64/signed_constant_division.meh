@@ -1,0 +1,103 @@
+mut SignedDivisionCalls:int64
+mut SignedDivisionGlobal:int64
+
+fn signedDivisionInput(value:int64) int64
+{
+	SignedDivisionCalls += 1
+	ret value
+}
+
+fn divide2(value:int64) int64 { ret value / 2 }
+fn remainder2(value:int64) int64 { ret value % 2 }
+fn divide3(value:int64) int64 { ret value / 3 }
+fn remainder3(value:int64) int64 { ret value % 3 }
+fn divide4(value:int64) int64 { ret value / 4 }
+fn divide7(value:int64) int64 { ret value / 7 }
+fn remainder7(value:int64) int64 { ret value % 7 }
+fn divide8(value:int64) int64 { ret value / 8 }
+fn divide10(value:int64) int64 { ret value / 10 }
+fn divide16(value:int64) int64 { ret value / 16 }
+fn dividePower62(value:int64) int64 { ret value / 4611686018427387904 }
+fn divide97(value:int64) int64 { ret value / 97 }
+fn remainder97(value:int64) int64 { ret value % 97 }
+fn divide65521(value:int64) int64 { ret value / 65521 }
+fn remainder65521(value:int64) int64 { ret value % 65521 }
+fn divideLarge(value:int64) int64 { ret value / 9223372036854775783 }
+fn divideByOne(value:int64) int64 { ret value / 1 }
+fn divideByNegative(value:int64) int64 { ret value / -3 }
+fn divideDynamic(value:int64, divisor:int64) int64 { ret value / divisor }
+fn divideUnsigned(value:uint64) uint64 { ret value / 3 }
+fn divideNarrow8(value:int8) int8 { ret int8(value / 3) }
+fn divideNarrow16(value:int16) int16 { ret int16(value / 7) }
+fn divideNested(value:int64) int64 { ret (value + 19) / 7 }
+fn divideEffectful() int64 { ret signedDivisionInput(-101) / 7 }
+fn divideReference(value:int64, divisor:int64) int64 { ret value / divisor }
+fn remainderReference(value:int64, divisor:int64) int64 { ret value % divisor }
+fn compoundLocal(value:int64) int64
+{
+	value /= 7
+	value %= 3
+	ret value
+}
+fn compoundReference(value:int64, divisor:int64, modulus:int64) int64
+{
+	value /= divisor
+	value %= modulus
+	ret value
+}
+fn compoundGlobal(value:int64) int64
+{
+	SignedDivisionGlobal = value
+	SignedDivisionGlobal /= 7
+	SignedDivisionGlobal %= 3
+	ret SignedDivisionGlobal
+}
+fn compoundIndexed(value:int64) int64
+{
+	values:[]int64 = [value]
+	values[0] /= 7
+	values[0] %= 3
+	ret values[0]
+}
+
+fn main() int64
+{
+	min:int64 = int64(0x8000000000000000)
+	max:int64 = int64(0x7fffffffffffffff)
+	if divide2(min) != -4611686018427387904 or divide2(max) != 4611686018427387903 { ret 1 }
+	if remainder2(-7) != -1 or remainder2(7) != 1 or remainder2(-8) != 0 { ret 2 }
+	if divide3(-7) != -2 or divide3(7) != 2 or remainder3(-7) != -1 or remainder3(7) != 1 { ret 3 }
+	if divide4(-19) != -4 or divide7(-101) != -14 or remainder7(-101) != -3 { ret 4 }
+	if divide8(min) != -1152921504606846976 or divide10(-99) != -9 or divide16(max) != 576460752303423487 { ret 5 }
+	if dividePower62(min) != -2 or dividePower62(max) != 1 or dividePower62(-1) != 0 { ret 27 }
+	if divide97(max) != 95086309658296657 or remainder97(-1000) != -30 { ret 6 }
+	if divide65521(-655210) != -10 or remainder65521(-655210) != 0 or divideLarge(min) != -1 { ret 7 }
+	if divideByOne(-99) != -99 or divideByNegative(10) != -3 or divideByNegative(-10) != 3 { ret 8 }
+	if divideDynamic(-101, 7) != -14 or divideUnsigned(uint64(20)) != 6 { ret 9 }
+	if divideNarrow8(int8(-127)) != -42 or divideNarrow16(int16(32767)) != 4681 { ret 10 }
+	if divideNested(100) != 17 { ret 11 }
+	if divideEffectful() != -14 or SignedDivisionCalls != 1 { ret 12 }
+	if divide3(min) != divideReference(min, 3) or remainder3(min) != remainderReference(min, 3) { ret 13 }
+	if divide7(min) != divideReference(min, 7) or remainder7(min) != remainderReference(min, 7) { ret 14 }
+	if divide97(min) != divideReference(min, 97) or remainder97(min) != remainderReference(min, 97) { ret 15 }
+	if divide65521(min) != divideReference(min, 65521) or remainder65521(min) != remainderReference(min, 65521) { ret 16 }
+	if divide3(max) != divideReference(max, 3) or remainder3(max) != remainderReference(max, 3) { ret 17 }
+	if divide7(max) != divideReference(max, 7) or remainder7(max) != remainderReference(max, 7) { ret 18 }
+	if divide97(max) != divideReference(max, 97) or remainder97(max) != remainderReference(max, 97) { ret 19 }
+	if divide65521(max) != divideReference(max, 65521) or remainder65521(max) != remainderReference(max, 65521) { ret 20 }
+	for value = -4096; value <= 4096; value += 1
+	{
+		if divide3(value) != divideReference(value, 3) or remainder3(value) != remainderReference(value, 3) { ret 21 }
+		if divide7(value) != divideReference(value, 7) or remainder7(value) != remainderReference(value, 7) { ret 22 }
+		if divide97(value) != divideReference(value, 97) or remainder97(value) != remainderReference(value, 97) { ret 23 }
+		if divide65521(value) != divideReference(value, 65521) or remainder65521(value) != remainderReference(value, 65521) { ret 24 }
+	}
+	if compoundLocal(1001) != 2 or compoundGlobal(1001) != 2 or compoundIndexed(1001) != 2 { ret 25 }
+	for value = [-1001, min, max]
+	{
+		expected = compoundReference(value, 7, 3)
+		if compoundLocal(value) != expected or compoundGlobal(value) != expected or compoundIndexed(value) != expected { ret 26 }
+	}
+	println("signed constant division ok")
+	ret 0
+}

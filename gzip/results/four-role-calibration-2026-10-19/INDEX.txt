@@ -1,0 +1,90 @@
+Four-role calibration source/evidence index
+
+README.md: findings, protocol, limitations and prior-record references
+comparisons.tsv: all28 comparisons
+primary-results.tsv: four pooled comparisons
+drivers/: exact measurement/report/statistics/test scripts and logs
+cohorts/: raw/warmup observations, configurations, identities, guards, statuses and tables
+provenance/: copied source mapping, endpoint identities and private-record hashes
+tools/verify.rb: portable offline audit (no apps)
+SHA256SUMS: relative hashes of all other files
+
+README.md
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-comparisons.tsv
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-config.json
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-data.sha256
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-report.status
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-role-identities.tsv
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-samples.tsv
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-sources.sha256
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-timing.status
+cohorts/crc-v5-grammar/four-role-crc-v5-grammar-1872-warmups.tsv
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-comparisons.tsv
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-config.json
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-data.sha256
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-report.status
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-role-identities.tsv
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-samples.tsv
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-sources.sha256
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-timing.status
+cohorts/single-init-cp/four-role-single-init-memory-cp-420-warmups.tsv
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-comparisons.tsv
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-config.json
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-data.sha256
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-report.status
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-role-identities.tsv
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-samples.tsv
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-sources.sha256
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-timing.status
+cohorts/single-init-lcet10/four-role-single-init-memory-lcet10-420-warmups.tsv
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-comparisons.tsv
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-config.json
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-data.sha256
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-report.status
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-role-identities.tsv
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-samples.tsv
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-sources.sha256
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-timing.status
+cohorts/single-init-sum/four-role-single-init-memory-sum-420-warmups.tsv
+comparisons.tsv
+drivers/README.md
+drivers/audit.rb
+drivers/cohorts.json
+drivers/common.rb
+drivers/comparison-audit.log
+drivers/comparisons.tsv
+drivers/crc-v5-grammar-run.log
+drivers/final-preflight.log
+drivers/measure.rb
+drivers/preparation-audit-sealed.log
+drivers/preparation-audit.log
+drivers/preparation.sha256
+drivers/report.rb
+drivers/role-identities.tsv
+drivers/run.log
+drivers/run.rb
+drivers/run.status
+drivers/schedule-audit.json
+drivers/single-init-cp-run.log
+drivers/single-init-lcet10-run.log
+drivers/single-init-sum-run.log
+drivers/statistics.rb
+primary-results.tsv
+provenance/copied-artifacts.tsv
+provenance/endpoints/crc-v5/build-sources.sha256
+provenance/endpoints/crc-v5/compiler-identity.tsv
+provenance/endpoints/crc-v5/program-identities.tsv
+provenance/endpoints/crc-v5/source-diff.tsv
+provenance/endpoints/crc-v5/source-guards.sha256
+provenance/endpoints/single-init/build-sources-balanced.sha256
+provenance/endpoints/single-init/build-sources.sha256
+provenance/endpoints/single-init/compiler-identity.tsv
+provenance/endpoints/single-init/program-identities.tsv
+provenance/endpoints/single-init/source-diff.tsv
+provenance/endpoints/single-init/source-guards.sha256
+provenance/private-record-identities.tsv
+provenance/staging.log
+tools/finish.rb
+tools/package.rb
+tools/stage.rb
+tools/verify.rb

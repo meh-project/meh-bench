@@ -1,0 +1,28 @@
+// bench/compiler: times the compiler itself — a clean single-file build (full
+// parse, sema, codegen and link) and the fingerprint-cache fast path on an
+// unchanged rebuild. Run with `meh bench` or `mehc bench`; the compiler to
+// time is the MEH environment variable (default: mehc from PATH).
+@inc benchmark
+@inc os
+
+fn benchCompiler(b:benchmark.Bench)
+{
+	meh = os.Envstr("MEH", "")
+	if len(meh) == 0
+	{
+		meh = "mehc"
+	}
+	src = os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "compiler/workload.meh")
+	out = ".build-bench-workload"
+	os.Remove(out)
+	b.step("clean build")
+	st = b.timeCommand([meh, "build", "-F", src, "-o", out])
+	b.stop()
+	println("  clean build: exit={} elapsed={} ns rss={} kB", st[2], st[0], st[1])
+	b.step("cached no-op")
+	st2 = b.timeCommand([meh, "build", src, "-o", out])
+	b.stop()
+	println("  cached no-op: exit={} elapsed={} ns rss={} kB", st2[2], st2[0], st2[1])
+	os.Remove(out)
+	b.report("compiler")
+}

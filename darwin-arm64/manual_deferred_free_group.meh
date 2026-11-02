@@ -1,0 +1,31 @@
+@manual
+@mod manual_defer_group_positive_read
+mut GroupPositiveDeaths:int64
+mut GroupPositiveTrace:int64
+class GroupPositiveOwner
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { GroupPositiveDeaths += 1; GroupPositiveTrace = GroupPositiveTrace * 10 + self.value }
+}
+fn runGroupPositive()
+{
+	first:GroupPositiveOwner = new GroupPositiveOwner(1)
+	second:GroupPositiveOwner = new GroupPositiveOwner(2)
+	third:GroupPositiveOwner = new GroupPositiveOwner(3)
+	defer {
+		// Source order must be retained inside one defer site.
+		free(first)
+		free(second)
+	}
+	defer { free(third) }
+	if first.Read() != 1 or second.Read() != 2 { exit(1) }
+}
+fn main()
+{
+	runGroupPositive()
+	if GroupPositiveDeaths != 3 or GroupPositiveTrace != 312 { exit(2) }
+	println("manual deferred free group ok")
+	eprintln("manual deferred free group stderr ok")
+}

@@ -1,0 +1,9 @@
+@mod main
+@inc ./provider
+class MethodReceiver { fn Read(seed:int64) int64 { ret seed } }
+fn main()
+{
+	provider:MethodReceiver = new MethodReceiver
+	value = provider.Read(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

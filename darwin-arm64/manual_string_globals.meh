@@ -1,0 +1,21 @@
+@manual
+@mod manual_string_globals
+mut ManualStringGlobal:string = ""
+@auto
+fn fillManualStringGlobal(number:int64)
+{
+	ManualStringGlobal = "value-" + number.str()
+}
+fn main()
+{
+	fillManualStringGlobal(17)
+	ManualStringGlobal = ManualStringGlobal
+	if ManualStringGlobal != "value-17" { exit(1) }
+	ManualStringGlobal = ""
+	fillManualStringGlobal(23)
+	ManualStringGlobal += "-suffix"
+	if ManualStringGlobal != "value-23-suffix" { exit(2) }
+	ManualStringGlobal = ""
+	println("manual string globals ok")
+	eprintln("manual string globals stderr ok")
+}

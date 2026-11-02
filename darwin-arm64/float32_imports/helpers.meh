@@ -1,0 +1,4 @@
+@mod helpers
+fn ExportedFloat32(value:float32) float32 { ret value + float32(0.5) }
+fn ExportedFloat32Pair(value:float32) float32, float64 { ret value, float64(value) + 0.25 }
+fn ExportedFloat32Invoke(callback:fn (float32) float32, value:float32) float32 { ret callback(value) }

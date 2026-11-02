@@ -1,0 +1,5 @@
+input	variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes	output_bytes
+/tmp/meh-compression-audit/random.input	base	31756000	33414000	22528000	22528000	8000633
+/tmp/meh-compression-audit/random.input	fast	31847000	33397000	22528000	22528000	8000633
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	base	72269000	73473000	11354112	11354112	13734
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	fast	72138000	73959000	11354112	11354112	13734

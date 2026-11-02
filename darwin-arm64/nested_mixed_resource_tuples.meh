@@ -1,0 +1,31 @@
+@mod nestedmixedresourcetuples
+
+mut Destroyed:int64
+class Item
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn deinit() { Destroyed += 1 }
+}
+fn identity[T](value:T) T { ret value }
+
+fn checkMixed()
+{
+	channel = new(chan[int64])
+	item = new Item(1)
+	inner = (item, channel)
+	value = (inner, int64(2))
+	copy = identity(value)
+	item = new Item(3)
+	if Destroyed != 0 { eprintln("early destructions: " + Destroyed.str()); exit(1) }
+	kept, marker = copy
+	probe, keptChannel = kept
+	if probe.number != 1 or marker != 2 or keptChannel != channel { exit(2) }
+	free(channel)
+}
+fn main()
+{
+	checkMixed()
+	if Destroyed != 2 { eprintln("final destructions: " + Destroyed.str()); exit(3) }
+	println("mixed resource tuples ok: " + Destroyed.str())
+}

@@ -1,0 +1,10 @@
+@manual
+@mod manual_nil_guard_moved
+class NilGuardMovedProbe { value:int64 }
+fn main()
+{
+	value:NilGuardMovedProbe = new NilGuardMovedProbe
+	if ((value)) == nil { free(value); ret }
+	free(value)
+	_ = value
+}

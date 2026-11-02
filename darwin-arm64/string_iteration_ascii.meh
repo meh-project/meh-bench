@@ -1,0 +1,62 @@
+mut ASCIIIterationCalls:int64
+
+fn asciiIterationSource() string
+{
+	ASCIIIterationCalls += 1
+	ret str([byte(97), byte(0), byte(90)])
+}
+
+fn asciiIterationSum(value:string) int64
+{
+	sum:int64 = 0
+	for rune = value { sum += rune }
+	ret sum
+}
+
+fn indexedIterationSum(value:string) int64
+{
+	sum:int64 = 0
+	for position, rune = value { sum += position * 1000 + rune }
+	ret sum
+}
+
+fn main() int64
+{
+	ascii:string = str([byte(97), byte(0), byte(90)])
+	if asciiIterationSum(ascii) != 187 { ret 1 }
+	if indexedIterationSum(ascii) != 3187 { ret 2 }
+	if asciiIterationSum("Aø€🙂Z") != 137345 { ret 3 }
+	ASCIIIterationCalls = 0
+	seen:int64 = 0
+	for position, rune = asciiIterationSource()
+	{
+		if position != seen { ret 4 }
+		seen += 1
+		if rune == 0 { continue }
+		if rune == 90 { break }
+	}
+	if seen != 3 or ASCIIIterationCalls != 1 { ret 5 }
+	for value = ""
+	{
+		ret 6
+	}
+	missing:string = nil
+	for rune = missing { ret 7 }
+	invalid:string = str([byte(255), byte(65)])
+	if indexedIterationSum(invalid) != 1320 or asciiIterationSum(invalid) != 320 { ret 8 }
+	truncated:string = str([byte(226), byte(130)])
+	if indexedIterationSum(truncated) != 130 or asciiIterationSum(truncated) != 130 { ret 9 }
+	count:int64 = 0
+	for outer = "ab" { for inner = "ø🙂" { count += 1 } }
+	if count != 4 { ret 10 }
+	value = "abc"
+	sum = 0
+	for rune = value
+	{
+		value = "changed"
+		sum += rune
+	}
+	if sum != 294 { ret 11 }
+	println("string iteration ascii ok")
+	ret 0
+}

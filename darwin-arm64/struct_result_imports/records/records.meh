@@ -1,0 +1,11 @@
+@mod records
+struct Leaf { code:int64; label:string }
+struct Record { leaf:Leaf }
+fn Make(n:int64) Record
+{
+	value = new Record{leaf:new Leaf{code:n, label:"imported"}}
+	defer { value.leaf.code = -1 }
+	ret value
+}
+fn Pair(n:int64) Record, int64 { ret Make(n), n + 1 }
+fn Change(value:Record) Record { value.leaf.code += 1; ret value }

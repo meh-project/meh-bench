@@ -1,0 +1,41 @@
+mut Evaluations:int64 = 0
+
+fn evaluate(value:bool) bool
+{
+	Evaluations += 1
+	ret value
+}
+
+fn combine(first:int64, second:int64) int64 { ret first * 10 + second }
+
+class BooleanHolder
+{
+	value:bool
+	fn read() bool { ret self.value }
+}
+
+fn main() int64
+{
+	if int(true) != 1 or int(false) != 0 { ret 1 }
+	if int8(true) != 1 or int16(false) != 0 or int32(true) != 1 or int64(false) != 0 { ret 2 }
+	if uint(true) != 1 or uint8(false) != 0 or uint16(true) != 1 or uint32(false) != 0 or uint64(true) != 1 { ret 3 }
+	if float64(true) != 1.0 or float64(false) != 0.0 { ret 4 }
+	if byte(true) != 1 or rune(false) != 0 or uintptr(true) != 1 or float(false) != 0.0 { ret 11 }
+	holder = new BooleanHolder
+	holder.value = true
+	if int(holder.value) != 1 or float64(holder.read()) != 1.0 { ret 5 }
+	if int(3 < 4) != 1 or int(!(3 < 4)) != 0 { ret 6 }
+	if combine(int(evaluate(true)), int(evaluate(false))) != 10 or Evaluations != 2 { ret 7 }
+	if float64(evaluate(true)) + float64(evaluate(false)) != 1.0 or Evaluations != 4 { ret 8 }
+	for value = [true, false]
+	{
+		converted = int(evaluate(value))
+		if converted != int(value) { ret 9 }
+	}
+	if Evaluations != 6 { ret 10 }
+	println("boolean conversions ok")
+	eprintln("boolean conversions stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() int64 { ret int("1") }

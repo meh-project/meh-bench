@@ -1,0 +1,83 @@
+mut LiteralGlobal:map[string]int64 = map[string]int64{ "global": 7 }
+mut LiteralMutableKey:string
+mut LiteralEvaluations:int64
+mut LiteralDestroyed:int64
+mut LiteralOwnersDestroyed:int64
+mut LiteralCreated:int64
+mut UnreadLiteral:map[string]LiteralProbe = map[string]LiteralProbe{ "side effect": new LiteralProbe(11) }
+
+class LiteralProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value; LiteralCreated += 1 }
+	fn deinit() { LiteralDestroyed += 1 }
+}
+class LiteralOwner
+{
+	values:map[string]float64
+	fn init() { self.values = map[string]float64{ "field": 2.5 } }
+	fn deinit() { LiteralOwnersDestroyed += 1 }
+}
+fn literalKey(i:int64) string { LiteralEvaluations = LiteralEvaluations * 10 + i; ret i.str() }
+fn literalValue(i:int64) int64 { LiteralEvaluations = LiteralEvaluations * 10 + i; ret i }
+fn replaceLiteralKey(i:int64) int64
+{
+	LiteralMutableKey = "changed " + i.str()
+	noise = "noise " + i.str()
+	if noise == "" { exit(16) }
+	ret 17
+}
+fn literalResult() map[string]string { ret map[string]string{ "result": "returned" + " text" } }
+
+fn literalWork(i:int64)
+{
+	LiteralMutableKey = "key " + i.str()
+	keys = map[string]int64{ LiteralMutableKey: replaceLiteralKey(i) }
+	if keys["key " + i.str()] != 17 { exit(17) }
+	LiteralMutableKey = "assigned " + i.str()
+	keys[LiteralMutableKey] = replaceLiteralKey(i)
+	if keys["assigned " + i.str()] != 17 { exit(18) }
+	LiteralEvaluations = 0
+	ordered = map[string]int64{ literalKey(1): literalValue(2), literalKey(3): literalValue(4) }
+	if LiteralEvaluations != 1234 or ordered["1"] != 2 or ordered["3"] != 4 { exit(1) }
+	alias = ordered
+	alias["1"] = i
+	if ordered["1"] != i { exit(2) }
+	empty = map[string]int64{}
+	if len(empty) != 0 { exit(3) }
+	text = "payload " + i.str()
+	texts = map[string]string{ "duplicate": text, "duplicate": "last " + i.str() }
+	if len(texts) != 1 or texts["duplicate"] != "last " + i.str() or text != "payload " + i.str() { exit(4) }
+	objects = map[string]LiteralProbe{ "same": new LiteralProbe(1), "same": new LiteralProbe(2) }
+	selected = objects["same"]
+	if selected.value != 2 or LiteralDestroyed != i * 2 + 1 { exit(5) }
+	nested = map[string]map[string]float64{ "inner": map[string]float64{ "value": 1.25 } }
+	if nested["inner"]["value"] != 1.25 { exit(6) }
+	lists = map[string][]string{ "texts": ["first" + " value", text] }
+	if lists["texts"][0] != "first value" or lists["texts"][1] != text { exit(7) }
+	boxed = map[string]any{ "number": i, "text": text, "float": 2.5 }
+	number, found = boxed["number":int64]
+	if !found or number != i { exit(8) }
+	boxedText, found = boxed["text":string]
+	if !found or boxedText != text { exit(9) }
+	floating, found = boxed["float":float64]
+	if !found or floating != 2.5 { exit(10) }
+	owner = new LiteralOwner
+	if owner.values["field"] != 2.5 { exit(11) }
+	returned = literalResult()["result"]
+	if returned != "returned text" { exit(12) }
+	LiteralGlobal = map[string]int64{ "global": 7, "iteration": i }
+	if LiteralGlobal["iteration"] != i { exit(13) }
+}
+
+fn main() int64
+{
+	if len(LiteralGlobal) != 1 or LiteralGlobal["global"] != 7 or LiteralCreated != 1 { ret 14 }
+	for i = 0; i < 100000; i += 1 { literalWork(i) }
+	if LiteralCreated != 200001 or LiteralDestroyed != 200000 or LiteralOwnersDestroyed != 100000 { ret 15 }
+	LiteralMutableKey = ""
+	empty:map[string]int64
+	LiteralGlobal = empty
+	println("map literals ok")
+	ret 0
+}

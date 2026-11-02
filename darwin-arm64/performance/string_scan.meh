@@ -1,0 +1,22 @@
+fn scan(text:string, repeats:int64) int64
+{
+	count:int64 = 0
+	checksum:int64 = 0
+	for repeat = 0; repeat < repeats; repeat += 1
+	{
+		for rune = text
+		{
+			if rune == 97 { count += 1 }
+			checksum += rune + (repeat % 3)
+		}
+	}
+	ret count * 1000000 + checksum
+}
+
+fn main() int64
+{
+	text:string = ""
+	for i = 0; i < 8192; i += 1 { text += "abcaBC01" }
+	println(scan(text, 128))
+	ret 0
+}

@@ -1,0 +1,69 @@
+mut AppendReceiverDestroyed:int64
+mut AppendParentCalls:int64
+mut AppendParentDestroyed:int64
+mut AppendGlobal:[]string
+class AppendReceiverProbe
+{
+	fn deinit() { AppendReceiverDestroyed += 1 }
+}
+class AppendReceiverHolder
+{
+	texts:[]string
+	objects:[]AppendReceiverProbe
+	bytes:[]byte
+	fn deinit() { AppendParentDestroyed += 1 }
+}
+fn appendReceiverReplacement(holder:AppendReceiverHolder) AppendReceiverProbe
+{
+	holder.objects = [new AppendReceiverProbe]
+	if AppendReceiverDestroyed != 0 { exit(1) }
+	ret new AppendReceiverProbe
+}
+fn appendReceiverText(holder:AppendReceiverHolder) string
+{
+	holder.texts = ["replacement"]
+	ret "added" + " value"
+}
+fn appendReceiverGlobal() string
+{
+	AppendGlobal = ["replacement"]
+	ret "global" + " value"
+}
+fn appendReceiverParent() AppendReceiverHolder
+{
+	AppendParentCalls += 1
+	ret new AppendReceiverHolder
+}
+fn appendReceiverCases() int64
+{
+	holder = new AppendReceiverHolder
+	holder.objects = [new AppendReceiverProbe]
+	append(holder.objects, appendReceiverReplacement(holder))
+	if AppendReceiverDestroyed != 2 or len(holder.objects) != 1 { ret 2 }
+	holder.texts = ["original"]
+	alias = holder.texts
+	append(holder.texts, appendReceiverText(holder))
+	if len(alias) != 2 or alias[1] != "added value" or len(holder.texts) != 1 { ret 3 }
+	AppendGlobal = ["original"]
+	globalAlias = AppendGlobal
+	AppendGlobal.append(appendReceiverGlobal())
+	if len(globalAlias) != 2 or globalAlias[1] != "global value" or len(AppendGlobal) != 1 { ret 4 }
+	empty = new AppendReceiverHolder
+	empty.texts.append("created")
+	empty.bytes.append(byte(7))
+	if empty.texts[0] != "created" or empty.bytes[0] != 7 { ret 5 }
+	append(appendReceiverParent().texts, "temporary" + " value")
+	appendReceiverParent().texts.append("temporary" + " value")
+	if AppendParentCalls != 2 or AppendParentDestroyed != 2 { ret 6 }
+	ret 0
+}
+fn main() int64
+{
+	status = appendReceiverCases()
+	if status != 0 { ret status }
+	if AppendReceiverDestroyed != 3 or AppendParentDestroyed != 4 { ret 7 }
+	AppendGlobal = nil
+	println("list append receivers ok")
+	eprintln("list append receivers stderr ok")
+	ret 0
+}

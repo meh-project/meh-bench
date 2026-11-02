@@ -1,0 +1,4 @@
+backend	pipeline
+llvm	default
+darwin-arm64	neon
+baseline-direct	stack

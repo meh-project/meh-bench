@@ -1,0 +1,13 @@
+file	operation	variant	median_ns	p95_ns	median_peak_rss_bytes	median_peak_rss_kib	delta_peak_rss_kib_vs_first
+canterbury/fields.c	compress	base	3084000	3306000	3342336	3264.00	+0.00
+canterbury/fields.c	compress	meh	3089000	3262000	3358720	3280.00	+16.00
+canterbury/fields.c	decompress	base	320000	333000	1671168	1632.00	+0.00
+canterbury/fields.c	decompress	meh	310000	324000	1654784	1616.00	-16.00
+canterbury/fields.c	gunzip_stream	base	457000	495000	1851392	1808.00	+0.00
+canterbury/fields.c	gunzip_stream	meh	450000	455000	1851392	1808.00	+0.00
+canterbury/xargs.1	compress	base	2698000	2780000	3325952	3248.00	+0.00
+canterbury/xargs.1	compress	meh	2702000	2736000	3342336	3264.00	+16.00
+canterbury/xargs.1	decompress	base	247000	340000	1654784	1616.00	+0.00
+canterbury/xargs.1	decompress	meh	243000	283000	1638400	1600.00	-16.00
+canterbury/xargs.1	gunzip_stream	base	372000	394000	1835008	1792.00	+0.00
+canterbury/xargs.1	gunzip_stream	meh	370000	390000	1851392	1808.00	+16.00

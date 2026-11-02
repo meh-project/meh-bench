@@ -1,0 +1,5 @@
+variant	status	unstripped_bytes	stripped_bytes	text_bytes	section_bytes	function_starts
+baseline	passed	15248032	11700432	10852600	11347659	87672
+subsections	assembler-rejected	unavailable	unavailable	unavailable	unavailable	unavailable
+temporary-branches	passed	12364608	11597344	10852600	11347659	4727
+both	passed	12358880	11597152	10851576	11346635	4664

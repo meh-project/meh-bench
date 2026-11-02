@@ -1,0 +1,13 @@
+@manual
+@mod manual_deferred_borrowed_parameter_free_negative_module
+class ManualBorrowedParameterOwner { fn Read() int64 { ret 41 } }
+fn freeBorrowedParameter(value:borrow[ManualBorrowedParameterOwner])
+{
+	defer { free(value) }
+}
+fn main()
+{
+	owner = new ManualBorrowedParameterOwner
+	freeBorrowedParameter(owner)
+	free(owner)
+}

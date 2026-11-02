@@ -1,0 +1,55 @@
+fn floatLocalSigned() int64 { ret -37 }
+fn floatLocalUnsigned() uint64 { ret 9223372036854775808 }
+fn floatLocalWork()
+{
+	signed:int64 = -37
+	unsigned:uint64 = 9223372036854775808
+	narrow:int8 = -17
+	small:byte = byte(250)
+	value:float64 = signed
+	if value != -37.0 { exit(1) }
+	value = unsigned
+	if value != 9223372036854775808.0 { exit(2) }
+	value = narrow
+	if value != -17.0 { exit(3) }
+	value = small
+	if value != 250.0 { exit(4) }
+	called:float64 = floatLocalSigned()
+	if called != -37.0 { exit(5) }
+	called = floatLocalUnsigned()
+	if called != 9223372036854775808.0 { exit(5) }
+	grouped:float64 = (small)
+	if grouped != 250.0 { exit(6) }
+	uninitialised:float64
+	if uninitialised != 0.0 { exit(7) }
+	uninitialised = signed
+	if uninitialised != -37.0 { exit(7) }
+	literal:float64 = 41
+	literal = -41
+	literal += 2
+	literal *= 3
+	literal /= 3
+	literal -= signed
+	if literal != -2.0 { exit(8) }
+	count = 0
+	for current:float64 = signed; current < -34.0; current += 1
+	{
+		copy:float64 = narrow
+		if copy != -17.0 { exit(9) }
+		count += 1
+	}
+	if count != 3 { exit(10) }
+	left = unsigned + 0.0
+	right = 0.0 + unsigned
+	if left != 9223372036854775808.0 or right != left { exit(11) }
+	if !(unsigned > 0.0) or !(0.0 < unsigned) or unsigned != float64(unsigned) { exit(12) }
+	maximum:uint64 = 18446744073709551615
+	wide:float64 = maximum
+	if wide != 18446744073709551616.0 or maximum + 0.0 != wide or 0.0 + maximum != wide { exit(13) }
+	if narrow + 0.5 != -16.5 or 0.5 + small != 250.5 { exit(14) }
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { floatLocalWork() }
+	println("float local widening ok")
+}

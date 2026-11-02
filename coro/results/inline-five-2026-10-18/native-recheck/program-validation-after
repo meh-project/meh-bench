@@ -1,0 +1,6 @@
+/tmp/meh-codegen-overhaul/raw5-prototype/confirmation/builds/fanout-baseline: OK
+/tmp/meh-codegen-overhaul/raw5-prototype/confirmation/builds/fanout-final: OK
+/tmp/meh-codegen-overhaul/raw5-prototype/confirmation/builds/fanout-llvm: OK
+/tmp/meh-codegen-overhaul/raw5-prototype/confirmation/builds/spawnwarm-baseline: OK
+/tmp/meh-codegen-overhaul/raw5-prototype/confirmation/builds/spawnwarm-final: OK
+/tmp/meh-codegen-overhaul/raw5-prototype/confirmation/builds/spawnwarm-llvm: OK

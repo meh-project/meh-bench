@@ -1,0 +1,71 @@
+@mod manual_computed_receiver_defers
+mut ComputedReceiverTrace:string = ""
+mut ComputedReceiverFactories:int64 = 0
+mut ComputedReceiverReads:int64 = 0
+
+class ComputedReceiverItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { ComputedReceiverReads += 1; ret self.value }
+}
+class ComputedReceiverHolder { item:ComputedReceiverItem }
+mut ComputedReceiverSharedHolder:ComputedReceiverHolder = nil
+
+@manual
+fn makeComputedReceiverHolder(value:int64) ComputedReceiverHolder
+{
+	ComputedReceiverFactories += 1
+	ComputedReceiverSharedHolder.item.value = value
+	ret ComputedReceiverSharedHolder
+}
+fn computedReceiverIdentity[T](value:T) T { ret value }
+fn saveComputedReceiver(value:string) { ComputedReceiverTrace += value + "," }
+
+@manual
+fn registerComputedGenericReceiver()
+{
+	for index:int64 = 1; index <= 3; index += 1
+	{
+		defer saveComputedReceiver(makeComputedReceiverHolder(computedReceiverIdentity(index)).item.read().str())
+	}
+}
+
+@manual
+fn registerComputedReceiver()
+{
+	for index:int64 = 5; index <= 6; index += 1
+	{
+		defer saveComputedReceiver(makeComputedReceiverHolder(index).item.read().str())
+	}
+}
+
+@manual
+fn registerNamedComputedReceiver()
+{
+	for index:int64 = 1; index <= 3; index += 1
+	{
+		item = makeComputedReceiverHolder(computedReceiverIdentity[int64](index)).item
+		defer saveComputedReceiver(item.read().str())
+	}
+	for otherIndex:int64 = 5; otherIndex <= 6; otherIndex += 1
+	{
+		item = makeComputedReceiverHolder(otherIndex).item
+		defer saveComputedReceiver(item.read().str())
+	}
+}
+
+fn main()
+{
+	ComputedReceiverSharedHolder = new ComputedReceiverHolder
+	ComputedReceiverSharedHolder.item = new ComputedReceiverItem(0)
+	registerComputedGenericReceiver()
+	registerComputedReceiver()
+	registerNamedComputedReceiver()
+	// Deferred expressions read the counter cell after the loop completes.
+	if ComputedReceiverFactories != 10 or ComputedReceiverReads != 10 or ComputedReceiverTrace != "4,4,4,7,7,6,6,6,6,6," { exit(1) }
+	ComputedReceiverTrace = ""
+	ComputedReceiverSharedHolder = nil
+	println("manual computed receiver defers ok")
+	eprintln("manual computed receiver defers stderr ok")
+}

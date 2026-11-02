@@ -1,0 +1,48 @@
+@manual
+fn manualReferenceString(payload:string) string
+{
+	value = "item" + payload
+	ret value
+}
+@manual
+fn manualReferenceList() []byte
+{
+	value = bytes(4096)
+	ret value
+}
+@manual
+fn manualReferenceInspect(text:string, data:[]byte) int64
+{
+	ret len(text) + len(data)
+}
+@manual
+fn manualReferenceBorrowString(value:borrow[string]) borrow(value) string { ret value }
+@manual
+fn manualReferenceBorrowList(value:borrow[[]byte]) borrow(value) []byte { ret value }
+@manual
+fn manualReferenceTakeString(value:take string) string { ret value }
+@manual
+fn manualReferenceTakeList(value:take[[]byte]) []byte { ret value }
+fn manualReferenceWork(payload:string) int64
+{
+	text = manualReferenceString(payload)
+	data = manualReferenceList()
+	if len(text) != 4100 or len(data) != 4096 { ret 1 }
+	if manualReferenceInspect("item" + payload, bytes(4096)) != 8196 { ret 2 }
+	borrowedText = manualReferenceBorrowString("item" + payload)
+	borrowedData = manualReferenceBorrowList(bytes(4096))
+	if len(borrowedText) != 4100 or len(borrowedData) != 4096 { ret 3 }
+	takenText = manualReferenceTakeString("item" + payload)
+	takenData = manualReferenceTakeList(bytes(4096))
+	if len(takenText) != 4100 or len(takenData) != 4096 { ret 4 }
+	ret 0
+}
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 10000; i += 1 { if manualReferenceWork(payload) != 0 { ret 1 } }
+	println("manual reference memory ok")
+	eprintln("manual reference memory stderr ok")
+	ret 0
+}

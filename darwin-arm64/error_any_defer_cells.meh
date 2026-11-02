@@ -1,0 +1,64 @@
+mut ErrorAnyCellTrace: string = ""
+mut ErrorAnyCellDeaths: int64 = 0
+
+class ErrorAnyCellProbe
+{
+	code: int64
+	fn init(code: int64) { self.code = code }
+	fn deinit() { ErrorAnyCellDeaths += 1 }
+}
+
+fn errorAnyCellTag(value: any) string
+{
+	box = map[string]any{"value": value}
+	number, isNumber = box["value": int64]
+	if isNumber { ret "i" + number.str() }
+	text, isText = box["value": string]
+	if isText { ret "s" + text }
+	probe, isProbe = box["value": ErrorAnyCellProbe]
+	if isProbe { ret "p" + probe.code.str() }
+	if value == nil { ret "nil" }
+	ret "bad"
+}
+
+fn exerciseErrorAnyDeferCells()
+{
+	for index: int64 = 0; index < 3; index += 1
+	{
+		label: int64 = index
+		payload: any
+		problem: error
+		shared: int64 = label
+		if payload != nil or problem != nil { exit(1) }
+		defer {
+			shared += 1
+			ErrorAnyCellTrace += "L" + label.str() + ":" + shared.str() + ":" + errorAnyCellTag(payload) + ":" + problem.str() + ";"
+		}
+		defer {
+			shared += 10
+			ErrorAnyCellTrace += "H" + label.str() + ":" + shared.str() + ":" + errorAnyCellTag(payload) + ":" + problem.str() + ";"
+		}
+		payload = label
+		if errorAnyCellTag(payload) != "i" + label.str() { exit(2) }
+		payload = "text-" + label.str()
+		if errorAnyCellTag(payload) != "stext-" + label.str() { exit(3) }
+		payload = new ErrorAnyCellProbe(10 + label)
+		payload = new ErrorAnyCellProbe(20 + label)
+		if errorAnyCellTag(payload) != "p" + (20 + label).str() { exit(4) }
+		problem = error("old-" + label.str())
+		problem = error("err-" + label.str())
+		shared = label * 2
+	}
+}
+
+fn main()
+{
+	ErrorAnyCellTrace = ""
+	ErrorAnyCellDeaths = 0
+	exerciseErrorAnyDeferCells()
+	if ErrorAnyCellTrace != "H2:14:p22:err-2;L2:15:p22:err-2;H1:12:p21:err-1;L1:13:p21:err-1;H0:10:p20:err-0;L0:11:p20:err-0;" { exit(5) }
+	if ErrorAnyCellDeaths != 6 { exit(6) }
+	ErrorAnyCellTrace = ""
+	println("error any defer cells ok")
+	eprintln("error any defer cells stderr ok")
+}

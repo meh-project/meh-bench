@@ -1,0 +1,1408 @@
+1-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2107000
+bench_peak_rss_bytes 4800512
+1-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2202000
+bench_peak_rss_bytes 4816896
+1-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9690000
+bench_peak_rss_bytes 5701632
+1-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9561000
+bench_peak_rss_bytes 5701632
+1-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2624000
+bench_peak_rss_bytes 4931584
+1-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2592000
+bench_peak_rss_bytes 4947968
+1-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 7806000
+bench_peak_rss_bytes 5177344
+1-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 7885000
+bench_peak_rss_bytes 5046272
+1-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 20973000
+bench_peak_rss_bytes 17235968
+1-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 20834000
+bench_peak_rss_bytes 17252352
+1-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 102007000
+bench_peak_rss_bytes 18923520
+1-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 100823000
+bench_peak_rss_bytes 18923520
+1-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 31454000
+bench_peak_rss_bytes 19611648
+1-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 38752000
+bench_peak_rss_bytes 18038784
+1-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 68202000
+bench_peak_rss_bytes 18268160
+1-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 68720000
+bench_peak_rss_bytes 17498112
+1-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 7414000
+bench_peak_rss_bytes 24576000
+1-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 7442000
+bench_peak_rss_bytes 24592384
+1-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 14298000
+bench_peak_rss_bytes 24772608
+1-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 12637000
+bench_peak_rss_bytes 24805376
+1-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 7900000
+bench_peak_rss_bytes 24625152
+1-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 10949000
+bench_peak_rss_bytes 24641536
+1-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 11123000
+bench_peak_rss_bytes 24641536
+1-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 10559000
+bench_peak_rss_bytes 24674304
+1-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 82935000
+bench_peak_rss_bytes 222543872
+1-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 77083000
+bench_peak_rss_bytes 222560256
+1-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 135137000
+bench_peak_rss_bytes 222773248
+1-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 137220000
+bench_peak_rss_bytes 222806016
+1-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 78660000
+bench_peak_rss_bytes 222773248
+1-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 78432000
+bench_peak_rss_bytes 222838784
+1-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 97566000
+bench_peak_rss_bytes 222658560
+1-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 101647000
+bench_peak_rss_bytes 222724096
+10-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2177000
+bench_peak_rss_bytes 4800512
+10-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2270000
+bench_peak_rss_bytes 4816896
+10-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 11525000
+bench_peak_rss_bytes 5668864
+10-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 8807000
+bench_peak_rss_bytes 5439488
+10-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 7123000
+bench_peak_rss_bytes 4915200
+10-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 7161000
+bench_peak_rss_bytes 4849664
+10-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 8263000
+bench_peak_rss_bytes 4964352
+10-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 8082000
+bench_peak_rss_bytes 5160960
+10-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 22192000
+bench_peak_rss_bytes 17235968
+10-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 22297000
+bench_peak_rss_bytes 17252352
+10-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 99285000
+bench_peak_rss_bytes 18481152
+10-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 102666000
+bench_peak_rss_bytes 18759680
+10-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 47081000
+bench_peak_rss_bytes 18006016
+10-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 51691000
+bench_peak_rss_bytes 18087936
+10-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 56531000
+bench_peak_rss_bytes 17825792
+10-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 70134000
+bench_peak_rss_bytes 18006016
+10-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6490000
+bench_peak_rss_bytes 24576000
+10-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6139000
+bench_peak_rss_bytes 24592384
+10-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13896000
+bench_peak_rss_bytes 24788992
+10-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13626000
+bench_peak_rss_bytes 24805376
+10-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5664000
+bench_peak_rss_bytes 24625152
+10-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 9000000
+bench_peak_rss_bytes 24641536
+10-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 10228000
+bench_peak_rss_bytes 24657920
+10-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 8345000
+bench_peak_rss_bytes 24674304
+10-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 76415000
+bench_peak_rss_bytes 222543872
+10-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 78968000
+bench_peak_rss_bytes 222560256
+10-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 152362000
+bench_peak_rss_bytes 222806016
+10-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 137801000
+bench_peak_rss_bytes 222806016
+10-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 107706000
+bench_peak_rss_bytes 222707712
+10-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 105025000
+bench_peak_rss_bytes 222822400
+10-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 102806000
+bench_peak_rss_bytes 222773248
+10-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 104974000
+bench_peak_rss_bytes 222756864
+11-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2079000
+bench_peak_rss_bytes 4800512
+11-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2092000
+bench_peak_rss_bytes 4816896
+11-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9966000
+bench_peak_rss_bytes 5718016
+11-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9450000
+bench_peak_rss_bytes 5685248
+11-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2568000
+bench_peak_rss_bytes 4833280
+11-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2517000
+bench_peak_rss_bytes 4849664
+11-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 7845000
+bench_peak_rss_bytes 5177344
+11-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 5405000
+bench_peak_rss_bytes 5242880
+11-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 21278000
+bench_peak_rss_bytes 17235968
+11-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 20727000
+bench_peak_rss_bytes 17252352
+11-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 101295000
+bench_peak_rss_bytes 20611072
+11-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 104185000
+bench_peak_rss_bytes 20545536
+11-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 25271000
+bench_peak_rss_bytes 18006016
+11-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 41523000
+bench_peak_rss_bytes 18137088
+11-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 75009000
+bench_peak_rss_bytes 18153472
+11-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 67895000
+bench_peak_rss_bytes 18202624
+11-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6493000
+bench_peak_rss_bytes 24576000
+11-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6343000
+bench_peak_rss_bytes 24592384
+11-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13949000
+bench_peak_rss_bytes 24788992
+11-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 15545000
+bench_peak_rss_bytes 24788992
+11-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5638000
+bench_peak_rss_bytes 24625152
+11-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5277000
+bench_peak_rss_bytes 24657920
+11-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 7187000
+bench_peak_rss_bytes 24674304
+11-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 5771000
+bench_peak_rss_bytes 24674304
+11-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 77859000
+bench_peak_rss_bytes 222543872
+11-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 76734000
+bench_peak_rss_bytes 222560256
+11-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 135798000
+bench_peak_rss_bytes 222822400
+11-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 137005000
+bench_peak_rss_bytes 222887936
+11-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 58998000
+bench_peak_rss_bytes 222642176
+11-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 57517000
+bench_peak_rss_bytes 222724096
+11-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 64536000
+bench_peak_rss_bytes 222691328
+11-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 88138000
+bench_peak_rss_bytes 222740480
+2-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2199000
+bench_peak_rss_bytes 4800512
+2-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2285000
+bench_peak_rss_bytes 4816896
+2-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9533000
+bench_peak_rss_bytes 5586944
+2-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 8880000
+bench_peak_rss_bytes 5619712
+2-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2652000
+bench_peak_rss_bytes 4849664
+2-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 4978000
+bench_peak_rss_bytes 4947968
+2-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 6134000
+bench_peak_rss_bytes 5210112
+2-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 7552000
+bench_peak_rss_bytes 5144576
+2-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 23016000
+bench_peak_rss_bytes 17235968
+2-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 22153000
+bench_peak_rss_bytes 17252352
+2-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 103054000
+bench_peak_rss_bytes 19398656
+2-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 98220000
+bench_peak_rss_bytes 20250624
+2-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 25421000
+bench_peak_rss_bytes 19513344
+2-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 43356000
+bench_peak_rss_bytes 18120704
+2-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 66533000
+bench_peak_rss_bytes 18415616
+2-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 65355000
+bench_peak_rss_bytes 17956864
+2-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6560000
+bench_peak_rss_bytes 24576000
+2-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6397000
+bench_peak_rss_bytes 24592384
+2-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 11752000
+bench_peak_rss_bytes 24788992
+2-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 15233000
+bench_peak_rss_bytes 24788992
+2-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5916000
+bench_peak_rss_bytes 24625152
+2-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5305000
+bench_peak_rss_bytes 24641536
+2-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 11411000
+bench_peak_rss_bytes 24674304
+2-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 10371000
+bench_peak_rss_bytes 24674304
+2-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 77760000
+bench_peak_rss_bytes 222543872
+2-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 78857000
+bench_peak_rss_bytes 222560256
+2-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 137155000
+bench_peak_rss_bytes 222773248
+2-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 147315000
+bench_peak_rss_bytes 222773248
+2-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 106493000
+bench_peak_rss_bytes 222740480
+2-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 99929000
+bench_peak_rss_bytes 222822400
+2-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 87937000
+bench_peak_rss_bytes 222756864
+2-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 110903000
+bench_peak_rss_bytes 222691328
+3-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2122000
+bench_peak_rss_bytes 4800512
+3-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2147000
+bench_peak_rss_bytes 4816896
+3-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9579000
+bench_peak_rss_bytes 5570560
+3-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9815000
+bench_peak_rss_bytes 5734400
+3-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2603000
+bench_peak_rss_bytes 4931584
+3-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2538000
+bench_peak_rss_bytes 4931584
+3-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 5450000
+bench_peak_rss_bytes 5177344
+3-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2932000
+bench_peak_rss_bytes 5177344
+3-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 21905000
+bench_peak_rss_bytes 17235968
+3-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 20814000
+bench_peak_rss_bytes 17252352
+3-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 103490000
+bench_peak_rss_bytes 20578304
+3-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 100695000
+bench_peak_rss_bytes 19251200
+3-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 29312000
+bench_peak_rss_bytes 18120704
+3-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 25633000
+bench_peak_rss_bytes 18071552
+3-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 74926000
+bench_peak_rss_bytes 18513920
+3-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 63070000
+bench_peak_rss_bytes 18382848
+3-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 7295000
+bench_peak_rss_bytes 24576000
+3-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6463000
+bench_peak_rss_bytes 24592384
+3-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 15445000
+bench_peak_rss_bytes 24805376
+3-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 12875000
+bench_peak_rss_bytes 24788992
+3-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5958000
+bench_peak_rss_bytes 24641536
+3-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5345000
+bench_peak_rss_bytes 24641536
+3-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 8310000
+bench_peak_rss_bytes 24657920
+3-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 7487000
+bench_peak_rss_bytes 24690688
+3-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 78893000
+bench_peak_rss_bytes 222543872
+3-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 79094000
+bench_peak_rss_bytes 222560256
+3-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 135186000
+bench_peak_rss_bytes 222904320
+3-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 133173000
+bench_peak_rss_bytes 222838784
+3-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 70778000
+bench_peak_rss_bytes 222707712
+3-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 84040000
+bench_peak_rss_bytes 222740480
+3-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 78072000
+bench_peak_rss_bytes 222674944
+3-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 92150000
+bench_peak_rss_bytes 222756864
+4-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2123000
+bench_peak_rss_bytes 4800512
+4-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2091000
+bench_peak_rss_bytes 4816896
+4-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 10025000
+bench_peak_rss_bytes 5603328
+4-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9651000
+bench_peak_rss_bytes 5652480
+4-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2543000
+bench_peak_rss_bytes 4833280
+4-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2524000
+bench_peak_rss_bytes 4849664
+4-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 6537000
+bench_peak_rss_bytes 5160960
+4-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 4766000
+bench_peak_rss_bytes 5226496
+4-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 20067000
+bench_peak_rss_bytes 17235968
+4-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 20168000
+bench_peak_rss_bytes 17252352
+4-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 103423000
+bench_peak_rss_bytes 19349504
+4-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 105519000
+bench_peak_rss_bytes 18530304
+4-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 25293000
+bench_peak_rss_bytes 19529728
+4-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 26739000
+bench_peak_rss_bytes 19415040
+4-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 73730000
+bench_peak_rss_bytes 18644992
+4-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 72344000
+bench_peak_rss_bytes 18366464
+4-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6585000
+bench_peak_rss_bytes 24576000
+4-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6728000
+bench_peak_rss_bytes 24592384
+4-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13602000
+bench_peak_rss_bytes 24788992
+4-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13181000
+bench_peak_rss_bytes 24805376
+4-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5866000
+bench_peak_rss_bytes 24625152
+4-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5526000
+bench_peak_rss_bytes 24641536
+4-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 5217000
+bench_peak_rss_bytes 24674304
+4-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 7688000
+bench_peak_rss_bytes 24657920
+4-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 82405000
+bench_peak_rss_bytes 222560256
+4-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 82901000
+bench_peak_rss_bytes 222560256
+4-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 136523000
+bench_peak_rss_bytes 222789632
+4-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 141387000
+bench_peak_rss_bytes 222789632
+4-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 68488000
+bench_peak_rss_bytes 222838784
+4-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 74704000
+bench_peak_rss_bytes 222838784
+4-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 70141000
+bench_peak_rss_bytes 222658560
+4-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 73631000
+bench_peak_rss_bytes 222724096
+5-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2193000
+bench_peak_rss_bytes 4800512
+5-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2314000
+bench_peak_rss_bytes 4816896
+5-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9422000
+bench_peak_rss_bytes 5636096
+5-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9676000
+bench_peak_rss_bytes 5685248
+5-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2629000
+bench_peak_rss_bytes 4931584
+5-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2681000
+bench_peak_rss_bytes 4931584
+5-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2956000
+bench_peak_rss_bytes 5193728
+5-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 4170000
+bench_peak_rss_bytes 5226496
+5-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 20311000
+bench_peak_rss_bytes 17235968
+5-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 20093000
+bench_peak_rss_bytes 17252352
+5-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 103934000
+bench_peak_rss_bytes 18890752
+5-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 104405000
+bench_peak_rss_bytes 19464192
+5-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41977000
+bench_peak_rss_bytes 17989632
+5-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 53120000
+bench_peak_rss_bytes 18022400
+5-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 78726000
+bench_peak_rss_bytes 18071552
+5-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 76003000
+bench_peak_rss_bytes 18071552
+5-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6898000
+bench_peak_rss_bytes 24576000
+5-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6747000
+bench_peak_rss_bytes 24592384
+5-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13746000
+bench_peak_rss_bytes 24788992
+5-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 15325000
+bench_peak_rss_bytes 24821760
+5-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5764000
+bench_peak_rss_bytes 24608768
+5-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 7135000
+bench_peak_rss_bytes 24641536
+5-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 9755000
+bench_peak_rss_bytes 24657920
+5-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 9415000
+bench_peak_rss_bytes 24674304
+5-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 79125000
+bench_peak_rss_bytes 222543872
+5-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 80588000
+bench_peak_rss_bytes 222560256
+5-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 132241000
+bench_peak_rss_bytes 222822400
+5-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 139354000
+bench_peak_rss_bytes 222871552
+5-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 87283000
+bench_peak_rss_bytes 222740480
+5-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 94484000
+bench_peak_rss_bytes 222822400
+5-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 103558000
+bench_peak_rss_bytes 222740480
+5-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 105349000
+bench_peak_rss_bytes 222855168
+6-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2114000
+bench_peak_rss_bytes 4800512
+6-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2185000
+bench_peak_rss_bytes 4816896
+6-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 8920000
+bench_peak_rss_bytes 5505024
+6-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9283000
+bench_peak_rss_bytes 5570560
+6-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 5464000
+bench_peak_rss_bytes 4931584
+6-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2605000
+bench_peak_rss_bytes 4931584
+6-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 7305000
+bench_peak_rss_bytes 5275648
+6-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2955000
+bench_peak_rss_bytes 5210112
+6-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 21872000
+bench_peak_rss_bytes 17235968
+6-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 21014000
+bench_peak_rss_bytes 17252352
+6-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 104261000
+bench_peak_rss_bytes 18890752
+6-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 103479000
+bench_peak_rss_bytes 18923520
+6-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 27906000
+bench_peak_rss_bytes 19464192
+6-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 38178000
+bench_peak_rss_bytes 18071552
+6-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 74547000
+bench_peak_rss_bytes 17743872
+6-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 63880000
+bench_peak_rss_bytes 17317888
+6-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 7221000
+bench_peak_rss_bytes 24576000
+6-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6978000
+bench_peak_rss_bytes 24592384
+6-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13631000
+bench_peak_rss_bytes 24788992
+6-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 13447000
+bench_peak_rss_bytes 24788992
+6-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 11417000
+bench_peak_rss_bytes 24625152
+6-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 11121000
+bench_peak_rss_bytes 24625152
+6-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 8823000
+bench_peak_rss_bytes 24641536
+6-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 8968000
+bench_peak_rss_bytes 24674304
+6-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 76347000
+bench_peak_rss_bytes 222543872
+6-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 76812000
+bench_peak_rss_bytes 222560256
+6-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 130296000
+bench_peak_rss_bytes 222838784
+6-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 141214000
+bench_peak_rss_bytes 222855168
+6-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 66436000
+bench_peak_rss_bytes 222691328
+6-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 62686000
+bench_peak_rss_bytes 222707712
+6-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 69660000
+bench_peak_rss_bytes 222707712
+6-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 73262000
+bench_peak_rss_bytes 222707712
+7-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2163000
+bench_peak_rss_bytes 4800512
+7-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2151000
+bench_peak_rss_bytes 4816896
+7-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9642000
+bench_peak_rss_bytes 5554176
+7-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9135000
+bench_peak_rss_bytes 5505024
+7-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 7548000
+bench_peak_rss_bytes 4915200
+7-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2593000
+bench_peak_rss_bytes 4931584
+7-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 7640000
+bench_peak_rss_bytes 5242880
+7-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 7794000
+bench_peak_rss_bytes 5193728
+7-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 21554000
+bench_peak_rss_bytes 17235968
+7-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 21297000
+bench_peak_rss_bytes 17252352
+7-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 104094000
+bench_peak_rss_bytes 19791872
+7-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 104473000
+bench_peak_rss_bytes 18841600
+7-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 41196000
+bench_peak_rss_bytes 17989632
+7-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 25328000
+bench_peak_rss_bytes 17989632
+7-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 66043000
+bench_peak_rss_bytes 18022400
+7-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 71442000
+bench_peak_rss_bytes 17825792
+7-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6657000
+bench_peak_rss_bytes 24576000
+7-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6394000
+bench_peak_rss_bytes 24592384
+7-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 14600000
+bench_peak_rss_bytes 24772608
+7-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 14652000
+bench_peak_rss_bytes 24788992
+7-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5656000
+bench_peak_rss_bytes 24625152
+7-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5255000
+bench_peak_rss_bytes 24641536
+7-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 9431000
+bench_peak_rss_bytes 24674304
+7-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 11721000
+bench_peak_rss_bytes 24657920
+7-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 75984000
+bench_peak_rss_bytes 222543872
+7-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 80241000
+bench_peak_rss_bytes 222560256
+7-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 136626000
+bench_peak_rss_bytes 222855168
+7-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 139050000
+bench_peak_rss_bytes 222822400
+7-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 102206000
+bench_peak_rss_bytes 222806016
+7-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 105336000
+bench_peak_rss_bytes 222838784
+7-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 98048000
+bench_peak_rss_bytes 222756864
+7-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 86658000
+bench_peak_rss_bytes 222806016
+8-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2082000
+bench_peak_rss_bytes 4800512
+8-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2126000
+bench_peak_rss_bytes 4816896
+8-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9681000
+bench_peak_rss_bytes 5701632
+8-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 8795000
+bench_peak_rss_bytes 5439488
+8-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2482000
+bench_peak_rss_bytes 4833280
+8-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2682000
+bench_peak_rss_bytes 4931584
+8-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 6844000
+bench_peak_rss_bytes 5160960
+8-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 5963000
+bench_peak_rss_bytes 5160960
+8-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 21234000
+bench_peak_rss_bytes 17235968
+8-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 22825000
+bench_peak_rss_bytes 17252352
+8-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 98241000
+bench_peak_rss_bytes 18186240
+8-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 103689000
+bench_peak_rss_bytes 18481152
+8-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 33696000
+bench_peak_rss_bytes 18120704
+8-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 25642000
+bench_peak_rss_bytes 18350080
+8-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 70743000
+bench_peak_rss_bytes 18235392
+8-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 64983000
+bench_peak_rss_bytes 18448384
+8-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6233000
+bench_peak_rss_bytes 24576000
+8-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 7178000
+bench_peak_rss_bytes 24592384
+8-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 11405000
+bench_peak_rss_bytes 24788992
+8-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 14432000
+bench_peak_rss_bytes 24805376
+8-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5862000
+bench_peak_rss_bytes 24625152
+8-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 5226000
+bench_peak_rss_bytes 24657920
+8-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 11329000
+bench_peak_rss_bytes 24657920
+8-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 5294000
+bench_peak_rss_bytes 24674304
+8-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 79404000
+bench_peak_rss_bytes 222543872
+8-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 75881000
+bench_peak_rss_bytes 222560256
+8-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 157082000
+bench_peak_rss_bytes 222838784
+8-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 134990000
+bench_peak_rss_bytes 222838784
+8-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 77532000
+bench_peak_rss_bytes 222822400
+8-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 65388000
+bench_peak_rss_bytes 222674944
+8-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 106234000
+bench_peak_rss_bytes 222724096
+8-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 101297000
+bench_peak_rss_bytes 222724096
+9-fanout-10000-1-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2055000
+bench_peak_rss_bytes 4800512
+9-fanout-10000-1-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2039000
+bench_peak_rss_bytes 4816896
+9-fanout-10000-10-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 9067000
+bench_peak_rss_bytes 5603328
+9-fanout-10000-10-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 9432000
+bench_peak_rss_bytes 5586944
+9-fanout-10000-2-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 2483000
+bench_peak_rss_bytes 4833280
+9-fanout-10000-2-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 2463000
+bench_peak_rss_bytes 4849664
+9-fanout-10000-4-baseline.stdout
+fanout 10000 -> 10000
+bench_time_ns 6510000
+bench_peak_rss_bytes 5210112
+9-fanout-10000-4-candidate.stdout
+fanout 10000 -> 10000
+bench_time_ns 7850000
+bench_peak_rss_bytes 5177344
+9-fanout-100000-1-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 20244000
+bench_peak_rss_bytes 17235968
+9-fanout-100000-1-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 20285000
+bench_peak_rss_bytes 17252352
+9-fanout-100000-10-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 95806000
+bench_peak_rss_bytes 19021824
+9-fanout-100000-10-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 97649000
+bench_peak_rss_bytes 19300352
+9-fanout-100000-2-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 24641000
+bench_peak_rss_bytes 19382272
+9-fanout-100000-2-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 53519000
+bench_peak_rss_bytes 18038784
+9-fanout-100000-4-baseline.stdout
+fanout 100000 -> 100000
+bench_time_ns 59014000
+bench_peak_rss_bytes 18120704
+9-fanout-100000-4-candidate.stdout
+fanout 100000 -> 100000
+bench_time_ns 66106000
+bench_peak_rss_bytes 17956864
+9-spawnwarm-10000-1-baseline.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 7325000
+bench_peak_rss_bytes 24576000
+9-spawnwarm-10000-1-candidate.stdout
+spawnwarm 10000 -> 10000 workers 1
+bench_time_ns 6988000
+bench_peak_rss_bytes 24592384
+9-spawnwarm-10000-10-baseline.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 15217000
+bench_peak_rss_bytes 24788992
+9-spawnwarm-10000-10-candidate.stdout
+spawnwarm 10000 -> 10000 workers 10
+bench_time_ns 14685000
+bench_peak_rss_bytes 24805376
+9-spawnwarm-10000-2-baseline.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 10049000
+bench_peak_rss_bytes 24625152
+9-spawnwarm-10000-2-candidate.stdout
+spawnwarm 10000 -> 10000 workers 2
+bench_time_ns 8328000
+bench_peak_rss_bytes 24625152
+9-spawnwarm-10000-4-baseline.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 8110000
+bench_peak_rss_bytes 24657920
+9-spawnwarm-10000-4-candidate.stdout
+spawnwarm 10000 -> 10000 workers 4
+bench_time_ns 10788000
+bench_peak_rss_bytes 24657920
+9-spawnwarm-100000-1-baseline.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 80770000
+bench_peak_rss_bytes 222543872
+9-spawnwarm-100000-1-candidate.stdout
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 77934000
+bench_peak_rss_bytes 222560256
+9-spawnwarm-100000-10-baseline.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 135733000
+bench_peak_rss_bytes 222887936
+9-spawnwarm-100000-10-candidate.stdout
+spawnwarm 100000 -> 100000 workers 10
+bench_time_ns 130300000
+bench_peak_rss_bytes 222871552
+9-spawnwarm-100000-2-baseline.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 97278000
+bench_peak_rss_bytes 222838784
+9-spawnwarm-100000-2-candidate.stdout
+spawnwarm 100000 -> 100000 workers 2
+bench_time_ns 86118000
+bench_peak_rss_bytes 222740480
+9-spawnwarm-100000-4-baseline.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 95293000
+bench_peak_rss_bytes 222806016
+9-spawnwarm-100000-4-candidate.stdout
+spawnwarm 100000 -> 100000 workers 4
+bench_time_ns 90561000
+bench_peak_rss_bytes 222806016

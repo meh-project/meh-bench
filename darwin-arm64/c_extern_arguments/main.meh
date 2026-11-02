@@ -1,0 +1,30 @@
+extern fn foreignPacked(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, first:bool, second:bool, third:bool, last:bool) int64
+extern fn foreignPointer(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, first:bool, last:bool, text:string) int64
+extern fn foreignMixed(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, p:float64, q:float64, r:float64, s:float64, t:float64, u:float64, v:float64, w:float64, x:float64, first:bool, last:bool, number:int64, tail:bool) float64
+extern fn foreignTuple(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, first:bool, last:bool, fail:bool, text:string) string, bool, int64, float64, error
+extern fn foreignBits(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, first:bool, second:bool, third:bool, fourth:bool, fifth:bool) bool, int64
+
+mut Trace:int64
+fn next() int64 { Trace += 1; ret Trace }
+fn text() string { ret "prefix " + int64(7).str() }
+
+fn main() int64
+{
+	for i = 0; i < 100000; i += 1
+	{
+		if foreignPacked(1, 2, 3, 4, 5, 6, 7, 8, true, true, true, true) != 51 { ret 1 }
+		if foreignPacked(1, 2, 3, 4, 5, 6, 7, 8, false, true, false, true) != 46 { ret 2 }
+		Trace = 0
+		if foreignPointer(next(), next(), next(), next(), next(), next(), next(), next(), true, false, text()) != 144 or Trace != 8 { ret 3 }
+		if foreignMixed(1, 2, 3, 4, 5, 6, 7, 8, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, true, false, 10, true) != 10191.0 { ret 4 }
+		message, flag, number, floating, failure = foreignTuple(1, 2, 3, 4, 5, 6, 7, 8, true, false, false, text())
+		if message != "refix 7" or !flag or number != 44 or floating != 3.25 or failure != nil { ret 5 }
+		message, flag, number, floating, failure = foreignTuple(1, 2, 3, 4, 5, 6, 7, 8, false, true, true, text())
+		if message != "refix 7" or flag or number != 44 or floating != 3.25 or failure == nil or failure.str() != "efix 7" { ret 6 }
+		bits, total = foreignBits(1, 2, 3, 4, 5, 6, 7, 8, true, false, true, false, true)
+		if !bits or total != 57 { ret 7 }
+	}
+	println("c extern arguments ok")
+	eprintln("c extern arguments stderr ok")
+	ret 0
+}

@@ -1,0 +1,149 @@
+@inc os
+
+// Forward declaration order must not change inline arm size.
+union RecordOverlay { record:OverlayRecord; alternate:AlternateRecord; bits:uint64 }
+struct OverlayRecord { first:uint64; second:int64; third:float64 }
+struct AlternateRecord { first:uint64; second:int64; third:float64 }
+struct NarrowRecord { value:uint32 }
+struct SignedNarrowRecord { value:int16 }
+struct MixedNarrowRecord { first:uint32; second:int16 }
+struct NestedNarrowRecord { first:uint32; second:int16 }
+struct NestedNarrowParent { nested:NestedNarrowRecord }
+struct NestedFloatRecord { value:float64 }
+struct NestedFloatParent { nested:NestedFloatRecord }
+union NarrowOverlay { record:NarrowRecord; bits:uint64 }
+union SignedNarrowOverlay { record:SignedNarrowRecord; bits:uint64 }
+union MixedNarrowOverlay { record:MixedNarrowRecord; bits:uint64 }
+union NestedNarrowOverlay { record:NestedNarrowParent; bits:uint64 }
+union NestedFloatOverlay { record:NestedFloatParent; bits:uint64 }
+struct OverlayEnvelope { prefix:int64; value:RecordOverlay; suffix:int64 }
+mut OverlayHolderDestroyed:int64
+class OverlayHolder
+{
+	value:RecordOverlay
+	fn deinit() { OverlayHolderDestroyed += 1 }
+}
+
+fn record(first:uint64, second:int64, third:float64) OverlayRecord
+{
+	ret new OverlayRecord{first:first, second:second, third:third}
+}
+fn makeOverlay(first:uint64) RecordOverlay
+{
+	ret new RecordOverlay{record:record(first, -17, 2.5)}
+}
+fn changed(value:RecordOverlay) RecordOverlay
+{
+	value.record.second = -29
+	ret value
+}
+@manual
+fn freeManualOverlay()
+{
+	value = new RecordOverlay{record:record(uint64(42), -17, 2.5)}
+	free(value)
+}
+fn checkOverlay() int64
+{
+	nestedFloat = new NestedFloatOverlay{record:new NestedFloatParent{nested:new NestedFloatRecord{value:2.5}}}
+	if nestedFloat.record.nested.value != 2.5 { ret 32 }
+	nestedFloat.record = nestedFloat.record
+	if nestedFloat.record.nested.value != 2.5 { ret 33 }
+	free(nestedFloat)
+	zeroNested = new NestedNarrowOverlay{record:new NestedNarrowParent}
+	if zeroNested.bits != 0 or zeroNested.record.nested.first != 0 or zeroNested.record.nested.second != 0 { ret 31 }
+	free(zeroNested)
+	nested = new NestedNarrowOverlay{record:new NestedNarrowParent{nested:new NestedNarrowRecord{first:uint32(0x12345678), second:int16(-2)}}}
+	if nested.bits != uint64(0x0000fffe12345678) { ret 26 }
+	if nested.record.nested.first != uint32(0x12345678) or nested.record.nested.second != -2 { ret 27 }
+	nested.record = nested.record
+	if nested.bits != uint64(0x0000fffe12345678) { ret 28 }
+	nestedCopy = nested.record.nested
+	nestedCopy.first = 9
+	if nestedCopy.first != 9 or nested.record.nested.first != uint32(0x12345678) { ret 29 }
+	nested.bits = uint64(0x0000567800000007)
+	if nested.record.nested.first != 7 or nested.record.nested.second != 0x5678 { ret 30 }
+	free(nested)
+	narrow = new NarrowOverlay{record:new NarrowRecord{value:uint32(0x12345678)}}
+	if narrow.bits != uint64(0x12345678) { ret 15 }
+	narrow.bits = uint64(0xffffffffffffffff)
+	narrow.record = new NarrowRecord{value:uint32(7)}
+	if narrow.bits != 7 { ret 16 }
+	free(narrow)
+	signedNarrow = new SignedNarrowOverlay{record:new SignedNarrowRecord{value:int16(-2)}}
+	if signedNarrow.bits != uint64(0xfffffffffffffffe) { ret 17 }
+	free(signedNarrow)
+	mixed = new MixedNarrowOverlay{record:new MixedNarrowRecord{first:uint32(0x12345678), second:int16(-2)}}
+	if mixed.bits != uint64(0x0000fffe12345678) or mixed.record.first != uint32(0x12345678) or mixed.record.second != -2 { ret 18 }
+	mixed.bits = uint64(0x1234567800000007)
+	if mixed.record.first != 7 or mixed.record.second != 0x5678 { ret 19 }
+	mixed.record = mixed.record
+	if mixed.bits != uint64(0x0000567800000007) { ret 20 }
+	mixed.record.first = uint32(9)
+	if mixed.bits != uint64(0x0000567800000009) { ret 21 }
+	recordCopy = mixed.record
+	if recordCopy.first != 9 or recordCopy.second != 0x5678 { ret 24 }
+	recordCopy.second = int16(-7)
+	if recordCopy.second != -7 or mixed.record.second != 0x5678 { ret 25 }
+	mixedCopy = mixed
+	if mixedCopy != mixed { ret 22 }
+	mixedCopy.record.second = int16(-3)
+	if mixedCopy == mixed or mixed.record.second != 0x5678 { ret 23 }
+	free(mixedCopy)
+	free(mixed)
+	value = new RecordOverlay
+	if value.record.first != uint64(0) or value.record.second != 0 or value.record.third != 0.0 { ret 1 }
+	value.record = record(uint64(42), -17, 2.5)
+	if value.bits != uint64(42) or value.alternate.second != -17 or value.alternate.third != 2.5 { ret 2 }
+	value.bits = uint64(7)
+	if value.record.first != uint64(7) or value.record.second != -17 or value.record.third != 2.5 { ret 3 }
+	value.record = value.record
+	copy = value
+	if copy != value { ret 4 }
+	copy.record.second = -19
+	if copy == value or value.record.second != -17 { ret 5 }
+	copy = value
+	copy.record.third = 3.5
+	if copy == value or value.record.third != 2.5 { ret 6 }
+	fieldCopy = value.record
+	fieldCopy.first = uint64(90)
+	if value.bits != uint64(7) { ret 7 }
+	result = changed(value)
+	if result.record.second != -29 or value.record.second != -17 { ret 8 }
+	if makeOverlay(uint64(91)).record.first != uint64(91) { ret 9 }
+	extracted = makeOverlay(uint64(92)).record
+	if extracted.first != uint64(92) or extracted.second != -17 { ret 10 }
+	holder = new OverlayHolder
+	holder.value.record = record(uint64(93), -31, 4.5)
+	holder.value.record.second = -32
+	free(holder.value)
+	if holder.value.bits != uint64(93) or holder.value.record.second != -32 { ret 11 }
+	envelope = new OverlayEnvelope
+	envelope.prefix = 11
+	envelope.value.record = record(uint64(94), -33, 5.5)
+	envelope.suffix = 12
+	envelopeCopy = envelope
+	envelopeCopy.value.record.third = 6.5
+	if envelope.value.record.third != 5.5 or envelopeCopy.prefix != 11 or envelopeCopy.suffix != 12 { ret 12 }
+	ordered = new RecordOverlay{record:record(uint64(95), -34, 7.5), bits:uint64(96)}
+	if ordered.record.first != uint64(96) or ordered.record.second != -34 or ordered.record.third != 7.5 { ret 13 }
+	free(value)
+	free(copy)
+	free(makeOverlay(uint64(97)))
+	freeManualOverlay()
+	ret 0
+}
+fn main() int64
+{
+	repeat, present = os.Getenv("MEH_UNION_REPEAT")
+	count:int64 = 32
+	if present and repeat == "2" { count = 128 }
+	for i = 0; i < count; i += 1
+	{
+		status = checkOverlay()
+		if status != 0 { eprintln("flat record union failure " + status.str()); ret status }
+	}
+	if OverlayHolderDestroyed != count { ret 14 }
+	println("flat record unions ok")
+	ret 0
+}

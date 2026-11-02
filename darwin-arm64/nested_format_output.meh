@@ -1,0 +1,23 @@
+mut Calls:int64
+fn argument(value:int64) int64 { Calls += 1; ret value }
+
+fn main() int64
+{
+	println(format("{}", argument(42)))
+	println("{}", format("{:04d}", argument(7)))
+	print(format("{:x}", 255))
+	println(" end")
+	println(len(format("{}", 42)))
+	println(format("{}", 42) == "42")
+	println(format("{}", format("{}", 42)))
+	print("{} {}", format("{}", 42), format("{}", true))
+	println(" done")
+	eprintln(format("{}", 42))
+	eprintln("{}", format("{}", false))
+	eprint(format("error {}", 7))
+	eprintln(" end")
+	if Calls != 2 { ret 1 }
+	println("nested format output ok")
+	eprintln("nested format stderr ok")
+	ret 0
+}

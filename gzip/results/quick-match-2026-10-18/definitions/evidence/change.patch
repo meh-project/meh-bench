@@ -1,0 +1,30 @@
+diff --git a/stdlib/deflate/deflate.meh b/stdlib/deflate/deflate.meh
+index 4e32d325..9ac50a84 100644
+--- a/stdlib/deflate/deflate.meh
++++ b/stdlib/deflate/deflate.meh
+@@ -91,7 +91,9 @@ fn dfdeflateQuickMatch(data:[]byte, start:int64, blockEnd:int64, table:[]byte) i
+ 	{
+ 		if pos >= firstEnd and (pos < middleStart or pos >= middleEnd) and pos < lastStart
+ 		{
+-			continue
++			// Visit the same sample positions without scanning the gaps.
++			if pos < middleStart { pos = middleStart }
++			else { pos = lastStart }
+ 		}
+ 		h = (rawLoad8(items, pos) << 16) ^ (rawLoad8(items, pos + 1) << 8) ^ rawLoad8(items, pos + 2)
+ 		bucket = (h ^ (h >> 8) ^ (h >> 16)) & 4095
+diff --git a/stdlib/gzip/compress.meh b/stdlib/gzip/compress.meh
+index f899fbda..b3c77088 100644
+--- a/stdlib/gzip/compress.meh
++++ b/stdlib/gzip/compress.meh
+@@ -91,7 +91,9 @@ fn quickMatch(data:[]byte, start:int64, blockEnd:int64, table:[]byte) int64
+ 	{
+ 		if pos >= firstEnd and (pos < middleStart or pos >= middleEnd) and pos < lastStart
+ 		{
+-			continue
++			// Visit the same sample positions without scanning the gaps.
++			if pos < middleStart { pos = middleStart }
++			else { pos = lastStart }
+ 		}
+ 		h = (rawLoad8(items, pos) << 16) ^ (rawLoad8(items, pos + 1) << 8) ^ rawLoad8(items, pos + 2)
+ 		bucket = (h ^ (h >> 8) ^ (h >> 16)) & 4095

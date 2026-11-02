@@ -1,0 +1,67 @@
+@mod top_level
+
+mut TopLevelDeaths:int64
+mut TopLevelInitialisations:int64
+mut TopLevelGlobal:TopLevelStartup = new TopLevelStartup(17)
+interface TopLevelReader { fn read() int64 }
+class TopLevelProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn read() int64 { ret self.code }
+	fn deinit() { TopLevelDeaths += 1 }
+}
+struct TopLevelRecord { reader:TopLevelReader; text:string }
+class TopLevelStartup
+{
+	number:int64
+	fn init(number:int64)
+	{
+		TopLevelInitialisations += 1
+		self.number = number
+	}
+}
+fn topLevelRound(index:int64)
+{
+	reader:TopLevelReader = new TopLevelProbe(index)
+	values = map[string]TopLevelReader{ "reader":reader }
+	reader = nil
+	if values["reader"].read() != index { exit(1) }
+	probe = new TopLevelProbe(index + 1)
+	callback = fn () int64 { ret probe.read() }
+	probe = nil
+	if callback() != index + 1 { exit(2) }
+	record = new TopLevelRecord{reader:new TopLevelProbe(index + 2), text:format("record {}", index)}
+	if record.reader.read() != index + 2 { exit(3) }
+}
+fn topLevelWorker(probe:TopLevelProbe, done:chan[int64])
+{
+	if probe.read() != 100 { exit(4) }
+	done <- 7
+}
+fn finishTopLevel()
+{
+	if TopLevelDeaths != 30001 or TopLevelInitialisations != 1 { println(TopLevelDeaths); exit(5) }
+	println("top level ok")
+}
+
+defer finishTopLevel()
+defer eprintln("top level stderr ok")
+if TopLevelGlobal.number / 2 != 8 or TopLevelGlobal.number % 2 != 1 { exit(6) }
+index = 0
+for index < 10000
+{
+	topLevelRound(index)
+	index += 1
+}
+values = [1, 2, 3]
+sum = 0
+for _, value = values { sum += value }
+if sum != 6 { exit(7) }
+callback = fn (extra:int64) int64 { ret sum + extra }
+if callback(4) != 10 { exit(8) }
+done = new(chan[int64], 1)
+task = co topLevelWorker(new TopLevelProbe(100), done)
+if done.recv() != 7 { exit(9) }
+wait(task)
+free(done)

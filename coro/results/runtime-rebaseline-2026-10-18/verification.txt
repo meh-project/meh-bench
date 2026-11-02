@@ -1,0 +1,4 @@
+Verified 792 registered observations, 384 routing observations and all 16 lock reports.
+Reparsed completions, worker reports, routing events, timings and RSS against raw stdout; ordinary stderr is empty.
+Recomputed lock summary and verified registered caller object equality and available source/builder/program guards.
+No new benchmark execution or runtime source change in this archival phase.

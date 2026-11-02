@@ -1,0 +1,74 @@
+mut HighBitCallbackTrace: string = ""
+fn highBitCallbackMatches(flag: bool, s8: int8, s16: int16, s32: int32, s64: int64, u8: uint8, u16: uint16, u32: uint32, u64: uint64, f32: float32, f64: float64, stage: int64) bool
+{
+ if stage == 1 { ret flag and s8 == int8(-128) and s16 == int16(-32768) and s32 == int32(-2147483648) and s64 == -9000000000000000000 and u8 == uint8(255) and u16 == uint16(65535) and u32 == uint32(4294967295) and u64 == uint64(18446744073709551615) and f32 == float32(-1.25) and f64 == -2.5 }
+ if stage == 2 { ret !flag and s8 == int8(-120) and s16 == int16(-30000) and s32 == int32(-2000000000) and s64 == -8000000000000000000 and u8 == uint8(200) and u16 == uint16(40000) and u32 == uint32(3000000000) and u64 == uint64(9223372036854775808) and f32 == float32(-3.5) and f64 == -8.25 }
+ ret flag and s8 == int8(-110) and s16 == int16(-20000) and s32 == int32(-1000000000) and s64 == -7000000000000000000 and u8 == uint8(128) and u16 == uint16(32768) and u32 == uint32(2147483648) and u64 == uint64(18446744073709551614) and f32 == float32(-0.5) and f64 == 1.75
+}
+fn highBitScalarCallback()
+{
+ for index: int64 = 0; index < 2; index += 1
+ {
+  flag: bool = false
+  s8: int8 = int8(-7)
+  s16: int16 = int16(-300)
+  s32: int32 = int32(-70000)
+  s64: int64 = -7000000000
+  u8: uint8 = uint8(250)
+  u16: uint16 = uint16(60000)
+  u32: uint32 = uint32(4000000000)
+  u64: uint64 = uint64(18446744073709551615)
+  f32: float32 = float32(-1.25)
+  f64: float64 = -2.5
+  defer {
+   if !highBitCallbackMatches(move(flag), take(s8), move(s16), take(s32), move(s64), take(u8), move(u16), take(u32), move(u64), take(f32), move(f64), 2) { exit(31) }
+   flag = true
+   s8 = int8(-110)
+   s16 = int16(-20000)
+   s32 = int32(-1000000000)
+   s64 = -7000000000000000000
+   u8 = uint8(128)
+   u16 = uint16(32768)
+   u32 = uint32(2147483648)
+   u64 = uint64(18446744073709551614)
+   f32 = float32(-0.5)
+   f64 = 1.75
+   HighBitCallbackTrace += "A"
+  }
+  defer {
+   if !highBitCallbackMatches(take(flag), move(s8), take(s16), move(s32), take(s64), move(u8), take(u16), move(u32), take(u64), move(f32), take(f64), 1) { exit(32) }
+   flag = false
+   s8 = int8(-120)
+   s16 = int16(-30000)
+   s32 = int32(-2000000000)
+   s64 = -8000000000000000000
+   u8 = uint8(200)
+   u16 = uint16(40000)
+   u32 = uint32(3000000000)
+   u64 = uint64(9223372036854775808)
+   f32 = float32(-3.5)
+   f64 = -8.25
+   HighBitCallbackTrace += "B"
+  }
+  flag = true
+  s8 = int8(-128)
+  s16 = int16(-32768)
+  s32 = int32(-2147483648)
+  s64 = -9000000000000000000
+  u8 = uint8(255)
+  u16 = uint16(65535)
+  u32 = uint32(4294967295)
+  u64 = uint64(18446744073709551615)
+  f32 = float32(-1.25)
+  f64 = -2.5
+  if !highBitCallbackMatches(flag, s8, s16, s32, s64, u8, u16, u32, u64, f32, f64, 1) { exit(33) }
+ }
+}
+fn main()
+{
+ highBitScalarCallback()
+ if HighBitCallbackTrace != "BABA" { exit(1) }
+ HighBitCallbackTrace = ""
+ println("high bit scalar callback ok")
+ eprintln("high bit scalar callback stderr ok")
+}

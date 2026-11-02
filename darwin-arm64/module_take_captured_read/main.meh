@@ -1,0 +1,12 @@
+@mod main
+@inc ./provider
+fn main()
+{
+	for index:int64 = 0; index < 1; index += 1
+	{
+		value:string = "captured"
+		defer { value = "replacement" }
+		_ = provider.Consume(value)
+		_ = value
+	}
+}

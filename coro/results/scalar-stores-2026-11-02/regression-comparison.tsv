@@ -1,0 +1,2 @@
+workload	workers	control_ms	candidate_ms	median_change_pct	p95_change_pct	rss_change_pct
+fanout	10	104.320	104.872	0.529	2.329	-0.853

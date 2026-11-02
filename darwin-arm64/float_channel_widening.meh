@@ -1,0 +1,52 @@
+mut FloatChannelTrace:int64
+fn floatChannelSource(value:chan[float64]) chan[float64]
+{
+	FloatChannelTrace = FloatChannelTrace * 10 + 1
+	ret value
+}
+fn floatChannelValue() uint64
+{
+	FloatChannelTrace = FloatChannelTrace * 10 + 2
+	ret 18446744073709551615
+}
+fn floatChannelBuffered()
+{
+	values = new(chan[float64], 4)
+	narrow:int8 = -7
+	high:uint64 = 9223372036854775808
+	values <- narrow
+	values.send(byte(250))
+	values <- high
+	FloatChannelTrace = 0
+	floatChannelSource(values).send(floatChannelValue())
+	if FloatChannelTrace != 12 { exit(1) }
+	close(values)
+	if <-values != -7.0 or values.recv() != 250.0 or <-values != 9223372036854775808.0 or
+		values.recv() != 18446744073709551616.0 or <-values != 0.0 { exit(2) }
+	free(values)
+}
+fn floatChannelSender(values:chan[float64])
+{
+	high:uint64 = 9223372036854775808
+	maximum:uint64 = 18446744073709551615
+	values <- int16(-32768)
+	values.send(uint32(4294967295))
+	values <- high
+	values.send(maximum)
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1 { floatChannelBuffered() }
+	values = new(chan[float64], 0)
+	for count = 0; count < 1000; count += 1
+	{
+		handle = co floatChannelSender(values)
+		if <-values != -32768.0 or values.recv() != 4294967295.0 or
+			<-values != 9223372036854775808.0 or values.recv() != 18446744073709551616.0 { exit(3) }
+		wait(handle)
+	}
+	values.close()
+	if values.recv() != 0.0 { exit(4) }
+	free(values)
+	println("float channel widening ok")
+}

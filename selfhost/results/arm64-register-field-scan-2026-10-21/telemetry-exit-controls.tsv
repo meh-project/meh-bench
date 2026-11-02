@@ -1,0 +1,4 @@
+control	exit_status	stats_lines_disabled	stats_lines_enabled
+return	0	0	1
+check	0	0	0
+error	1	0	0

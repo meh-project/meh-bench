@@ -1,0 +1,29 @@
+@mod defer_explicit_channel_type_arguments
+
+mut ExplicitChannelDeferTrace: int64 = 0
+
+fn identityExplicitChannel[T](value: T) T { ret value }
+
+@manual
+fn captureExplicitChannelResults()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		values = new(chan[int64], 1)
+		values <- index + 1
+		captured = identityExplicitChannel[chan[int64]](move(values))
+		defer {
+			ExplicitChannelDeferTrace = ExplicitChannelDeferTrace * 10 + captured.recv()
+			close(captured)
+			free(captured)
+		}
+	}
+}
+
+fn main()
+{
+	captureExplicitChannelResults()
+	if ExplicitChannelDeferTrace != 21 { exit(1) }
+	println("defer explicit channel type arguments ok")
+	eprintln("defer explicit channel type arguments stderr ok")
+}

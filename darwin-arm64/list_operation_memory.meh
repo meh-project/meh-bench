@@ -1,0 +1,16 @@
+fn listOperationMemoryLists(i:int64) [][]string
+{
+	ret [["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str()]]
+}
+fn main() int64
+{
+	for i = 0; i < 200000; i += 1
+	{
+		listOperationMemoryLists(i)[0][0] = "updated" + i.str()
+		append(listOperationMemoryLists(i)[0], "added" + i.str())
+		listOperationMemoryLists(i)[0].append("added" + i.str())
+	}
+	println("list operation memory ok")
+	eprintln("list operation memory stderr ok")
+	ret 0
+}

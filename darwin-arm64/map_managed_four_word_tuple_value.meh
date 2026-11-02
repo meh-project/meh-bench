@@ -1,0 +1,24 @@
+@mod map_managed_four_word_tuple_value
+
+mut Destroyed:int64
+
+class ManagedMapProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+fn makeMap[T](value:T) map[string]T
+{
+	ret map[string]T{"key":value}
+}
+
+fn main()
+{
+	values = makeMap((new ManagedMapProbe(1), "two", new ManagedMapProbe(3), new ManagedMapProbe(4)))
+	if Destroyed != 0 { exit(1) }
+	free(values)
+	if Destroyed != 3 { exit(2) }
+	println("four-word managed map tuple cleanup ok: " + Destroyed.str())
+}

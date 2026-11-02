@@ -1,0 +1,10 @@
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit.meh: starting
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit.meh -> /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: compiling
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: optimising LLVM IR
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: generating native object
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: preparing runtime
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: compiling native sources
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: linking
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/unit-protection/undefined-llvm: linked
+BUILD SUCCEEDED: /tmp/meh-codegen-overhaul/arena-commit-batch/unit.meh

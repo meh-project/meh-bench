@@ -1,0 +1,12 @@
+@mod cross_file
+
+fn main() int64
+{
+	if siblingSum(1, 2, 3, 4, 5, 6, 7, 8, 9) != 45
+	{
+		eprintln("cross-file call failed")
+		ret 1
+	}
+	println("cross-file call ok")
+	ret 0
+}

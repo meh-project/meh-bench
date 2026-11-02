@@ -1,0 +1,40 @@
+@mod string_globals_main
+@inc ./helpers
+
+const Prefix:string = "sta" + "rt"
+const Suffix:string = "!"
+mut Primary:string = Prefix + Suffix
+mut Unicode:string = "β\n\"quoted\""
+mut Cleared:string
+mut Unused:float32
+
+fn nested() string
+{
+	Primary = "changed during argument"
+	ret "/tail"
+}
+
+fn main() int64
+{
+	if Prefix != "start" or Primary != "start!" or Unicode != "β\n\"quoted\"" or Cleared != "" or Cleared == nil { ret 1 }
+	if helpers.Read() != "imported" or helpers.Empty != "" { ret 2 }
+	copy = Primary
+	helpers.Greeting = "changed"
+	if helpers.Read() != "changed" { ret 3 }
+	helpers.Update(Unicode)
+	if helpers.Greeting != Unicode or helpers.Empty != Unicode { ret 4 }
+	if helpers.Shadow("local") != "local" or helpers.Greeting != Unicode { ret 5 }
+	Primary += nested()
+	if Primary != "start!/tail" or copy != "start!" { ret 6 }
+	helpers.Greeting += "/module"
+	if helpers.Read() != Unicode + "/module" { ret 7 }
+	Primary = ""
+	if Primary != "" { ret 8 }
+	Cleared = nil
+	if Cleared != nil { ret 9 }
+	Cleared = Primary
+	if Cleared != "" { ret 9 }
+	println("string globals ok")
+	eprintln("string globals stderr ok")
+	ret 0
+}

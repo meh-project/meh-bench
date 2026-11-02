@@ -1,0 +1,98 @@
+// bench/features: the every-language-feature verification. Builds
+// bench/features/main.meh with both drivers (the C++ `meh` and the Meh-written
+// `mehc`), runs both and requires identical output and a zero exit — the
+// program asserts every feature it exercises — and reports each binary's size.
+// Run with `mehc bench bench/features/bench.meh`.
+@inc benchmark
+@inc os
+@inc strings
+
+fn benchFeatures(b:benchmark.Bench)
+{
+	meh = os.Envstr("MEH", "")
+	if len(meh) == 0
+	{
+		meh = "mehc"
+	}
+	mehc = os.Envstr("MEHC", "")
+	if len(mehc) == 0
+	{
+		mehc = "mehc"
+	}
+	mehOut = ".build-bench-features-meh"
+	mehcOut = ".build-bench-features-mehc"
+	os.Remove(mehOut)
+	os.Remove(mehcOut)
+	b.step("meh build")
+	st = b.timeCommand([meh, "build", os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "features/main.meh"), "-o", mehOut, "--force"])
+	b.stop()
+	if st[2] != 0
+	{
+		eprintln("error: meh build failed")
+		exit(1)
+	}
+	b.step("mehc build")
+	st2 = b.timeCommand([mehc, "build", os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "features/main.meh"), "-o", mehcOut, "--force"])
+	b.stop()
+	if st2[2] != 0
+	{
+		eprintln("error: mehc build failed")
+		exit(1)
+	}
+	mehText = ".build-bench-features-meh.out"
+	mehcText = ".build-bench-features-mehc.out"
+	mrc = runOut(mehOut, mehText)
+	crc = runOut(mehcOut, mehcText)
+	if mrc != 0
+	{
+		eprintln("error: meh binary exited {}", mrc)
+		exit(1)
+	}
+	if crc != 0
+	{
+		eprintln("error: mehc binary exited {}", crc)
+		exit(1)
+	}
+	mo = ReadfileOrDie(mehText)
+	mehcOut_ = ReadfileOrDie(mehcText)
+	if mo != mehcOut_
+	{
+		eprintln("error: output differs between drivers")
+		exit(1)
+	}
+	ms, _ = os.Stat(mehOut)
+	cs, _ = os.Stat(mehcOut)
+	os.Remove(mehOut)
+	os.Remove(mehcOut)
+	os.Remove(mehText)
+	os.Remove(mehcText)
+	println("== every-language-feature verification ==")
+	println("output: " + mo)
+	println("meh  binary: {} bytes", ms[0])
+	println("mehc binary: {} bytes", cs[0])
+	println("ok: both drivers build, run and agree")
+}
+
+// runOut runs a binary, redirecting stdout+stderr to a file, and returns its
+// exit code.
+fn runOut(bin:string, outFile:string) int64
+{
+	argv = ["/bin/sh", "-c", "./" + bin + " > " + outFile + " 2>&1"]
+	stats, e = RunMeasured(argv, 0)
+	if e == nil and len(stats) > 0
+	{
+		ret stats[0]
+	}
+	ret -1
+}
+
+fn ReadfileOrDie(path:string) string
+{
+	s, e = os.Readfile(path)
+	if e != nil
+	{
+		eprintln("error: read " + path + ": " + e.str())
+		exit(1)
+	}
+	ret s
+}

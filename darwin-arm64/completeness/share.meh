@@ -1,0 +1,10 @@
+class Cell { value:int64 }
+fn main() int64
+{
+	value = new Cell
+	value.value = 7
+	sharedValue = share(value)
+	if sharedValue.value != 7 { ret 1 }
+	println("share ok")
+	ret 0
+}

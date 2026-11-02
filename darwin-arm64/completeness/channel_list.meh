@@ -1,0 +1,9 @@
+fn main() int64
+{
+	value = new(chan[int64], 1)
+	values = [value]
+	values[0].send(7)
+	if value.recv() != 7 { ret 1 }
+	println("channel list ok")
+	ret 0
+}

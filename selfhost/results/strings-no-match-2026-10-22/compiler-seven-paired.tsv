@@ -1,0 +1,5 @@
+input	pairs	candidate_faster	median_pair_change_pct	bootstrap_low_pct	bootstrap_high_pct
+wall_s	7	3	0.413	-0.2237	0.702
+user_s	7	1	0.1771	0.0709	0.2483
+system_s	7	3	0.3175	-3.4921	1.6026
+peak_rss_bytes	7	0	0.0038	0.0019	0.0058

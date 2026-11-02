@@ -1,0 +1,18 @@
+{
+  "baseline": "329dcf411005c1ddef1095a2663900021a931dcc",
+  "production": "feeb1317fdc49e9e8de429827f9b64a9bacc3e45",
+  "compiler_sha256": "bddea9b7cb189d4541603d128a353d2119062fc36957270d4172d8a59a15ddd2",
+  "original_cohorts": 44,
+  "quiet_repeats": 5,
+  "assessment_rows": 44,
+  "measured_calls": 16464,
+  "warmup_calls": 2352,
+  "comparisons": 343,
+  "eligible_comparisons": 245,
+  "longer_followups": 0,
+  "exact_checks": 136,
+  "matched_application_checks": 176,
+  "crc_rejections": 6,
+  "binary_identities": "recorded; executables excluded",
+  "confidence_intervals": "recorded; portable audit recomputes points only"
+}

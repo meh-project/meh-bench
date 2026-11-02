@@ -1,0 +1,66 @@
+mut Float32SetGlobal:set[float32]
+mut Float64SetGlobal:set[float64]
+mut Float32SetWords:set[string]
+mut Float32SetDestroyed:int64
+class Float32SetHolder
+{
+	values:set[float32]
+	fn init() { self.values = new(set[float32]) }
+	fn deinit() { Float32SetDestroyed += 1 }
+}
+fn float32SetSigned() int8 { ret -17 }
+fn float32SetUnsigned() uint64 { ret 9223372036854775808 }
+fn float32SetFresh() set[float32] { ret set(float32(0.0), float32SetUnsigned()) }
+fn float32SetCopy(values:set[float32]) set[float32] { ret values }
+fn float32SetWork()
+{
+	high:uint64 = 9223372036854775808
+	maximum:uint64 = 18446744073709551615
+	values = set(float32(0.0), int8(-7), byte(250), high, maximum)
+	if len(values) != 5 or !values.contains(float32(-7.0)) or !values.contains(byte(250)) or
+		!values.contains(float32(9223372036854775808.0)) or !values.contains(maximum) { exit(1) }
+	values.add(high + uint64(1))
+	if len(values) != 5 { exit(2) }
+	values.add(float32SetSigned())
+	if !values.contains(float32SetSigned()) or !values.contains(float32(-17.0)) { exit(3) }
+	alias = values
+	values.delete(int8(-7))
+	delete(values, byte(250))
+	delete(values, 0)
+	values.delete(maximum)
+	if alias.contains(float32(-7.0)) or alias.contains(float32(250.0)) or len(alias) != 2 { exit(4) }
+	if !float32SetFresh().contains(float32SetUnsigned()) { exit(5) }
+	holder = new Float32SetHolder
+	holder.values.add(maximum)
+	holder.values.add(float32SetSigned())
+	if !holder.values.contains(maximum) or !holder.values.contains(int8(-17)) { exit(6) }
+	delete(holder.values, maximum)
+	holder.values.delete(float32SetSigned())
+	if len(holder.values) != 0 { exit(7) }
+	Float32SetGlobal = float32SetCopy(alias)
+	Float64SetGlobal = set(1.25, 2.5)
+	if !Float32SetGlobal.contains(high) or len(Float64SetGlobal) != 2 { exit(10) }
+	Float32SetGlobal = new(set[float32])
+	Float64SetGlobal = new(set[float64])
+	Float32SetWords = set(format("{}", "word"))
+	wordAlias = Float32SetWords
+	Float32SetWords = new(set[string])
+	if !wordAlias.contains("word") or len(Float32SetWords) != 0 { exit(14) }
+	unrounded:float32 = 16777217
+	precision = set(unrounded)
+	if !precision.contains(unrounded) or precision.contains(float32(unrounded)) { exit(11) }
+	precision.add(16777217)
+	precision.add(float32(unrounded))
+	if len(precision) != 2 { exit(12) }
+	edges = set(float32(0.0), float32(-0.0), float32(nan()), float32(nan()), float32(inf(1)))
+	if len(edges) != 4 or !edges.contains(float32(nan())) or !edges.contains(float32(-0.0)) { exit(13) }
+	total = 0.0
+	for value = alias { total += value }
+	if total != 9223372036854775808.0 { exit(8) }
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1 { float32SetWork() }
+	if Float32SetDestroyed != 10000 { exit(9) }
+	println("float32 sets ok")
+}

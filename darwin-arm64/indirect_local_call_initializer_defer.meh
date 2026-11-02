@@ -1,0 +1,30 @@
+@mod indirect_local_call_cell
+mut IndirectArgumentCalls:int64 = 0
+mut IndirectFunctionCalls:int64 = 0
+fn indirectArgument() int64
+{
+	IndirectArgumentCalls += 1
+	ret 6
+}
+fn makeInitialValue(seed:int64) int64
+{
+	IndirectFunctionCalls += 1
+	ret seed
+}
+fn runIndirectLocalInitializer() int64
+{
+	callback = makeInitialValue
+	value = callback(indirectArgument())
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { value += 10; println("deferred=" + value.str()) }
+	}
+	value = 60
+	ret value
+}
+fn main()
+{
+	if runIndirectLocalInitializer() != 60 or IndirectArgumentCalls != 1 or IndirectFunctionCalls != 1 { exit(1) }
+	println("indirect local call initializer defer ok")
+	eprintln("indirect local call initializer defer stderr ok")
+}

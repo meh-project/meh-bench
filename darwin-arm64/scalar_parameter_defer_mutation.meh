@@ -1,0 +1,37 @@
+@mod scalar_parameter_loop_defer
+mut ParameterCellTrace:int64
+
+fn captureScalarParameter(value:int64, early:bool) int64
+{
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { value += 10; ParameterCellTrace = ParameterCellTrace * 10 + value }
+		value += 1
+	}
+	if early { ret value }
+	ret value
+}
+fn captureShadowParameter(value:int64) int64
+{
+	if true
+	{
+		value:int64 = value + 5
+		for index:int64 = 0; index < 2; index += 1
+		{
+			defer { value += 10; ParameterCellTrace = ParameterCellTrace * 10 + value }
+			value += 1
+		}
+	}
+	ret value
+}
+fn main()
+{
+	input:int64 = 10
+	if captureScalarParameter(input, true) != 12 or input != 10 or ParameterCellTrace != 252 { exit(1) }
+	ParameterCellTrace = 0
+	if captureScalarParameter(input, false) != 12 or input != 10 or ParameterCellTrace != 252 { exit(2) }
+	ParameterCellTrace = 0
+	if captureShadowParameter(input) != 10 or input != 10 or ParameterCellTrace != 307 { exit(3) }
+	println("scalar parameter defer cells ok")
+	eprintln("scalar parameter defer cells stderr ok")
+}

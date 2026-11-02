@@ -1,0 +1,12 @@
+@mod main
+@inc ./provider
+class NamespaceCollisionBox
+{
+	fn Read() int64 { ret 7 }
+}
+mut provider:NamespaceCollisionBox = nil
+fn main()
+{
+	value = provider.Read()
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

@@ -1,0 +1,6 @@
+BUILD /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/project: starting
+BUILD /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/project/main.meh -> /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/static-program: compiling
+BUILD /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/static-cache/runtime-static/e60637a4/meh_runtime_static.meh -> /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/static-cache/runtime-static/e60637a4/libmeh_runtime.a: compiling
+BUILD /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/static-cache/runtime-static/e60637a4/libmeh_runtime.a: generating LLVM IR
+BUILD /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/static-cache/runtime-static/e60637a4/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /private/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/meh-relative-library-paths.sGiBVu/project

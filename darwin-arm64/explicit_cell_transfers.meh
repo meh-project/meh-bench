@@ -1,0 +1,136 @@
+mut ExplicitCellTrace: string = ""
+mut ExplicitCellDeaths: int64 = 0
+
+interface ExplicitCellReader { fn Read() int64 }
+
+class ExplicitCellProbe
+{
+	code: int64
+	fn init(code: int64) { self.code = code }
+	fn Read() int64 { ret self.code }
+	fn deinit() { ExplicitCellDeaths += 1 }
+}
+
+struct ExplicitCellRecord { probe: ExplicitCellProbe; marker: int64 }
+
+fn checkCellString(value: take string, expected: string) { if value != expected { exit(1) } }
+fn checkCellError(value: take error, expected: string) { if value.str() != expected { exit(2) } }
+fn checkCellList(value: take[[]string], expected: string) { if len(value) != 1 or value[0] != expected { exit(3) } }
+fn checkCellMap(value: take[map[string]string], expected: string) { if len(value) != 1 or value[expected] != expected { exit(4) } }
+fn checkCellSet(value: take[set[string]], expected: string) { if len(value) != 1 or !value.contains(expected) { exit(5) } }
+fn checkCellClass(value: take ExplicitCellProbe, expected: int64) { if value.code != expected { exit(6) } }
+fn checkCellInterface(value: take ExplicitCellReader, expected: int64) { if value.Read() != expected { exit(7) } }
+fn readCellAnyCode(value: any) int64
+{
+	box = map[string]any{"value": value}
+	probe, found = box["value": ExplicitCellProbe]
+	if !found { ret -1 }
+	ret probe.code
+}
+fn checkCellAny(value: take any, expected: int64)
+{
+	if readCellAnyCode(value) != expected { exit(8) }
+}
+fn checkCellRecord(value: take ExplicitCellRecord, expected: int64)
+{
+	if value.marker != expected or value.probe.code != expected { exit(9) }
+}
+
+fn exerciseExplicitCellTransfers()
+{
+	for index: int64 = 0; index < 3; index += 1
+	{
+		label: int64 = index
+		text: string = "old-string"
+		problem: error = error("old-error")
+		items: []string = ["old-list"]
+		lookup: map[string]string = new(map[string]string)
+		lookup["old-map"] = "old-map"
+		words: set[string] = new(set[string])
+		words.add("old-set")
+		object: ExplicitCellProbe = new ExplicitCellProbe(100 + label * 3)
+		reader: ExplicitCellReader = new ExplicitCellProbe(200 + label * 3)
+		boxed: any = new ExplicitCellProbe(300 + label * 3)
+		record: ExplicitCellRecord = new ExplicitCellRecord{probe: new ExplicitCellProbe(400 + label * 3), marker: 400 + label * 3}
+		defer {
+			if text != "new-string-" + label.str() or problem.str() != "new-error-" + label.str() { exit(10) }
+			if len(items) != 1 or items[0] != "new-list-" + label.str() { exit(11) }
+			if len(lookup) != 1 or lookup["new-map-" + label.str()] != "new-map-" + label.str() { exit(12) }
+			if len(words) != 1 or !words.contains("new-set-" + label.str()) { exit(13) }
+			if object.code != 102 + label * 3 or reader.Read() != 202 + label * 3 { exit(14) }
+			if readCellAnyCode(boxed) != 302 + label * 3 { exit(15) }
+			if record.marker != 402 + label * 3 or record.probe.code != 402 + label * 3 { exit(16) }
+			ExplicitCellTrace += label.str() + ";"
+		}
+
+		movedText = move(text)
+		text = "middle-string-" + label.str()
+		checkCellString(take(text), "middle-string-" + label.str())
+		text = "new-string-" + label.str()
+		checkCellString(take(movedText), "old-string")
+
+		movedProblem = move(problem)
+		problem = error("middle-error-" + label.str())
+		checkCellError(take(problem), "middle-error-" + label.str())
+		problem = error("new-error-" + label.str())
+		checkCellError(take(movedProblem), "old-error")
+
+		movedItems = move(items)
+		items = ["middle-list-" + label.str()]
+		checkCellList(take(items), "middle-list-" + label.str())
+		items = ["new-list-" + label.str()]
+		checkCellList(take(movedItems), "old-list")
+
+		movedLookup = move(lookup)
+		lookup = new(map[string]string)
+		lookup["middle-map-" + label.str()] = "middle-map-" + label.str()
+		checkCellMap(take(lookup), "middle-map-" + label.str())
+		lookup = new(map[string]string)
+		lookup["new-map-" + label.str()] = "new-map-" + label.str()
+		checkCellMap(take(movedLookup), "old-map")
+
+		movedWords = move(words)
+		words = new(set[string])
+		words.add("middle-set-" + label.str())
+		checkCellSet(take(words), "middle-set-" + label.str())
+		words = new(set[string])
+		words.add("new-set-" + label.str())
+		checkCellSet(take(movedWords), "old-set")
+
+		movedObject = move(object)
+		object = new ExplicitCellProbe(101 + label * 3)
+		checkCellClass(take(object), 101 + label * 3)
+		object = new ExplicitCellProbe(102 + label * 3)
+		checkCellClass(take(movedObject), 100 + label * 3)
+
+		movedReader = move(reader)
+		reader = new ExplicitCellProbe(201 + label * 3)
+		checkCellInterface(take(reader), 201 + label * 3)
+		reader = new ExplicitCellProbe(202 + label * 3)
+		checkCellInterface(take(movedReader), 200 + label * 3)
+
+		movedBoxed = move(boxed)
+		boxed = new ExplicitCellProbe(301 + label * 3)
+		checkCellAny(take(boxed), 301 + label * 3)
+		boxed = new ExplicitCellProbe(302 + label * 3)
+		checkCellAny(take(movedBoxed), 300 + label * 3)
+
+		movedRecord = move(record)
+		record = new ExplicitCellRecord{probe: new ExplicitCellProbe(401 + label * 3), marker: 401 + label * 3}
+		checkCellRecord(take(record), 401 + label * 3)
+		record = new ExplicitCellRecord{probe: new ExplicitCellProbe(402 + label * 3), marker: 402 + label * 3}
+		checkCellRecord(take(movedRecord), 400 + label * 3)
+	}
+}
+
+fn main()
+{
+	ExplicitCellTrace = ""
+	ExplicitCellDeaths = 0
+	exerciseExplicitCellTransfers()
+	if ExplicitCellTrace != "2;1;0;" { exit(17) }
+	if ExplicitCellDeaths != 36 { exit(18) }
+	ExplicitCellTrace = ""
+	println("explicit cell transfers ok")
+	eprintln("explicit cell transfers stderr ok")
+}

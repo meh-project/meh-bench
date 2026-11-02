@@ -1,0 +1,3 @@
+spawnwarm 100000 -> 100000 workers 1
+bench_time_ns 73273000
+bench_peak_rss_bytes 228982784

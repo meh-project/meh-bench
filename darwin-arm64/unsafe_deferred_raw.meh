@@ -1,0 +1,30 @@
+mut UnsafeDeferredCalls:int64
+mut UnsafeDeferredDeaths:int64
+
+class UnsafeDeferredItem
+{
+	fn deinit() { UnsafeDeferredDeaths += 1 }
+}
+
+@unsafe
+fn runUnsafeDeferredRaw()
+{
+	for i = 0; i < 2; i += 1
+	{
+		defer {
+			rawCpuRelax()
+			item = new UnsafeDeferredItem
+			UnsafeDeferredCalls += 1
+		}
+	}
+}
+
+@unsafe
+fn main() int64
+{
+	runUnsafeDeferredRaw()
+	if UnsafeDeferredCalls != 2 or UnsafeDeferredDeaths != 2 { ret 1 }
+	println("unsafe deferred raw ok")
+	eprintln("unsafe deferred raw stderr ok")
+	ret 0
+}

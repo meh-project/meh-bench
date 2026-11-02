@@ -1,0 +1,113 @@
+@mod managed_tuple_ownership_builtins
+
+mut TupleBuiltinDestroyed:int64
+
+class TupleBuiltinItem
+{
+	value:int64
+	label:string
+	fn init(value:int64) { self.value = value; self.label = "item-" + value.str() }
+	fn deinit() { TupleBuiltinDestroyed += 1 }
+}
+
+fn identity[T](value:T) T { ret value }
+fn forwardShare[T](value:T) T { ret share(value) }
+fn forwardMove[T](value:T) T { ret move(value) }
+fn forwardTake[T](value:T) T { ret take(value) }
+
+fn checkSharedAliases()
+{
+	pair = identity((new TupleBuiltinItem(1), new TupleBuiltinItem(2)))
+	copy = share(share(pair))
+	copy = forwardShare(copy)
+	if TupleBuiltinDestroyed != 0 { exit(1) }
+	pair = identity((new TupleBuiltinItem(3), new TupleBuiltinItem(4)))
+	if TupleBuiltinDestroyed != 0 { exit(1) }
+	first, second = copy
+	if first.label != "item-1" or second.label != "item-2" { exit(2) }
+	free(first)
+	if TupleBuiltinDestroyed != 0 { exit(3) }
+	copy = identity((new TupleBuiltinItem(5), new TupleBuiltinItem(6)))
+	if TupleBuiltinDestroyed != 1 or second.value != 2 { exit(4) }
+	free(second)
+	if TupleBuiltinDestroyed != 2 { exit(5) }
+}
+
+fn checkTransfers()
+{
+	pair = forwardMove((new TupleBuiltinItem(7), new TupleBuiltinItem(8)))
+	if TupleBuiltinDestroyed != 6 { exit(6) }
+	moved = move(pair)
+	taken = take(moved)
+	returned = forwardTake(take(taken))
+	if TupleBuiltinDestroyed != 6 { exit(7) }
+	copy = share(returned)
+	returned = identity((new TupleBuiltinItem(9), new TupleBuiltinItem(10)))
+	if TupleBuiltinDestroyed != 6 { exit(8) }
+	first, second = copy
+	if first.value != 7 or second.value != 8 { exit(9) }
+}
+
+fn checkFreshSharing()
+{
+	pair = share((new TupleBuiltinItem(11), new TupleBuiltinItem(12)))
+	first, second = pair
+	if first.value != 11 or second.value != 12 or TupleBuiltinDestroyed != 10 { exit(10) }
+}
+
+fn checkSecondLane()
+{
+	pair = identity((int64(7), new TupleBuiltinItem(13)))
+	copy = share(pair)
+	pair = identity((int64(8), new TupleBuiltinItem(14)))
+	if TupleBuiltinDestroyed != 12 { exit(11) }
+	marker, item = copy
+	if marker != 7 or item.value != 13 { exit(12) }
+}
+
+fn checkFirstLane()
+{
+	pair = identity((new TupleBuiltinItem(15), 1.25))
+	copy = share(pair)
+	pair = identity((new TupleBuiltinItem(16), 2.5))
+	if TupleBuiltinDestroyed != 14 { exit(13) }
+	item, fraction = copy
+	if item.value != 15 or fraction != 1.25 { exit(14) }
+}
+
+fn checkStringsAndLists()
+{
+	text = "tuple-" + int64(1).str()
+	items:[]string = ["list-" + int64(2).str()]
+	pair = identity((text, items))
+	copy = share(pair)
+	pair = identity(("replacement-" + int64(3).str(), ["next-" + int64(4).str()]))
+	moved = move(copy)
+	taken = take(moved)
+	returned = forwardTake(take(taken))
+	keptText, keptItems = returned
+	if keptText != "tuple-1" or keptItems[0] != "list-2" { exit(15) }
+	free(keptItems)
+	errors = identity((error("error-" + int64(5).str()), true))
+	sharedErrors = share(errors)
+	errors = identity((error("next-" + int64(6).str()), false))
+	failure, present = sharedErrors
+	if failure.str() != "error-5" or !present { exit(16) }
+}
+
+fn main()
+{
+	checkSharedAliases()
+	if TupleBuiltinDestroyed != 6 { exit(17) }
+	checkTransfers()
+	if TupleBuiltinDestroyed != 10 { exit(18) }
+	checkFreshSharing()
+	if TupleBuiltinDestroyed != 12 { exit(19) }
+	checkSecondLane()
+	if TupleBuiltinDestroyed != 14 { exit(20) }
+	checkFirstLane()
+	if TupleBuiltinDestroyed != 16 { exit(21) }
+	checkStringsAndLists()
+	println("managed tuple ownership builtins ok")
+	eprintln("managed tuple ownership builtins stderr ok")
+}

@@ -1,0 +1,36 @@
+@mod defer_nullable_error_parameter_cells
+
+mut NullableErrorParameterTrace: string = ""
+
+fn captureNullableErrorParameter(value: error?, replace: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { NullableErrorParameterTrace += "nil;" }
+			else { NullableErrorParameterTrace += value.str() + ";" }
+			value = nil
+		}
+		if replace and index == 0 { value = error("old") }
+		else if replace and index == 1 { value = error("latest") }
+	}
+}
+
+fn main()
+{
+	NullableErrorParameterTrace = ""
+	captureNullableErrorParameter(error("initial"), false)
+	if NullableErrorParameterTrace != "initial;nil;" { exit(1) }
+	NullableErrorParameterTrace = ""
+	captureNullableErrorParameter(nil, false)
+	if NullableErrorParameterTrace != "nil;nil;" { exit(2) }
+	NullableErrorParameterTrace = ""
+	captureNullableErrorParameter(error("initial"), true)
+	if NullableErrorParameterTrace != "latest;nil;" { exit(3) }
+	NullableErrorParameterTrace = ""
+	captureNullableErrorParameter(nil, true)
+	if NullableErrorParameterTrace != "latest;nil;" { exit(4) }
+	NullableErrorParameterTrace = ""
+	println("defer nullable error parameter cells ok")
+	eprintln("defer nullable error parameter cells stderr ok")
+}

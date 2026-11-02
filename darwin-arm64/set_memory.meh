@@ -1,0 +1,28 @@
+fn freshMemorySet(key:string) set[string]
+{
+	values = new(set[string])
+	values.add(key)
+	ret values
+}
+fn main() int64
+{
+	for i = 0; i < 200000; i += 1
+	{
+		values = new(set[string])
+		key = "key" + i.str()
+		values.add(key)
+		values.add("key" + i.str())
+		if len(values) != 1 or !values.contains("key" + i.str()) { ret 1 }
+		values.delete("key" + i.str())
+		values.add("queued" + i.str())
+		if !freshMemorySet(key).contains("key" + i.str()) { ret 2 }
+		if freshMemorySet(key).len() != 1 { ret 3 }
+		delete(values, "queued" + i.str())
+		delete(freshMemorySet(key), "key" + i.str())
+		literal = set("literal" + i.str(), "literal" + i.str())
+		if len(literal) != 1 or !literal.contains("literal" + i.str()) { ret 4 }
+	}
+	println("set memory ok")
+	eprintln("set memory stderr ok")
+	ret 0
+}

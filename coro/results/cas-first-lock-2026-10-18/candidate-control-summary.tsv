@@ -1,0 +1,2 @@
+workload	workers	tasks	family	baseline_ns	candidate_ns	change_pct	baseline_p95	candidate_p95	baseline_rss	candidate_rss	baseline_rss_max	candidate_rss_max
+pingpong	1	0	0	254072000	252609000	-0.58	259048000	258997000	1785856	1785856	1785856	1785856

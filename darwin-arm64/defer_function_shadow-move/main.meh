@@ -1,0 +1,8 @@
+@mod local_callback_builtin_precedence
+fn fromInt(seed:int64) int64 { ret seed }
+fn main()
+{
+	move:fn (int64) int64 = fromInt
+	value = move("bad")
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

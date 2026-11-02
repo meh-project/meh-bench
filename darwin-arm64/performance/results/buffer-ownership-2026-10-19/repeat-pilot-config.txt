@@ -1,0 +1,5 @@
+rounds=15
+inputs=3
+fixture=repeat
+iterations=256
+input_bytes=65536

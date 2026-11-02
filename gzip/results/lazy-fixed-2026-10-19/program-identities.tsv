@@ -1,0 +1,9 @@
+mode	variant	program	bytes	sha256
+memory	baseline	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/memory/baseline	246112	2570eaae34e4f421be67236f2a01074aa33e6d62e6cf3e1461c576b6b386e9d5
+compress	baseline	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/compress/baseline	340016	ae4b302a72139089c89d62fbb674a618666d8d5f9e0d0c7790ec7344fc12fd85
+memory	candidate	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/memory/candidate	246112	2570eaae34e4f421be67236f2a01074aa33e6d62e6cf3e1461c576b6b386e9d5
+compress	candidate	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/compress/candidate	340016	ae4b302a72139089c89d62fbb674a618666d8d5f9e0d0c7790ec7344fc12fd85
+stream	baseline	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/stream/baseline	320288	1f7b628f9402e1959b949c15cb89572baf618de718e55933a81c1805041695c6
+coroutine	baseline	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/coroutine/baseline	623136	e159bd263268f2096959d4503bb90a92018c5c4c524d06db11c22bee1cb0dd90
+stream	candidate	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/stream/candidate	336960	501a16e6c984bb6a68cca591ebfe92ccc9fedbaa1dde5f70fc5989efb6011f7c
+coroutine	candidate	/tmp/meh-stream-lazy-fixed-20261019/performance/programs/coroutine/candidate	623312	fd37bbd2d37963d8ce5d2cd5b97f4e1d5785fa28f84bb7efa6c38ba461ff6842

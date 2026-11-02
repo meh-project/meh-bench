@@ -1,0 +1,121 @@
+// gzip/profile is a deterministic native workload for timing and external
+// CPU profiling. Build it with `mehc build bench/gzip/profile.meh` and set
+// MEH_GZIP_MODE to `compress` or `decompress`.
+@inc gzip
+@inc os
+
+fn makeCorpus(size:int64) []byte
+{
+	data = bytes(size)
+	seed = strbytes("Meh gzip profiling corpus: repeatable data for compression.\n")
+	noise = strbytes("0123456789abcdef")
+	for i = 0; i < size; i += 1
+	{
+		if i % 16 < 12
+		{
+			data[i] = seed[i % len(seed)]
+		}
+		else
+		{
+			data[i] = noise[(i / 16) % len(noise)]
+		}
+	}
+	ret data
+}
+
+fn equalBytes(a:[]byte, b:[]byte) bool
+{
+	if len(a) != len(b)
+	{
+		ret false
+	}
+	for i = 0; i < len(a); i += 1
+	{
+		if a[i] != b[i]
+		{
+			ret false
+		}
+	}
+	ret true
+}
+
+fn fail(message:string)
+{
+	eprintln("gzip-profile: " + message)
+	exit(1)
+}
+
+fn report(mode:string, size:int64, compressed:int64, iterations:int64, elapsed:int64)
+{
+	if elapsed <= 0
+	{
+		elapsed = 1
+	}
+	work = size * iterations
+	throughput = work * 1000000000 / elapsed / 1048576
+	ratio = compressed * 1000 / size
+	println("gzip-profile mode={} size={} iterations={} compressed={} elapsed_ns={} throughput_mib_s={} ratio_permille={}", mode, size, iterations, compressed, elapsed, throughput, ratio)
+}
+
+fn main()
+{
+	mode = os.Envstr("MEH_GZIP_MODE", "compress")
+	if mode != "compress" and mode != "decompress"
+	{
+		fail("usage: gzip-profile [compress|decompress]")
+	}
+
+	size = os.Envint("MEH_GZIP_SIZE", 8388608)
+	iterations = os.Envint("MEH_GZIP_ITERS", 1)
+	if size <= 0 or iterations <= 0
+	{
+		fail("MEH_GZIP_SIZE and MEH_GZIP_ITERS must be positive")
+	}
+
+	plain = makeCorpus(size)
+	compressed = gzip.Gzip(plain)
+	if len(compressed) == 0
+	{
+		fail("compression produced no output")
+	}
+
+	out:[]byte
+	start = nano()
+	if mode == "compress"
+	{
+		for i = 0; i < iterations; i += 1
+		{
+			compressed = gzip.Gzip(plain)
+		}
+	}
+	else
+	{
+		for i = 0; i < iterations; i += 1
+		{
+			out, e = gzip.Gunzip(compressed)
+			if e != nil
+			{
+				fail("decompression failed: " + e.str())
+			}
+		}
+	}
+	elapsed = nano() - start
+
+	if mode == "compress"
+	{
+		out, e = gzip.Gunzip(compressed)
+		if e != nil
+		{
+			fail("round-trip decompression failed: " + e.str())
+		}
+		if !equalBytes(out, plain)
+		{
+			fail("round-trip output mismatch")
+		}
+	}
+	else if !equalBytes(out, plain)
+	{
+		fail("decompression output mismatch")
+	}
+	report(mode, size, len(compressed), iterations, elapsed)
+}

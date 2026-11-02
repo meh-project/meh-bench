@@ -1,0 +1,3 @@
+state	sample	builder	normalised_sha256
+cold	1	baseline	cf30658f1d84e0a1dd3861946a7128faa8983a446f7d536f417e2492130d4aa6
+cold	1	candidate	cf30658f1d84e0a1dd3861946a7128faa8983a446f7d536f417e2492130d4aa6

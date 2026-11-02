@@ -1,0 +1,13 @@
+@mod provider
+mut InitializerArgumentCalls:int64 = 0
+mut InitializerFunctionCalls:int64 = 0
+fn InitializerArgument() int64
+{
+	InitializerArgumentCalls += 1
+	ret 5
+}
+fn MakeInitialValue(seed:int64) int64
+{
+	InitializerFunctionCalls += 1
+	ret seed
+}

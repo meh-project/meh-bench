@@ -1,0 +1,41 @@
+@manual
+@mod manual_defer_linear_take_calls_owned_callback
+
+mut LinearTakeDeaths:int64
+mut LinearTakeTrace:int64
+class LinearTakeProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { LinearTakeDeaths += 1 }
+}
+fn consumeLinearTake(value:take LinearTakeProbe)
+{
+	LinearTakeTrace = LinearTakeTrace * 10 + value.Read()
+	free(value)
+}
+@auto fn invokeLinearTakeCallback(callback:take[fn (value:take LinearTakeProbe)], value:take LinearTakeProbe) { callback(value) }
+fn noteLinearTake(value:int64) { LinearTakeTrace = LinearTakeTrace * 10 + value }
+fn runLinearTakeCalls(early:bool) int64
+{
+	first:LinearTakeProbe = new LinearTakeProbe(1)
+	second:LinearTakeProbe = new LinearTakeProbe(2)
+	callback:fn (value:take LinearTakeProbe) = consumeLinearTake
+	defer { noteLinearTake(3); consumeLinearTake(first); noteLinearTake(4) }
+	defer { noteLinearTake(5); invokeLinearTakeCallback(callback, second); noteLinearTake(6) }
+	if first.Read() != 1 or second.Read() != 2 { ret 2 }
+	free(first)
+	first = new LinearTakeProbe(7)
+	if first.Read() != 7 { ret 3 }
+	if early { ret 1 }
+	ret 0
+}
+fn main()
+{
+	if runLinearTakeCalls(true) != 1 or LinearTakeDeaths != 3 or LinearTakeTrace != 526374 { exit(1) }
+	LinearTakeTrace = 0
+	if runLinearTakeCalls(false) != 0 or LinearTakeDeaths != 6 or LinearTakeTrace != 526374 { exit(2) }
+	println("manual linear deferred take calls ok")
+	eprintln("manual linear deferred take calls stderr ok")
+}

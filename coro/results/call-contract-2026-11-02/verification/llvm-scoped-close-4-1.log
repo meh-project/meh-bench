@@ -1,0 +1,9 @@
+BUILD SOURCE/tests/concurrency/scoped_close_broadcast.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+ok testScopedCloseBroadcast (1 checks)

@@ -1,0 +1,4 @@
+cohort	samples	inputs	rounds
+memory-confirmed-samples.tsv	1800	8	75
+stream-confirmed-samples.tsv	1800	8	75
+coroutine-confirmed-samples.tsv	1800	8	75

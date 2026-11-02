@@ -1,0 +1,26 @@
+mut SourceDeaths:int64
+class SourceItem { fn deinit() { SourceDeaths += 1 } }
+fn mapSources()
+{
+	callback = fn () map[string]SourceItem {
+		values = new(map[string]SourceItem)
+		values["key"] = new SourceItem
+		ret values
+	}
+	for callback, item = callback() { if callback != "key" { exit(1) } }
+	for key, callback = callback() { if key != "key" or callback == nil { exit(2) } }
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { mapSources() }
+	if SourceDeaths != 20000 { println(SourceDeaths); exit(3) }
+	for round = 0; round < 200000; round += 1
+	{
+		callback = fn () set[string] { ret set("key", "other") }
+		count = 0
+		for callback = callback() { if len(callback) == 0 { exit(4) }; count += 1 }
+		if count != 2 { exit(5) }
+	}
+	println("collection loop sources ok")
+	eprintln("collection loop sources stderr ok")
+}

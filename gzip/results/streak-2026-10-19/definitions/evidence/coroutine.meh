@@ -1,0 +1,70 @@
+@inc gzip
+@inc io
+@inc os
+
+// gunzip-stream times source reads and streaming gzip decoding while discarding
+// the decoded bytes. Opening and closing the source are outside the interval.
+class BenchDiscardWriter
+{
+	fn write(buf:[]byte) int64, error
+	{
+		ret len(buf), nil
+	}
+}
+
+class StreamWork
+{
+	source:os.File
+	reader:gzip.GzipReader
+	count:int64
+	err:error
+	fn init(source:os.File) { self.source = source }
+}
+fn InitialiseWorker() {}
+fn DecodeStream(work:StreamWork)
+{
+	work.reader = gzip.NewReader(work.source)
+	n, e = io.Copy(new BenchDiscardWriter, work.reader)
+	work.count = n
+	work.err = e
+}
+
+fn main()
+{
+	args = argv
+	if len(args) != 1
+	{
+		println("usage: gunzip-stream <in.gz>")
+		exit(1)
+	}
+	source, e = os.Open(args[0], "r")
+	if e != nil
+	{
+		println("open: {}", e.str())
+		exit(1)
+	}
+	work = new StreamWork(source)
+	initial = co InitialiseWorker()
+	wait(initial)
+	start = nano()
+	task = co DecodeStream(work)
+	wait(task)
+	elapsed = nano() - start
+	count = work.count
+	e = work.err
+	if e == nil { e = work.reader.close() }
+	closeError = source.close()
+	if e != nil
+	{
+		println("gunzip: {}", e.str())
+		exit(1)
+	}
+	if closeError != nil
+	{
+		println("close: {}", closeError.str())
+		exit(1)
+	}
+	eprintln("bench_time_ns {}", elapsed)
+	eprintln("bench_peak_rss_bytes {}", os.PeakRSS())
+	println(count)
+}

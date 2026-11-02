@@ -1,0 +1,60 @@
+@inc os
+
+// Exercise numerical leaves inside a coroutine-bearing program. Keep scheduler
+// fanout/spawnwarm measurements separate: these loops measure generated code.
+fn NumericLeafInteger(seed:int64, count:int64) int64
+{
+	a = seed; b = seed + 1; total:int64 = 0
+	for i = 0; i < count; i += 1
+	{
+		total += a
+		a, b = b, a
+		total += b
+	}
+	ret total + a * 100 + b
+}
+
+fn NumericLeafFloat(seed:float64, count:int64) float64
+{
+	a = seed; b = seed + 0.5
+	for i = 0; i < count; i += 1 { a += b; b += 0.25 }
+	ret a + b
+}
+
+fn NumericLeafWorker(family:int64, count:int64, done:chan[int64])
+{
+	if family == 0
+	{
+		integerExpected = count * 7 + 304
+		if count % 2 != 0 { integerExpected = count * 7 + 402 }
+		if NumericLeafInteger(3, count) != integerExpected { exit(1) }
+	}
+	else
+	{
+		n = float64(count)
+		floatExpected = n * (n - 1.0) * 0.125 + n * 1.75 + 2.5
+		if NumericLeafFloat(1.0, count) != floatExpected { exit(2) }
+	}
+	done <- 1
+}
+
+fn main()
+{
+	count = os.Envint("BENCH_COUNT", 8000000)
+	family = os.Envint("BENCH_FAMILY", 0)
+	if count < 1 or count > 16000000 or family < 0 or family > 1 { exit(3) }
+	done = new(chan[int64], 4)
+	started = nano()
+	a = co NumericLeafWorker(family, count, done)
+	b = co NumericLeafWorker(family, count, done)
+	c = co NumericLeafWorker(family, count, done)
+	d = co NumericLeafWorker(family, count, done)
+	total = <-done + <-done + <-done + <-done
+	wait(a); wait(b); wait(c); wait(d)
+	elapsed = nano() - started
+	close(done); free(done)
+	if total != 4 { exit(4) }
+	println("numeric leaf {} {} -> {}", family, count, total)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+}

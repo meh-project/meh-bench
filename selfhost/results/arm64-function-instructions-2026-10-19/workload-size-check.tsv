@@ -1,0 +1,14 @@
+fixture	predecessor_file_bytes	candidate_file_bytes	predecessor_text_bytes	candidate_text_bytes
+aggregate_calls	119232	119232	61208	61208
+float_math	119184	119184	60608	60608
+hot_loop	119184	119184	60632	60632
+interface_dispatch	119280	119280	61644	61644
+numeric_arrays	119232	119232	62132	62132
+numeric_calls	119296	119296	60736	60736
+numeric_maps	119296	119296	62984	62984
+ownership_allocations	119328	119328	62568	62568
+parse_records	119344	119344	62604	62604
+register_pressure	119248	119248	61588	61588
+string_scan	119232	119232	61296	61296
+syntax_tool	404464	404464	326172	326172
+width_branches	119184	119184	60856	60856

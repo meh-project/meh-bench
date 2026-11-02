@@ -1,0 +1,7 @@
+input	baseline_ns	candidate_ns	median_change_percent	paired_median_percent	paired_low95_percent	paired_high95_percent	candidate_faster_pairs	pairs	baseline_rss	candidate_rss
+/tmp/meh-compression-audit/source.input	59024000	58949000	-0.1271	-0.0538	-0.2049	0.1251	191	375	4866048	4866048
+/tmp/meh-compression-corpora/inputs/aozora/haru-to-shura.utf8.txt	12726000	12712000	-0.1100	-0.0821	-0.2975	0.1027	192	375	3538944	3538944
+/tmp/meh-compression-corpora/inputs/aozora/tsuki-ni-hoeru.utf8.txt	8601000	8595000	-0.0698	0.0000	-0.3269	0.2167	187	375	3457024	3457024
+/tmp/meh-compression-corpora/inputs/canterbury/kennedy.xls	55792000	55805000	0.0233	0.0217	-0.1937	0.2106	184	375	4554752	4554752
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	2797000	2801000	0.1430	0.1888	-0.0714	0.3903	172	375	3325952	3325952
+/tmp/meh-compression-corpora/inputs/oracc/saa01.utf8.txt	11928000	11913000	-0.1258	-0.0921	-0.2343	0.1447	195	375	3555328	3555328

@@ -1,0 +1,19 @@
+.bench-work/evidence/arm64-fresh-concat/archive-retention.rb: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/VERIFIED: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/archive.sha256: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/checkout.tar.gz: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/metadata: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/payload.list: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/payload.sha256: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/payload.sizes.tsv: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-borrowed-signature-index/sparse-before: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/VERIFIED: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/archive.sha256: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/checkout.tar.gz: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/metadata: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/payload.list: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/payload.sha256: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/payload.sizes.tsv: OK
+.bench-work/evidence/arm64-cpu-after-register-identity/completed-checkouts/arm64-qualified-suffix-no-copy/sparse-before: OK
+.bench-work/evidence/arm64-fresh-concat/retention-payload.sha256: OK
+Independent sequential file extraction, PAX paths/linkpaths, size/SHA, hardlinks, full inventory, gzip trailer and closing originals passed (18 files).

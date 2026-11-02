@@ -1,0 +1,58 @@
+// B2 diagnostic: string `+` concatenation shapes.
+//
+// append:  s = s + "x"       emitStringAppend rewrites -> amortised O(n)
+// call:    s = concat(s, "x") with fn concat(a,b){ ret a + b } -> append fast path
+//                              (simple direct concat wrappers are recognised)
+// prepend: s = "x" + s        headroom-backed consuming prepend -> amortised O(n)
+//
+// Verified 2026-08-12 on both drivers: append and call stay below the timer's
+// millisecond resolution through 200k; prepend remains linear-scale.
+// Not wired into bench/strings/run.sh — a diagnostic, not a workload.
+fn concat(a:string, b:string) string
+{
+	ret a + b
+}
+
+fn timeAppend(n:int64) int64
+{
+	s = ""
+	start = nano()
+	for i = 0; i < n; i += 1
+	{
+		s = s + "x"
+	}
+	ret nano() - start
+}
+
+fn timeCall(n:int64) int64
+{
+	s = ""
+	start = nano()
+	for i = 0; i < n; i += 1
+	{
+		s = concat(s, "x")
+	}
+	ret nano() - start
+}
+
+fn timePrepend(n:int64) int64
+{
+	s = ""
+	start = nano()
+	for i = 0; i < n; i += 1
+	{
+		s = "x" + s
+	}
+	ret nano() - start
+}
+
+fn main()
+{
+	for n = 50000; n <= 200000; n *= 2
+	{
+		a = timeAppend(n)
+		c = timeCall(n)
+		p = timePrepend(n)
+		println("n={} append={}ms call={}ms prepend={}ms", n / 1000, a / 1000000, c / 1000000, p / 1000000)
+	}
+}

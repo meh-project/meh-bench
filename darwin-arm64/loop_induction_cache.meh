@@ -1,0 +1,206 @@
+mut LoopInductionCalls:int64
+
+fn observeLoopIndex(value:int64) int64
+{
+	LoopInductionCalls += 1
+	ret value
+}
+
+fn cachedLoop(start:int64, limit:int64, skip:int64, stop:int64) int64
+{
+	sum:int64 = 0
+	i:int64 = start
+	for i = start + 0; i < limit; i += 1
+	{
+		if i == skip { continue }
+		if i == stop { break }
+		sum += i
+	}
+	ret sum + observeLoopIndex(i)
+}
+
+fn cachedZeroLoop(start:int64) int64
+{
+	i:int64 = start
+	for i = start; i < start; i += 1 { }
+	ret observeLoopIndex(i)
+}
+
+fn cachedSequential(start:int64) int64
+{
+	sum:int64 = 0
+	for first:int64 = start; first < start + 3; first += 1 { sum += first }
+	for second:int64 = start; second < start + 2; second += 1 { sum += second }
+	ret sum
+}
+
+fn cachedLoopState(start:int64, limit:int64, skip:int64, stop:int64) int64
+{
+	i:int64 = start
+	state:int64 = start + 1
+	accumulator:int64 = 0
+	for i = start; i < limit; i += 1
+	{
+		state = state + i
+		state += 2
+		accumulator += state
+		accumulator += i + 1
+		accumulator += accumulator
+		if i == skip { continue }
+		if i == stop { break }
+	}
+	ret accumulator * 1000 + state * 10 + i
+}
+
+fn cachedSequentialState(start:int64) int64
+{
+	i:int64 = start
+	state:int64 = 1
+	accumulator:int64 = 0
+	for i = start; i < start + 3; i += 1
+	{
+		state += i
+		accumulator += state
+	}
+	for i = start + 3; i < start + 5; i += 1
+	{
+		state = state + i
+		accumulator += state
+	}
+	ret accumulator + state * 10 + i
+}
+
+fn cachedCompoundOperators() int64
+{
+	a:int64 = 5
+	b:int64 = 83
+	c:int64 = 3
+	d:int64 = 4
+	for i:int64 = 0; i < 2; i += 1
+	{
+		a += a
+		a += (i + 1) * 2
+		a -= 1
+		a *= 2
+		b /= 3
+		b %= 5
+		c &= i + 3
+		c |= 8
+		c ^= i
+		d <<= 1
+		d >>= 1
+	}
+	ret a * 1000 + b * 100 + c * 10 + d
+}
+
+fn fallbackFiveStateTargets(limit:int64) int64
+{
+	a:int64 = 0
+	b:int64 = 0
+	c:int64 = 0
+	d:int64 = 0
+	e:int64 = 0
+	for i:int64 = 0; i < limit; i += 1
+	{
+		a = i
+		b = a + 1
+		c = b + 1
+		d = c + 1
+		e = d + 1
+	}
+	ret a + b + c + d + e
+}
+
+fn fallbackShadowedState(limit:int64) int64
+{
+	for i:int64 = 0; i < limit; i += 1
+	{
+		if i == 1 { state:int64 = 20; state += i }
+	}
+	state:int64 = 10
+	ret state
+}
+
+fn fallbackBodyCall(limit:int64) int64
+{
+	sum:int64 = 0
+	for i:int64 = 0; i < limit; i += 1 { sum += observeLoopIndex(i) }
+	ret sum
+}
+
+fn fallbackIndexWrite(limit:int64) int64
+{
+	values:[]int64 = [0]
+	for i:int64 = 0; i < limit; i += 1
+	{
+		values[0] = i
+	}
+	ret values[0]
+}
+
+fn fallbackStride(limit:int64) int64
+{
+	sum:int64 = 0
+	for i:int64 = 0; i < limit; i += 2 { sum += i }
+	ret sum
+}
+
+fn fallbackNested(limit:int64) int64
+{
+	sum:int64 = 0
+	for i:int64 = 0; i < limit; i += 1
+	{
+		for j:int64 = 0; j < 2; j += 1 { sum += i + j }
+	}
+	ret sum
+}
+
+fn fallbackReturn(limit:int64) int64
+{
+	for i:int64 = 0; i < limit; i += 1
+	{
+		if i == 2 { ret i }
+	}
+	ret -1
+}
+
+fn recordDeferredLoopIndex(value:int64) { LoopInductionCalls += value }
+fn deferLoopObserver(value:int64)
+{
+	defer recordDeferredLoopIndex(value)
+}
+fn fallbackDefer(limit:int64) int64
+{
+	sum:int64 = 0
+	for i:int64 = 0; i < limit; i += 1
+	{
+		deferLoopObserver(i)
+		sum += i
+	}
+	ret sum
+}
+
+fn main() int64
+{
+	LoopInductionCalls = 0
+	if cachedLoop(0, 10, -1, 100) != 55 or LoopInductionCalls != 1 { ret 1 }
+	if cachedLoop(-4, 6, -2, 3) != -2 or LoopInductionCalls != 2 { ret 2 }
+	if cachedZeroLoop(5) != 5 or LoopInductionCalls != 3 { ret 3 }
+	if cachedSequential(4) != 24 { ret 4 }
+	if cachedLoopState(0, 5, 2, 4) != 488214 { ret 11 }
+	if cachedLoopState(6, 6, -1, 9) != 76 { ret 12 }
+	if cachedLoopState(-2, 2, -1, 1) != -5949 { ret 13 }
+	if cachedSequentialState(2) != 272 { ret 14 }
+	if fallbackFiveStateTargets(4) != 25 { ret 15 }
+	if fallbackShadowedState(3) != 10 { ret 16 }
+	if cachedCompoundOperators() != 94094 { ret 17 }
+	if fallbackBodyCall(4) != 6 or LoopInductionCalls != 7 { ret 5 }
+	if fallbackIndexWrite(4) != 3 { ret 6 }
+	if fallbackStride(8) != 12 { ret 7 }
+	if fallbackNested(3) != 9 { ret 8 }
+	if fallbackReturn(5) != 2 { ret 9 }
+	LoopInductionCalls = 0
+	if fallbackDefer(4) != 6 or LoopInductionCalls != 6 { ret 10 }
+	println("loop induction cache ok")
+	ret 0
+}

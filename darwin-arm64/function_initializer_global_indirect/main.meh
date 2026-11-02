@@ -1,0 +1,25 @@
+@mod global_deferred_callback_clear
+mut ArgumentCalls:int64 = 0
+mut FunctionCalls:int64 = 0
+mut InitializerCallback:fn (int64) int64
+fn nestedArgument() int64 { ArgumentCalls += 1; ret 12 }
+fn makeInitialValue(seed:int64) int64 { FunctionCalls += 1; ret seed }
+fn runGlobalCallbackCell() int64
+{
+	InitializerCallback = makeInitialValue
+	value = (InitializerCallback)(nestedArgument())
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { value += 10; println("deferred=" + value.str()) }
+	}
+	value = 90
+	ret value
+}
+fn main()
+{
+	if runGlobalCallbackCell() != 90 or ArgumentCalls != 1 or FunctionCalls != 1 { exit(1) }
+	InitializerCallback = nil
+	if InitializerCallback != nil { exit(2) }
+	println("global deferred callback clear ok")
+	eprintln("global deferred callback clear stderr ok")
+}

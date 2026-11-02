@@ -1,0 +1,8 @@
+@mod local_callback_numeric_precedence
+fn fromInt(seed:int64) int64 { ret seed }
+fn main()
+{
+	int64:fn (int64) int64 = fromInt
+	value = int64("bad")
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

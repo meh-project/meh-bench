@@ -1,0 +1,16 @@
+@mod main
+@inc ./provider
+mut Trace:int64 = 0
+fn main()
+{
+	defer {
+		if provider.ArgumentCalls != 2 or provider.IdentityCalls != 2 or provider.NoteCalls != 2 or provider.LastNote != 1 or Trace != 21 { exit(3) }
+		println("loop qualified generic result ok")
+		eprintln("loop qualified generic result stderr ok")
+	}
+	for index:int64 = 0; index < 2; index += 1
+	{
+		value = provider.Identity(provider.Argument(index + 1))
+		defer { Trace = Trace * 10 + value; provider.Note(value) }
+	}
+}

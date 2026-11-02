@@ -1,0 +1,6 @@
+baseline=coroutine-baseline
+candidate=coroutine-final
+rounds=15
+inputs=22
+coroutine=true
+workers=1

@@ -1,0 +1,8 @@
+BUILD /Users/orb/src/meh/bench/coro/meh/numeric_leaf.meh: starting
+BUILD /Users/orb/src/meh/bench/coro/meh/numeric_leaf.meh -> /tmp/meh-codegen-overhaul/coro-leaf/numeric-baseline: compiling
+BUILD /tmp/meh-codegen-overhaul/coro-leaf/perf-cache/runtime-static/ce1022ae/meh_runtime_static.meh -> /tmp/meh-codegen-overhaul/coro-leaf/perf-cache/runtime-static/ce1022ae/libmeh_runtime.a: compiling
+BUILD /tmp/meh-codegen-overhaul/coro-leaf/perf-cache/runtime-static/ce1022ae/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/coro-leaf/perf-cache/runtime-static/ce1022ae/libmeh_runtime.a: linked
+BUILD FAILED: /Users/orb/src/meh/bench/coro/meh/numeric_leaf.meh
+error: assignment to local 'expected' has incompatible type '' at /Users/orb/src/meh/bench/coro/meh/numeric_leaf.meh:35 in Darwin/arm64 direct backend
+1 errors, 0 warnings

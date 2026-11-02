@@ -1,0 +1,69 @@
+mut FloatMapWidenGlobal:map[float64]float64 = map[float64]float64{}
+mut FloatMapWidenDestroyed:int64
+class FloatMapWidenHolder
+{
+	values:map[float64]float64
+	fn deinit() { FloatMapWidenDestroyed += 1 }
+}
+fn floatMapWidenKey() int8 { ret -7 }
+fn floatMapWidenValue() uint64 { ret 9223372036854775808 }
+fn floatMapWidenReplaceKey(holder:FloatMapWidenHolder) int8
+{
+	holder.values = new(map[float64]float64)
+	ret -7
+}
+fn floatMapWidenReplaceValue(holder:FloatMapWidenHolder) uint8
+{
+	holder.values = map[float64]float64{9:9}
+	ret 5
+}
+fn floatMapWidenWork()
+{
+	high:uint64 = 9223372036854775808
+	maximum:uint64 = 18446744073709551615
+	values = map[float64]float64{int8(-7):high, byte(250):maximum}
+	if values[-7.0] != 9223372036854775808.0 or values[byte(250)] != 18446744073709551616.0 { exit(1) }
+	value, found = values[floatMapWidenKey()]
+	if !found or value != 9223372036854775808.0 { exit(2) }
+	values[high] = maximum
+	if values[high + uint64(1)] != 18446744073709551616.0 { exit(3) }
+	values[int8(-7)] = 0
+	values[int8(-7)] += high
+	if values[-7.0] != 9223372036854775808.0 { exit(4) }
+	values[int8(-7)] -= high
+	values[int8(-7)] += int8(-7)
+	values[int8(-7)] *= int16(-2)
+	values[int8(-7)] /= byte(2)
+	if values[-7.0] != 7.0 { exit(5) }
+	delete(values, byte(250))
+	values.delete(high)
+	if len(values) != 1 { exit(6) }
+	missing, present = values[byte(250)]
+	if present or missing != 0.0 { exit(7) }
+	boxed = map[float64]any{int8(-7):"boxed"}
+	text, textFound = boxed[floatMapWidenKey():string]
+	if !textFound or text != "boxed" { exit(8) }
+	boxed[byte(250)] = int64(17)
+	number, numberFound = boxed[byte(250):int64]
+	if !numberFound or number != 17 { exit(9) }
+	boxed.delete(int8(-7))
+	if len(boxed) != 1 { exit(10) }
+	holder = new FloatMapWidenHolder
+	holder.values = map[float64]float64{int8(-7):1}
+	saved = holder.values
+	holder.values[floatMapWidenReplaceKey(holder)] = floatMapWidenValue()
+	if saved[-7.0] != 9223372036854775808.0 or len(holder.values) != 0 { exit(11) }
+	holder.values = map[float64]float64{int8(-7):2}
+	saved = holder.values
+	holder.values[floatMapWidenKey()] += floatMapWidenReplaceValue(holder)
+	if saved[-7.0] != 7.0 or holder.values[9.0] != 9.0 { exit(12) }
+	FloatMapWidenGlobal[byte(250)] = floatMapWidenValue()
+	if FloatMapWidenGlobal[250.0] != 9223372036854775808.0 { exit(13) }
+	delete(FloatMapWidenGlobal, byte(250))
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1 { floatMapWidenWork() }
+	if FloatMapWidenDestroyed != 10000 { exit(14) }
+	println("float map widening ok")
+}

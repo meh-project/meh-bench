@@ -1,0 +1,24 @@
+// Independent maps exercise SIMD lanes and scalar tails. The checksum and
+// final reduction keep every transform observable without reassociating sums.
+fn mapBits(values:[]uint64, mask:uint64)
+{
+	for i = 0; i < len(values); i += 1 { values[i] = values[i] ^ mask }
+}
+fn mapOffsets(values:[]float64, offset:float64)
+{
+	for i = 0; i < len(values); i += 1 { values[i] = values[i] + offset }
+}
+fn main()
+{
+	bits = new([]uint64); values = new([]float64)
+	for i = 0; i < 4099; i += 1 { append(bits, uint64(i)); append(values, float64(i % 16)) }
+	for repeat = 0; repeat < 1024; repeat += 1
+	{
+		mapBits(bits, uint64(3))
+		mapOffsets(values, 0.5)
+	}
+	checksum:uint64 = 0; total:float64 = 0.0
+	for i = 0; i < len(bits); i += 1 { checksum += bits[i]; total += values[i] }
+	println(checksum)
+	println(int64(total))
+}

@@ -1,0 +1,9 @@
+@mod scalar_parameter_cell_move_read
+fn invalidScalarParameterCell(value:int64)
+{
+	for index:int64 = 0; index < 1; index += 1
+	{
+		defer { _ = move(value); _ = value }
+	}
+}
+fn main() { invalidScalarParameterCell(7) }

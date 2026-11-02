@@ -1,0 +1,6 @@
+baseline=baseline
+candidate=production
+rounds=375
+inputs=3
+coroutine=false
+workers=

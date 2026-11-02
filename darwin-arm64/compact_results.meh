@@ -1,0 +1,56 @@
+mut ReturnCalls:int64 = 0
+mut CleanupCalls:int64 = 0
+
+fn boolean(value:bool) bool { ReturnCalls += 1; ret value }
+fn pair() bool, bool { ret boolean(true), boolean(false) }
+fn triple() int64, bool, bool
+{
+	defer { CleanupCalls += 1 }
+	ret 42, boolean(false), boolean(true)
+}
+fn leading() bool, bool, int16 { ret boolean(true), boolean(false), int16(-7) }
+fn mixed(value:float64) float64, bool, int64, float64
+{
+	defer { CleanupCalls += 1 }
+	ret value, true, 41, 3.5
+}
+fn flags() bool, bool, bool, bool, bool, bool, bool, bool, bool
+{
+	ret true, false, true, false, false, true, true, false, true
+}
+
+class CompactSource { fn read() bool, bool { ret true, false } }
+interface CompactReader { fn read() bool, bool }
+
+fn main() int64
+{
+	first, second = pair()
+	if !first or second or ReturnCalls != 2 { ret 1 }
+	number, absent, present = triple()
+	if number != 42 or absent or !present or ReturnCalls != 4 or CleanupCalls != 1 { ret 2 }
+	first, second, narrow = leading()
+	if !first or second or narrow != -7 or ReturnCalls != 6 { ret 3 }
+	a, b, c, d, e, f, g, h, i = flags()
+	if !a or b or !c or d or e or !f or !g or h or !i { ret 4 }
+	_, second, _ = leading()
+	if second { ret 5 }
+	reader:CompactReader = new CompactSource
+	first, second = reader.read()
+	if !first or second { ret 6 }
+	values = new(map[string]bool)
+	values["yes"] = true
+	values["no"] = false
+	found, exists = values["yes"]
+	if !found or !exists { ret 7 }
+	found, exists = values["no"]
+	if found or !exists { ret 8 }
+	found, exists = values["missing"]
+	if found or exists { ret 9 }
+	fraction, valid, count, other = mixed(1.25)
+	if fraction != 1.25 or !valid or count != 41 or other != 3.5 or CleanupCalls != 2 { ret 10 }
+	println("compact results ok")
+	eprintln("compact results stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

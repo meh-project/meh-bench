@@ -1,0 +1,10 @@
+absent root: rejected
+process name: rejected
+dangling reference: rejected
+reference type: rejected
+duplicate id: rejected
+weight: rejected
+backtrace: rejected
+ambiguous table: rejected
+truncated document: rejected
+Probe checksum, hot/caller attribution, idle/cold exclusion and ten reader controls passed.

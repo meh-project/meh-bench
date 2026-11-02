@@ -1,0 +1,15 @@
+fn double(n:int64) int64
+{
+	ret n * 2
+}
+mul = 3
+scale = fn (n:int64) int64
+{
+	ret n * mul
+}
+fn Apply(x:int64, f:fn(int64) int64) int64
+{
+	ret f(x)
+}
+println(Apply(5, double))
+println(Apply(7, scale))

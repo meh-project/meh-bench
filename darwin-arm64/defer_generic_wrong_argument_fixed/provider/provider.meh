@@ -1,0 +1,2 @@
+@mod provider
+fn WithCode[T](value:T, code:int64) T { ret value }

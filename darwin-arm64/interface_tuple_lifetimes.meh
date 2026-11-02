@@ -1,0 +1,116 @@
+@mod interface_tuple_lifetimes
+
+mut InterfaceTupleDestroyed:int64
+
+interface TupleReadable { fn value() int64 }
+class TupleSource
+{
+	number:int64
+	label:string
+	fn init(number:int64) { self.number = number; self.label = "source-" + number.str() }
+	fn value() int64 { ret self.number }
+	fn deinit() { InterfaceTupleDestroyed += 1 }
+}
+
+fn makeSource(number:int64) TupleReadable { ret new TupleSource(number) }
+fn identity[T](value:T) T { ret value }
+fn forward[T](value:T) T { ret identity(value) }
+fn discard[T](value:T) { _, _ = value }
+
+fn checkFirstLane()
+{
+	source = makeSource(11)
+	pair = (source, int64(1))
+	alias = forward(pair)
+	pair = identity((makeSource(22), int64(2)))
+	source = nil
+	first, marker = alias
+	if first.value() != 11 or marker != 1 or InterfaceTupleDestroyed != 0 { exit(1) }
+	pair = alias
+	if InterfaceTupleDestroyed != 1 { exit(2) }
+	pair = pair
+	_, _ = alias
+	discard(alias)
+	first, marker = pair
+	if first.value() != 11 or marker != 1 { exit(3) }
+}
+
+fn checkSecondLane()
+{
+	source = makeSource(33)
+	pair = identity((int64(3), source))
+	alias = pair
+	pair = forward((int64(4), makeSource(44)))
+	source = nil
+	marker, source = alias
+	if marker != 3 or source.value() != 33 { exit(4) }
+	_, _ = pair
+	discard(pair)
+	alias = pair
+	marker, second = alias
+	if marker != 4 or second.value() != 44 { exit(5) }
+}
+
+fn checkNilLanes()
+{
+	source:TupleReadable
+	firstPair = identity((source, int64(5)))
+	secondPair = forward((int64(6), source))
+	first, one = firstPair
+	two, second = secondPair
+	if first != nil or second != nil or one != 5 or two != 6 { exit(6) }
+	_, _ = firstPair
+	discard(secondPair)
+}
+
+fn checkFunctionLane()
+{
+	source = makeSource(55)
+	callback = fn () int64 { ret source.value() }
+	pair = identity((callback, int64(7)))
+	alias = forward(pair)
+	_, _ = pair
+	kept, marker = alias
+	if kept() != 55 or marker != 7 { exit(7) }
+}
+
+fn firstTask[T](pair:T, out:chan[int64])
+{
+	item, marker = pair
+	out <- item.value() + marker
+}
+fn secondTask[T](pair:T, out:chan[int64])
+{
+	marker, item = pair
+	out <- marker + item.value()
+}
+fn checkCoroutineLanes()
+{
+	out = new(chan[int64])
+	first = (makeSource(66), int64(8))
+	handle = co firstTask(first, out)
+	actual = <-out
+	wait(handle)
+	if actual != 74 { exit(8) }
+	handle = co secondTask((int64(9), makeSource(77)), out)
+	actual = <-out
+	wait(handle)
+	if actual != 86 { exit(9) }
+	free(out)
+}
+
+fn main()
+{
+	checkFirstLane()
+	if InterfaceTupleDestroyed != 2 { exit(10) }
+	checkSecondLane()
+	if InterfaceTupleDestroyed != 4 { exit(11) }
+	checkNilLanes()
+	if InterfaceTupleDestroyed != 4 { exit(12) }
+	checkFunctionLane()
+	if InterfaceTupleDestroyed != 5 { exit(13) }
+	checkCoroutineLanes()
+	if InterfaceTupleDestroyed != 7 { exit(14) }
+	println("interface tuple ownership ok: " + InterfaceTupleDestroyed.str())
+	eprintln("interface tuple ownership stderr ok")
+}

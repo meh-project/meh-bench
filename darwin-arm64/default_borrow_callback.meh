@@ -1,0 +1,35 @@
+mut DefaultBorrowCallbackDeaths:int64
+
+class DefaultBorrowCallbackProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { DefaultBorrowCallbackDeaths += 1 }
+}
+
+fn defaultBorrowCallbackRead(value:DefaultBorrowCallbackProbe) int64
+{
+	ret value.value
+}
+
+fn explicitBorrowCallbackRead(value:borrow[DefaultBorrowCallbackProbe]) int64
+{
+	ret value.value
+}
+
+fn main() int64
+{
+	typed:fn (value:DefaultBorrowCallbackProbe) int64 = defaultBorrowCallbackRead
+	inferred = defaultBorrowCallbackRead
+	explicit:fn (value:borrow[DefaultBorrowCallbackProbe]) int64 = explicitBorrowCallbackRead
+
+	owner = new DefaultBorrowCallbackProbe(42)
+	if typed(owner) != 42 or inferred(owner) != 42 or explicit(owner) != 42 { ret 1 }
+	if owner.value != 42 or DefaultBorrowCallbackDeaths != 0 { ret 2 }
+	owner = nil
+	if DefaultBorrowCallbackDeaths != 1 { ret 3 }
+
+	println("default borrow callback ok")
+	eprintln("default borrow callback stderr ok")
+	ret 0
+}

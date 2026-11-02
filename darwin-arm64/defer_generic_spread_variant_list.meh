@@ -1,0 +1,36 @@
+@mod defer_generic_spread_variant_list
+mut GenericVariantSpreadTrace:int64 = 0
+
+variant GenericVariantSpreadValue
+{
+	Number(value:int64)
+	Empty
+}
+
+fn firstGenericVariantSpread[T](values:...T) T { ret values[0] }
+
+fn variantSpreadNumber(value:GenericVariantSpreadValue) int64
+{
+	ret match value
+	{
+		Number(number): number
+		Empty: 0
+	}
+}
+
+fn captureGenericVariantSpreadValues()
+{
+	for index:int64 = 0; index < 2; index += 1
+	{
+		selected = firstGenericVariantSpread([GenericVariantSpreadValue.Number(index + 3)]...)
+		defer { GenericVariantSpreadTrace = GenericVariantSpreadTrace * 10 + variantSpreadNumber(selected) }
+	}
+}
+
+fn main()
+{
+	captureGenericVariantSpreadValues()
+	if GenericVariantSpreadTrace != 43 { exit(1) }
+	println("generic variant spread loop defer ok")
+	eprintln("generic variant spread loop defer stderr ok")
+}

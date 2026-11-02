@@ -1,0 +1,27 @@
+@mod defer_explicit_record_type_arguments
+
+struct ExplicitRecordDeferValue { value: int64 }
+
+mut ExplicitRecordDeferTrace: int64 = 0
+
+fn explicitRecordDeferIdentity[T](value: T) T { ret value }
+
+@manual
+fn captureExplicitRecordResults()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = explicitRecordDeferIdentity[ExplicitRecordDeferValue](new ExplicitRecordDeferValue{ value: index + 1 })
+		defer {
+			ExplicitRecordDeferTrace = ExplicitRecordDeferTrace * 10 + value.value
+		}
+	}
+}
+
+fn main()
+{
+	captureExplicitRecordResults()
+	if ExplicitRecordDeferTrace != 21 { exit(1) }
+	println("defer explicit record type arguments ok")
+	eprintln("defer explicit record type arguments stderr ok")
+}

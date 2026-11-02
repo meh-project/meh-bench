@@ -1,0 +1,95 @@
+mut Destroyed:int64
+mut Total:int64
+mut Factories:int64
+
+class DestructionProbe
+{
+	small:int8
+	active:bool
+	id:int64
+	fraction:float64
+	fn init(id:int64)
+	{
+		self.small = int8(-7)
+		self.active = true
+		self.id = id
+		self.fraction = 1.25
+	}
+	fn deinit()
+	{
+		if self.small != -7 or !self.active or self.fraction != 1.25 { exit(1) }
+		Destroyed += 1
+		Total += self.id
+	}
+}
+class EmptyDestructionProbe {}
+
+fn makeDestructionProbe(id:int64) DestructionProbe
+{
+	Factories += 1
+	ret new DestructionProbe(id)
+}
+
+fn echoDestructionProbe(value:DestructionProbe) DestructionProbe { ret value }
+fn takeDestructionProbe(value:take DestructionProbe) DestructionProbe { ret value }
+fn echoDestructionGeneric[T](value:T) T { ret value }
+class DestructionEcho
+{
+	fn echo(value:DestructionProbe) DestructionProbe { ret value }
+}
+
+fn destroyOwnedResults() int64
+{
+	owner = new DestructionProbe(2)
+	free(echoDestructionProbe(owner))
+	if owner.id != 2 { ret 1 }
+	owner = nil
+	free(echoDestructionProbe(new DestructionProbe(3)))
+	free(takeDestructionProbe(new DestructionProbe(4)))
+	free(echoDestructionGeneric(new DestructionProbe(5)))
+	callback:fn (value:DestructionProbe) DestructionProbe = echoDestructionProbe
+	free(callback(new DestructionProbe(6)))
+	echo = new DestructionEcho
+	free(echo.echo(new DestructionProbe(7)))
+	ret 0
+}
+
+@manual
+fn destroyDeferred()
+{
+	probe = new DestructionProbe(9)
+	defer free(probe)
+	ret
+}
+
+// Unsupported destruction must remain harmless when its function is unused.
+class ManagedDestructionProbe { items:[][]int64 }
+fn unusedManagedDestruction()
+{
+	probe = new ManagedDestructionProbe
+	free(probe)
+}
+
+@manual
+fn main() int64
+{
+	first = new DestructionProbe(3)
+	free(first)
+	free(makeDestructionProbe(5))
+	destroyDeferred()
+	for i = 0; i < 10000; i += 1
+	{
+		probe = new DestructionProbe(1)
+		free(probe)
+	}
+	empty = new EmptyDestructionProbe
+	free(empty)
+	missing:DestructionProbe = nil
+	free(missing)
+	if Destroyed != 10003 or Total != 10017 or Factories != 1 { ret 1 }
+	if destroyOwnedResults() != 0 { ret 2 }
+	if Destroyed != 10009 or Total != 10044 or Factories != 1 { ret 3 }
+	println("class destruction ok")
+	eprintln("class destruction stderr ok")
+	ret 0
+}

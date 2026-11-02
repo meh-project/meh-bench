@@ -1,0 +1,2 @@
+marked output check: scalar_local_cache matches both backends
+scalar local cache check: assigned locals use remaining registers; compound targets and excess locals stay stack-backed; integer zero branches retain truth tables

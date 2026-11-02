@@ -1,0 +1,11 @@
+@inc ./declarations
+fn main()
+{
+	value:records.Record = new records.Record{code:7}
+	records.Global = value
+	records.Global.code += 1
+	if records.Global.code != 8 or records.Label != "namespace" or records.Status.Ready != 7 { exit(1) }
+	if value.code != 7 { exit(2) }
+	println("module namespaces ok")
+	eprintln("module namespaces stderr ok")
+}

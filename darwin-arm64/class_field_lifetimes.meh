@@ -1,0 +1,85 @@
+mut ClassFieldDestroyed:int64
+
+class ClassFieldLeaf
+{
+	text:string
+	data:[]byte
+	fn init(text:string) { self.text = text; self.data = bytes(32) }
+	fn deinit() { ClassFieldDestroyed += 1 }
+	fn read(offset:int64) string { ret self.text + offset.str() }
+	fn borrowedSelf() borrow(self) ClassFieldLeaf { ret self }
+}
+
+class ClassFieldParent
+{
+	child:ClassFieldLeaf
+	other:ClassFieldLeaf
+	fn init() { self.child = new ClassFieldLeaf("first" + " child") }
+}
+
+mut ClassFieldGuard:ClassFieldParent = nil
+fn classFieldReplaceGuard() int64
+{
+	ClassFieldGuard.child = new ClassFieldLeaf("changed" + " child")
+	ret 7
+}
+fn classFieldBorrow(leaf:borrow[ClassFieldLeaf]) borrow(leaf) ClassFieldLeaf { ret leaf }
+
+fn classFieldReturn() ClassFieldLeaf
+{
+	parent = new ClassFieldParent
+	result = parent.child
+	defer free(parent)
+	ret result
+}
+
+fn main() int64
+{
+	parent = new ClassFieldParent
+	saved = parent.child
+	list = [parent.child]
+	values = new(map[string]ClassFieldLeaf)
+	values["child"] = parent.child
+	parent.child = parent.child
+	parent.other = parent.child
+	parent.child = new ClassFieldLeaf("new" + " child")
+	parent.other = nil
+	free(parent)
+	if ClassFieldDestroyed != 1 or saved.text != "first child" or list[0].text != "first child" or values["child"].text != "first child" { ret 1 }
+	returned = classFieldReturn()
+	if returned.text != "first child" or len(returned.data) != 32 { ret 2 }
+	for i = 0; i < 1000; i += 1
+	{
+		probe = new ClassFieldParent
+		probe.child = new ClassFieldLeaf("reused" + " child")
+		free(probe)
+		if saved.text != "first child" or returned.text != "first child" { ret 3 }
+	}
+	if ClassFieldDestroyed != 2001 { ret 4 }
+	ClassFieldGuard = new ClassFieldParent
+	if ClassFieldGuard.child.read(classFieldReplaceGuard()) != "first child7" { ret 5 }
+	if ClassFieldDestroyed != 2002 or ClassFieldGuard.child.text != "changed child" { ret 6 }
+	freshBorrow = classFieldBorrow(new ClassFieldLeaf("fresh" + " borrow"))
+	if freshBorrow.text != "fresh borrow" { ret 7 }
+	borrowedSelf = new ClassFieldLeaf("borrowed" + " self").borrowedSelf()
+	if borrowedSelf.text != "borrowed self" { ret 8 }
+	if ClassFieldDestroyed != 2002 { ret 9 }
+	for i = 0; i < 1000; i += 1
+	{
+		temporary = new ClassFieldLeaf("allocation" + " reuse")
+		free(temporary)
+		if borrowedSelf.text != "borrowed self" or freshBorrow.text != "fresh borrow" { ret 10 }
+	}
+	if ClassFieldDestroyed != 3002 { ret 11 }
+	nilBorrow = classFieldBorrow(nil)
+	if nilBorrow != nil { ret 12 }
+	indexedParent = new ClassFieldParent
+	indexed = [saved]
+	indexed[0] = indexedParent.child
+	free(indexedParent)
+	if ClassFieldDestroyed != 3002 or indexed[0].text != "first child" { ret 13 }
+	ClassFieldGuard = nil
+	println("class field lifetimes ok")
+	eprintln("class field lifetimes stderr ok")
+	ret 0
+}

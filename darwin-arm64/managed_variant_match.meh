@@ -1,0 +1,114 @@
+mut ManagedMatchDeaths:int64
+interface ManagedMatchFace { fn read() string }
+class ManagedMatchProbe
+{
+	value:string
+	fn init(value:string) { self.value = value }
+	fn read() string { ret self.value }
+	fn deinit() { ManagedMatchDeaths += 1 }
+}
+variant ManagedMatchValue
+{
+	Text(value:string)
+	Items(value:[]int64)
+	Table(value:map[string]int64)
+	Tags(value:set[string])
+	Probe(value:ManagedMatchProbe)
+	Face(value:ManagedMatchFace)
+	Combined(flag:bool, text:string, face:ManagedMatchFace, items:[]int64)
+	Empty
+}
+fn nestedManagedMatchValue() ManagedMatchValue { ret ManagedMatchValue.Text("nested") }
+fn matchReturnedText(value:ManagedMatchValue) string
+{
+	ret match value { Text(text): text; ?: "other" }
+}
+fn matchReturnedFace(value:ManagedMatchValue) ManagedMatchFace
+{
+	ret match value { Face(face): face; ?: nil }
+}
+fn matchMutatesSubject(value:ManagedMatchValue) string
+{
+	match value
+	{
+		Text(text): { value = ManagedMatchValue.Empty(); ret text }
+		?: ret "other"
+	}
+	ret "unreachable"
+}
+fn matchCombined(value:ManagedMatchValue) bool
+{
+	match value
+	{
+		Combined(flag, text, face, items):
+		{
+			value = ManagedMatchValue.Empty()
+			if !flag or text != "combined" or face.read() != "interface payload" or len(items) != 2 or items[1] != 9 { ret false }
+			ret true
+		}
+		?: ret false
+	}
+	ret false
+}
+fn main() int64
+{
+	textValue = ManagedMatchValue.Text("kept")
+	if matchMutatesSubject(textValue) != "kept" { ret 1 }
+	if matchReturnedText(nestedManagedMatchValue()) != "nested" { ret 2 }
+	items = [4, 9]
+	itemsValue = ManagedMatchValue.Items(items)
+	selectedItems = match itemsValue { Items(values): values; ?: items }
+	itemsValue = ManagedMatchValue.Empty()
+	if len(selectedItems) != 2 or selectedItems[1] != 9 { ret 3 }
+	table = new(map[string]int64)
+	table["answer"] = 42
+	tableValue = ManagedMatchValue.Table(table)
+	selectedTable = match tableValue { Table(values): values; ?: new(map[string]int64) }
+	tableValue = ManagedMatchValue.Empty()
+	if selectedTable["answer"] != 42 { ret 4 }
+	tags = new(set[string])
+	tags.add("held")
+	tagsValue = ManagedMatchValue.Tags(tags)
+	selectedTags = match tagsValue { Tags(values): values; ?: new(set[string]) }
+	tagsValue = ManagedMatchValue.Empty()
+	if !selectedTags.contains("held") { ret 5 }
+	probe = new ManagedMatchProbe("class payload")
+	probeValue = ManagedMatchValue.Probe(probe)
+	selectedProbe = match probeValue { Probe(value): value; ?: nil }
+	probeValue = ManagedMatchValue.Empty()
+	if selectedProbe.read() != "class payload" { ret 6 }
+	face:ManagedMatchFace = new ManagedMatchProbe("interface payload")
+	combined = ManagedMatchValue.Combined(true, "combined", face, items)
+	if !matchCombined(combined) { ret 16 }
+	combined = ManagedMatchValue.Empty()
+	faceValue = ManagedMatchValue.Face(face)
+	selectedFace = matchReturnedFace(faceValue)
+	faceValue = ManagedMatchValue.Empty()
+	if selectedFace.read() != "interface payload" { ret 7 }
+	mapValues = new(map[string]ManagedMatchValue)
+	mapValues["entry"] = ManagedMatchValue.Text("from map")
+	if match matchMapValue(mapValues, "entry") { Text(value): value; ?: "missing" } != "from map" { ret 8 }
+	if match nestedManagedMatchValue() { Text(value): value + " call"; Empty(): "empty"; ?: "other" } != "nested call" { ret 9 }
+	if match ManagedMatchValue.Empty() { Empty(): "empty"; ?: "other" } != "empty" { ret 10 }
+	index = 0
+	for index < 5
+	{
+		index += 1
+		match ManagedMatchValue.Text(index.str())
+		{
+			Text(value): { if index == 2 { continue }; if index == 4 { break } }
+			?: ret 11
+		}
+	}
+	if index != 4 { ret 12 }
+	if ManagedMatchDeaths != 0 { ret 14 }
+	selectedProbe = nil
+	selectedFace = nil
+	probe = nil
+	face = nil
+	if ManagedMatchDeaths != 2 { ret 15 }
+	println("managed variant match ok")
+	eprintln("managed variant match stderr ok")
+	ret 0
+}
+fn matchMapValue(values:map[string]ManagedMatchValue, key:string) ManagedMatchValue { ret values[key] }

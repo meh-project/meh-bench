@@ -1,0 +1,964 @@
+<_mehfn.chanRecv>:
+  cbz	x28, TARGET <_mehfn.chanRecv+TARGET>
+  subs	x9, sp, #0x350
+  b.lo	TARGET <_mehfn.chanRecv+TARGET>
+  cmp	x9, x28
+  b.hs	TARGET <_mehfn.chanRecv+TARGET>
+  sub	sp, sp, #0xa0
+  stp	x29, x30, [sp, #0x90]
+  add	x29, sp, #0x90
+  str	x8, [sp, #0x80]
+  str	x0, [sp]
+  str	d0, [sp, #0x40]
+  str	x1, [sp, #0x8]
+  str	d1, [sp, #0x48]
+  str	x2, [sp, #0x10]
+  str	d2, [sp, #0x50]
+  str	x3, [sp, #0x18]
+  str	d3, [sp, #0x58]
+  str	x4, [sp, #0x20]
+  str	d4, [sp, #0x60]
+  str	x5, [sp, #0x28]
+  str	d5, [sp, #0x68]
+  str	x6, [sp, #0x30]
+  str	d6, [sp, #0x70]
+  str	x7, [sp, #0x38]
+  str	d7, [sp, #0x78]
+  mov	x0, #0x350              ; =848
+  bl	TARGET <_meh_morestack>
+  ldr	x0, [sp]
+  ldr	d0, [sp, #0x40]
+  ldr	x1, [sp, #0x8]
+  ldr	d1, [sp, #0x48]
+  ldr	x2, [sp, #0x10]
+  ldr	d2, [sp, #0x50]
+  ldr	x3, [sp, #0x18]
+  ldr	d3, [sp, #0x58]
+  ldr	x4, [sp, #0x20]
+  ldr	d4, [sp, #0x60]
+  ldr	x5, [sp, #0x28]
+  ldr	d5, [sp, #0x68]
+  ldr	x6, [sp, #0x30]
+  ldr	d6, [sp, #0x70]
+  ldr	x7, [sp, #0x38]
+  ldr	d7, [sp, #0x78]
+  ldr	x8, [sp, #0x80]
+  ldp	x29, x30, [sp, #0x90]
+  add	sp, sp, #0xa0
+  sub	sp, sp, #0x50
+  str	x29, [sp, #0x40]
+  str	x30, [sp, #0x48]
+  mov	x29, sp
+  add	x29, x29, #0x40
+  str	x0, [sp]
+  mov	x0, x1
+  str	x1, [sp, #0x8]
+  bl	TARGET <_meh_tls_coro_get>
+  mov	x13, x0
+  str	x13, [sp, #0x10]
+  ldr	x0, [sp]
+  cbnz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x290
+  ldrb	w9, [x9]
+  cbnz	x9, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x1, x0
+  mov	x0, #0x60               ; =96
+  mov	x9, x1
+  add	x0, x9, x0
+  mov	x1, x0
+  mov	x0, #0x0                ; =0
+  mov	x2, x0
+  ldr	w0, [x1]
+  cbz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  mov	x9, x2
+  add	x0, x9, #0x1
+  mov	x2, x0
+  yield
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x0, x1
+  mov	x3, x0
+  mov	x0, #0x1                ; =1
+  mov	x9, x3
+  mov	x10, #0x0               ; =0
+  mov	x11, #0x1               ; =1
+  ldaxr	w12, [x9]
+  cmp	w12, w10
+  b.ne	TARGET <_mehfn.chanRecv+TARGET>
+  stlxr	w13, w11, [x9]
+  cbnz	w13, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  clrex
+  sxtw	x0, w12
+  cbnz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x9, x2
+  add	x0, x9, #0x1
+  mov	x2, x0
+  yield
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  ldr	x0, [x0, #0x10]
+  str	x0, [sp, #0x18]
+  ldr	x0, [sp]
+  ldr	x0, [x0, #0x8]
+  mov	x12, x0
+  ldr	x0, [sp]
+  ldr	x0, [x0]
+  str	x0, [sp, #0x20]
+  ldr	x0, [sp, #0x18]
+  mov	x9, x0
+  mov	x0, #0x0                ; =0
+  cmp	x9, x0
+  b.le	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x0, x12
+  mov	x9, x0
+  mov	x0, #0x0                ; =0
+  cmp	x9, x0
+  b.le	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  ldr	x0, [x0, #0x18]
+  mov	x13, x0
+  ldr	x0, [sp]
+  ldr	x0, [x0, #0x38]
+  str	x0, [sp, #0x28]
+  mov	x0, x13
+  mov	x9, x0
+  ldr	x0, [sp, #0x20]
+  mul	x0, x9, x0
+  ldr	x9, [sp, #0x28]
+  add	x0, x9, x0
+  str	x0, [sp, #0x10]
+  ldr	x0, [sp]
+  str	x0, [sp, #0x28]
+  mov	x0, #0x18               ; =24
+  str	x0, [sp, #0x30]
+  mov	x0, x13
+  add	x0, x0, #0x1
+  mov	x9, x0
+  mov	x0, x12
+  cmp	x0, #0x0
+  b.ne	TARGET <_mehfn.chanRecv+TARGET>
+  adrp	x0, 0x100049000 <.Lmehstr13+0x3>
+  add	x0, x0, #0x376
+  mov	x1, #0x3c7              ; =967
+  bl	TARGET <_mehfn.divZero>
+  sdiv	x10, x9, x0
+  msub	x0, x10, x0, x9
+  mov	x11, x0
+  ldr	x9, [sp, #0x28]
+  ldr	x10, [sp, #0x30]
+  add	x9, x9, x10
+  str	x11, [x9]
+  ldr	x0, [sp]
+  str	x0, [sp, #0x28]
+  mov	x0, #0x10               ; =16
+  str	x0, [sp, #0x30]
+  ldr	x0, [sp, #0x18]
+  sub	x0, x0, #0x1
+  mov	x11, x0
+  ldr	x9, [sp, #0x28]
+  ldr	x10, [sp, #0x30]
+  add	x9, x9, x10
+  str	x11, [x9]
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  ldr	x0, [x0, #0x30]
+  str	x0, [sp, #0x10]
+  ldr	x0, [sp]
+  mov	x9, x0
+  str	xzr, [x9, #0x10]
+  ldr	x0, [sp, #0x10]
+  ldr	x0, [sp, #0x20]
+  mov	x9, x0
+  mov	x0, #0x8                ; =8
+  cmp	x9, x0
+  b.ne	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp, #0x8]
+  str	x0, [sp, #0x28]
+  str	xzr, [sp, #0x30]
+  ldr	x0, [sp, #0x10]
+  ldr	x0, [x0]
+  mov	x11, x0
+  ldr	x9, [sp, #0x28]
+  ldr	x10, [sp, #0x30]
+  add	x9, x9, x10
+  str	x11, [x9]
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp, #0x8]
+  ldr	x1, [sp, #0x10]
+  ldr	x2, [sp, #0x20]
+  mov	x3, x0
+  mov	x0, x1
+  mov	x4, x0
+  mov	x0, x2
+  mov	x5, x0
+  mov	x9, x0
+  mov	x0, #0x8                ; =8
+  cmp	x9, x0
+  b.ne	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x0, x3
+  mov	x7, x0
+  mov	x0, #0x0                ; =0
+  mov	x8, x0
+  ldr	x0, [x4]
+  mov	x11, x0
+  mov	x9, x7
+  mov	x10, x8
+  add	x9, x9, x10
+  str	x11, [x9]
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x0, #0x0                ; =0
+  mov	x6, x0
+  mov	x0, x6
+  mov	x9, x0
+  mov	x0, x5
+  cmp	x9, x0
+  b.ge	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x0, x3
+  mov	x7, x0
+  mov	x0, x6
+  mov	x8, x0
+  mov	x0, x4
+  mov	x12, x0
+  mov	x0, x6
+  mov	x10, x0
+  mov	x9, x12
+  add	x9, x9, x10
+  ldrb	w0, [x9]
+  mov	x11, x0
+  mov	x9, x7
+  add	x9, x9, x10
+  strb	w11, [x9]
+  mov	x9, x6
+  add	x0, x9, #0x1
+  mov	x6, x0
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  str	x0, [sp, #0x28]
+  str	xzr, [sp, #0x30]
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  mov	x12, x0
+  ldr	x0, [sp, #0x28]
+  ldr	x1, [sp, #0x30]
+  mov	x2, x12
+  bl	TARGET <_mehfn.chanDirectSend>
+  cmp	x0, #0x0
+  cset	x0, ne
+  cbz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  mov	x1, #0x0                ; =0
+  bl	TARGET <_mehfn.chanWake>
+  ldr	x0, [sp]
+  cbnz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x290
+  ldrb	w9, [x9]
+  cbnz	x9, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x2, x0
+  mov	x0, #0x60               ; =96
+  mov	x9, x2
+  add	x0, x9, x0
+  mov	x2, x0
+  mov	x1, x0
+  mov	x0, #0x0                ; =0
+  mov	x9, x1
+  mov	x10, #0x1               ; =1
+  mov	x11, #0x0               ; =0
+  ldaxr	w12, [x9]
+  cmp	w12, w10
+  b.ne	TARGET <_mehfn.chanRecv+TARGET>
+  stlxr	w13, w11, [x9]
+  cbnz	w13, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  clrex
+  sxtw	x0, w12
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  ldr	x29, [sp, #0x40]
+  ldr	x30, [sp, #0x48]
+  add	sp, sp, #0x50
+  ret
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  ldr	w0, [x0, #0x28]
+  cbz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  add	x0, x0, #0x28
+  str	x0, [sp, #0x28]
+  ldr	x0, [sp, #0x8]
+  ldr	x1, [sp, #0x20]
+  mov	x2, x0
+  mov	x0, x1
+  mov	x3, x0
+  mov	x0, #0x0                ; =0
+  mov	x4, x0
+  mov	x0, x4
+  mov	x9, x0
+  mov	x0, x3
+  cmp	x9, x0
+  b.ge	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x0, x2
+  mov	x5, x0
+  mov	x0, x4
+  mov	x6, x0
+  mov	x9, x5
+  mov	x10, x6
+  add	x9, x9, x10
+  strb	wzr, [x9]
+  mov	x9, x4
+  add	x0, x9, #0x1
+  mov	x4, x0
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  bl	TARGET <_mehfn.chanUnlock>
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  ldr	x29, [sp, #0x40]
+  ldr	x30, [sp, #0x48]
+  add	sp, sp, #0x50
+  ret
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  str	x0, [sp, #0x28]
+  ldr	x0, [sp, #0x8]
+  str	x0, [sp, #0x30]
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  mov	x12, x0
+  ldr	x0, [sp, #0x28]
+  ldr	x1, [sp, #0x30]
+  mov	x2, x12
+  bl	TARGET <_mehfn.chanDirectSend>
+  cmp	x0, #0x0
+  cset	x0, ne
+  cbz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  bl	TARGET <_mehfn.chanUnlock>
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  ldr	x29, [sp, #0x40]
+  ldr	x30, [sp, #0x48]
+  add	sp, sp, #0x50
+  ret
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  str	x0, [sp, #0x28]
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x30]
+  ldr	x0, [sp, #0x8]
+  mov	x12, x0
+  ldr	x0, [sp, #0x10]
+  mov	x13, x0
+  ldr	x0, [sp, #0x28]
+  ldr	x1, [sp, #0x30]
+  mov	x2, x12
+  mov	x3, x13
+  bl	TARGET <_mehfn.chanWaitPush>
+  str	x0, [sp, #0x18]
+  ldr	x0, [sp]
+  mov	x1, #0x0                ; =0
+  bl	TARGET <_mehfn.chanWake>
+  ldr	x0, [sp, #0x10]
+  mov	x1, #0x2                ; =2
+  ldr	x2, [sp]
+  mov	x3, #0x0                ; =0
+  mov	x4, #0x0                ; =0
+  ldr	x5, [sp, #0x18]
+  bl	TARGET <_mehfn.coroParkChannel>
+  ldr	x0, [sp, #0x18]
+  ldr	x0, [x0, #0x18]
+  mov	x9, x0
+  mov	x0, #0x7                ; =7
+  and	x0, x9, x0
+  mov	x12, x0
+  mov	x13, x0
+  mov	x0, #0x4                ; =4
+  mov	x9, x13
+  and	x0, x9, x0
+  cbz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp, #0x10]
+  mov	x13, x0
+  mov	x0, #0xa8               ; =168
+  mov	x9, x13
+  add	x0, x9, x0
+  str	x0, [sp, #0x28]
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  ldr	x29, [sp, #0x40]
+  ldr	x30, [sp, #0x48]
+  add	sp, sp, #0x50
+  ret
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  mov	x0, x12
+  mov	x13, x0
+  mov	x0, #0x2                ; =2
+  mov	x9, x13
+  and	x0, x9, x0
+  cbz	x0, TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+  ldr	x0, [sp]
+  bl	TARGET <_mehfn.chanLock>
+  ldr	x0, [sp]
+  str	x0, [sp, #0x28]
+  mov	x0, #0x48               ; =72
+  str	x0, [sp, #0x30]
+  ldr	x0, [sp, #0x18]
+  mov	x12, x0
+  ldr	x0, [sp, #0x28]
+  ldr	x1, [sp, #0x30]
+  mov	x2, x12
+  bl	TARGET <_mehfn.chanRemoveNode>
+  ldr	x0, [sp]
+  bl	TARGET <_mehfn.chanUnlock>
+  b	TARGET <_mehfn.chanRecv+TARGET>
+
+<_mehfn.coroWorkerLoop>:
+  cbz	x28, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  subs	x9, sp, #0x360
+  b.lo	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  cmp	x9, x28
+  b.hs	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  sub	sp, sp, #0xa0
+  stp	x29, x30, [sp, #0x90]
+  add	x29, sp, #0x90
+  str	x8, [sp, #0x80]
+  str	x0, [sp]
+  str	d0, [sp, #0x40]
+  str	x1, [sp, #0x8]
+  str	d1, [sp, #0x48]
+  str	x2, [sp, #0x10]
+  str	d2, [sp, #0x50]
+  str	x3, [sp, #0x18]
+  str	d3, [sp, #0x58]
+  str	x4, [sp, #0x20]
+  str	d4, [sp, #0x60]
+  str	x5, [sp, #0x28]
+  str	d5, [sp, #0x68]
+  str	x6, [sp, #0x30]
+  str	d6, [sp, #0x70]
+  str	x7, [sp, #0x38]
+  str	d7, [sp, #0x78]
+  mov	x0, #0x360              ; =864
+  bl	TARGET <_meh_morestack>
+  ldr	x0, [sp]
+  ldr	d0, [sp, #0x40]
+  ldr	x1, [sp, #0x8]
+  ldr	d1, [sp, #0x48]
+  ldr	x2, [sp, #0x10]
+  ldr	d2, [sp, #0x50]
+  ldr	x3, [sp, #0x18]
+  ldr	d3, [sp, #0x58]
+  ldr	x4, [sp, #0x20]
+  ldr	d4, [sp, #0x60]
+  ldr	x5, [sp, #0x28]
+  ldr	d5, [sp, #0x68]
+  ldr	x6, [sp, #0x30]
+  ldr	d6, [sp, #0x70]
+  ldr	x7, [sp, #0x38]
+  ldr	d7, [sp, #0x78]
+  ldr	x8, [sp, #0x80]
+  ldp	x29, x30, [sp, #0x90]
+  add	sp, sp, #0xa0
+  sub	sp, sp, #0x60
+  str	x29, [sp, #0x50]
+  str	x30, [sp, #0x58]
+  mov	x29, sp
+  add	x29, x29, #0x50
+  str	x0, [sp]
+  mov	x0, x1
+  str	x1, [sp, #0x8]
+  mov	x11, x0
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x8
+  ldr	x0, [x9]
+  mov	x12, x0
+  mov	x0, x11
+  mov	x1, x12
+  bl	TARGET <_mehfn.coroWorkerPrepare>
+  ldr	x0, [sp, #0x8]
+  ldr	x0, [x0]
+  bl	TARGET <_mehfn.schedWorkerDequeue>
+  str	x0, [sp, #0x10]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroDeadlockSlow>
+  ldr	x0, [sp, #0x8]
+  bl	TARGET <_mehfn.coroWorkerWait>
+  str	x0, [sp, #0x10]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x1f8
+  ldr	x0, [x9]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x1f8
+  ldr	x0, [x9]
+  mov	x1, x0
+  mov	x0, #0x0                ; =0
+  mov	x9, x1
+  mov	x10, #0x0               ; =0
+  ldaxr	x11, [x9]
+  add	x12, x11, x10
+  stlxr	w13, x12, [x9]
+  cbnz	w13, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, x12
+  mov	x9, x0
+  mov	x0, #0x0                ; =0
+  cmp	x9, x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x8]
+  mov	x9, x0
+  mov	x0, #0x1                ; =1
+  str	x0, [x9, #0x40]
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  mov	x1, x0
+  mov	x2, x0
+  mov	x0, #0x0                ; =0
+  mov	x9, x2
+  cmp	x9, x0
+  cset	x0, eq
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, #0x0                ; =0
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [x1, #0x98]
+  mov	x2, x0
+  mov	x0, #0x0                ; =0
+  mov	x9, x2
+  cmp	x9, x0
+  cset	x0, ne
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [x1, #0x30]
+  mov	x9, x0
+  mov	x0, #0x0                ; =0
+  cmp	x9, x0
+  cset	x0, lt
+  cmp	x0, #0x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x18]
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x20]
+  ldr	x0, [sp, #0x18]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  mov	x11, x0
+  mov	x0, #0x6c               ; =108
+  mov	x9, x11
+  add	x0, x9, x0
+  ldr	w0, [x0]
+  mov	x11, x0
+  mov	x0, #0x8                ; =8
+  mov	x9, x11
+  and	x0, x9, x0
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x290
+  ldrb	w9, [x9]
+  cbnz	x9, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x138
+  ldr	x0, [x9]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x138
+  ldr	x0, [x9]
+  mov	x3, x0
+  mov	x1, x0
+  ldr	w0, [x1]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  yield
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, x1
+  mov	x2, x0
+  mov	x0, #0x1                ; =1
+  mov	x9, x2
+  mov	x10, #0x0               ; =0
+  mov	x11, #0x1               ; =1
+  ldaxr	w12, [x9]
+  cmp	w12, w10
+  b.ne	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  stlxr	w13, w11, [x9]
+  cbnz	w13, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  clrex
+  sxtw	x0, w12
+  mov	x2, x0
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  yield
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  ldr	x0, [x0, #0x30]
+  mov	x1, x0
+  mov	x9, x0
+  mov	x0, #0x0                ; =0
+  cmp	x9, x0
+  b.lt	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, x1
+  mov	x2, x0
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x258
+  ldr	x0, [x9]
+  mov	x9, x2
+  cmp	x9, x0
+  cset	x0, lt
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x270
+  ldr	x0, [x9]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  adrp	x9, 0x100050000 <_var.coroShareThreshold>
+  add	x9, x9, #0x270
+  ldr	x0, [x9]
+  mov	x2, x0
+  mov	x0, x1
+  mov	x9, x0
+  mov	x0, #0x8                ; =8
+  mul	x0, x9, x0
+  mov	x10, x0
+  mov	x9, x2
+  add	x9, x9, x10
+  ldr	x0, [x9]
+  mov	x9, x0
+  mov	x0, #0x0                ; =0
+  cmp	x9, x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x20]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroStateLockExit>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x20]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x8]
+  ldr	x1, [sp, #0x10]
+  bl	TARGET <_mehfn.coroWorkerCancelRecycle>
+  cmp	x0, #0x0
+  cset	x0, ne
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x28]
+  bl	TARGET <_mehfn.coroStateLockExit>
+  ldr	x0, [sp, #0x28]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  bl	TARGET <_mehfn.coroCancelScheduleCleanup>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroWorkerFlushPending>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x8]
+  ldr	x1, [sp, #0x10]
+  ldr	x2, [sp]
+  bl	TARGET <_mehfn.coroWorkerRun>
+  bl	TARGET <_mehfn.coroWorkerFlushPending>
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x38]
+  ldr	x0, [sp, #0x10]
+  ldr	w0, [x0, #0x40]
+  str	x0, [sp, #0x30]
+  ldr	x0, [sp, #0x18]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x30]
+  mov	x9, x0
+  mov	x0, #0x3                ; =3
+  cmp	x9, x0
+  b.ne	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  mov	x11, x0
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  mov	x12, x0
+  ldr	x0, [sp, #0x30]
+  mov	x13, x0
+  mov	x0, x11
+  mov	x1, x12
+  mov	x2, x13
+  bl	TARGET <_mehfn.coroWorkerResume>
+  str	x0, [sp, #0x30]
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x18]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  mov	x11, x0
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  mov	x12, x0
+  ldr	x0, [sp, #0x30]
+  mov	x13, x0
+  mov	x0, x11
+  mov	x1, x12
+  mov	x2, x13
+  bl	TARGET <_mehfn.coroWorkerResume>
+  str	x0, [sp, #0x30]
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroStateLockEnter>
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x38]
+  ldr	x0, [sp, #0x10]
+  mov	x11, x0
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  mov	x12, x0
+  ldr	x0, [sp, #0x30]
+  mov	x13, x0
+  mov	x0, x11
+  mov	x1, x12
+  mov	x2, x13
+  bl	TARGET <_mehfn.coroWorkerResume>
+  str	x0, [sp, #0x30]
+  ldr	x0, [sp, #0x30]
+  mov	x9, x0
+  mov	x0, #0x1                ; =1
+  cmp	x9, x0
+  b.ne	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x38]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroStateLockExit>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x8]
+  ldr	x1, [sp, #0x10]
+  bl	TARGET <_mehfn.coroWorkerRecycle>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, #0x0                ; =0
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x48]
+  ldr	x0, [sp, #0x30]
+  mov	x9, x0
+  mov	x0, #0x3                ; =3
+  cmp	x9, x0
+  b.ne	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x8]
+  ldr	x1, [sp, #0x10]
+  bl	TARGET <_mehfn.coroWorkerRecycle>
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x48]
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x30]
+  mov	x9, x0
+  mov	x0, #0x2                ; =2
+  cmp	x9, x0
+  b.ne	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x18]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x8]
+  ldr	x0, [x0]
+  mov	x1, x0
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  mov	x0, #0x0                ; =0
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [x1, #0x8]
+  cbnz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroDeadlockSlow>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x38]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroStateLockExit>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x30]
+  mov	x9, x0
+  mov	x0, #0x4                ; =4
+  cmp	x9, x0
+  b.ne	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x10]
+  bl	TARGET <_mehfn.coroCancelScheduleCleanup>
+  mov	x0, #0x1                ; =1
+  cmp	x0, #0x0
+  cset	x0, ne
+  str	x0, [sp, #0x48]
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x48]
+  cbz	x0, TARGET <_mehfn.coroWorkerLoop+TARGET>
+  bl	TARGET <_mehfn.coroWorkerFlushPending>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  b	TARGET <_mehfn.coroWorkerLoop+TARGET>
+  ldr	x0, [sp, #0x8]
+  ldr	x0, [x0, #0x10]
+  bl	TARGET <_mehfn.coroArenaWorkerFlush>
+  ldr	x0, [sp, #0x8]
+  ldr	x0, [x0, #0x8]
+  bl	TARGET <_mehfn.coroSlabWorkerFlush>
+  ldr	x0, [sp, #0x8]
+  ldr	x0, [x0, #0x8]
+  mov	x11, x0
+  bl	TARGET <_mehfn.coroPoolScopeRecordRelease>
+  ldr	x29, [sp, #0x50]
+  ldr	x30, [sp, #0x58]
+  add	sp, sp, #0x60
+  ret
+
+<_mehfn.fmtDecimalScale>:
+  cbz	x28, TARGET <_mehfn.fmtDecimalScale+TARGET>
+  subs	x9, sp, #0x330
+  b.lo	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  cmp	x9, x28
+  b.hs	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  sub	sp, sp, #0xa0
+  stp	x29, x30, [sp, #0x90]
+  add	x29, sp, #0x90
+  str	x8, [sp, #0x80]
+  str	x0, [sp]
+  str	d0, [sp, #0x40]
+  str	x1, [sp, #0x8]
+  str	d1, [sp, #0x48]
+  str	x2, [sp, #0x10]
+  str	d2, [sp, #0x50]
+  str	x3, [sp, #0x18]
+  str	d3, [sp, #0x58]
+  str	x4, [sp, #0x20]
+  str	d4, [sp, #0x60]
+  str	x5, [sp, #0x28]
+  str	d5, [sp, #0x68]
+  str	x6, [sp, #0x30]
+  str	d6, [sp, #0x70]
+  str	x7, [sp, #0x38]
+  str	d7, [sp, #0x78]
+  mov	x0, #0x330              ; =816
+  bl	TARGET <_meh_morestack>
+  ldr	x0, [sp]
+  ldr	d0, [sp, #0x40]
+  ldr	x1, [sp, #0x8]
+  ldr	d1, [sp, #0x48]
+  ldr	x2, [sp, #0x10]
+  ldr	d2, [sp, #0x50]
+  ldr	x3, [sp, #0x18]
+  ldr	d3, [sp, #0x58]
+  ldr	x4, [sp, #0x20]
+  ldr	d4, [sp, #0x60]
+  ldr	x5, [sp, #0x28]
+  ldr	d5, [sp, #0x68]
+  ldr	x6, [sp, #0x30]
+  ldr	d6, [sp, #0x70]
+  ldr	x7, [sp, #0x38]
+  ldr	d7, [sp, #0x78]
+  ldr	x8, [sp, #0x80]
+  ldp	x29, x30, [sp, #0x90]
+  add	sp, sp, #0xa0
+  sub	sp, sp, #0x30
+  str	x29, [sp, #0x20]
+  str	x30, [sp, #0x28]
+  mov	x29, sp
+  add	x29, x29, #0x20
+  str	x20, [sp, #0x8]
+  str	d8, [sp, #0x10]
+  str	x19, [sp, #0x18]
+  mov	x20, x0
+  fmov	d0, #1.00000000
+  fmov	d8, d0
+  mov	x9, x0
+  mov	x0, #0x0                ; =0
+  cmp	x9, x0
+  b.lt	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  mov	x0, #0x0                ; =0
+  str	xzr, [sp]
+  mov	x11, x0
+  fmov	d16, d8
+  mov	x0, x11
+  mov	x9, x0
+  mov	x0, x20
+  cmp	x9, x0
+  b.ge	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  adrp	x9, 0x100049000 <.Lmehstr13+0x3>
+  ldr	d1, [x9, #0x7d0]
+  fmul	d0, d16, d1
+  fmov	d16, d0
+  add	x11, x11, #0x1
+  b	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  fmov	d8, d16
+  b	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  mov	x0, #0x0                ; =0
+  mov	x19, x0
+  mov	x0, x19
+  mov	x9, x0
+  mov	x0, x20
+  cmp	x9, x0
+  b.le	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  fmov	d0, d8
+  adrp	x9, 0x100049000 <.Lmehstr13+0x3>
+  ldr	d1, [x9, #0x7d8]
+  fdiv	d0, d0, d1
+  fmov	d8, d0
+  mov	x9, x19
+  sub	x0, x9, #0x1
+  mov	x19, x0
+  b	TARGET <_mehfn.fmtDecimalScale+TARGET>
+  fmov	d0, d8
+  ldr	x20, [sp, #0x8]
+  ldr	d8, [sp, #0x10]
+  ldr	x19, [sp, #0x18]
+  ldr	x29, [sp, #0x20]
+  ldr	x30, [sp, #0x28]
+  add	sp, sp, #0x30
+  ret
+

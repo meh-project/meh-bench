@@ -1,0 +1,31 @@
+mut WeakTargetDestroyed:int64
+class WeakTarget
+{
+	fn deinit()
+	{
+		values:[]chan[chan[int64]] = nil
+		if len(values) != 0 { exit(1) }
+		WeakTargetDestroyed += 1
+	}
+}
+class WeakTargetHolder { target:weak WeakTarget }
+fn weakTargetWork()
+{
+	before = WeakTargetDestroyed
+	holder = new WeakTargetHolder
+	holder.target = new WeakTarget
+	if holder.target != nil or WeakTargetDestroyed != before + 1 { exit(2) }
+	target = new WeakTarget
+	holder.target = target
+	owned = holder.target
+	free(target)
+	if owned == nil or holder.target != owned or WeakTargetDestroyed != before + 1 { exit(3) }
+	free(owned)
+	if holder.target != nil or WeakTargetDestroyed != before + 2 { exit(4) }
+}
+fn main()
+{
+	for i = 0; i < 10000; i += 1 { weakTargetWork() }
+	if WeakTargetDestroyed != 20000 { exit(5) }
+	println("weak target reachability ok")
+}

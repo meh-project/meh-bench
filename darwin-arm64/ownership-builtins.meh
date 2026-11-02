@@ -1,0 +1,141 @@
+mut OwnershipBuiltinDestroyed:int64
+
+interface OwnershipBuiltinReader { fn read() int64 }
+
+class OwnershipBuiltinProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { OwnershipBuiltinDestroyed += 1 }
+}
+
+struct OwnershipBuiltinPair
+{
+	count:int64
+	fraction:float64
+	label:string
+	items:[]int64
+}
+
+fn ownershipBuiltinTake(value:take OwnershipBuiltinProbe) int64
+{
+	ret value.value
+}
+
+fn ownershipBuiltinNested(value:take OwnershipBuiltinProbe, count:int64) int64
+{
+	ret value.value + count
+}
+
+fn main() int64
+{
+	// `take` transfers into a consuming parameter; `move` transfers to a local.
+	takenSource = new OwnershipBuiltinProbe(1)
+	if ownershipBuiltinTake(take(takenSource)) != 1 or OwnershipBuiltinDestroyed != 1 { ret 1 }
+
+	movedSource = new OwnershipBuiltinProbe(2)
+	moved = move(movedSource)
+	free(moved)
+	if OwnershipBuiltinDestroyed != 2 { ret 2 }
+
+	// Sharing keeps one object alive until the last handle is released.
+	root = new OwnershipBuiltinProbe(3)
+	alias = share(root)
+	free(root)
+	if OwnershipBuiltinDestroyed != 2 or alias.read() != 3 { ret 3 }
+	free(alias)
+	if OwnershipBuiltinDestroyed != 3 { ret 4 }
+
+	// Replacing an existing destination releases its prior value; moved slots
+	// can be assigned a fresh value and transferred again.
+	destination = new OwnershipBuiltinProbe(4)
+	incoming = new OwnershipBuiltinProbe(5)
+	destination = move(incoming)
+	if OwnershipBuiltinDestroyed != 4 or destination.value != 5 { ret 5 }
+	incoming = new OwnershipBuiltinProbe(6)
+	destination = move(incoming)
+	if OwnershipBuiltinDestroyed != 5 or destination.value != 6 { ret 6 }
+	free(destination)
+	if OwnershipBuiltinDestroyed != 6 { ret 7 }
+
+	// Nested argument evaluation must retain the transferred argument.
+	nestedSource = new OwnershipBuiltinProbe(7)
+	if ownershipBuiltinNested(move(nestedSource), 8 + 1) != 16 or OwnershipBuiltinDestroyed != 7 { ret 8 }
+	if OwnershipBuiltinDestroyed != 7 { ret 9 }
+
+	// Managed scalar references move without retaining their old source slot.
+	text = "dynamic " + "string"
+	movedText = move(text)
+	if movedText != "dynamic string" { ret 10 }
+	sharedText = share(movedText)
+	movedText = "replaced"
+	if sharedText != "dynamic string" { ret 21 }
+
+	err = error("dynamic error")
+	movedError = move(err)
+	if movedError == nil { ret 11 }
+
+	items = ["list " + "value"]
+	movedItems = move(items)
+	if len(movedItems) != 1 or movedItems[0] != "list value" { ret 12 }
+	sharedItems = share(movedItems)
+	movedItems = new([]string)
+	if len(sharedItems) != 1 or sharedItems[0] != "list value" { ret 22 }
+
+	values = new(map[string]string)
+	values["key"] = "map " + "value"
+	movedValues = move(values)
+	if len(movedValues) != 1 or movedValues["key"] != "map value" { ret 13 }
+	sharedValues = share(movedValues)
+	free(movedValues)
+	if len(sharedValues) != 1 or sharedValues["key"] != "map value" { ret 23 }
+
+	words = new(set[string])
+	words.add("set " + "value")
+	movedWords = move(words)
+	if len(movedWords) != 1 or !movedWords.contains("set value") { ret 14 }
+	sharedWords = share(movedWords)
+	free(movedWords)
+	if len(sharedWords) != 1 or !sharedWords.contains("set value") { ret 24 }
+
+	// An interface pair and a captured function value transfer their owners.
+	interfaceSource:OwnershipBuiltinReader = new OwnershipBuiltinProbe(9)
+	movedInterface = move(interfaceSource)
+	if movedInterface.read() != 9 or OwnershipBuiltinDestroyed != 7 { ret 15 }
+	sharedInterface = share(movedInterface)
+	movedInterface = nil
+	if OwnershipBuiltinDestroyed != 7 or sharedInterface.read() != 9 { ret 16 }
+	sharedInterface = nil
+	if OwnershipBuiltinDestroyed != 8 { ret 25 }
+
+	captured = new OwnershipBuiltinProbe(10)
+	callback:fn (int64) int64 = fn (delta:int64) int64 { ret captured.value + delta }
+	movedCallback = move(callback)
+	sharedCallback = share(movedCallback)
+	movedCallback = nil
+	captured = nil
+	if sharedCallback(2) != 12 or OwnershipBuiltinDestroyed != 8 { ret 17 }
+	sharedCallback = nil
+	if OwnershipBuiltinDestroyed != 9 { ret 18 }
+
+	// Plain structs are inline values: move transfers the value without sharing.
+	pair = new OwnershipBuiltinPair
+	pair.count = 11
+	pair.fraction = 1.5
+	pair.label = "managed " + "field"
+	pair.items = [12, 13]
+	movedPair = move(pair)
+	if movedPair.count != 11 or movedPair.fraction != 1.5 or movedPair.label != "managed field" or len(movedPair.items) != 2 or movedPair.items[1] != 13 { ret 19 }
+
+	// Scalars are legal move sources too, including a float value.
+	integer:int64 = 12
+	movedInteger = move(integer)
+	floating:float64 = 2.5
+	movedFloating = move(floating)
+	if movedInteger != 12 or movedFloating != 2.5 { ret 20 }
+
+	println("ownership builtins ok: {} destructions", OwnershipBuiltinDestroyed)
+	eprintln("ownership builtins stderr ok")
+	ret 0
+}

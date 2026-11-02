@@ -1,0 +1,64 @@
+@auto
+@mod defer_parenthesized_field_probe
+
+mut ParenthesizedCalls: int64 = 0
+mut ParenthesizedArguments: int64 = 0
+mut ParenthesizedTrace: int64 = 0
+
+fn nextParenthesizedArgument(index: int64) int64
+{
+	ParenthesizedArguments += 1
+	ret index
+}
+
+class ParenthesizedOwner
+{
+	callback:fn (int64) int8
+}
+
+fn makeParenthesizedOwner() ParenthesizedOwner
+{
+	base: int8 = int8(20)
+	owner: ParenthesizedOwner = new ParenthesizedOwner
+	owner.callback = fn (index: int64) int8
+	{
+		ParenthesizedCalls += 1
+		ret base + int8(index)
+	}
+	ret owner
+}
+
+fn captureParenthesized(owner: ParenthesizedOwner)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		captured = ((owner.callback))(nextParenthesizedArgument(index))
+		initial = captured
+		defer {
+			if ParenthesizedCalls != 2 or ParenthesizedArguments != 2 { exit(11) }
+			if label == 0
+			{
+				if initial != int8(20) or captured != int8(41) { exit(12) }
+			}
+			else
+			{
+				if initial != int8(21) or captured != int8(42) { exit(13) }
+			}
+			ParenthesizedTrace = ParenthesizedTrace * 10 + label + 1
+		}
+		defer { captured += int8(1) }
+		captured = int8(40) + int8(label)
+	}
+}
+
+fn main()
+{
+	ParenthesizedCalls = 0
+	ParenthesizedArguments = 0
+	ParenthesizedTrace = 0
+	captureParenthesized(makeParenthesizedOwner())
+	if ParenthesizedCalls != 2 or ParenthesizedArguments != 2 or ParenthesizedTrace != 21 { exit(1) }
+	println("defer parenthesized field call ok")
+	eprintln("defer parenthesized field call stderr ok")
+}

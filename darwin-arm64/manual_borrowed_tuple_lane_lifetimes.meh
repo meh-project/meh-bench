@@ -1,0 +1,73 @@
+@mod manualborrowedtuplelanelifetimes
+
+mut Destroyed:int64
+
+interface BorrowedTupleReader { fn value() int64 }
+
+class BorrowedTupleProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn value() int64 { ret self.value }
+	fn deinit() { Destroyed += 1 }
+}
+
+fn makeBorrowedTupleReader(value:int64) BorrowedTupleReader
+{
+	ret new BorrowedTupleProbe(value)
+}
+
+@manual
+fn inspectPair[T](value:T) int64
+{
+	probe, _ = value
+	ret probe.value
+}
+
+@manual
+fn inspectWide[T](value:T) int64
+{
+	probe, marker, label = value
+	ret probe.value + marker + int64(label.len())
+}
+
+@manual
+fn inspectInterfaceWide[T](value:T) int64
+{
+	reader, marker, label = value
+	ret reader.value() + marker + int64(label.len())
+}
+
+fn checkPair()
+{
+	pair = (new BorrowedTupleProbe(13), "unused")
+	if inspectPair(pair) != 13 { exit(1) }
+	probe, _ = pair
+	if probe.value != 13 or Destroyed != 0 { exit(2) }
+}
+
+fn checkWide()
+{
+	wide = (new BorrowedTupleProbe(21), int64(4), "wide")
+	if inspectWide(wide) != 29 { exit(3) }
+	probe, marker, label = wide
+	if probe.value != 21 or marker != 4 or label != "wide" or Destroyed != 1 { exit(4) }
+}
+
+fn checkInterfaceWide()
+{
+	wide = (makeBorrowedTupleReader(34), int64(5), "api")
+	if inspectInterfaceWide(wide) != 42 { exit(5) }
+	reader, marker, label = wide
+	if reader.value() != 34 or marker != 5 or label != "api" or Destroyed != 2 { exit(6) }
+}
+
+fn main()
+{
+	checkPair()
+	if Destroyed != 1 { exit(7) }
+	checkWide()
+	checkInterfaceWide()
+	if Destroyed != 3 { exit(8) }
+	println("manual borrowed tuple lane lifetimes ok")
+}

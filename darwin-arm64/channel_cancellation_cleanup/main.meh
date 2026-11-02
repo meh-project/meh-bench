@@ -1,0 +1,91 @@
+@inc benchmark
+
+mut CleanupPayloadDeaths:int64
+mut CancelledDefers:int64
+
+class CleanupPayload
+{
+	entered:chan[int64]
+	gate:chan[int64]
+	active:bool
+	fn init(entered:chan[int64], gate:chan[int64], active:bool)
+	{
+		self.entered = entered
+		self.gate = gate
+		self.active = active
+	}
+	fn deinit()
+	{
+		if !self.active { ret }
+		// Re-enter the lifecycle lock, then park on an ordinary channel.
+		cancel(-1)
+		self.entered.send(1)
+		self.gate.recv()
+		CleanupPayloadDeaths += 1
+	}
+}
+
+fn cleanupChannel[T](sample:T) chan[T] { ret new(chan[T]) }
+
+fn cleanupSender[T](channel:chan[T], ready:chan[int64], entered:chan[int64], gate:chan[int64])
+{
+	defer { CancelledDefers += 1 }
+	ready.send(1)
+	channel.send((new CleanupPayload(entered, gate, true), "owned"))
+}
+
+fn receiveAndDrop[T](channel:chan[T]) { channel.recv() }
+
+fn checkCancelledCleanup[T](channel:chan[T], ready:chan[int64], entered:chan[int64], gate:chan[int64])
+{
+	before = CleanupPayloadDeaths
+	defersBefore = CancelledDefers
+	handle = co cleanupSender(channel, ready, entered, gate)
+	ready.recv()
+	sleep(1)
+	cancel(handle)
+	// cancel must return while destruction is still waiting for this caller.
+	if entered.recv() != 1 { exit(1) }
+	if wait(handle, 0) { exit(2) }
+	if CleanupPayloadDeaths != before { exit(3) }
+	cancel(handle)
+	// Cleanup has no registered ID, including the next ordinary task ID.
+	cancel(handle + 1)
+	gate.send(1)
+	if !wait(handle, 1000) { exit(4) }
+	if CleanupPayloadDeaths != before + 1 { exit(5) }
+	if CancelledDefers != defersBefore { exit(6) }
+}
+
+fn checkReturnedCleanup[T](channel:chan[T], ready:chan[int64], entered:chan[int64], gate:chan[int64])
+{
+	before = CleanupPayloadDeaths
+	defersBefore = CancelledDefers
+	handle = co cleanupSender(channel, ready, entered, gate)
+	ready.recv()
+	gate.send(1)
+	receiveAndDrop(channel)
+	if entered.recv() != 1 { exit(7) }
+	if !wait(handle, 1000) { exit(8) }
+	if CleanupPayloadDeaths != before + 1 { exit(9) }
+	if CancelledDefers != defersBefore + 1 { exit(10) }
+}
+
+fn main()
+{
+	if benchmark.CoroPoolStart() < 0 { exit(11) }
+	ready = new(chan[int64], 1)
+	entered = new(chan[int64], 1)
+	gate = new(chan[int64], 1)
+	channel = cleanupChannel((new CleanupPayload(entered, gate, false), "sample"))
+	for round = 0; round < 16; round += 1
+	{
+		checkCancelledCleanup(channel, ready, entered, gate)
+		checkReturnedCleanup(channel, ready, entered, gate)
+	}
+	free(channel)
+	free(ready)
+	free(entered)
+	free(gate)
+	println("channel cancellation cleanup ok")
+}

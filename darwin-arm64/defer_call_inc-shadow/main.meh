@@ -1,0 +1,8 @@
+@mod main
+@inc ./provider
+fn main()
+{
+	provider:int64 = 3
+	value = provider.MakeInitialValue(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value + index } }
+}

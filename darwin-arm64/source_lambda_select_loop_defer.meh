@@ -1,0 +1,25 @@
+fn main() int64
+{
+	value: int64 = 1
+	input = new(chan[int64], 1)
+	input <- 9
+	callback = fn () int64
+	{
+		select { case value = <-input: nil; default: nil }
+		ret value
+	}
+	for index: int64 = 0; index < 1; index += 1
+	{
+		defer println(value)
+		value = 7
+	}
+	result = callback()
+	defaultResult = callback()
+	if result != 9 or defaultResult != 9 or value != 7 { ret 1 }
+	close(input)
+	free(input)
+	println(result)
+	println("source lambda select loop defer ok")
+	eprintln("source lambda select loop defer stderr ok")
+	ret 0
+}

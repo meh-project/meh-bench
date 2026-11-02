@@ -1,0 +1,8 @@
+STORE-AUDIT runtimePow2 index=38 slot=24 source=x11 index=74 slot=32 source=x11
+STORE-AUDIT runtimePow10 index=39 slot=24 source=x11 index=76 slot=32 source=x11
+STORE-AUDIT chanRecv index=26 slot=96 source=x0
+STORE-AUDIT exactMul index=49 slot=56 source=x0
+STORE-AUDIT chanSelectRegister index=101 slot=88 source=x0
+STORE-AUDIT coroWorkerLoop index=122 slot=48 source=x0
+STORE-AUDIT exactDiv index=42 slot=64 source=x0
+STORE-AUDIT fmtDecimalScale index=27 slot=16 source=x11

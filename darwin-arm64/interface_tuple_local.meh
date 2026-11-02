@@ -1,0 +1,48 @@
+@mod interface_tuple_local
+
+mut LocalInterfaceTupleDestroyed:int64
+
+interface LocalTupleReadable { fn value() int64 }
+class LocalTupleSource
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn value() int64 { ret self.number }
+	fn deinit() { LocalInterfaceTupleDestroyed += 1 }
+}
+
+fn makeLocalTupleSource(number:int64) LocalTupleReadable { ret new LocalTupleSource(number) }
+
+fn exerciseLocalTuples()
+{
+	source = makeLocalTupleSource(11)
+	pair = (source, int64(1))
+	alias = pair
+	source = nil
+	first, marker = alias
+	if first.value() != 11 or marker != 1 { exit(1) }
+	pair = (makeLocalTupleSource(22), int64(2))
+	second, nextMarker = pair
+	if second.value() != 22 or nextMarker != 2 { exit(2) }
+	_, retainedMarker = pair
+	if retainedMarker != 2 { exit(3) }
+	reversed = (int64(4), makeLocalTupleSource(33))
+	reversedAlias = reversed
+	reversedMarker, reversedValue = reversedAlias
+	if reversedMarker != 4 or reversedValue.value() != 33 { exit(4) }
+	nilSource:LocalTupleReadable = nil
+	nilPair = (nilSource, int64(3))
+	nilValue, nilMarker = nilPair
+	nilSecondPair = (int64(5), nilSource)
+	nilSecondMarker, nilSecondValue = nilSecondPair
+	if nilValue != nil or nilMarker != 3 or nilSecondMarker != 5 or nilSecondValue != nil { exit(5) }
+	if LocalInterfaceTupleDestroyed != 0 { exit(6) }
+}
+
+fn main()
+{
+	exerciseLocalTuples()
+	if LocalInterfaceTupleDestroyed != 3 { exit(7) }
+	println("local interface tuple ok: " + LocalInterfaceTupleDestroyed.str())
+	eprintln("local interface tuple stderr ok")
+}

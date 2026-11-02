@@ -1,0 +1,122 @@
+diff --git a/mehc/build_core.meh b/mehc/build_core.meh
+index 05b78cc9..3a503232 100644
+--- a/mehc/build_core.meh
++++ b/mehc/build_core.meh
+@@ -1614,6 +1614,14 @@ fn buildItems(items:[]Node, primary:string, specPath:string, o:BuildOptions) int
+ 		seenSources[loadedSources[i]] = true
+ 		append(sources, loadedSources[i])
+ 	}
++	// Resolved native implementations may live outside the workspace and
++	// therefore outside cacheSources. Their contents must invalidate the image.
++	for asset = assembly
++	{
++		if seenSources[asset.path] { continue }
++		seenSources[asset.path] = true
++		append(sources, asset.path)
++	}
+ 	flags = ""
+ 	objectOnly = isDarwinArm64ObjectOnly(o)
+ 
+diff --git a/tests/toolchain/cache_transitive_test.sh b/tests/toolchain/cache_transitive_test.sh
+index 1f0a29de..742859ec 100644
+--- a/tests/toolchain/cache_transitive_test.sh
++++ b/tests/toolchain/cache_transitive_test.sh
+@@ -43,7 +43,7 @@ fn main()
+ }
+ MEH
+ 
+-MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$stdlib" "$tmp/project" \
++MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$stdlib" --static-runtime --static-stdlib "$tmp/project" \
+ 	>"$tmp/first.log" 2>&1 || {
+ 	cat "$tmp/first.log" >&2
+ 	fail "first project build failed"
+@@ -51,7 +51,7 @@ MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$stdlib" "$tmp/project" \
+ "$tmp/project/appbin" | grep -q "value=1" || fail "first build did not run"
+ 
+ # An unchanged rebuild is served from the cache.
+-MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$stdlib" "$tmp/project" \
++MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$stdlib" --static-runtime --static-stdlib "$tmp/project" \
+ 	>"$tmp/second.log" 2>&1 || {
+ 	cat "$tmp/second.log" >&2
+ 	fail "second project build failed"
+@@ -60,11 +60,55 @@ grep -q "up to date (cached)" "$tmp/second.log" || fail "unchanged rebuild was n
+ 
+ # Editing a module outside the primary's directory must invalidate the cache.
+ sed -i.bak 's/ret 1/ret 2/' "$tmp/project/util/util.meh"
+-MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$stdlib" "$tmp/project" \
++MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$stdlib" --static-runtime --static-stdlib "$tmp/project" \
+ 	>"$tmp/third.log" 2>&1 || {
+ 	cat "$tmp/third.log" >&2
+ 	fail "third project build failed"
+ }
+ "$tmp/project/appbin" | grep -q "value=2" || fail "stale binary after editing a transitive module"
+ 
++# Resolved native inputs can live outside the project source tree. Reuse one
++# runtime cache and the same cold/hit/edit checks for both implementation forms.
++mkdir -p "$tmp/assets"
++kinds=c
++case "$(uname -s):$(uname -m)" in Darwin:arm64|Darwin:aarch64) kinds='c asm' ;; esac
++write_native()
++{
++	value=$1
++	if [ "$kind" = c ]; then
++		printf 'long long cacheNativeValue(void) { return %s; }\n' "$value" > "$asset"
++	else
++		printf '.text\n.globl _cacheNativeValue\n.p2align 2\n_cacheNativeValue:\n mov x0, #%s\n ret\n' "$value" > "$asset"
++	fi
++}
++for kind in $kinds; do
++	dir="$tmp/native-$kind"
++	mkdir "$dir"
++	extension=c
++	if [ "$kind" = asm ]; then extension=s; fi
++	asset="$tmp/assets/probe.$extension"
++	directive="@impl c cacheNativeValue \"$asset\""
++	if [ "$kind" = asm ]; then directive="@asm darwin/arm64 \"$asset\""; fi
++	cat > "$dir/main.meh" <<MEH
++$directive
++extern fn cacheNativeValue() int64
++fn main() { println(cacheNativeValue()) }
++MEH
++	for state in cold warm edited; do
++		expected=17
++		if [ "$state" = edited ]; then expected=23; fi
++		if [ "$state" != warm ]; then write_native "$expected"; fi
++		MEH_CACHE_DIR="$tmp/native-cache" "$compiler" build "$dir/main.meh" \
++			--stdlib "$stdlib" --static-runtime --static-stdlib -o "$dir/app" \
++			> "$dir/$state.log" 2>&1 || {
++			cat "$dir/$state.log" >&2
++			fail "$kind $state: native-input build failed"
++		}
++		[ "$("$dir/app")" = "$expected" ] || fail "$kind $state: stale native implementation"
++		if [ "$state" = warm ]; then
++			grep -Fq "$dir/app: up to date (cached)" "$dir/$state.log" || fail "$kind: unchanged build missed cache"
++		fi
++	done
++done
++
+ echo "build cache transitive invalidation: ok"
+diff --git a/tests/toolchain/darwin_arm64_runtime_cache_test.sh b/tests/toolchain/darwin_arm64_runtime_cache_test.sh
+index e87458d4..add1d3fc 100755
+--- a/tests/toolchain/darwin_arm64_runtime_cache_test.sh
++++ b/tests/toolchain/darwin_arm64_runtime_cache_test.sh
+@@ -76,10 +76,13 @@ build "$tmp/a/main.meh" "$tmp/five/app" "$tmp/five.log" || { cat "$tmp/five.log"
+ grep -Fq 'libmeh_runtime.a: up to date (cached)' "$tmp/five.log" || fail 'restored optimisation rebuilt the original runtime'
+ run "$tmp/five/app"
+ 
+-# Keep the standard-library path and build flags fixed while changing a loaded
+-# runtime input, proving that normal source-content validation still applies.
+-printf '\n// Runtime cache invalidation probe.\n' >> "$stdlib/runtime/host.meh"
+-build "$tmp/a/main.meh" "$tmp/six/app" "$tmp/six.log" || { cat "$tmp/six.log" >&2; fail 'changed runtime source build failed'; }
+-grep -Fq 'libmeh_runtime.a: generating LLVM IR' "$tmp/six.log" || fail 'changed runtime source reused a stale archive'
+-run "$tmp/six/app"
++# Loaded Meh sources and resolved assembly inputs must both invalidate the
++# static archive while its directory and build flags remain unchanged.
++for input in host.meh asm/context_darwin_arm64.s; do
++	printf '\n// Runtime cache invalidation probe.\n' >> "$stdlib/runtime/$input"
++	log="$tmp/six/$(basename "$input").log"
++	build "$tmp/a/main.meh" "$tmp/six/app" "$log" || { cat "$log" >&2; fail "$input: changed runtime input build failed"; }
++	grep -Fq 'libmeh_runtime.a: generating LLVM IR' "$log" || fail "$input: changed runtime input reused a stale archive"
++	run "$tmp/six/app"
++done
+ echo 'darwin_arm64_runtime_cache_test: ok'

@@ -1,0 +1,2 @@
+fixture	samples	baseline_median_s	candidate_median_s	llvm_median_s	paired_median_change_pct	paired_p025_pct	paired_p975_pct	baseline_min_s	baseline_max_s	candidate_min_s	candidate_max_s	baseline_median_rss_bytes	candidate_median_rss_bytes
+syntax_tool	15	0.095568000	0.095614000	0.177750000	0.011526653	-0.672293395	0.491875644	0.091563000	0.096632000	0.094840000	0.096518000	2342912.000000000	2326528.000000000

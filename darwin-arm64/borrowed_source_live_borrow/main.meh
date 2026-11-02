@@ -1,0 +1,9 @@
+@mod main
+@inc ./provider
+fn main()
+{
+	owner:provider.Probe = new provider.Probe(9)
+	alias:provider.Probe = provider.BorrowProbe(owner)
+	_ = provider.ConsumeProbe(owner)
+	_ = alias.Read()
+}

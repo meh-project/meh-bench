@@ -1,0 +1,22 @@
+native	build /Users/orb/src/meh/tests/meh-test -o /tmp/meh-gzip-differential.uhuOct/native/meh-test --force 
+native	build /Users/orb/src/meh/tests/gzip/differential.meh -o /tmp/meh-gzip-differential.uhuOct/native/test --force 
+native	build /Users/orb/src/meh/tests/gzip/codec_regressions.meh -o /tmp/meh-gzip-differential.uhuOct/native/codec-regressions --force 
+native	build /Users/orb/src/meh/tests/gzip/huffman_secondary.meh -o /tmp/meh-gzip-differential.uhuOct/native/huffman-secondary --force 
+native	build /Users/orb/src/meh/tests/gzip/stream_tables.meh -o /tmp/meh-gzip-differential.uhuOct/native/stream-tables --force 
+llvm	build /Users/orb/src/meh/tests/meh-test -o /tmp/meh-gzip-differential.uhuOct/llvm/meh-test --force 
+llvm	build /Users/orb/src/meh/tests/gzip/differential.meh -o /tmp/meh-gzip-differential.uhuOct/llvm/test --force 
+llvm	build /Users/orb/src/meh/tests/gzip/codec_regressions.meh -o /tmp/meh-gzip-differential.uhuOct/llvm/codec-regressions --force 
+llvm	build /Users/orb/src/meh/tests/gzip/huffman_secondary.meh -o /tmp/meh-gzip-differential.uhuOct/llvm/huffman-secondary --force 
+llvm	build /Users/orb/src/meh/tests/gzip/stream_tables.meh -o /tmp/meh-gzip-differential.uhuOct/llvm/stream-tables --force 
+native	build /tmp/meh-quick-match.mVA9dX/main.meh --stdlib /Users/orb/src/meh/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-quick-match.mVA9dX/native 
+llvm	build /tmp/meh-quick-match.mVA9dX/main.meh --stdlib /Users/orb/src/meh/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-quick-match.mVA9dX/llvm 
+native	build /tmp/meh-match-length.spicZo/main.meh --stdlib /Users/orb/src/meh/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-match-length.spicZo/native 
+llvm	build /tmp/meh-match-length.spicZo/main.meh --stdlib /Users/orb/src/meh/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-match-length.spicZo/llvm 
+native	build /tmp/meh-match-insert.BtukCs/main.meh --stdlib /Users/orb/src/meh/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-match-insert.BtukCs/native 
+llvm	build /tmp/meh-match-insert.BtukCs/main.meh --stdlib /Users/orb/src/meh/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-match-insert.BtukCs/llvm 
+native	build /tmp/meh-inflate-copy.SchZ4z/main.meh --stdlib /tmp/meh-inflate-copy.SchZ4z/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-inflate-copy.SchZ4z/native 
+llvm	build /tmp/meh-inflate-copy.SchZ4z/main.meh --stdlib /tmp/meh-inflate-copy.SchZ4z/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-inflate-copy.SchZ4z/llvm 
+native	build /tmp/meh-inflate-copy.SchZ4z/coroutine.meh --stdlib /tmp/meh-inflate-copy.SchZ4z/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-inflate-copy.SchZ4z/native-co 
+native	build /tmp/meh-stream-short-copy.bnTusZ/main.meh --stdlib /tmp/meh-stream-short-copy.bnTusZ/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-stream-short-copy.bnTusZ/native 
+llvm	build /tmp/meh-stream-short-copy.bnTusZ/main.meh --stdlib /tmp/meh-stream-short-copy.bnTusZ/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-stream-short-copy.bnTusZ/llvm 
+native	build /tmp/meh-stream-short-copy.bnTusZ/coroutine.meh --stdlib /tmp/meh-stream-short-copy.bnTusZ/stdlib --runtime full --static-runtime --static-stdlib -O2 --force -o /tmp/meh-stream-short-copy.bnTusZ/native-co 

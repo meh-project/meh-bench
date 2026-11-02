@@ -1,0 +1,13 @@
+mut CallbackMoveEnabled: bool
+
+class CallbackBranchCellMoveProbe { fn Read() int64 { ret 1 } }
+fn runBranchCallbackCellMove()
+{
+
+ owner: CallbackBranchCellMoveProbe = new CallbackBranchCellMoveProbe
+ for index: int64 = 0; index < 1; index += 1
+ {
+  defer { if CallbackMoveEnabled { _ = take(owner) }; _ = owner.Read() }
+ }
+}
+fn main() { CallbackMoveEnabled = true; runBranchCallbackCellMove() }

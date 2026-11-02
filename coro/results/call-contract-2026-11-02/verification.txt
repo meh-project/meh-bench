@@ -1,0 +1,12 @@
+PASS: complete typed machine corpus, native and LLVM producers, Apple/LLVM assemblers and C execution.
+PASS: call-contract metadata harness, native and LLVM, actual runtime provider rebinding and ambiguous symbols.
+PASS: three frozen compiler generations; normalised second/third hashes match; source guard matches.
+PASS: native and LLVM arena stress, migration, frame-root homes, unbuffered select, owner cancellation, broadcast and state transitions.
+PASS: 69 argument/FP/cancellation/reuse/stack/trace runs, zero leaks.
+PASS: native/LLVM coroutine scalar checks, debug/profile/undefined/thread exclusions and diagnostics.
+PASS: context ABI, morestack migration and native relocation boundary/signed-delta checks.
+PASS: before/after timing and after profiling source/compiler/provider/binary hashes.
+ORIGINAL PERFORMANCE GATE NOT MET: one-worker ping-pong improves 0.101% then regresses 0.168%; requires >=5% improvement in each set.
+Additional 21-pair comparisons resolve all initial >5% p95 regressions; no follow-up latency/RSS regression exceeds 5%.
+Focused sampling completed outside the sandbox after macOS denied process inspection. Preserve one empty first-control capture and add one further pair.
+RETAIN: user revised the criterion to allow a positive cleanup despite little timing difference; retain as verified code reduction, not a demonstrated latency improvement.

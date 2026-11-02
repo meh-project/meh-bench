@@ -1,0 +1,4 @@
+input	baseline_ns	candidate_ns	median_change_percent	paired_median_percent	paired_low95_percent	paired_high95_percent	candidate_faster_pairs	pairs	baseline_rss	candidate_rss
+/tmp/meh-buffer-freeze-20261018/repeat-inputs/mixed.input	736843000	737376000	0.0723	0.2166	-0.3413	0.6608	7	15	7749632	7749632
+/tmp/meh-buffer-freeze-20261018/repeat-inputs/random.input	905987000	900361000	-0.6210	-0.0222	-0.9832	0.3128	9	15	24576000	24576000
+/tmp/meh-buffer-freeze-20261018/repeat-inputs/text.input	692388000	693924000	0.2218	0.2049	-0.9900	0.9194	7	15	7749632	7749632

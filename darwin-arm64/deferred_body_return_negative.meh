@@ -1,0 +1,6 @@
+@mod deferred_flow_return_inside_defer
+fn missingReturnWithDeferredReturn() int64
+{
+	defer { ret 7 }
+}
+fn main() { _ = missingReturnWithDeferredReturn() }

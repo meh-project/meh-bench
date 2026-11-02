@@ -1,0 +1,22 @@
+/tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/selfhost/stages/third  :
+section                 size         addr
+__text              10850552   4294969536
+__stubs                  132   4305820088
+__stub_helper            144   4305820220
+__const                 5304   4305820368
+__literals               104   4305825680
+__cstring               2183   4305825784
+__unwind_info           4344   4305827968
+__eh_frame              2244   4305832312
+__got                     16   4305846272
+__const               477288   4305846288
+__mod_init_func           16   4306323576
+__la_symbol_ptr           88   4306337792
+__data                   360   4306337888
+__thread_vars             24   4306338248
+__thread_bss              32   4306338272
+__common                 296   4306338304
+__bss                     17   4306338600
+Total               11343144
+
+

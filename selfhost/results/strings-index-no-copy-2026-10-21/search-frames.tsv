@@ -1,0 +1,7 @@
+role	function	fixed_entry_frame_bytes	instruction_bytes	symbol
+old	_mehfn.strings.indexOfBytes	368	1900	_mehfn.strings.indexOfBytes
+old	_mehfn.strings.IndexOf	192	148	_mehfn.strings.IndexOf
+new	_mehfn.strings.indexOfBytes	208	164	_mehfn.strings.indexOfBytes
+new	_mehfn.strings.indexOfSequence$string	304	1756	_mehfn.strings.indexOfSequence$string
+new	_mehfn.strings.IndexOf	192	156	_mehfn.strings.IndexOf
+new	_mehfn.strings.indexOfSequence$list:byte	368	1900	_$_95_109_101_104_102_110_46_115_116_114_105_110_103_115_46_105_110_100_101_120_79_102_83_101_113_117_101_110_99_101_36_108_105_115_116_58_98_121_116_101

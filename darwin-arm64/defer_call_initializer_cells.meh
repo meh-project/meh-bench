@@ -1,0 +1,79 @@
+@auto
+@mod defer_call_initializer_cells
+
+mut CallInitializerCount: int64 = 0
+mut CallInitializerTrace: int64 = 0
+
+fn callBoolValue(index: int64) bool
+{
+	CallInitializerCount += 1
+	ret index == 0
+}
+
+fn callNarrowValue(index: int64) int8
+{
+	CallInitializerCount += 1
+	ret int8(120) + int8(index)
+}
+
+fn callHighValue(index: int64) uint64
+{
+	CallInitializerCount += 1
+	ret uint64(0x8000000000000000) + uint64(index)
+}
+
+fn callFloatValue(index: int64) float32
+{
+	CallInitializerCount += 1
+	ret float32(1.5) + float32(index)
+}
+
+fn captureCallInitializers()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		capturedBool = callBoolValue(index)
+		initialBool = capturedBool
+		capturedNarrow = callNarrowValue(index)
+		initialNarrow = capturedNarrow
+		capturedHigh = callHighValue(index)
+		initialHigh = capturedHigh
+		capturedFloat = callFloatValue(index)
+		initialFloat = capturedFloat
+		defer {
+			if CallInitializerCount != 8 { exit(31) }
+			if label == 0
+			{
+				if !initialBool or initialNarrow != int8(120) or initialHigh != uint64(0x8000000000000000) or initialFloat != float32(1.5) or !capturedBool or capturedNarrow != int8(41) or capturedHigh != uint64(0x8000000000000101) or capturedFloat != float32(11.0) { exit(32) }
+			}
+			else
+			{
+				if initialBool or initialNarrow != int8(121) or initialHigh != uint64(0x8000000000000001) or initialFloat != float32(2.5) or capturedBool or capturedNarrow != int8(42) or capturedHigh != uint64(0x8000000000000102) or capturedFloat != float32(12.0) { exit(33) }
+			}
+			CallInitializerTrace = CallInitializerTrace * 10 + label + 1
+		}
+		defer {
+			if CallInitializerCount != 8 { exit(34) }
+			capturedBool = !capturedBool
+			capturedNarrow += int8(1)
+			capturedHigh += uint64(1)
+			capturedFloat += float32(0.5)
+		}
+		capturedBool = !initialBool
+		capturedNarrow = int8(40) + int8(label)
+		capturedHigh = uint64(0x8000000000000100) + uint64(label)
+		capturedFloat = float32(10.5) + float32(label)
+	}
+}
+
+fn main()
+{
+	CallInitializerCount = 0
+	CallInitializerTrace = 0
+	captureCallInitializers()
+	if CallInitializerCount != 8 or CallInitializerTrace != 21 { exit(1) }
+	CallInitializerTrace = 0
+	println("defer call initializer cells ok")
+	eprintln("defer call initializer cells stderr ok")
+}

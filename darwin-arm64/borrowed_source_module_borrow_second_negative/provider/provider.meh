@@ -1,0 +1,4 @@
+@mod provider
+class Probe { value:int64; fn init(value:int64) { self.value = value }; fn Read() int64 { ret self.value } }
+fn BorrowSecond(first:borrow Probe, second:borrow Probe) borrow(second) Probe { ret second }
+fn ConsumeProbe(value:take Probe) int64 { ret value.Read() }

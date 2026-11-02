@@ -1,0 +1,44 @@
+@mod defer_take_set_parameter_cells
+
+mut TakeSetDeferTrace: string = ""
+
+fn makeTakeSetDeferProbe(value: int64) set[string]
+{
+	values = new(set[string])
+	values.add(value.str())
+	ret values
+}
+
+fn recordTakeSetDefer(values: set[string])
+{
+	if len(values) == 0 { TakeSetDeferTrace += "empty;" }
+	else if values.contains("11") { TakeSetDeferTrace += "latest;" }
+	else { exit(1) }
+}
+
+@manual
+fn captureTakeSetDefer(values: take[set[string]], returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			recordTakeSetDefer(values)
+			values = new(set[string])
+		}
+		values = makeTakeSetDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeSetDeferTrace = ""
+	captureTakeSetDefer(makeTakeSetDeferProbe(1), false)
+	if TakeSetDeferTrace != "latest;empty;" { exit(2) }
+	TakeSetDeferTrace = ""
+	captureTakeSetDefer(makeTakeSetDeferProbe(1), true)
+	if TakeSetDeferTrace != "latest;empty;" { exit(3) }
+	TakeSetDeferTrace = ""
+	println("defer take set parameter cells ok")
+	eprintln("defer take set parameter cells stderr ok")
+}

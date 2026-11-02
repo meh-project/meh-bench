@@ -1,0 +1,80 @@
+mut ReturnWidenDestroyed:int64
+mut ReturnWidenCleanups:int64
+interface ReturnWidenReader { fn Read() float64; fn Narrow() float32 }
+class ReturnWidenBox
+{
+	value:uint64
+	fn init(value:uint64) { self.value = value }
+	fn Read() float64 { ret self.value }
+	fn Narrow() float32 { ret 1.25 }
+	fn Pair() float64, float64 { ret int8(-7), self.value }
+	fn deinit() { ReturnWidenDestroyed += 1 }
+}
+fn returnFloatLiteral() float32 { ret 16777217.0 }
+fn returnFloatWide(value:float32) float64 { ret value }
+fn returnFloatPair(right:float32) float32, float64, error
+{
+	defer { ReturnWidenCleanups += 1 }
+	ret 16777217.0, right, nil
+}
+fn returnFloatMany() float32, float64, float32, float64, float32, float64, float32, float64, float32, error
+{
+	defer { ReturnWidenCleanups += 1 }
+	ret 16777217.0, float32(1.25), 16777217.0, float32(-0.0), 16777217.0, float32(2.5), 16777217.0, float32(3.5), 16777217.0, nil
+}
+fn returnWidenScalar(value:uint64) float64
+{
+	guard = new ReturnWidenBox(value)
+	defer { ReturnWidenCleanups += 1 }
+	ret guard.value
+}
+fn returnWidenRawPair(value:uint64) int8, uint64, error { ret int8(-7), value, nil }
+fn returnWidenPair(value:uint64) float64, float64, error
+{
+	defer { ReturnWidenCleanups += 1 }
+	ret returnWidenRawPair(value)
+}
+fn returnWidenMany(value:uint64) float64, float64, float64, float64, float64, float64, float64, float64, float64, error
+{
+	guard = new ReturnWidenBox(value)
+	maximum:uint64 = 18446744073709551615
+	defer { ReturnWidenCleanups += 1 }
+	ret int8(-7), byte(250), int16(-32768), uint32(4294967295), guard.value, maximum, int64(-8), uint8(9), int16(-10), nil
+}
+fn returnWidenWork()
+{
+	high:uint64 = 9223372036854775808
+	maximum:uint64 = 18446744073709551615
+	if returnWidenScalar(high) != 9223372036854775808.0 or returnWidenScalar(maximum) != 18446744073709551616.0 { exit(1) }
+	box = new ReturnWidenBox(high)
+	reader:ReturnWidenReader = box
+	if reader.Read() != 9223372036854775808.0 { exit(2) }
+	if reader.Narrow() != 1.25 or box.Narrow() != 1.25 { exit(8) }
+	if returnFloatLiteral() != 16777217.0 or returnFloatWide(returnFloatLiteral()) != 16777217.0 { exit(9) }
+	narrow:fn () float32 = fn () float32 { ret 16777217.0 }
+	if narrow() != 16777217.0 { exit(10) }
+	if format("{}", returnFloatWide(float32(-0.0))) != "-0" or format("{}", returnFloatWide(float32(inf(1)))) != "inf" { exit(11) }
+	notNumber = returnFloatWide(float32(nan()))
+	if notNumber == notNumber { exit(12) }
+	narrowResult, wideResult, widthError = returnFloatPair(float32(1.25))
+	if narrowResult != 16777217.0 or wideResult != 1.25 or widthError != nil { exit(13) }
+	n1, n2, n3, n4, n5, n6, n7, n8, n9, widthManyError = returnFloatMany()
+	if n1 != 16777217.0 or n2 != 1.25 or n3 != 16777217.0 or format("{}", n4) != "-0" or
+		n5 != 16777217.0 or n6 != 2.5 or n7 != 16777217.0 or n8 != 3.5 or n9 != 16777217.0 or widthManyError != nil { exit(14) }
+	callback:fn () float64 = fn () float64 { ret box.value }
+	if callback() != 9223372036854775808.0 { exit(3) }
+	left, right = box.Pair()
+	if left != -7.0 or right != 9223372036854775808.0 { exit(4) }
+	first, second, pairError = returnWidenPair(maximum)
+	if first != -7.0 or second != 18446744073709551616.0 or pairError != nil { exit(5) }
+	a, b, c, d, e, f, g, h, i, manyError = returnWidenMany(high)
+	if a != -7.0 or b != 250.0 or c != -32768.0 or d != 4294967295.0 or
+		e != 9223372036854775808.0 or f != 18446744073709551616.0 or
+		g != -8.0 or h != 9.0 or i != -10.0 or manyError != nil { exit(6) }
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1 { returnWidenWork() }
+	if ReturnWidenDestroyed != 40000 or ReturnWidenCleanups != 60000 { exit(7) }
+	println("float return widening ok")
+}

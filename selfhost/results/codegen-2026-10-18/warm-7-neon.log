@@ -1,0 +1,4 @@
+BUILD /Users/orb/src/meh/mehc: starting
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/neon-mehc: compiling
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/cache-stack/runtime-static/9bdd5fb3/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

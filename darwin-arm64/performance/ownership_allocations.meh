@@ -1,0 +1,22 @@
+class Entry
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+}
+
+fn checksum(count:int64) int64
+{
+	total:int64 = 0
+	for i = 0; i < count; i += 1
+	{
+		entries = new([]Entry)
+		for j = 0; j < 16; j += 1 { append(entries, new Entry(i + j)) }
+		alias = entries
+		for entry = alias { total += entry.value }
+		entries[0].value += 1
+		total += alias[0].value
+	}
+	ret total
+}
+
+fn main() { println(checksum(100000)) }

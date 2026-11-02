@@ -1,0 +1,15 @@
+class ExplicitTakeCellProbe
+{
+	fn Read() int64 { ret 1 }
+}
+fn consumeExplicitTakeCell(value: take ExplicitTakeCellProbe) { }
+fn main()
+{
+	value: ExplicitTakeCellProbe = new ExplicitTakeCellProbe
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer { _ = value.Read() }
+	}
+	consumeExplicitTakeCell(value)
+	_ = value.Read()
+}

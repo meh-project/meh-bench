@@ -1,0 +1,9 @@
+@mod global_callback_wrong_arity
+mut Callback:fn (int64) int64
+fn fromInt(seed:int64) int64 { ret seed }
+fn main()
+{
+	Callback = fromInt
+	value = Callback()
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

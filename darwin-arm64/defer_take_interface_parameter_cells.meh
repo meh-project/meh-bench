@@ -1,0 +1,44 @@
+@mod defer_take_interface_parameter_cells
+
+mut TakeInterfaceDeferDeaths: int64 = 0
+mut TakeInterfaceDeferTrace: string = ""
+
+interface TakeInterfaceDeferValue { fn read() int64 }
+
+class TakeInterfaceDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { TakeInterfaceDeferDeaths += 1 }
+}
+
+@manual
+fn captureTakeInterfaceDefer(value: take[TakeInterfaceDeferValue], returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { TakeInterfaceDeferTrace += "nil;" }
+			else if value.read() == 11 { TakeInterfaceDeferTrace += "latest;" }
+			else { exit(1) }
+			value = nil
+		}
+		value = new TakeInterfaceDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeInterfaceDeferDeaths = 0
+	TakeInterfaceDeferTrace = ""
+	captureTakeInterfaceDefer(new TakeInterfaceDeferProbe(1), false)
+	if TakeInterfaceDeferTrace != "latest;nil;" or TakeInterfaceDeferDeaths != 3 { exit(2) }
+	TakeInterfaceDeferTrace = ""
+	captureTakeInterfaceDefer(new TakeInterfaceDeferProbe(1), true)
+	if TakeInterfaceDeferTrace != "latest;nil;" or TakeInterfaceDeferDeaths != 6 { exit(3) }
+	println("defer take interface parameter cells ok")
+	eprintln("defer take interface parameter cells stderr ok")
+	TakeInterfaceDeferTrace = ""
+}

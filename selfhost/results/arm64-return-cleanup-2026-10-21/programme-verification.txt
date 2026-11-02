@@ -1,0 +1,2 @@
+Verified 2626 programme preparation, runtime and static size payload files after independent extraction. Caches and Mach-O/archive binaries omitted; recorded identities retained.
+programme-evidence.tgz 9832952 bytes SHA256 7ee86a1ad5b044047a68c70d9682935e74092fc77c1f45fa8d707f87f2d7f514

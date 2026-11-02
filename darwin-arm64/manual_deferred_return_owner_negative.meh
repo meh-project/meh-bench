@@ -1,0 +1,14 @@
+@manual
+@mod manual_deferred_return_owner_negative_module
+class ManualReturnOwner { fn Read() int64 { ret 41 } }
+fn returnDeferredOwner() ManualReturnOwner
+{
+	owner:ManualReturnOwner = new ManualReturnOwner
+	defer { free(owner) }
+	ret owner
+}
+fn main()
+{
+	owner = returnDeferredOwner()
+	free(owner)
+}

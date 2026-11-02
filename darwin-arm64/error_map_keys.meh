@@ -1,0 +1,97 @@
+mut ErrorMapDeaths:int64
+mut GlobalErrorMapKey:error
+class ErrorMapProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { ErrorMapDeaths += 1 }
+}
+class ErrorMapHolder { key:error; values:map[error]ErrorMapProbe }
+fn replaceGlobalErrorMapKey() ErrorMapProbe
+{
+	GlobalErrorMapKey = nil
+	ret new ErrorMapProbe(4)
+}
+fn replaceErrorMapHolderKey(holder:ErrorMapHolder) ErrorMapProbe
+{
+	holder.key = nil
+	ret new ErrorMapProbe(5)
+}
+fn errorMapRound(round:int64)
+{
+	key = error("local" + round.str())
+	values = map[error]ErrorMapProbe{ key:new ErrorMapProbe(1) }
+	key = nil
+	for key, value = values
+	{
+		delete(values, key)
+		if key.str() != "local" + round.str() or value.code != 1 { exit(1) }
+		continue
+	}
+	if key != nil { exit(2) }
+	values[nil] = new ErrorMapProbe(2)
+	copy, found = values[nil]
+	if !found or copy.code != 2 { exit(3) }
+	_, found = values[nil]
+	if !found { exit(4) }
+	delete(values, nil)
+	copy = nil
+	key = error("boxed" + round.str())
+	boxed = map[error]any{ key:new ErrorMapProbe(3) }
+	copy, found = boxed[key:ErrorMapProbe]
+	delete(boxed, key)
+	if !found or copy.code != 3 { exit(5) }
+	copy = nil
+	GlobalErrorMapKey = error("global" + round.str())
+	values[GlobalErrorMapKey] = replaceGlobalErrorMapKey()
+	for key, value = values
+	{
+		delete(values, key)
+		if key.str() != "global" + round.str() or value.code != 4 { exit(6) }
+		break
+	}
+	holder = new ErrorMapHolder
+	holder.key = error("field" + round.str())
+	holder.values = new(map[error]ErrorMapProbe)
+	holder.values[holder.key] = replaceErrorMapHolderKey(holder)
+	for key, value = holder.values
+	{
+		holder.values = new(map[error]ErrorMapProbe)
+		if key.str() != "field" + round.str() or value.code != 5 { exit(7) }
+		break
+	}
+	first = error("identity" + round.str())
+	second = error("identity" + round.str())
+	identities = map[error]int64{ first:1, second:2 }
+	if len(identities) != 2 or identities[first] != 1 or identities[second] != 2 { exit(8) }
+	_, found = identities[error("identity" + round.str())]
+	if found { exit(9) }
+	delete(identities, error("identity" + round.str()))
+	if len(identities) != 2 { exit(10) }
+	first = nil
+	second = nil
+	for key, value = identities
+	{
+		if key.str() != "identity" + round.str() { exit(11) }
+		delete(identities, key)
+	}
+	grown = new(map[error]int64)
+	for i = 0; i < 32; i += 1 { grown[error("grow" + i.str())] = i }
+	count = 0
+	for key, value = grown
+	{
+		delete(grown, key)
+		if key.str() != "grow" + value.str() { exit(12) }
+		count += 1
+	}
+	if count != 32 { exit(13) }
+	empty:map[error]int64
+	for _, _ = empty { exit(14) }
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { errorMapRound(round) }
+	if ErrorMapDeaths != 50000 { println(ErrorMapDeaths); exit(15) }
+	println("error map keys ok")
+	eprintln("error map keys stderr ok")
+}

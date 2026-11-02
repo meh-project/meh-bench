@@ -1,0 +1,36 @@
+mut ChannelRecordPairDeaths:int64
+
+class ChannelRecordPairProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { ChannelRecordPairDeaths += 1 }
+}
+
+struct ChannelRecordPairValue
+{
+	channel:chan[int64]
+	probe:ChannelRecordPairProbe
+}
+
+fn makeChannelRecordPair() ChannelRecordPairValue, ChannelRecordPairValue
+{
+	ret new ChannelRecordPairValue{channel:new(chan[int64], 1), probe:new ChannelRecordPairProbe(1)},
+		new ChannelRecordPairValue{channel:new(chan[int64], 1), probe:new ChannelRecordPairProbe(2)}
+}
+
+fn main() int64
+{
+	callback:fn () ChannelRecordPairValue, ChannelRecordPairValue = makeChannelRecordPair
+	first, second = callback()
+	first.channel.send(31)
+	second.channel.send(47)
+	if first.channel.recv() != 31 or second.channel.recv() != 47 { ret 1 }
+	free(first.channel)
+	free(second.channel)
+	first = new ChannelRecordPairValue
+	second = new ChannelRecordPairValue
+	if ChannelRecordPairDeaths != 2 { ret 2 }
+	println("channel record pairs ok")
+	ret 0
+}

@@ -1,0 +1,9 @@
+state	sample	builder	wall_s	user_s	system_s	peak_rss_bytes	executable_bytes
+cold	1	baseline	43.45	38.88	4.41	900431872	8957472
+cold	1	candidate	42.92	38.42	4.31	900595712	8957472
+warm	1	baseline	32.08	28.62	3.45	851640320	8957472
+warm	1	candidate	31.77	28.25	3.48	851951616	8957472
+warm	2	candidate	31.77	28.27	3.42	851935232	8957472
+warm	2	baseline	32.02	28.54	3.48	851623936	8957472
+warm	3	baseline	32.04	28.57	3.49	851623936	8957472
+warm	3	candidate	32.00	28.44	3.55	851935232	8957472

@@ -1,0 +1,13 @@
+fn double(n:int64) int64
+{
+	ret n * 2
+}
+
+fn main()
+{
+	x = 5
+	y = double(x)
+	println("double {} is {}", x, y)
+	s = "hi " + "there"
+	println(s)
+}

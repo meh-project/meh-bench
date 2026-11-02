@@ -1,0 +1,26 @@
+Segment __PAGEZERO: 4294967296 (zero fill) 
+Segment __TEXT: 8060928
+	Section __text: 8029304
+	Section __stubs: 132
+	Section __stub_helper: 144
+	Section __const: 9104
+	Section __literals: 104
+	Section __cstring: 2159
+	Section __unwind_info: 4344
+	Section __eh_frame: 2244
+	total 8047535
+Segment __DATA_CONST: 491520
+	Section __got: 16
+	Section __const: 485912
+	Section __mod_init_func: 16
+	total 485944
+Segment __DATA: 16384
+	Section __la_symbol_ptr: 88
+	Section __data: 360
+	Section __thread_vars: 24
+	Section __thread_bss: 32 (zerofill)
+	Section __common: 296 (zerofill)
+	Section __bss: 17 (zerofill)
+	total 817
+Segment __LINKEDIT: 965440
+total 4304501568

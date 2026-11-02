@@ -1,0 +1,7 @@
+@mod method_deinit
+class MethodReceiver { fn deinit() {} }
+fn main()
+{
+	receiver:MethodReceiver = new MethodReceiver
+	receiver.deinit()
+}

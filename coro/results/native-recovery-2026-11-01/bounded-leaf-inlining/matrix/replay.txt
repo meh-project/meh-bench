@@ -1,0 +1,5 @@
+2026-11-02T05:35:47Z
+build_result=${EVIDENCE}/inline-matrix
+source_root=${FROZEN_SOURCE}
+Collect all samples after comparative builds and validation compilation finish; no build overlaps timing.
+2026-11-02T05:40:57Z

@@ -1,0 +1,49 @@
+@inc gzip
+@inc os
+
+// inflate-memory preloads a .gz file, times only gzip.Gunzip, then writes the
+// decoded bytes after timing for byte-for-byte verification.
+fn main()
+{
+	args = argv
+	if len(args) != 2
+	{
+		println("usage: inflate-memory <in.gz> <out>")
+		exit(1)
+	}
+	raw, e = os.ReadfileBytes(args[0])
+	if e != nil
+	{
+		println("read: {}", e.str())
+		exit(1)
+	}
+	start = nano()
+	out, ge = gzip.Gunzip(raw)
+	eprintln("bench_time_ns {}", nano() - start)
+	eprintln("bench_peak_rss_bytes {}", os.PeakRSS())
+	if ge != nil
+	{
+		println("gunzip: {}", ge.str())
+		exit(1)
+	}
+	dst, we = os.Create(args[1], 0o644)
+	if we != nil
+	{
+		println("write: {}", we.str())
+		exit(1)
+	}
+	written, we = dst.write(out)
+	if we != nil or written != len(out)
+	{
+		dst.close()
+		if we != nil { println("write: {}", we.str()) } else { println("write: short write") }
+		exit(1)
+	}
+	we = dst.close()
+	if we != nil
+	{
+		println("write: {}", we.str())
+		exit(1)
+	}
+	println(len(out))
+}

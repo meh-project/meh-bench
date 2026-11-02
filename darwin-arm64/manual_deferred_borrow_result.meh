@@ -1,0 +1,52 @@
+
+class BorrowResultOwner
+{
+	value:int64
+}
+
+fn borrowResultOwner(owner:borrow[BorrowResultOwner]) borrow(owner) BorrowResultOwner { ret owner }
+fn borrowResultWorker(owner:borrow[BorrowResultOwner]) { owner.value += 1 }
+
+@auto
+fn runExplicitBorrowResultOwner(owner:borrow[BorrowResultOwner])
+{
+	callback:fn (owner:borrow[BorrowResultOwner]) borrow(owner) BorrowResultOwner = borrowResultOwner
+	borrowResultWorker(callback(owner))
+}
+
+@manual
+fn runBorrowResultOwner(owner:borrow[BorrowResultOwner])
+{
+	callback:fn (owner:borrow[BorrowResultOwner]) borrow(owner) BorrowResultOwner = borrowResultOwner
+	for index:int64 = 0; index < 1; index += 1
+	{
+		handle = co borrowResultWorker(callback(owner))
+		defer { wait(handle) }
+	}
+	callback = nil
+}
+
+@manual
+fn runInferredBorrowResultOwner(owner:borrow[BorrowResultOwner])
+{
+	callback = borrowResultOwner
+	for index:int64 = 0; index < 1; index += 1
+	{
+		handle = co borrowResultWorker(callback(owner))
+		defer { wait(handle) }
+	}
+	callback = nil
+}
+
+fn main()
+{
+	owner = new BorrowResultOwner()
+	owner.value = 0
+	runExplicitBorrowResultOwner(owner)
+	runBorrowResultOwner(owner)
+	runInferredBorrowResultOwner(owner)
+	println(owner.value.str())
+	println("manual deferred borrowed-result coroutine ok")
+	eprintln("manual deferred borrowed-result coroutine stderr ok")
+	free(owner)
+}

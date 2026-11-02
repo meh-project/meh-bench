@@ -1,0 +1,4 @@
+/tmp/meh-codegen-overhaul/coro-leaf/controls/fanout-baseline: OK
+/tmp/meh-codegen-overhaul/coro-leaf/controls/spawnwarm-baseline: OK
+/tmp/meh-codegen-overhaul/coro-leaf/controls/fanout-candidate: OK
+/tmp/meh-codegen-overhaul/coro-leaf/controls/spawnwarm-candidate: OK

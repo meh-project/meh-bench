@@ -1,0 +1,74 @@
+mut Cleanups:int64
+
+interface ResultReader { fn Value() int64 }
+class ResultPayload
+{
+	value:int64
+	fn Value() int64 { ret self.value }
+}
+interface ResultFactory { fn Reader(value:int64) ResultReader }
+class ResultMaker
+{
+	callback:fn () string
+	fn Reader(value:int64) ResultReader { ret reader(value) }
+	fn Callback(message:string) fn () string { ret captured(message) }
+}
+
+fn clobber() int64, int64 { ret 11, 22 }
+fn cleanup()
+{
+	Cleanups += 1
+	left, right = clobber()
+	if left + right != 33 { exit(90) }
+}
+fn captured(message:string) fn () string
+{
+	defer cleanup()
+	ret fn () string { ret message }
+}
+fn forwarded(message:string) fn () string
+{
+	defer cleanup()
+	ret captured(message)
+}
+fn reader(value:int64) ResultReader
+{
+	defer cleanup()
+	box = new ResultPayload
+	box.value = value
+	ret box
+}
+fn absent() ResultReader { ret nil }
+fn borrowed(value:ResultReader) ResultReader { ret value }
+fn use(value:ResultReader) int64 { ret value.Value() }
+fn boxed(value:int64) any { defer cleanup(); ret value }
+
+fn main() int64
+{
+	callback = captured("captured string")
+	if callback() != "captured string" { ret 1 }
+	callback = forwarded("forwarded string")
+	if callback() != "forwarded string" or Cleanups != 3 { ret 2 }
+	maker = new ResultMaker
+	maker.callback = maker.Callback("field callback")
+	if maker.callback() != "field callback" { ret 3 }
+	value = reader(7)
+	if value.Value() != 7 or borrowed(value).Value() != 7 { ret 4 }
+	if use(reader(9)) != 9 { ret 5 }
+	factory:ResultFactory = maker
+	if factory.Reader(11).Value() != 11 { ret 6 }
+	if absent() != nil { ret 7 }
+	make = fn () fn () string { ret captured("nested callback") }
+	callback = make()
+	if callback() != "nested callback" { ret 8 }
+	if Cleanups != 8 { ret 9 }
+	storage = new(map[string]any)
+	storage["boxed"] = boxed(17)
+	number, present = storage["boxed":int64]
+	if !present or number != 17 or Cleanups != 9 { ret 10 }
+	println("interface results ok")
+	eprintln("interface results stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

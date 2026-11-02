@@ -1,0 +1,17 @@
+function	baseline_fixed_entry_frame_bytes	candidate_fixed_entry_frame_bytes
+_borrowedRead	208	208
+_fieldRead	192	192
+_mehfn.strings.copyStringBytes	336	272
+_ownedRead$int16	208	144
+_ownedRead$int32	208	144
+_ownedRead$int64	208	144
+_ownedRead$int8	208	144
+_ownedRead$uint16	208	144
+_ownedRead$uint32	208	144
+_ownedRead$uint64	208	144
+_ownedRead$uint8	208	144
+_replacingIndex	288	288
+_replacingStore	288	288
+_signedRead	192	128
+_temporaryRead	176	176
+_unsignedRead	192	128

@@ -1,0 +1,10 @@
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/main.meh: starting
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/main.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: optimising LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: generating native object
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: preparing runtime
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: compiling native sources
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: linking
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/initial-seven-v3/builds/llvm/program: linked
+BUILD SUCCEEDED: /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/narrow-object-cost/main.meh

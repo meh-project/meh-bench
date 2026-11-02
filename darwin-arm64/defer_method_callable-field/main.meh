@@ -1,0 +1,14 @@
+@mod method_callable_field
+class FieldMethodReceiver
+{
+	callback:fn (int64) int64
+	fn callback(seed:float64) int64 { ret 99 }
+}
+fn integerCallback(seed:int64) int64 { ret seed }
+fn main()
+{
+	receiver:FieldMethodReceiver = new FieldMethodReceiver
+	receiver.callback = integerCallback
+	value = receiver.callback(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

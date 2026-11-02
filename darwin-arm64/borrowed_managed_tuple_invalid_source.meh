@@ -1,0 +1,14 @@
+@mod borrowed_managed_tuple_invalid_source
+class BorrowedTupleInvalidProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() {} }
+fn invalidBorrowPair[T](pair:borrow[T], other:borrow[T]) borrow(pair) T
+{
+	ret other
+}
+fn main()
+{
+	first = (new BorrowedTupleInvalidProbe(1), "first")
+	second = (new BorrowedTupleInvalidProbe(2), "second")
+	view = invalidBorrowPair(first, second)
+	probe, text = view
+	if probe.value != 2 or text != "second" { exit(1) }
+}

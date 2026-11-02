@@ -1,0 +1,89 @@
+mut PairTaskDeaths:int64
+interface PairTaskSource { fn read() int64 }
+interface PairTaskConsumer
+{
+	fn run(source:PairTaskSource, out:chan[int64])
+	fn stacked(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, source:PairTaskSource, out:chan[int64])
+}
+class PairTaskBox
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn read() int64 { ret self.code }
+	fn deinit() { PairTaskDeaths += 1 }
+}
+class PairTaskHolder { source:PairTaskSource }
+class PairTaskCaller
+{
+	fn run(source:PairTaskSource, out:chan[int64]) { out <- source.read() }
+	fn stacked(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, source:PairTaskSource, out:chan[int64]) { out <- a + b + c + d + e + f + source.read() }
+}
+fn clearPairSource(holder:PairTaskHolder, out:chan[int64]) chan[int64] { holder.source = nil; ret out }
+fn pairSimple(source:PairTaskSource, out:chan[int64])
+{
+	if source == nil { out <- 0; ret }
+	out <- source.read()
+}
+fn pairMany(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, source:PairTaskSource, ratio:float64, callback:fn (int64) int64, value:any, out:chan[int64])
+{
+	if ratio != 0.5 { exit(12) }
+	values = map[string]any{ "boxed": value }
+	box, found = values["boxed":PairTaskBox]
+	if !found { exit(1) }
+	out <- a + b + c + d + e + f + g + source.read() + callback(10) + box.code
+}
+fn pairNil(value:any, out:chan[int64]) { if value != nil { exit(2) }; out <- 0 }
+fn pairRound()
+{
+	out = new(chan[int64], 1)
+	source:PairTaskSource = new PairTaskBox(1)
+	handle = co pairSimple(source, out)
+	source = nil
+	if out.recv() != 1 { exit(3) }
+	wait(handle)
+	holder = new PairTaskHolder
+	holder.source = new PairTaskBox(2)
+	handle = co pairSimple(holder.source, clearPairSource(holder, out))
+	if out.recv() != 2 { exit(4) }
+	wait(handle)
+	source = new PairTaskBox(3)
+	captured = new PairTaskBox(4)
+	callback = fn (value:int64) int64 { ret value + captured.code }
+	boxed:any = new PairTaskBox(5)
+	handle = co pairMany(1, 2, 3, 4, 5, 6, 7, source, 0.5, callback, boxed, out)
+	source = nil
+	callback = nil
+	captured = nil
+	boxed = nil
+	if out.recv() != 50 { exit(5) }
+	wait(handle)
+	caller = new PairTaskCaller
+	handle = co caller.run(new PairTaskBox(6), out)
+	if out.recv() != 6 { exit(6) }
+	wait(handle)
+	consumer:PairTaskConsumer = caller
+	handle = co consumer.run(new PairTaskBox(7), out)
+	if out.recv() != 7 { exit(7) }
+	wait(handle)
+	handle = co consumer.stacked(1, 2, 3, 4, 5, 6, new PairTaskBox(9), out)
+	if out.recv() != 30 { exit(13) }
+	wait(handle)
+	function = fn (argument:PairTaskSource, out:chan[int64]) { out <- argument.read() }
+	handle = co function(new PairTaskBox(8), out)
+	if out.recv() != 8 { exit(8) }
+	wait(handle)
+	handle = co pairSimple(nil, out)
+	if out.recv() != 0 { exit(9) }
+	wait(handle)
+	handle = co pairNil(nil, out)
+	if out.recv() != 0 { exit(10) }
+	wait(handle)
+	free(out)
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { pairRound() }
+	if PairTaskDeaths != 90000 { println(PairTaskDeaths); exit(11) }
+	println("coroutine pairs ok")
+	eprintln("coroutine pairs stderr ok")
+}

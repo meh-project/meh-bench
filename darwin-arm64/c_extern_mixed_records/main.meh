@@ -1,0 +1,76 @@
+struct MixedIntFloat { integer:int64; floating:float64 }
+struct MixedFloatInt { floating:float64; integer:int64 }
+struct MixedThree { signedValue:int8; floating:float64; unsignedValue:uint16 }
+struct MixedFive
+{
+	signedValue:int32
+	floatingA:float64
+	unsignedValue:uint8
+	integer:uint64
+	floatingB:float32
+}
+struct FiveFloats { a:float64; b:float64; c:float64; d:float64; e:float64 }
+
+extern fn cMixedIntFloat(value:MixedIntFloat) MixedIntFloat
+extern fn cMixedFloatInt(value:MixedFloatInt) MixedFloatInt
+extern fn cMixedThree(value:MixedThree) MixedThree
+extern fn cMixedFive(value:MixedFive) MixedFive
+extern fn cFiveFloats(value:FiveFloats) FiveFloats
+extern fn cMixedPairSpill(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64,
+	value:MixedIntFloat, tail:int64, ratio:float64) int64
+
+fn makeMixedIntFloat(integer:int64, floating:float64) MixedIntFloat
+{
+	ret new MixedIntFloat{integer:integer, floating:floating}
+}
+
+fn main() int64
+{
+	intFloat = new MixedIntFloat{integer:17, floating:2.5}
+	changedIntFloat = cMixedIntFloat(intFloat)
+	if changedIntFloat.integer != 27 or changedIntFloat.floating != 4.5 or
+		intFloat.integer != 17 or intFloat.floating != 2.5 { exit(1) }
+
+	floatInt = new MixedFloatInt{floating:3.25, integer:19}
+	changedFloatInt = cMixedFloatInt(floatInt)
+	if changedFloatInt.floating != 4.25 or changedFloatInt.integer != 39 or
+		floatInt.floating != 3.25 or floatInt.integer != 19 { exit(2) }
+
+	nested = cMixedIntFloat(cMixedIntFloat(makeMixedIntFloat(5, 1.5)))
+	if nested.integer != 25 or nested.floating != 5.5 { exit(3) }
+
+	three = new MixedThree{signedValue:-12, floating:6.5, unsignedValue:65000}
+	changedThree = cMixedThree(three)
+	if changedThree.signedValue != -2 or changedThree.floating != 8 or
+		changedThree.unsignedValue != 64900 or three.signedValue != -12 or
+		three.floating != 6.5 or three.unsignedValue != 65000 { exit(4) }
+
+	five = new MixedFive{signedValue:-123, floatingA:1.25, unsignedValue:250,
+		integer:1234567890123, floatingB:2.5}
+	changedFive = cMixedFive(five)
+	if changedFive.signedValue != -100 or changedFive.floatingA != 3.25 or
+		changedFive.unsignedValue != 200 or changedFive.integer != 1234567890120 or
+		changedFive.floatingB != 3.5 { exit(5) }
+	if five.signedValue != -123 or five.floatingA != 1.25 or five.unsignedValue != 250 or
+		five.integer != 1234567890123 or five.floatingB != 2.5 { exit(6) }
+
+	fiveFloats = cFiveFloats(new FiveFloats{a:1, b:2, c:3, d:4, e:5})
+	if fiveFloats.a != 2 or fiveFloats.b != 4 or fiveFloats.c != 6 or
+		fiveFloats.d != 8 or fiveFloats.e != 10 { exit(7) }
+
+	spilled = cMixedPairSpill(1, 2, 3, 4, 5, 6, 7,
+		new MixedIntFloat{integer:11, floating:2.5}, 13, 1.5)
+	if spilled != 92 { exit(8) }
+
+	for i = 0; i < 64; i += 1
+	{
+		_ = cMixedFive(five)
+		cMixedFive(five)
+	}
+	if five.signedValue != -123 or five.floatingA != 1.25 or five.unsignedValue != 250 or
+		five.integer != 1234567890123 or five.floatingB != 2.5 { exit(9) }
+
+	println("C extern mixed records ok")
+	eprintln("C extern mixed records stderr ok")
+	ret 0
+}

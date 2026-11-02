@@ -1,0 +1,114 @@
+fn growing() string
+{
+	value = ""
+	for i = 0; i < 20000; i += 1 { value += "0123456789abcdef" }
+	if len(value) != 320000 { ret "wrong length" }
+	ret value
+}
+
+fn joined() string
+{
+	parts:[]string = ["snow", "☃", "", "end"]
+	value = ""
+	for part = parts { value = value + part + "\n" }
+	ret value
+}
+
+fn assignedGrowth() string
+{
+	value = ""
+	for i = 0; i < 20000; i += 1 { value = value + "0123456789abcdef" + "\n" }
+	ret value
+}
+
+fn rhsTemporary() string
+{
+	value = ""
+	for i = 0; i < 1000; i += 1 { value += "ab" + "cd" }
+	ret value
+}
+
+fn aliased() string
+{
+	value = ""
+	value += "original"
+	alias = value
+	value += " changed"
+	ret alias
+}
+
+class Holder { text:string }
+fn escaped() string
+{
+	value = ""
+	value += "original"
+	holder = new Holder
+	holder.text = value
+	value += " changed"
+	ret holder.text
+}
+
+fn deferred() string
+{
+	value = ""
+	value += "original"
+	defer value += " changed"
+	ret value
+}
+
+fn partialResult(fail:bool) string, error
+{
+	value = ""
+	for part = ["snow", "☃", "end"] { value += part }
+	if fail { ret value, error("partial") }
+	ret value, nil
+}
+
+fn secondResult() int64, string
+{
+	value = ""
+	for part = ["a", "b", "c"] { value = value + part }
+	ret len(value), value
+}
+
+fn duplicateResult() string, string
+{
+	value = ""
+	value += "original"
+	ret value, value
+}
+
+fn indirectResult() int64, int64, int64, int64, int64, int64, int64, int64, string
+{
+	value = ""
+	for part = ["wide", " result"] { value += part }
+	ret 1, 2, 3, 4, 5, 6, 7, 8, value
+}
+
+fn main() int64
+{
+	if len(growing()) != 320000 { ret 1 }
+	if joined() != "snow\n☃\n\nend\n" { ret 2 }
+	if len(rhsTemporary()) != 4000 { ret 3 }
+	if aliased() != "original" { ret 4 }
+	if escaped() != "original" { ret 5 }
+	if deferred() != "original" { ret 6 }
+	if len(assignedGrowth()) != 340000 { ret 7 }
+	for fail = [false, true]
+	{
+		value, err = partialResult(fail)
+		if value != "snow☃end" or (err != nil) != fail { ret 8 }
+		if fail and err.str() != "partial" { ret 9 }
+	}
+	length, second = secondResult()
+	if length != 3 or second != "abc" { ret 10 }
+	left, right = duplicateResult()
+	if left != "original" or right != "original" { ret 11 }
+	a, b, c, d, e, f, g, h, wide = indirectResult()
+	if a + b + c + d + e + f + g + h != 36 or wide != "wide result" { ret 12 }
+	println("string accumulators ok")
+	eprintln("string accumulators stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

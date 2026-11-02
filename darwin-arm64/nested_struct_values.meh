@@ -1,0 +1,88 @@
+mut NestedValueDestroyed:int64
+mut NestedValueReceivers:int64
+class NestedValueProbe
+{
+	done:bool
+	fn deinit() { self.done = true; NestedValueDestroyed += 1 }
+}
+struct NestedValueLeaf { text:string; probe:NestedValueProbe; bytes:[]byte }
+struct NestedValueMiddle { leaf:NestedValueLeaf }
+struct NestedValueOuter { middle:NestedValueMiddle }
+class NestedValueHolder { value:NestedValueOuter }
+
+fn nestedValueHolder() NestedValueHolder
+{
+	holder = new NestedValueHolder
+	leaf = new NestedValueLeaf
+	leaf.text = "temporary" + " record"
+	leaf.bytes = [byte(7), byte(8)]
+	leaf.probe = new NestedValueProbe
+	middle = new NestedValueMiddle
+	middle.leaf = leaf
+	outer = new NestedValueOuter
+	outer.middle = middle
+	holder.value = outer
+	ret holder
+}
+
+fn nestedValueReceiver(holder:NestedValueHolder) NestedValueHolder
+{
+	NestedValueReceivers += 1
+	ret holder
+}
+
+fn nestedValueReplace(holder:NestedValueHolder) string
+{
+	leaf = new NestedValueLeaf
+	leaf.text = "replacement"
+	middle = new NestedValueMiddle
+	middle.leaf = leaf
+	outer = new NestedValueOuter
+	outer.middle = middle
+	holder.value = outer
+	ret "written after replacement"
+}
+
+fn nestedValueReplaceList(values:[]NestedValueOuter, replacement:[]NestedValueOuter) string
+{
+	values[0] = replacement[0]
+	for i = 0; i < 24; i += 1 { append(values, replacement[0]) }
+	ret "selected entry"
+}
+
+fn nestedValueCases() int64
+{
+	empty = new NestedValueOuter
+	emptyCopy = empty
+	middle = new NestedValueMiddle
+	empty.middle = middle
+	emptyCopy = empty
+	holder = nestedValueHolder()
+	copy = holder.value
+	copy.middle.leaf.text = "private copy"
+	if holder.value.middle.leaf.text != "temporary record" { ret 1 }
+	nestedValueReceiver(holder).value.middle.leaf.text = nestedValueReplace(holder)
+	if NestedValueReceivers != 1 or holder.value.middle.leaf.text != "written after replacement" { ret 2 }
+	if copy.middle.leaf.text != "private copy" { ret 3 }
+	values = [copy]
+	values[0].middle.leaf.text = nestedValueReplaceList(values, [holder.value])
+	if values[0].middle.leaf.text != "selected entry" or len(values) != 25 { ret 4 }
+	(values[0]).middle.leaf.text = "grouped entry"
+	if values[0].middle.leaf.text != "grouped entry" { ret 9 }
+	temporary = nestedValueHolder().value.middle.leaf
+	if temporary.text != "temporary record" or temporary.bytes[1] != byte(8) { ret 5 }
+	if nestedValueHolder().value.middle.leaf.text != "temporary record" { ret 6 }
+	if NestedValueDestroyed != 1 { ret 7 }
+	free(holder)
+	ret 0
+}
+
+fn main() int64
+{
+	status = nestedValueCases()
+	if status != 0 { eprintln("nested struct case " + status.str()); ret status }
+	if NestedValueDestroyed != 3 { eprintln("nested destruction count " + NestedValueDestroyed.str()); ret 8 }
+	println("nested struct values ok")
+	eprintln("nested struct values stderr ok")
+	ret 0
+}

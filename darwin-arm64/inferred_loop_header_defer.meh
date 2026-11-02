@@ -1,0 +1,29 @@
+@mod inferred_loop_header_defer
+mut InferredLoopHeaderTrace:string = ""
+
+fn recordInferredLoopHeader(value:int64)
+{
+	InferredLoopHeaderTrace += value.str() + ","
+}
+
+fn captureInferredLoopHeader(returnEarly:bool)
+{
+	for index = 4; index < 7; index += 1
+	{
+		defer recordInferredLoopHeader(index)
+		if returnEarly and index == 5 { ret }
+	}
+	if index != 7 { exit(3) }
+}
+
+fn main()
+{
+	captureInferredLoopHeader(false)
+	if InferredLoopHeaderTrace != "7,7,7," { exit(1) }
+	InferredLoopHeaderTrace = ""
+	captureInferredLoopHeader(true)
+	if InferredLoopHeaderTrace != "5,5," { exit(2) }
+	println("inferred loop header defer ok")
+	eprintln("inferred loop header defer stderr ok")
+	InferredLoopHeaderTrace = ""
+}

@@ -1,0 +1,8 @@
+@mod main
+@inc ./provider
+fn main()
+{
+	value:string = "still live after invalid call"
+	_ = provider.Consume(value, "extra")
+	_ = value
+}

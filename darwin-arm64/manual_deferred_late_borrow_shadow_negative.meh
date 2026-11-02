@@ -1,0 +1,18 @@
+@manual
+@mod manual_defer_linear_late_borrow_shadow
+class LinearLateBorrowShadowProbe { fn Read() int64 { ret 1 } }
+fn borrowLinearLateShadow(value:borrow[LinearLateBorrowShadowProbe]) borrow(value) LinearLateBorrowShadowProbe { ret value }
+fn consumeLinearLateShadow(value:take LinearLateBorrowShadowProbe) { free(value) }
+fn runLinearLateBorrowShadow()
+{
+	owner:LinearLateBorrowShadowProbe = new LinearLateBorrowShadowProbe
+	borrowed:borrow[LinearLateBorrowShadowProbe] = nil
+	defer { consumeLinearLateShadow(owner) }
+	borrowed = borrowLinearLateShadow(owner)
+	if true
+	{
+		owner:int64 = 3
+		ret
+	}
+}
+fn main() { runLinearLateBorrowShadow() }

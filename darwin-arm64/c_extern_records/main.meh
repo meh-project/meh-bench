@@ -1,0 +1,95 @@
+@impl c cRecordManaged "native.c"
+
+struct ForeignOne { value:int64 }
+struct ForeignTwo { left:int64; right:int64 }
+struct ForeignUnsigned { high:uint64; maximum:uint64 }
+struct ForeignChannel { channel:chan[int64] }
+struct ForeignNestedChannel { inner:ForeignChannel; marker:int64 }
+struct ForeignManaged { values:map[string]int64; items:[]int64; tags:set[string]; bytes:buffer; marker:int64 }
+
+extern fn cRecordOne(value:ForeignOne) ForeignOne
+extern fn cRecordTwo(value:ForeignTwo) ForeignTwo
+extern fn cRecordAround(before:int64, value:ForeignTwo, after:int64) ForeignTwo
+extern fn cRecordSix(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64,
+	value:ForeignTwo, tail:int64) ForeignTwo
+extern fn cRecordSeven(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64,
+	value:ForeignTwo, tail:int64) ForeignTwo
+extern fn cRecordStack(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64,
+	one:ForeignOne, middle:int64, two:ForeignTwo, tail:int64) ForeignTwo
+extern fn cRecordText(text:string, before:int64, value:ForeignTwo, after:int64) ForeignTwo
+extern fn cRecordFloat(before:float64, value:ForeignTwo, after:float64) ForeignTwo
+extern fn cRecordUnsigned(value:ForeignUnsigned) ForeignUnsigned
+extern fn cRecordChannel(value:ForeignChannel) ForeignChannel
+extern fn cRecordNestedChannel(value:ForeignNestedChannel) ForeignNestedChannel
+extern fn cRecordManaged(value:ForeignManaged) ForeignManaged
+
+mut Trace:int64
+fn next() int64 { Trace += 1; ret Trace }
+fn makeForeignOne(value:int64) ForeignOne { ret new ForeignOne{value:value} }
+
+fn main() int64
+{
+	one = new ForeignOne{value:7}
+	changedOne = cRecordOne(one)
+	if changedOne.value != 107 or one.value != 7 { exit(1) }
+	if cRecordOne(new ForeignOne{value:9}).value != 109 { exit(2) }
+
+	two = new ForeignTwo{left:10, right:20}
+	changedTwo = cRecordTwo(two)
+	if changedTwo.left != 20 or changedTwo.right != 40 or two.left != 10 or two.right != 20 { exit(3) }
+	if cRecordTwo(new ForeignTwo{left:2, right:3}).left != 12 { exit(4) }
+
+	Trace = 0
+	nested = cRecordOne(cRecordOne(makeForeignOne(next())))
+	if nested.value != 201 or Trace != 1 { exit(5) }
+
+	Trace = 0
+	around = cRecordAround(next(), cRecordTwo(two), next())
+	if around.left != 21 or around.right != 42 or two.left != 10 or two.right != 20 or Trace != 2 { exit(6) }
+
+	stacked = cRecordStack(1, 2, 3, 4, 5, 6, 7, 8, new ForeignOne{value:10}, 9,
+		new ForeignTwo{left:20, right:30}, 11)
+	if stacked.left != 86 or stacked.right != 48 { exit(7) }
+
+	six = cRecordSix(1, 2, 3, 4, 5, 6, new ForeignTwo{left:7, right:8}, 9)
+	if six.left != 37 or six.right != 14 { exit(8) }
+	seven = cRecordSeven(1, 2, 3, 4, 5, 6, 7, new ForeignTwo{left:5, right:6}, 8)
+	if seven.left != 41 or seven.right != 13 { println(seven.left); println(seven.right); exit(9) }
+
+	textResult = cRecordText("dynamic " + int64(7).str(), 2,
+		new ForeignTwo{left:3, right:4}, 5)
+	if textResult.left != 14 or textResult.right != 9 { exit(10) }
+	floatResult = cRecordFloat(1.5, two, 2.5)
+	if floatResult.left != 11 or floatResult.right != 22 { exit(11) }
+	unsigned = cRecordUnsigned(new ForeignUnsigned{high:9223372036854775808, maximum:18446744073709551615})
+	if unsigned.high != 9223372036854775809 or unsigned.maximum != 18446744073709551614 { exit(12) }
+
+	channel = new(chan[int64], 1)
+	channelRecord = cRecordChannel(new ForeignChannel{channel:channel})
+	if channelRecord.channel != channel { exit(13) }
+	channel <- 21
+	if channelRecord.channel.recv() != 21 { exit(14) }
+	free(channel)
+
+	nestedChannel = new(chan[int64], 1)
+	nestedRecord = cRecordNestedChannel(new ForeignNestedChannel{inner:new ForeignChannel{channel:nestedChannel}, marker:42})
+	if nestedRecord.inner.channel != nestedChannel or nestedRecord.marker != 42 { exit(15) }
+	nestedChannel <- 22
+	if nestedRecord.inner.channel.recv() != 22 { exit(16) }
+	free(nestedChannel)
+
+	managedMap = new(map[string]int64)
+	managedMap["answer"] = 42
+	managedItems = [int64(3), 5]
+	managedTags = new(set[string])
+	managedTags.add("opaque")
+	managedBytes = new buffer(1)
+	managedBytes.appendByte(91)
+	managedResult = cRecordManaged(new ForeignManaged{values:managedMap, items:managedItems, tags:managedTags, bytes:managedBytes, marker:73})
+	if managedResult.marker != 73 or managedResult.values["answer"] != 42 or managedResult.items[1] != 5 or !managedResult.tags.contains("opaque") or managedResult.bytes.len() != 1 { exit(17) }
+	free(managedResult.bytes)
+
+	println("C extern records ok")
+	eprintln("C extern records stderr ok")
+	ret 0
+}

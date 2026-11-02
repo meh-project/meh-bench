@@ -1,0 +1,6 @@
+BUILD /Users/orb/src/meh/mehc: starting
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/neon-mehc: compiling
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/cache-neon/runtime-static/9bdd5fb3/meh_runtime_static.meh -> /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/cache-neon/runtime-static/9bdd5fb3/libmeh_runtime.a: compiling
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/cache-neon/runtime-static/9bdd5fb3/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/cache-neon/runtime-static/9bdd5fb3/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

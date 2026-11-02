@@ -1,0 +1,138 @@
+struct BoolOne { value:bool }
+struct BoolTwo { first:bool; second:bool }
+struct BoolNine
+{
+	b0:bool
+	b1:bool
+	b2:bool
+	b3:bool
+	b4:bool
+	b5:bool
+	b6:bool
+	b7:bool
+	b8:bool
+}
+struct BoolSeventeen
+{
+	b0:bool
+	b1:bool
+	b2:bool
+	b3:bool
+	b4:bool
+	b5:bool
+	b6:bool
+	b7:bool
+	b8:bool
+	b9:bool
+	b10:bool
+	b11:bool
+	b12:bool
+	b13:bool
+	b14:bool
+	b15:bool
+	b16:bool
+}
+struct BoolMixedInteger { before:bool; value:int64; after:bool }
+struct BoolMixedNarrow { value:int8; before:bool; fraction:float64; after:bool }
+
+extern fn cBoolOne(value:BoolOne) BoolOne
+extern fn cBoolTwo(value:BoolTwo) BoolTwo
+extern fn cBoolNine(value:BoolNine) BoolNine
+extern fn cBoolSeventeen(value:BoolSeventeen) BoolSeventeen
+extern fn cBoolMixedInteger(value:BoolMixedInteger) BoolMixedInteger
+extern fn cBoolMixedNarrow(value:BoolMixedNarrow) BoolMixedNarrow
+extern fn cBoolNineSpill(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64,
+	value:BoolNine, tail:int64) BoolNine
+
+fn boolNineTwice(value:BoolNine) BoolNine
+{
+	first = cBoolNine(value)
+	ret cBoolNine(first)
+}
+
+fn boolSeventeenTwice(value:BoolSeventeen) BoolSeventeen
+{
+	first = cBoolSeventeen(value)
+	ret cBoolSeventeen(first)
+}
+
+fn main() int64
+{
+	oneTrue = new BoolOne{value:true}
+	flippedOneTrue = cBoolOne(oneTrue)
+	if flippedOneTrue.value != false or oneTrue.value != true { exit(1) }
+	oneFalse = new BoolOne{value:false}
+	flippedOneFalse = cBoolOne(oneFalse)
+	if flippedOneFalse.value != true or oneFalse.value != false { exit(2) }
+
+	two = new BoolTwo{first:true, second:false}
+	flippedTwo = cBoolTwo(two)
+	if flippedTwo.first != false or flippedTwo.second != true or
+		two.first != true or two.second != false { exit(3) }
+
+	nine = new BoolNine{b0:true, b1:false, b2:true, b3:false, b4:true,
+		b5:false, b6:true, b7:false, b8:true}
+	flippedNine = cBoolNine(nine)
+	if flippedNine.b0 != false or flippedNine.b1 != true or flippedNine.b2 != false or
+		flippedNine.b3 != true or flippedNine.b4 != false or flippedNine.b5 != true or
+		flippedNine.b6 != false or flippedNine.b7 != true or flippedNine.b8 != false { exit(4) }
+	if nine.b0 != true or nine.b1 != false or nine.b2 != true or nine.b3 != false or
+		nine.b4 != true or nine.b5 != false or nine.b6 != true or nine.b7 != false or nine.b8 != true { exit(5) }
+	if boolNineTwice(nine).b0 != true or boolNineTwice(nine).b8 != true { exit(6) }
+
+	seventeen = new BoolSeventeen{
+		b0:true, b1:false, b2:true, b3:false, b4:true, b5:false,
+		b6:true, b7:false, b8:true, b9:false, b10:true, b11:false,
+		b12:true, b13:false, b14:true, b15:false, b16:true
+	}
+	flippedSeventeen = cBoolSeventeen(seventeen)
+	if flippedSeventeen.b0 != false or flippedSeventeen.b1 != true or flippedSeventeen.b2 != false or
+		flippedSeventeen.b3 != true or flippedSeventeen.b4 != false or flippedSeventeen.b5 != true or
+		flippedSeventeen.b6 != false or flippedSeventeen.b7 != true or flippedSeventeen.b8 != false or
+		flippedSeventeen.b9 != true or flippedSeventeen.b10 != false or flippedSeventeen.b11 != true or
+		flippedSeventeen.b12 != false or flippedSeventeen.b13 != true or flippedSeventeen.b14 != false or
+		flippedSeventeen.b15 != true or flippedSeventeen.b16 != false { exit(7) }
+	if seventeen.b0 != true or seventeen.b1 != false or seventeen.b2 != true or seventeen.b3 != false or
+		seventeen.b4 != true or seventeen.b5 != false or seventeen.b6 != true or seventeen.b7 != false or
+		seventeen.b8 != true or seventeen.b9 != false or seventeen.b10 != true or seventeen.b11 != false or
+		seventeen.b12 != true or seventeen.b13 != false or seventeen.b14 != true or
+		seventeen.b15 != false or seventeen.b16 != true { exit(8) }
+	if boolSeventeenTwice(seventeen).b0 != true or boolSeventeenTwice(seventeen).b16 != true { exit(9) }
+
+	mixedInteger = new BoolMixedInteger{before:true, value:123456789, after:false}
+	changedInteger = cBoolMixedInteger(mixedInteger)
+	if changedInteger.before != false or changedInteger.value != 123456799 or changedInteger.after != true { exit(10) }
+	if mixedInteger.before != true or mixedInteger.value != 123456789 or mixedInteger.after != false { exit(11) }
+
+	mixedNarrow = new BoolMixedNarrow{value:-8, before:false, fraction:2.5, after:true}
+	changedNarrow = cBoolMixedNarrow(mixedNarrow)
+	if changedNarrow.value != -7 or changedNarrow.before != true or
+		changedNarrow.fraction != 3 or changedNarrow.after != false { exit(12) }
+	if mixedNarrow.value != -8 or mixedNarrow.before != false or
+		mixedNarrow.fraction != 2.5 or mixedNarrow.after != true { exit(13) }
+
+	spilled = cBoolNineSpill(1, 2, 3, 4, 5, 6, 7, nine, 8)
+	if spilled.b0 != false or spilled.b1 != true or spilled.b2 != false or
+		spilled.b3 != true or spilled.b4 != false or spilled.b5 != true or
+		spilled.b6 != false or spilled.b7 != true or spilled.b8 != false { exit(14) }
+	if nine.b0 != true or nine.b1 != false or nine.b2 != true or nine.b3 != false or
+		nine.b4 != true or nine.b5 != false or nine.b6 != true or nine.b7 != false or nine.b8 != true { exit(15) }
+
+	forwarded = boolSeventeenTwice(seventeen)
+	if forwarded.b0 != true or forwarded.b1 != false or forwarded.b8 != true or
+		forwarded.b15 != false or forwarded.b16 != true { exit(16) }
+	for i = 0; i < 64; i += 1
+	{
+		_ = cBoolSeventeen(seventeen)
+		cBoolSeventeen(seventeen)
+	}
+	if seventeen.b0 != true or seventeen.b1 != false or seventeen.b2 != true or seventeen.b3 != false or
+		seventeen.b4 != true or seventeen.b5 != false or seventeen.b6 != true or seventeen.b7 != false or
+		seventeen.b8 != true or seventeen.b9 != false or seventeen.b10 != true or seventeen.b11 != false or
+		seventeen.b12 != true or seventeen.b13 != false or seventeen.b14 != true or
+		seventeen.b15 != false or seventeen.b16 != true { exit(17) }
+
+	println("C extern bool records ok")
+	eprintln("C extern bool records stderr ok")
+	ret 0
+}

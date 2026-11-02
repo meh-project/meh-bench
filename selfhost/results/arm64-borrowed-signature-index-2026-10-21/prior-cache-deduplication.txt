@@ -1,0 +1,4 @@
+Thirty exact duplicate per-case cache archives independently extracted and SHA-verified against the preserved complete register-field archive and all originals.
+Complete archive SHA-256 8e17bacca0b17bcd0555e85e6e29152271d7dffabe9d7348689e395ea50811ea
+Removed 188358526 bytes of duplicate archives, plus verification extraction; all thirty remain recoverable from the complete archive under memory-confirm-v2/.
+Useful unstripped/normal producers, raw measurements, controls and complete archives retained. Old absolute per-case archive paths require restoration before reuse.

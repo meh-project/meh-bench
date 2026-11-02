@@ -1,0 +1,29 @@
+@mod manual_deferred_independent_branch_owner_effect_negative
+
+class IndependentBranchEffectOwner
+{
+	fn init() {}
+}
+
+@auto fn consumeIndependentBranchEffectOwner(value: take IndependentBranchEffectOwner)
+{
+	free(value)
+}
+
+@auto fn recordIndependentBranchEffect()
+{
+}
+
+@manual fn invalidIndependentBranchEffect(transfer: bool, unrelated: bool)
+{
+	owner: IndependentBranchEffectOwner = new IndependentBranchEffectOwner
+	if transfer { defer consumeIndependentBranchEffectOwner(owner) }
+	if unrelated { defer recordIndependentBranchEffect() }
+	else { free(owner) }
+	if !transfer { free(owner) }
+}
+
+fn main()
+{
+	invalidIndependentBranchEffect(true, false)
+}

@@ -1,0 +1,8 @@
+@mod method_wrong_arity
+class MethodReceiver { fn Read(seed:int64) int64 { ret seed } }
+fn main()
+{
+	receiver:MethodReceiver = new MethodReceiver
+	value = receiver.Read()
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

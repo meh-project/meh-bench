@@ -1,0 +1,63 @@
+interface ListSource { fn read() int64 }
+mut ListDestroyed:int64
+class ListProbe
+{
+	v:int64
+	fn init(v:int64) { self.v = v }
+	fn read() int64 { ret self.v }
+	fn deinit() { ListDestroyed += 1 }
+}
+class ListHolder { callbacks:[]fn (int64) int64 }
+fn listIncrement(v:int64) int64 { ret v + 1 }
+fn listFactory() []fn (int64) int64 { ret [listIncrement] }
+fn listUse(items:[]fn (int64) int64) int64 { ret items[0](5) }
+fn listReplace(items:[]fn (int64) int64) int64 { items[0] = listIncrement; ret 5 }
+fn listCases() bool
+{
+	f = fn (v:int64) int64 { ret v + 2 }
+	g = fn (v:int64) int64 { ret v * 2 }
+	items = [f, g]
+	if items[0](5) != 7 or items[1](5) != 10 or listUse(items) != 7 { ret false }
+	append(items, listIncrement)
+	if items[2](5) != 6 { ret false }
+	items[0] = items[1]
+	if items[0](5) != 10 { ret false }
+	copy = items[0:2]
+	items[0] = listIncrement
+	if copy[0](5) != 10 or items[0](5) != 6 { ret false }
+	total:int64
+	for callback = copy
+	{
+		total += callback(5)
+		if total == 10 { continue }
+		break
+	}
+	if total != 20 { ret false }
+	empty:[]fn (int64) int64
+	append(empty, listIncrement)
+	if empty[0](5) != 6 { ret false }
+	append(empty, nil)
+	if empty[1] != nil { ret false }
+	nested = [fn (v:int64) int64 { ret v + 2 }]
+	if nested[0](listReplace(nested)) != 7 or nested[0](5) != 6 { ret false }
+	holder = new ListHolder
+	append(holder.callbacks, listIncrement)
+	holder.callbacks[0] = fn (v:int64) int64 { ret v + 3 }
+	if holder.callbacks[0](5) != 8 { ret false }
+	returned = listFactory()
+	if returned[0](5) != 6 { ret false }
+	sources:[]ListSource = [new ListProbe(3), new ListProbe(4)]
+	if sources[0].read() != 3 or sources[1].read() != 4 { ret false }
+	sources[0] = new ListProbe(5)
+	if ListDestroyed != 1 or sources[0].read() != 5 { ret false }
+	append(sources, new ListProbe(6))
+	part = sources[1:3]
+	if part[0].read() != 4 or part[1].read() != 6 { ret false }
+	ret true
+}
+fn main()
+{
+	if !listCases() or ListDestroyed != 4 { ret }
+	println("interface lists ok")
+	eprintln("interface lists stderr ok")
+}

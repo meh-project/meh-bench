@@ -1,0 +1,1 @@
+darwin_arm64_debug_info_test: direct source breakpoints, imported-file backtraces and warm-cache dSYM regeneration pass; LLVM output matches

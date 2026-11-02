@@ -1,0 +1,7 @@
+pair	baseline_wall_s	ceiling_wall_s	wall_saving_percent	user_saving_percent	baseline_peak_rss_bytes	ceiling_peak_rss_bytes
+1	31.54	30.33	3.8363982244768557	3.329791002479632	851656704	828440576
+2	31.48	30.39	3.462515883100381	3.2531824611032545	851656704	828456960
+3	31.65	30.44	3.823064770932061	3.459230497705601	851656704	828456960
+role	kernel_peak_rss_bytes	periodic_peak_rss_bytes	kernel_peak_footprint_bytes	samples	runtime_frontend_span_ms
+baseline	851640320	844300288	844137384	2612	754
+candidate	828440576	828440576	820954000	2359	0

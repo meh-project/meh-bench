@@ -1,0 +1,55 @@
+mut ClassCollectionDestroyed:int64
+
+class ClassCollectionItem
+{
+	text:string
+	data:[]byte
+	fn init(text:string) { self.text = text; self.data = bytes(32) }
+	fn deinit() { ClassCollectionDestroyed += 1 }
+}
+
+class ClassCollectionTree
+{
+	children:[]ClassCollectionTree
+	named:map[string]ClassCollectionTree
+	fn deinit() { ClassCollectionDestroyed += 1 }
+}
+
+fn main() int64
+{
+	items = [new ClassCollectionItem("first" + " item")]
+	sliced = items[:]
+	items[0] = new ClassCollectionItem("second" + " item")
+	if ClassCollectionDestroyed != 0 or sliced[0].text != "first item" { ret 1 }
+	items = nil
+	if ClassCollectionDestroyed != 1 or sliced[0].text != "first item" { ret 2 }
+	sliced = nil
+	if ClassCollectionDestroyed != 2 { ret 3 }
+	values = new(map[string]ClassCollectionItem)
+	values["item"] = new ClassCollectionItem("third" + " item")
+	values["item"] = new ClassCollectionItem("fourth" + " item")
+	if ClassCollectionDestroyed != 3 { ret 4 }
+	values.delete("item")
+	if ClassCollectionDestroyed != 4 { ret 5 }
+	values["item"] = new ClassCollectionItem("fifth" + " item")
+	kept = [values["item"]]
+	values.delete("item")
+	if ClassCollectionDestroyed != 4 or kept[0].text != "fifth item" { ret 6 }
+	kept = nil
+	free(values)
+	if ClassCollectionDestroyed != 5 { ret 7 }
+	aliases = new(map[string]ClassCollectionItem)
+	aliases["item"] = new ClassCollectionItem("lookup" + " alias")
+	fromMap, found = aliases["item"]
+	aliases.delete("item")
+	if !found or ClassCollectionDestroyed != 5 or fromMap.text != "lookup alias" { ret 10 }
+	root = new ClassCollectionTree
+	root.children = [new ClassCollectionTree]
+	root.named = new(map[string]ClassCollectionTree)
+	root.named["child"] = new ClassCollectionTree
+	free(root)
+	if ClassCollectionDestroyed != 8 { ret 9 }
+	println("class collection lifetimes ok")
+	eprintln("class collection lifetimes stderr ok")
+	ret 0
+}

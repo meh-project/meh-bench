@@ -1,0 +1,23 @@
+fn roll(state:int64, value:int64) int64
+{
+	mixed = state * 31 + value
+	if value % 2 == 0
+	{
+		mixed = mixed + 17
+	}
+	else
+	{
+		mixed = mixed + 9
+	}
+	ret mixed % 65521
+}
+
+fn main() int64
+{
+	state = 0
+	for value = 0; value < 4096; value = value + 1
+	{
+		state = roll(state, value)
+	}
+	ret state
+}

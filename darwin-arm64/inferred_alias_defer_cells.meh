@@ -1,0 +1,92 @@
+mut InferredAliasTrace: string = ""
+
+fn inferredAliasStateMatches(flagAlias: bool, flagChain: bool, narrowAlias: int8, narrowChain: int8, signedAlias: int64, signedChain: int64, highAlias: uint64, highChain: uint64, singleAlias: float32, singleChain: float32, doubleAlias: float64, doubleChain: float64, expectedFlag: bool, expectedNarrow: int8, expectedSigned: int64, expectedHigh: uint64, expectedSingle: float32, expectedDouble: float64) bool
+{
+	ret flagAlias == expectedFlag and flagChain == !expectedFlag and narrowAlias == expectedNarrow + int8(11) and narrowChain == expectedNarrow + int8(22) and signedAlias == expectedSigned + 101 and signedChain == expectedSigned + 202 and highAlias == expectedHigh + uint64(11) and highChain == expectedHigh + uint64(22) and singleAlias == expectedSingle + float32(11.0) and singleChain == expectedSingle + float32(22.0) and doubleAlias == expectedDouble + 11.0 and doubleChain == expectedDouble + 22.0
+}
+
+fn captureInferredAliases(flag: bool, narrow: int8, signed: int64, high: uint64, single: float32, double: float64)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		flag = index == 0
+		narrow = int8(100) + int8(index)
+		signed = 10 + index
+		high = uint64(0x8000000000000100) + uint64(index)
+		single = float32(1.5) + float32(index)
+		double = 2.5 + float64(index)
+
+		flagAlias = flag
+		flagChain = flagAlias
+		narrowAlias = narrow
+		narrowChain = narrowAlias
+		signedAlias = signed
+		signedChain = signedAlias
+		highAlias = high
+		highChain = highAlias
+		singleAlias = single
+		singleChain = singleAlias
+		doubleAlias = double
+		doubleChain = doubleAlias
+		iterationAlias = index
+
+		defer {
+			if label == 0
+			{
+				if !inferredAliasStateMatches(flagAlias, flagChain, narrowAlias, narrowChain, signedAlias, signedChain, highAlias, highChain, singleAlias, singleChain, doubleAlias, doubleChain, true, int8(100), 10, uint64(0x8000000000000100), float32(1.5), 2.5) { exit(31) }
+			}
+			else
+			{
+				if !inferredAliasStateMatches(flagAlias, flagChain, narrowAlias, narrowChain, signedAlias, signedChain, highAlias, highChain, singleAlias, singleChain, doubleAlias, doubleChain, false, int8(101), 11, uint64(0x8000000000000101), float32(2.5), 3.5) { exit(32) }
+			}
+			InferredAliasTrace += "C" + label.str() + ":" + iterationAlias.str() + ";"
+		}
+		defer {
+			flagAlias = !flagAlias
+			flagChain = !flagChain
+			narrowAlias += int8(1)
+			narrowChain += int8(2)
+			signedAlias += 1
+			signedChain += 2
+			highAlias += uint64(1)
+			highChain += uint64(2)
+			singleAlias += float32(1.0)
+			singleChain += float32(2.0)
+			doubleAlias += 1.0
+			doubleChain += 2.0
+			iterationAlias += 1
+			InferredAliasTrace += "W" + label.str() + ";"
+		}
+
+		flagAlias = !flag
+		flagChain = flag
+		narrowAlias = narrow + int8(10)
+		narrowChain = narrow + int8(20)
+		signedAlias = signed + 100
+		signedChain = signed + 200
+		highAlias = high + uint64(10)
+		highChain = high + uint64(20)
+		singleAlias = single + float32(10.0)
+		singleChain = single + float32(20.0)
+		doubleAlias = double + 10.0
+		doubleChain = double + 20.0
+		iterationAlias = index + 10
+		if true
+		{
+			signed: int64 = signedChain + 1
+			defer { InferredAliasTrace += "T" + label.str() + ":" + signed.str() + ";" }
+			signed = 500 + label
+		}
+	}
+}
+
+fn main()
+{
+	InferredAliasTrace = ""
+	captureInferredAliases(false, int8(0), 0, uint64(0), float32(0.0), 0.0)
+	if InferredAliasTrace != "T1:501;W1;C1:12;T0:500;W0;C0:11;" { exit(1) }
+	InferredAliasTrace = ""
+	println("inferred alias defer cells ok")
+	eprintln("inferred alias defer cells stderr ok")
+}

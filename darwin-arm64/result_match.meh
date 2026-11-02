@@ -1,0 +1,117 @@
+mut Calls:int64 = 0
+mut Trace:int64 = 0
+
+fn outcome(value:int64, fail:bool) int64, error
+{
+	Calls += 1
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+
+fn argument(value:int64) int64 { Trace = Trace * 10 + value; ret value }
+
+class MatchSource
+{
+	fn read(value:int64, fail:bool) int64, error
+	{
+		count, err = outcome(value, fail)
+		ret count, err
+	}
+}
+
+interface MatchReader { fn read(value:int64, fail:bool) int64, error }
+class MatchHolder { reader:MatchReader }
+class MatchPayload { fn value() int64 { ret 23 } }
+
+fn payloadResult() MatchPayload, error { ret new MatchPayload, nil }
+
+fn narrow() int16, error { ret int16(-7), nil }
+fn textResult(fail:bool) string, error
+{
+	if fail { ret "unused", error("text failed") }
+	ret "payload", nil
+}
+
+fn early(fail:bool) int64
+{
+	defer { Trace += 100 }
+	match outcome(13, fail)
+	{
+		OK(value): { ret value }
+		Err(err): { if err.str() == "failed" { ret 17 }; ret -1 }
+	}
+	ret -2
+}
+
+fn main() int64
+{
+	value = "outer"
+	result = 0
+	match outcome(argument(3), false)
+	{
+		OK(value): { result = value }
+		Err(err): { ret 1 }
+	}
+	if value != "outer" or result != 3 or Calls != 1 or Trace != 3 { ret 2 }
+	source = new MatchSource
+	match source.read(argument(4), true)
+	{
+		OK(_): { ret 3 }
+		Err(_, err):
+		{
+			if err == nil or err.str() != "failed" { ret 4 }
+			match narrow()
+			{
+				OK(value): { if value != -7 { ret 5 } }
+				Err(_): { ret 6 }
+			}
+		}
+	}
+	reader:MatchReader = source
+	match reader.read(argument(5), false)
+	{
+		OK(count): { result += count }
+		Err(_): { ret 7 }
+	}
+	holder = new MatchHolder
+	holder.reader = source
+	match holder.reader.read(argument(6), true)
+	{
+		OK(_): { ret 8 }
+		Err(err): { if err.str() != "failed" { ret 9 } }
+	}
+	if result != 8 or Calls != 4 or Trace != 3456 { ret 10 }
+	match textResult(false)
+	{
+		OK(value): { if value != "payload" { ret 11 } }
+		Err(_): { ret 12 }
+	}
+	match textResult(true)
+	{
+		OK(_): { ret 13 }
+		Err(value): { if value.str() != "text failed" { ret 14 } }
+	}
+	for i = 0; i < 3; i += 1
+	{
+		match outcome(i, i == 2)
+		{
+			OK(count): { result += count; continue }
+			Err(_): { break }
+		}
+		ret 15
+	}
+	if result != 9 or Calls != 7 { ret 16 }
+	Trace = 0
+	if early(false) != 13 or Trace != 100 { ret 17 }
+	if early(true) != 17 or Trace != 200 { ret 18 }
+	match payloadResult()
+	{
+		OK(payload): { if payload.value() != 23 { ret 19 } }
+		Err(_): { ret 20 }
+	}
+	println("result match ok")
+	eprintln("result match stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

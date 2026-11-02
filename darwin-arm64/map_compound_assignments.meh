@@ -1,0 +1,105 @@
+mut CompoundNumbers:map[string]int64
+mut CompoundKey:string
+mut CompoundOrder:int64
+mut CompoundDestroyed:int64
+mut CompoundError:error
+class CompoundHolder
+{
+	numbers:map[string]int64
+	words:map[string]string
+	fn init(i:int64)
+	{
+		self.numbers = map[string]int64{ "value": i }
+		self.words = map[string]string{ "value": "old " + i.str() }
+	}
+	fn deinit() { CompoundDestroyed += 1 }
+}
+fn compoundReceiver() map[string]int64 { CompoundOrder = CompoundOrder * 10 + 1; ret CompoundNumbers }
+fn compoundKey() string { CompoundOrder = CompoundOrder * 10 + 2; ret CompoundKey }
+fn compoundValue() int64 { CompoundOrder = CompoundOrder * 10 + 3; ret 3 }
+fn replaceCompoundSource(i:int64) int64
+{
+	CompoundNumbers = map[string]int64{ "replacement": i }
+	CompoundKey = "changed " + i.str()
+	noise = "noise " + i.str()
+	if noise == "" { exit(1) }
+	ret 5
+}
+fn replaceCompoundText(holder:CompoundHolder, i:int64) string
+{
+	holder.words["value"] = "changed " + i.str()
+	ret " new"
+}
+fn temporaryCompoundHolder(i:int64) CompoundHolder { ret new CompoundHolder(i) }
+fn incrementCompound(values:map[string]int64) { values["small"] += 2 }
+fn replaceCompoundError() int64 { CompoundError = nil; ret 7 }
+fn compoundErrors()
+{
+	first = error("same " + int64(1).str())
+	second = error("same " + int64(1).str())
+	values = map[error]int64{first:2, second:3}
+	values[first] += 4
+	values[second] *= 5
+	values[nil] += 9
+	if len(values) != 3 or values[first] != 6 or values[second] != 15 or values[nil] != 9 { exit(12) }
+	CompoundError = error("replaced")
+	values[CompoundError] += replaceCompoundError()
+	if CompoundError != nil or len(values) != 4 { exit(13) }
+	for key, value = values
+	{
+		if key != nil and key.str() == "replaced" and value != 7 { exit(14) }
+	}
+}
+fn compoundWork(i:int64)
+{
+	CompoundKey = "counter " + i.str()
+	CompoundNumbers = map[string]int64{ CompoundKey: 4 }
+	CompoundOrder = 0
+	compoundReceiver()[compoundKey()] += compoundValue()
+	if CompoundOrder != 123 or CompoundNumbers["counter " + i.str()] != 7 { exit(2) }
+	original = CompoundNumbers
+	compoundReceiver()[compoundKey()] *= replaceCompoundSource(i)
+	if original["counter " + i.str()] != 35 or CompoundNumbers["replacement"] != i { exit(3) }
+	incrementCompound(CompoundNumbers)
+	if CompoundNumbers["small"] != 2 { exit(11) }
+	numbers = map[int64]int64{ 1: 21 }
+	numbers[1] -= 1
+	numbers[1] /= 4
+	numbers[1] %= 3
+	numbers[1] <<= 3
+	numbers[1] |= 3
+	numbers[1] &= 23
+	numbers[1] ^= 2
+	numbers[1] >>= 1
+	if numbers[1] != 8 { exit(4) }
+	numbers[2] += 3
+	if numbers[2] != 3 { exit(5) }
+	floats = map[string]float64{ "fraction": 1.25 }
+	floats["fraction"] += 2.5
+	floats["fraction"] *= 2.0
+	floats["fraction"] /= 3.0
+	floats["fraction"] -= 0.5
+	if floats["fraction"] != 2.0 { exit(6) }
+	narrow = map[int64]int8{ 1: int8(127) }
+	narrow[1] += int8(1)
+	if narrow[1] != -128 { exit(7) }
+	bytes = map[int64]byte{ 1: byte(255) }
+	bytes[1] += byte(1)
+	if bytes[1] != 0 { exit(8) }
+	holder = new CompoundHolder(i)
+	holder.numbers["value"] += 1
+	holder.words["value"] += replaceCompoundText(holder, i)
+	holder.words["missing"] += "first"
+	if holder.numbers["value"] != i + 1 or holder.words["value"] != "old " + i.str() + " new" or holder.words["missing"] != "first" { exit(9) }
+	temporaryCompoundHolder(i).numbers["value"] += 1
+}
+fn main()
+{
+	compoundErrors()
+	for i = 0; i < 100000; i += 1 { compoundWork(i) }
+	if CompoundDestroyed != 200000 { exit(10) }
+	empty:map[string]int64
+	CompoundNumbers = empty
+	CompoundKey = ""
+	println("map compound assignments ok")
+}

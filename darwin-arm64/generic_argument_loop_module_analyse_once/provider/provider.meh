@@ -1,0 +1,3 @@
+@mod provider
+mut IdentityCalls:int64 = 0
+fn Identity[T](value:T) T { IdentityCalls += 1; ret value }

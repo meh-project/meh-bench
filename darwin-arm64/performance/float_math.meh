@@ -1,0 +1,14 @@
+fn main() int64
+{
+	total:float64 = 0.0
+	weighted:float64 = 1.0
+	for i = 0; i < 20000000; i += 1
+	{
+		value = float64((i * 17 + 13) % 97)
+		total += value / 2.0
+		weighted = weighted * 0.5 + value
+	}
+	println(int64(total))
+	println(int64(weighted * 2.0))
+	ret 0
+}

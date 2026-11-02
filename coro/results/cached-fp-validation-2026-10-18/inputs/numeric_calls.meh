@@ -1,0 +1,24 @@
+extern fn llabs(value:int64) int64
+extern fn fabs(value:float64) float64
+
+fn numericCallLoop(count:int64) int64
+{
+	total = 1.0
+	checksum:int64 = 1
+	for i = 0; i < count; i += 1
+	{
+		total = fabs(total + float64(i) * 0.5)
+		checksum += llabs(i % 17 - 8)
+		total += 0.25
+		checksum += i & 3
+	}
+	ret int64(total) + checksum
+}
+
+fn main() int64
+{
+	answer = numericCallLoop(20000000)
+	if answer != 100000114705879 { ret 1 }
+	println(answer)
+	ret 0
+}

@@ -1,0 +1,6 @@
+BUILD /Users/orb/src/meh/mehc: starting
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/raw5-current/from-frozen: compiling
+BUILD /tmp/meh-codegen-overhaul/raw5-current/frozen-cache/runtime-static/cce6c87d/meh_runtime_static.meh -> /tmp/meh-codegen-overhaul/raw5-current/frozen-cache/runtime-static/cce6c87d/libmeh_runtime.a: compiling
+BUILD /tmp/meh-codegen-overhaul/raw5-current/frozen-cache/runtime-static/cce6c87d/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/raw5-current/frozen-cache/runtime-static/cce6c87d/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

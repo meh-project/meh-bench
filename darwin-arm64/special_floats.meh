@@ -1,0 +1,35 @@
+mut calls:int64 = 0
+
+class FloatBox { value:float64 }
+
+fn sign(value:int64) int64 { calls += 1; ret value }
+fn infinity(value:int64) float64 { ret inf(sign(value)) }
+fn unordered(value:float64) bool { ret value != value }
+fn pair() float64, float64 { ret inf(-1), nan() }
+
+fn main() int64
+{
+	positive = infinity(1)
+	negative = infinity(-1)
+	if positive != inf(0) or positive <= 1.0 or negative >= -1.0 { ret 1 }
+	if negative != -positive or inf(int32(-7)) != negative { ret 2 }
+	if inf(-9223372036854775807 - 1) != negative or inf(9223372036854775807) != positive { ret 3 }
+	box = new FloatBox
+	box.value = inf(sign(-2))
+	if box.value != negative { ret 4 }
+	notNumber = nan()
+	if !unordered(notNumber) or notNumber == notNumber { ret 5 }
+	if notNumber < 0.0 or notNumber <= 0.0 or notNumber > 0.0 or notNumber >= 0.0 { ret 6 }
+	if 0.0 < notNumber or 0.0 <= notNumber or 0.0 > notNumber or 0.0 >= notNumber { ret 7 }
+	if !unordered(positive - positive) or !unordered(notNumber + 1.0) { ret 8 }
+	first, second = pair()
+	if first != negative or !unordered(second) { ret 9 }
+	inf(sign(0))
+	nan()
+	if calls != 4 { ret 10 }
+	println("special floats ok")
+	eprintln("special floats stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

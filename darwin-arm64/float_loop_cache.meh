@@ -1,0 +1,173 @@
+mut FloatLoopCacheCalls:int64
+
+fn cachedFloatRecurrence(start:int64, limit:int64) float64
+{
+	total:float64 = 0.5
+	weighted:float64 = 1.25
+	for i:int64 = start; i < limit; i += 1
+	{
+		temporary = float64(i) + 0.25
+		total += temporary * 0.5
+		weighted = weighted + total + float64(i) * 0.125
+	}
+	ret total + weighted
+}
+
+fn cachedFloatBreak(limit:int64) float64
+{
+	total:float64 = 0.25
+	for i:int64 = 0; i < limit; i += 1
+	{
+		total += float64(i + 1) * 0.5
+		break
+	}
+	ret total
+}
+
+fn cachedFloatContinue(limit:int64) float64
+{
+	total:float64 = 0.5
+	for i:int64 = 0; i < limit; i += 1
+	{
+		total += float64(i + 1) * 0.5
+		continue
+	}
+	ret total
+}
+
+fn cachedFloatSequential() float64
+{
+	total:float64 = 0.5
+	weighted:float64 = 1.0
+	for first:int64 = 0; first < 2; first += 1
+	{
+		total += float64(first + 1) * 0.5
+		weighted += total
+	}
+	for second:int64 = 0; second < 2; second += 1
+	{
+		total += float64(second + 1)
+		weighted = weighted + total
+	}
+	ret total + weighted
+}
+
+fn cachedFloatBranches(limit:int64) float64
+{
+	total:float64 = 0.5
+	for i = 0; i < limit; i += 1
+	{
+		if i == 1 { total += 0.25; continue }
+		if i == 3 { break }
+		total += float64(i + 1)
+	}
+	ret total
+}
+
+fn cachedFloatOverflow(limit:int64) float64
+{
+	a:float64 = 1.0
+	b:float64 = 2.0
+	c:float64 = 3.0
+	d:float64 = 4.0
+	e:float64 = 5.0
+	for i = 0; i < limit; i += 1
+	{
+		a += 0.5
+		b += 0.5
+		c += 0.5
+		d += 0.5
+		e += 0.5
+	}
+	ret a + b + c + d + e
+}
+
+fn fallbackFloatParameter(value:float64, limit:int64) float64
+{
+	for i = 0; i < limit; i += 1 { value += 0.5 }
+	ret value
+}
+
+fn cachedFloatSignedZero() float64
+{
+	value:float64 = -0.0
+	for i = 0; i < 1; i += 1 { value += 0.0 }
+	ret value
+}
+
+fn cachedFloatRounding() float64
+{
+	value:float64 = 1.0
+	for i = 0; i < 3; i += 1 { value += 0.0000000000000001 }
+	ret value
+}
+
+fn cachedFloatSubnormal() float64
+{
+	value:float64 = 5e-324
+	for i = 0; i < 2; i += 1 { value += 5e-324 }
+	ret value
+}
+
+fn cachedFloatInfinity() float64
+{
+	value:float64 = 1.7976931348623157e308
+	for i = 0; i < 1; i += 1 { value *= 2.0 }
+	ret value
+}
+
+fn cachedFloatNaN() float64
+{
+	value:float64 = 1.7976931348623157e308
+	for i = 0; i < 2; i += 1
+	{
+		if i == 0 { value *= 2.0 }
+		else { value -= value }
+	}
+	ret value
+}
+
+fn fallbackFloat32Target(limit:int64) float32
+{
+	total:float32 = 0.0
+	for i:int64 = 0; i < limit; i += 1 { total += float32(i) }
+	ret total
+}
+
+fn floatLoopCacheCall(value:int64) float64
+{
+	FloatLoopCacheCalls += 1
+	ret float64(value) * 0.5
+}
+
+fn fallbackFloatCall(limit:int64) float64
+{
+	total:float64 = 0.0
+	for i:int64 = 0; i < limit; i += 1 { total += floatLoopCacheCall(i) }
+	ret total
+}
+
+fn main() int64
+{
+	if cachedFloatRecurrence(0, 3) != 8.25 { ret 1 }
+	if cachedFloatRecurrence(5, 5) != 1.75 { ret 2 }
+	if cachedFloatRecurrence(-2, 1) != -1.5 { ret 3 }
+	if cachedFloatBreak(0) != 0.25 or cachedFloatBreak(4) != 0.75 { ret 4 }
+	if cachedFloatContinue(0) != 0.5 or cachedFloatContinue(3) != 3.5 { ret 5 }
+	if cachedFloatSequential() != 17.0 { ret 6 }
+	if fallbackFloat32Target(3) != float32(3.0) { ret 7 }
+	FloatLoopCacheCalls = 0
+	if fallbackFloatCall(4) != 3.0 or FloatLoopCacheCalls != 4 { ret 8 }
+	if cachedFloatBranches(0) != 0.5 or cachedFloatBranches(5) != 4.75 { ret 9 }
+	if cachedFloatOverflow(0) != 15.0 or cachedFloatOverflow(2) != 20.0 { ret 10 }
+	if fallbackFloatParameter(0.5, 3) != 2.0 { ret 11 }
+	if 1.0 / cachedFloatSignedZero() != inf(1) { ret 12 }
+	if cachedFloatRounding() != 1.0 { ret 13 }
+	if cachedFloatSubnormal() != 1.5e-323 { ret 14 }
+	if cachedFloatInfinity() != inf(1) { ret 15 }
+	nanValue = cachedFloatNaN()
+	if nanValue == nanValue { ret 16 }
+	println("float loop cache ok")
+	eprintln("float loop cache stderr ok")
+	ret 0
+}

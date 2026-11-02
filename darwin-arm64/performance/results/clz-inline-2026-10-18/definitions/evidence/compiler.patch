@@ -1,0 +1,102 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index f71a5dfd..bc34390c 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -1976,6 +1976,7 @@ fn arm64ExprType(n:Node, s:Arm64State) SType
+ 		if n.text == "rawAtomicAdd32" { ret new SType(TK.Int, 64, "") }
+ 		if n.text == "rawAtomicCAS32" or n.text == "rawAtomicLoad32" or n.text == "rawAtomicLoad64" { ret new SType(TK.Int, 64, "") }
+ 		if n.text == "rawCtz64" { ret new SType(TK.Int, 64, "") }
++		if HasPrefix(n.text, "rawClz") and arm64ClzWidth(n.text) > 0 { ret new SType(TK.UInt, 64, "") }
+ 		if n.text == "rawAlloc" or n.text == "rawAddr" or n.text == "rawWrap" { ret new SType(TK.UInt, 64, "") }
+ 		if n.text == "rawFree" { ret new SType(TK.Invalid, 0, "") }
+ 		if n.text == "rawLoadPtr" or n.text == "rawLoadU64" { ret new SType(TK.UInt, 64, "") }
+@@ -3369,6 +3370,7 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 		if n.text == "rawAtomicLoad32" or n.text == "rawAtomicLoad64" { ret arm64AtomicLoad(n, s, depth) }
+ 		if n.text == "rawCpuRelax" { ret arm64CpuRelax(n, s) }
+ 		if n.text == "rawCtz64" { ret arm64Ctz64(n, s, depth) }
++		if HasPrefix(n.text, "rawClz") and arm64ClzWidth(n.text) > 0 { ret arm64Clz(n, s, depth) }
+ 		if n.text == "rawAtomicAdd64" or n.text == "rawAtomicAdd32"
+ 		{
+ 			if len(n.parts) != 2 { s.error = n.text + " requires an address and a delta at " + s.sourcePath + ":" + s.sourceLine.str(); ret "" }
+diff --git a/mehc/arm64_bits.meh b/mehc/arm64_bits.meh
+index 319842fe..98295352 100644
+--- a/mehc/arm64_bits.meh
++++ b/mehc/arm64_bits.meh
+@@ -1,6 +1,41 @@
+ @mod mehc
+ @dot compiler
+ 
++fn arm64ClzWidth(name:string) int64
++{
++	if name == "rawClz8" { ret 8 }
++	if name == "rawClz16" { ret 16 }
++	if name == "rawClz32" { ret 32 }
++	if name == "rawClz64" { ret 64 }
++	ret 0
++}
++
++fn arm64Clz(n:Node, s:Arm64State, depth:int64) string
++{
++	line = n.line
++	if line <= 0 { line = s.sourceLine }
++	if len(n.parts) != 1
++	{
++		s.error = n.text + " requires one uint64 argument at " + s.sourcePath + ":" + line.str()
++		ret ""
++	}
++	t = arm64ExprType(n.parts[0], s)
++	if t.kind != TK.UInt or t.width != 64
++	{
++		s.error = "Darwin/arm64 direct backend requires a uint64 " + n.text + " argument; found '" + arm64TypeKey(t) + "' at " + s.sourcePath + ":" + line.str()
++		ret ""
++	}
++	width = arm64ClzWidth(n.text)
++	assembly = arm64Expr(n.parts[0], s, depth + 1)
++	if width == 64 { ret assembly + "  clz x0, x0\n" }
++	if width == 8 { assembly += "  and w0, w0, #255\n" }
++	else if width == 16 { assembly += "  and w0, w0, #65535\n" }
++	assembly += "  clz w0, w0\n"
++	// Count within the truncated lane, including width zeroes for a zero lane.
++	if width < 32 { assembly += "  sub w0, w0, #" + (32 - width).str() + "\n" }
++	ret assembly
++}
++
+ fn arm64Ctz64(n:Node, s:Arm64State, depth:int64) string
+ {
+ 	line = n.line
+diff --git a/mehc/arm64_scalar_calls.meh b/mehc/arm64_scalar_calls.meh
+index 51f34d1b..a4649abc 100644
+--- a/mehc/arm64_scalar_calls.meh
++++ b/mehc/arm64_scalar_calls.meh
+@@ -21,6 +21,19 @@ fn arm64InlineScalarAtom(n:Node, parameters:map[string]bool) bool
+ 	ret false
+ }
+ 
++// Full-width casts and CLZ only change x0 after evaluating their argument.
++fn arm64InlineScalarClzArgument(n:Node) Node
++{
++	if n.kind != N.Call or n.text != "int64" or len(n.parts) != 1 { ret nil }
++	clz = n.parts[0]
++	if clz.kind != N.Call or clz.text != "rawClz64" or len(clz.parts) != 1 or
++		len(clz.extra) != 0 or len(clz.more) != 0 or len(clz.tail) != 0 { ret nil }
++	cast = clz.parts[0]
++	if cast.kind != N.Call or cast.text != "uint64" or len(cast.parts) != 1 or
++		len(cast.extra) != 0 or len(cast.more) != 0 or len(cast.tail) != 0 { ret nil }
++	ret cast.parts[0]
++}
++
+ // Keep this expression subset scratch-free: every binary RHS is a literal or
+ // a parameter, so inlining cannot exceed the caller's planned scratch frame.
+ fn arm64InlineScalarExpression(n:Node, parameters:map[string]bool) bool
+@@ -34,6 +47,11 @@ fn arm64InlineScalarExpression(n:Node, parameters:map[string]bool) bool
+ 		if (n.text != "-" and n.text != "~") or len(n.parts) != 1 { ret false }
+ 		ret arm64InlineScalarExpression(n.parts[0], parameters)
+ 	}
++	if n.kind == N.Call
++	{
++		argument = arm64InlineScalarClzArgument(n)
++		ret argument != nil and arm64InlineScalarExpression(argument, parameters)
++	}
+ 	if n.kind != N.Binary or len(n.parts) != 2 or !arm64SupportedOperator(n.text, false) { ret false }
+ 	if !arm64InlineScalarAtom(n.parts[1], parameters) { ret false }
+ 	ret arm64InlineScalarExpression(n.parts[0], parameters)

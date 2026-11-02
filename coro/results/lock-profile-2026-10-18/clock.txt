@@ -1,0 +1,2 @@
+clock_source CLOCK_MONOTONIC_RAW
+clock_resolution_ns 42

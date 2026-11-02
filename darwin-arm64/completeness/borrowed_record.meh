@@ -1,0 +1,9 @@
+struct Record { value:int64 }
+fn Read(value:borrow[Record]) { println(value.value) }
+fn main() int64
+{
+	value = new Record{value:7}
+	task = co Read(value)
+	wait(task)
+	ret 0
+}

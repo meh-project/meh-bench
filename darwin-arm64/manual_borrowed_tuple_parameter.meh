@@ -1,0 +1,25 @@
+@mod manualborrowedtupleparameter
+
+mut Destroyed:int64
+class ManualBorrowedTupleProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+@manual
+fn inspectBorrowedPair[T](pair:borrow[T]) int64
+{
+	probe, label = pair
+	ret probe.value + int64(label.len())
+}
+
+fn main()
+{
+	pair = (new ManualBorrowedTupleProbe(3), "xy")
+	if inspectBorrowedPair(pair) != 5 or Destroyed != 0 { exit(1) }
+	pair = (new ManualBorrowedTupleProbe(4), "z")
+	if Destroyed != 1 or inspectBorrowedPair(pair) != 5 { exit(2) }
+	println("manual borrowed tuple parameter ok: " + Destroyed.str())
+}

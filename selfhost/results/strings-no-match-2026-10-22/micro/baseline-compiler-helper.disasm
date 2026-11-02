@@ -1,0 +1,445 @@
+
+.bench-work/evidence/arm64-cache-assets/mehc:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000100656458 <_mehfn.strings.indexOfSequence$string>:
+100656458:     	sub	sp, sp, #0x130
+10065645c:     	str	x29, [sp, #0x120]
+100656460:     	str	x30, [sp, #0x128]
+100656464:     	mov	x29, sp
+100656468:     	add	x29, x29, #0x120
+10065646c:     	str	x21, [sp, #0x108]
+100656470:     	str	x19, [sp, #0x110]
+100656474:     	str	x20, [sp, #0x118]
+100656478:     	str	xzr, [sp]
+10065647c:     	str	xzr, [sp, #0x10]
+100656480:     	str	xzr, [sp, #0x28]
+100656484:     	mov	x0, x0
+100656488:     	str	x0, [sp]
+10065648c:     	mov	x0, x1
+100656490:     	mov	x21, x0
+100656494:     	mov	x0, x2
+100656498:     	str	x0, [sp, #0x10]
+10065649c:     	str	x0, [sp, #0xb0]
+1006564a0:     	cbz	x0, 0x1006564ac <_mehfn.strings.indexOfSequence$string+0x54>
+1006564a4:     	ldr	x0, [x0, #0x18]
+1006564a8:     	b	0x1006564b0 <_mehfn.strings.indexOfSequence$string+0x58>
+1006564ac:     	mov	x0, #0x0                ; =0
+1006564b0:     	mov	x19, x0
+1006564b4:     	ldr	x0, [sp]
+1006564b8:     	str	x0, [sp, #0xb0]
+1006564bc:     	cbz	x0, 0x1006564c8 <_mehfn.strings.indexOfSequence$string+0x70>
+1006564c0:     	ldr	x0, [x0, #0x18]
+1006564c4:     	b	0x1006564cc <_mehfn.strings.indexOfSequence$string+0x74>
+1006564c8:     	mov	x0, #0x0                ; =0
+1006564cc:     	mov	x20, x0
+1006564d0:     	mov	x0, x19
+1006564d4:     	mov	x9, x0
+1006564d8:     	mov	x0, #0x0                ; =0
+1006564dc:     	cmp	x9, x0
+1006564e0:     	b.ne	0x100656538 <_mehfn.strings.indexOfSequence$string+0xe0>
+1006564e4:     	mov	x0, x21
+1006564e8:     	str	x0, [sp, #0x60]
+1006564ec:     	ldr	x0, [sp]
+1006564f0:     	str	xzr, [sp]
+1006564f4:     	bl	0x1007d3a98 <_mehfn.strRelease>
+1006564f8:     	ldr	x0, [sp, #0x10]
+1006564fc:     	str	xzr, [sp, #0x10]
+100656500:     	bl	0x1007d3a98 <_mehfn.strRelease>
+100656504:     	ldr	x0, [sp, #0x28]
+100656508:     	str	xzr, [sp, #0x28]
+10065650c:     	mov	x1, #0x0                ; =0
+100656510:     	bl	0x1007cd724 <_mehfn.listRelease>
+100656514:     	ldr	x0, [sp, #0x60]
+100656518:     	ldr	x21, [sp, #0x108]
+10065651c:     	ldr	x19, [sp, #0x110]
+100656520:     	ldr	x20, [sp, #0x118]
+100656524:     	ldr	x29, [sp, #0x120]
+100656528:     	ldr	x30, [sp, #0x128]
+10065652c:     	add	sp, sp, #0x130
+100656530:     	ret
+100656534:     	b	0x100656538 <_mehfn.strings.indexOfSequence$string+0xe0>
+100656538:     	mov	x0, x21
+10065653c:     	mov	x9, x0
+100656540:     	mov	x0, #0x0                ; =0
+100656544:     	cmp	x9, x0
+100656548:     	b.ge	0x100656558 <_mehfn.strings.indexOfSequence$string+0x100>
+10065654c:     	mov	x0, #0x0                ; =0
+100656550:     	mov	x21, x0
+100656554:     	b	0x100656558 <_mehfn.strings.indexOfSequence$string+0x100>
+100656558:     	mov	x0, x19
+10065655c:     	mov	x9, x0
+100656560:     	mov	x0, #0x3                ; =3
+100656564:     	cmp	x9, x0
+100656568:     	b.le	0x1006569ac <_mehfn.strings.indexOfSequence$string+0x554>
+10065656c:     	mov	x0, #0x0                ; =0
+100656570:     	mov	x1, #0x0                ; =0
+100656574:     	bl	0x1007cd558 <_mehfn.listNew>
+100656578:     	ldr	x10, [sp, #0x28]
+10065657c:     	str	x0, [sp, #0x28]
+100656580:     	mov	x0, x10
+100656584:     	mov	x1, #0x0                ; =0
+100656588:     	bl	0x1007cd724 <_mehfn.listRelease>
+10065658c:     	ldr	x0, [sp, #0x28]
+100656590:     	mov	x0, #0x0                ; =0
+100656594:     	str	x0, [sp, #0x30]
+100656598:     	ldr	x0, [sp, #0x30]
+10065659c:     	mov	x9, x0
+1006565a0:     	mov	x0, #0x100              ; =256
+1006565a4:     	cmp	x9, x0
+1006565a8:     	b.ge	0x10065663c <_mehfn.strings.indexOfSequence$string+0x1e4>
+1006565ac:     	ldr	x0, [sp, #0x28]
+1006565b0:     	str	x0, [sp, #0xb0]
+1006565b4:     	cbnz	x0, 0x1006565cc <_mehfn.strings.indexOfSequence$string+0x174>
+1006565b8:     	mov	x0, #0x0                ; =0
+1006565bc:     	mov	x1, #0x0                ; =0
+1006565c0:     	bl	0x1007cd558 <_mehfn.listNew>
+1006565c4:     	str	x0, [sp, #0xb0]
+1006565c8:     	str	x0, [sp, #0x28]
+1006565cc:     	str	x0, [sp, #0xf8]
+1006565d0:     	bl	0x1007cd5cc <_mehfn.listRetain>
+1006565d4:     	ldr	x0, [sp, #0xf8]
+1006565d8:     	mov	x0, x19
+1006565dc:     	str	x0, [sp, #0xb8]
+1006565e0:     	ldr	x9, [sp, #0xb0]
+1006565e4:     	ldr	x10, [x9, #0x8]
+1006565e8:     	str	x10, [sp, #0xc0]
+1006565ec:     	ldr	x11, [x9, #0x10]
+1006565f0:     	cmp	x10, x11
+1006565f4:     	b.lo	0x100656604 <_mehfn.strings.indexOfSequence$string+0x1ac>
+1006565f8:     	mov	x0, x9
+1006565fc:     	mov	x1, x10
+100656600:     	bl	0x1007cd618 <_mehfn.listGrow>
+100656604:     	ldr	x9, [sp, #0xb0]
+100656608:     	ldr	x10, [sp, #0xc0]
+10065660c:     	ldr	x11, [x9, #0x18]
+100656610:     	ldr	x12, [sp, #0xb8]
+100656614:     	str	x12, [x11, x10, lsl #3]
+100656618:     	add	x10, x10, #0x1
+10065661c:     	str	x10, [x9, #0x8]
+100656620:     	ldr	x0, [sp, #0xb0]
+100656624:     	mov	x1, #0x0                ; =0
+100656628:     	bl	0x1007cd724 <_mehfn.listRelease>
+10065662c:     	ldr	x9, [sp, #0x30]
+100656630:     	add	x0, x9, #0x1
+100656634:     	str	x0, [sp, #0x30]
+100656638:     	b	0x100656598 <_mehfn.strings.indexOfSequence$string+0x140>
+10065663c:     	mov	x0, #0x0                ; =0
+100656640:     	str	x0, [sp, #0x30]
+100656644:     	ldr	x0, [sp, #0x30]
+100656648:     	str	x0, [sp, #0xb0]
+10065664c:     	mov	x0, x19
+100656650:     	sub	x0, x0, #0x1
+100656654:     	ldr	x9, [sp, #0xb0]
+100656658:     	cmp	x9, x0
+10065665c:     	cset	x0, lt
+100656660:     	cmp	x0, #0x0
+100656664:     	b.eq	0x100656750 <_mehfn.strings.indexOfSequence$string+0x2f8>
+100656668:     	ldr	x0, [sp, #0x28]
+10065666c:     	str	x0, [sp, #0xb0]
+100656670:     	str	x0, [sp, #0xf8]
+100656674:     	bl	0x1007cd5cc <_mehfn.listRetain>
+100656678:     	ldr	x0, [sp, #0xf8]
+10065667c:     	ldr	x0, [sp, #0x10]
+100656680:     	str	x0, [sp, #0xf8]
+100656684:     	ldr	x0, [sp, #0x30]
+100656688:     	str	x0, [sp, #0x100]
+10065668c:     	ldr	x9, [sp, #0xf8]
+100656690:     	mov	x10, x0
+100656694:     	cbz	x9, 0x1006566ac <_mehfn.strings.indexOfSequence$string+0x254>
+100656698:     	cmp	x10, #0x0
+10065669c:     	b.lt	0x1006566ac <_mehfn.strings.indexOfSequence$string+0x254>
+1006566a0:     	ldr	x11, [x9, #0x18]
+1006566a4:     	cmp	x10, x11
+1006566a8:     	b.lt	0x1006566b8 <_mehfn.strings.indexOfSequence$string+0x260>
+1006566ac:     	mov	x0, x9
+1006566b0:     	ldr	x1, [sp, #0x100]
+1006566b4:     	bl	0x1007d6c44 <_mehfn.strBounds>
+1006566b8:     	ldr	x9, [sp, #0xf8]
+1006566bc:     	ldr	x10, [sp, #0x100]
+1006566c0:     	ldr	x9, [x9, #0x8]
+1006566c4:     	ldrb	w0, [x9, x10]
+1006566c8:     	uxtb	w0, w0
+1006566cc:     	str	x0, [sp, #0xb8]
+1006566d0:     	ldr	x0, [sp, #0xb0]
+1006566d4:     	ldr	x1, [sp, #0xb8]
+1006566d8:     	cbz	x0, 0x1006566f0 <_mehfn.strings.indexOfSequence$string+0x298>
+1006566dc:     	ldr	x9, [x0, #0x8]
+1006566e0:     	cmp	x1, #0x0
+1006566e4:     	b.lt	0x1006566f0 <_mehfn.strings.indexOfSequence$string+0x298>
+1006566e8:     	cmp	x1, x9
+1006566ec:     	b.lt	0x1006566f4 <_mehfn.strings.indexOfSequence$string+0x29c>
+1006566f0:     	bl	0x1007d6f44 <_mehfn.listBounds>
+1006566f4:     	ldr	x9, [sp, #0xb0]
+1006566f8:     	ldr	x10, [sp, #0xb8]
+1006566fc:     	ldr	x9, [x9, #0x18]
+100656700:     	mov	x0, x19
+100656704:     	sub	x0, x0, #0x1
+100656708:     	mov	x9, x0
+10065670c:     	ldr	x0, [sp, #0x30]
+100656710:     	sub	x0, x9, x0
+100656714:     	str	x0, [sp, #0xc8]
+100656718:     	str	x0, [sp, #0xd0]
+10065671c:     	ldr	x9, [sp, #0xb0]
+100656720:     	ldr	x10, [sp, #0xb8]
+100656724:     	ldr	x9, [x9, #0x18]
+100656728:     	ldr	x0, [sp, #0xd0]
+10065672c:     	add	x12, x9, x10, lsl #3
+100656730:     	str	x0, [x12]
+100656734:     	ldr	x0, [sp, #0xb0]
+100656738:     	mov	x1, #0x0                ; =0
+10065673c:     	bl	0x1007cd724 <_mehfn.listRelease>
+100656740:     	ldr	x9, [sp, #0x30]
+100656744:     	add	x0, x9, #0x1
+100656748:     	str	x0, [sp, #0x30]
+10065674c:     	b	0x100656644 <_mehfn.strings.indexOfSequence$string+0x1ec>
+100656750:     	mov	x0, x21
+100656754:     	str	x0, [sp, #0x30]
+100656758:     	mov	x0, x19
+10065675c:     	sub	x0, x0, #0x1
+100656760:     	str	x0, [sp, #0x38]
+100656764:     	ldr	x0, [sp, #0x30]
+100656768:     	str	x0, [sp, #0xb0]
+10065676c:     	mov	x0, x20
+100656770:     	mov	x9, x0
+100656774:     	mov	x0, x19
+100656778:     	sub	x0, x9, x0
+10065677c:     	ldr	x9, [sp, #0xb0]
+100656780:     	cmp	x9, x0
+100656784:     	cset	x0, le
+100656788:     	cmp	x0, #0x0
+10065678c:     	b.eq	0x100656988 <_mehfn.strings.indexOfSequence$string+0x530>
+100656790:     	ldr	x0, [sp, #0x38]
+100656794:     	str	x0, [sp, #0x40]
+100656798:     	ldr	x0, [sp, #0x40]
+10065679c:     	mov	x9, x0
+1006567a0:     	mov	x0, #0x0                ; =0
+1006567a4:     	cmp	x9, x0
+1006567a8:     	cset	x0, ge
+1006567ac:     	cmp	x0, #0x0
+1006567b0:     	b.eq	0x100656870 <_mehfn.strings.indexOfSequence$string+0x418>
+1006567b4:     	ldr	x0, [sp]
+1006567b8:     	str	x0, [sp, #0xf8]
+1006567bc:     	ldr	x0, [sp, #0x30]
+1006567c0:     	mov	x9, x0
+1006567c4:     	ldr	x0, [sp, #0x40]
+1006567c8:     	add	x0, x9, x0
+1006567cc:     	str	x0, [sp, #0x100]
+1006567d0:     	ldr	x9, [sp, #0xf8]
+1006567d4:     	mov	x10, x0
+1006567d8:     	cbz	x9, 0x1006567f0 <_mehfn.strings.indexOfSequence$string+0x398>
+1006567dc:     	cmp	x10, #0x0
+1006567e0:     	b.lt	0x1006567f0 <_mehfn.strings.indexOfSequence$string+0x398>
+1006567e4:     	ldr	x11, [x9, #0x18]
+1006567e8:     	cmp	x10, x11
+1006567ec:     	b.lt	0x1006567fc <_mehfn.strings.indexOfSequence$string+0x3a4>
+1006567f0:     	mov	x0, x9
+1006567f4:     	ldr	x1, [sp, #0x100]
+1006567f8:     	bl	0x1007d6c44 <_mehfn.strBounds>
+1006567fc:     	ldr	x9, [sp, #0xf8]
+100656800:     	ldr	x10, [sp, #0x100]
+100656804:     	ldr	x9, [x9, #0x8]
+100656808:     	ldrb	w0, [x9, x10]
+10065680c:     	uxtb	w0, w0
+100656810:     	str	x0, [sp, #0xb0]
+100656814:     	ldr	x0, [sp, #0x10]
+100656818:     	str	x0, [sp, #0xf8]
+10065681c:     	ldr	x0, [sp, #0x40]
+100656820:     	str	x0, [sp, #0x100]
+100656824:     	ldr	x9, [sp, #0xf8]
+100656828:     	mov	x10, x0
+10065682c:     	cbz	x9, 0x100656844 <_mehfn.strings.indexOfSequence$string+0x3ec>
+100656830:     	cmp	x10, #0x0
+100656834:     	b.lt	0x100656844 <_mehfn.strings.indexOfSequence$string+0x3ec>
+100656838:     	ldr	x11, [x9, #0x18]
+10065683c:     	cmp	x10, x11
+100656840:     	b.lt	0x100656850 <_mehfn.strings.indexOfSequence$string+0x3f8>
+100656844:     	mov	x0, x9
+100656848:     	ldr	x1, [sp, #0x100]
+10065684c:     	bl	0x1007d6c44 <_mehfn.strBounds>
+100656850:     	ldr	x9, [sp, #0xf8]
+100656854:     	ldr	x10, [sp, #0x100]
+100656858:     	ldr	x9, [x9, #0x8]
+10065685c:     	ldrb	w0, [x9, x10]
+100656860:     	uxtb	w0, w0
+100656864:     	ldr	x9, [sp, #0xb0]
+100656868:     	cmp	x9, x0
+10065686c:     	cset	x0, eq
+100656870:     	cmp	x0, #0x0
+100656874:     	b.eq	0x100656888 <_mehfn.strings.indexOfSequence$string+0x430>
+100656878:     	ldr	x9, [sp, #0x40]
+10065687c:     	sub	x0, x9, #0x1
+100656880:     	str	x0, [sp, #0x40]
+100656884:     	b	0x100656798 <_mehfn.strings.indexOfSequence$string+0x340>
+100656888:     	ldr	x0, [sp, #0x40]
+10065688c:     	mov	x9, x0
+100656890:     	mov	x0, #0x0                ; =0
+100656894:     	cmp	x9, x0
+100656898:     	b.ge	0x1006568ac <_mehfn.strings.indexOfSequence$string+0x454>
+10065689c:     	ldr	x0, [sp, #0x30]
+1006568a0:     	str	x0, [sp, #0x60]
+1006568a4:     	b	0x1006564ec <_mehfn.strings.indexOfSequence$string+0x94>
+1006568a8:     	b	0x1006568ac <_mehfn.strings.indexOfSequence$string+0x454>
+1006568ac:     	ldr	x0, [sp, #0x30]
+1006568b0:     	mov	x9, x0
+1006568b4:     	str	x9, [sp, #0x68]
+1006568b8:     	ldr	x0, [sp, #0x28]
+1006568bc:     	str	x0, [sp, #0xb0]
+1006568c0:     	str	x0, [sp, #0xf8]
+1006568c4:     	bl	0x1007cd5cc <_mehfn.listRetain>
+1006568c8:     	ldr	x0, [sp, #0xf8]
+1006568cc:     	ldr	x0, [sp]
+1006568d0:     	str	x0, [sp, #0xf8]
+1006568d4:     	ldr	x0, [sp, #0x30]
+1006568d8:     	mov	x9, x0
+1006568dc:     	ldr	x0, [sp, #0x38]
+1006568e0:     	add	x0, x9, x0
+1006568e4:     	str	x0, [sp, #0x100]
+1006568e8:     	ldr	x9, [sp, #0xf8]
+1006568ec:     	mov	x10, x0
+1006568f0:     	cbz	x9, 0x100656908 <_mehfn.strings.indexOfSequence$string+0x4b0>
+1006568f4:     	cmp	x10, #0x0
+1006568f8:     	b.lt	0x100656908 <_mehfn.strings.indexOfSequence$string+0x4b0>
+1006568fc:     	ldr	x11, [x9, #0x18]
+100656900:     	cmp	x10, x11
+100656904:     	b.lt	0x100656914 <_mehfn.strings.indexOfSequence$string+0x4bc>
+100656908:     	mov	x0, x9
+10065690c:     	ldr	x1, [sp, #0x100]
+100656910:     	bl	0x1007d6c44 <_mehfn.strBounds>
+100656914:     	ldr	x9, [sp, #0xf8]
+100656918:     	ldr	x10, [sp, #0x100]
+10065691c:     	ldr	x9, [x9, #0x8]
+100656920:     	ldrb	w0, [x9, x10]
+100656924:     	uxtb	w0, w0
+100656928:     	str	x0, [sp, #0xb8]
+10065692c:     	ldr	x0, [sp, #0xb0]
+100656930:     	ldr	x1, [sp, #0xb8]
+100656934:     	cbz	x0, 0x10065694c <_mehfn.strings.indexOfSequence$string+0x4f4>
+100656938:     	ldr	x9, [x0, #0x8]
+10065693c:     	cmp	x1, #0x0
+100656940:     	b.lt	0x10065694c <_mehfn.strings.indexOfSequence$string+0x4f4>
+100656944:     	cmp	x1, x9
+100656948:     	b.lt	0x100656950 <_mehfn.strings.indexOfSequence$string+0x4f8>
+10065694c:     	bl	0x1007d6f44 <_mehfn.listBounds>
+100656950:     	ldr	x9, [sp, #0xb0]
+100656954:     	ldr	x10, [sp, #0xb8]
+100656958:     	ldr	x9, [x9, #0x18]
+10065695c:     	add	x12, x9, x10, lsl #3
+100656960:     	ldr	x0, [x12]
+100656964:     	str	x0, [sp, #0xd8]
+100656968:     	ldr	x0, [sp, #0xb0]
+10065696c:     	mov	x1, #0x0                ; =0
+100656970:     	bl	0x1007cd724 <_mehfn.listRelease>
+100656974:     	ldr	x0, [sp, #0xd8]
+100656978:     	ldr	x9, [sp, #0x68]
+10065697c:     	add	x0, x9, x0
+100656980:     	str	x0, [sp, #0x30]
+100656984:     	b	0x100656764 <_mehfn.strings.indexOfSequence$string+0x30c>
+100656988:     	mov	x0, #0x1                ; =1
+10065698c:     	neg	x0, x0
+100656990:     	str	x0, [sp, #0x60]
+100656994:     	b	0x1006564ec <_mehfn.strings.indexOfSequence$string+0x94>
+100656998:     	ldr	x0, [sp, #0x28]
+10065699c:     	str	xzr, [sp, #0x28]
+1006569a0:     	mov	x1, #0x0                ; =0
+1006569a4:     	bl	0x1007cd724 <_mehfn.listRelease>
+1006569a8:     	b	0x1006569ac <_mehfn.strings.indexOfSequence$string+0x554>
+1006569ac:     	mov	x0, x21
+1006569b0:     	mov	x21, x0
+1006569b4:     	mov	x0, x21
+1006569b8:     	str	x0, [sp, #0xb0]
+1006569bc:     	mov	x0, x20
+1006569c0:     	mov	x9, x0
+1006569c4:     	mov	x0, x19
+1006569c8:     	sub	x0, x9, x0
+1006569cc:     	mov	x9, x21
+1006569d0:     	cmp	x9, x0
+1006569d4:     	cset	x0, le
+1006569d8:     	cmp	x0, #0x0
+1006569dc:     	b.eq	0x100656b24 <_mehfn.strings.indexOfSequence$string+0x6cc>
+1006569e0:     	mov	x0, #0x1                ; =1
+1006569e4:     	cmp	x0, #0x0
+1006569e8:     	cset	x0, ne
+1006569ec:     	str	x0, [sp, #0x50]
+1006569f0:     	mov	x0, #0x0                ; =0
+1006569f4:     	str	x0, [sp, #0x58]
+1006569f8:     	ldr	x0, [sp, #0x58]
+1006569fc:     	mov	x9, x0
+100656a00:     	mov	x0, x19
+100656a04:     	cmp	x9, x0
+100656a08:     	b.ge	0x100656af8 <_mehfn.strings.indexOfSequence$string+0x6a0>
+100656a0c:     	ldr	x0, [sp]
+100656a10:     	str	x0, [sp, #0xf8]
+100656a14:     	mov	x0, x21
+100656a18:     	mov	x9, x0
+100656a1c:     	ldr	x0, [sp, #0x58]
+100656a20:     	add	x0, x9, x0
+100656a24:     	str	x0, [sp, #0x100]
+100656a28:     	ldr	x9, [sp, #0xf8]
+100656a2c:     	mov	x10, x0
+100656a30:     	cbz	x9, 0x100656a48 <_mehfn.strings.indexOfSequence$string+0x5f0>
+100656a34:     	cmp	x10, #0x0
+100656a38:     	b.lt	0x100656a48 <_mehfn.strings.indexOfSequence$string+0x5f0>
+100656a3c:     	ldr	x11, [x9, #0x18]
+100656a40:     	cmp	x10, x11
+100656a44:     	b.lt	0x100656a54 <_mehfn.strings.indexOfSequence$string+0x5fc>
+100656a48:     	mov	x0, x9
+100656a4c:     	ldr	x1, [sp, #0x100]
+100656a50:     	bl	0x1007d6c44 <_mehfn.strBounds>
+100656a54:     	ldr	x9, [sp, #0xf8]
+100656a58:     	ldr	x10, [sp, #0x100]
+100656a5c:     	ldr	x9, [x9, #0x8]
+100656a60:     	ldrb	w0, [x9, x10]
+100656a64:     	uxtb	w0, w0
+100656a68:     	str	x0, [sp, #0xb0]
+100656a6c:     	ldr	x0, [sp, #0x10]
+100656a70:     	str	x0, [sp, #0xf8]
+100656a74:     	ldr	x0, [sp, #0x58]
+100656a78:     	str	x0, [sp, #0x100]
+100656a7c:     	ldr	x9, [sp, #0xf8]
+100656a80:     	mov	x10, x0
+100656a84:     	cbz	x9, 0x100656a9c <_mehfn.strings.indexOfSequence$string+0x644>
+100656a88:     	cmp	x10, #0x0
+100656a8c:     	b.lt	0x100656a9c <_mehfn.strings.indexOfSequence$string+0x644>
+100656a90:     	ldr	x11, [x9, #0x18]
+100656a94:     	cmp	x10, x11
+100656a98:     	b.lt	0x100656aa8 <_mehfn.strings.indexOfSequence$string+0x650>
+100656a9c:     	mov	x0, x9
+100656aa0:     	ldr	x1, [sp, #0x100]
+100656aa4:     	bl	0x1007d6c44 <_mehfn.strBounds>
+100656aa8:     	ldr	x9, [sp, #0xf8]
+100656aac:     	ldr	x10, [sp, #0x100]
+100656ab0:     	ldr	x9, [x9, #0x8]
+100656ab4:     	ldrb	w0, [x9, x10]
+100656ab8:     	uxtb	w0, w0
+100656abc:     	ldr	x9, [sp, #0xb0]
+100656ac0:     	cmp	x9, x0
+100656ac4:     	cset	x0, ne
+100656ac8:     	cmp	x0, #0x0
+100656acc:     	b.eq	0x100656ae8 <_mehfn.strings.indexOfSequence$string+0x690>
+100656ad0:     	mov	x0, #0x0                ; =0
+100656ad4:     	cmp	x0, #0x0
+100656ad8:     	cset	x0, ne
+100656adc:     	str	x0, [sp, #0x50]
+100656ae0:     	b	0x100656af8 <_mehfn.strings.indexOfSequence$string+0x6a0>
+100656ae4:     	b	0x100656ae8 <_mehfn.strings.indexOfSequence$string+0x690>
+100656ae8:     	ldr	x9, [sp, #0x58]
+100656aec:     	add	x0, x9, #0x1
+100656af0:     	str	x0, [sp, #0x58]
+100656af4:     	b	0x1006569f8 <_mehfn.strings.indexOfSequence$string+0x5a0>
+100656af8:     	ldr	x0, [sp, #0x50]
+100656afc:     	cmp	x0, #0x0
+100656b00:     	b.eq	0x100656b14 <_mehfn.strings.indexOfSequence$string+0x6bc>
+100656b04:     	mov	x0, x21
+100656b08:     	str	x0, [sp, #0x60]
+100656b0c:     	b	0x1006564ec <_mehfn.strings.indexOfSequence$string+0x94>
+100656b10:     	b	0x100656b14 <_mehfn.strings.indexOfSequence$string+0x6bc>
+100656b14:     	mov	x9, x21
+100656b18:     	add	x0, x9, #0x1
+100656b1c:     	mov	x21, x0
+100656b20:     	b	0x1006569b4 <_mehfn.strings.indexOfSequence$string+0x55c>
+100656b24:     	mov	x0, #0x1                ; =1
+100656b28:     	neg	x0, x0
+100656b2c:     	str	x0, [sp, #0x60]
+100656b30:     	b	0x1006564ec <_mehfn.strings.indexOfSequence$string+0x94>

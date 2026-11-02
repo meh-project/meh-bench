@@ -1,0 +1,6 @@
+BUILD EVIDENCE/verification-cache/runtime-static/darwin-arm64/auto/d8a8b685/libmeh_runtime.a: up to date (cached)
+BUILD SOURCE/tests/concurrency/state_transitions.meh -> TMP: compiling
+ok testCloseWakesReceiver (1 checks)
+ok testCancelParkedReceiver (1 checks)
+ok testWaitgroupReuse (4 checks)
+ok testSynchronisationResults (3 checks)

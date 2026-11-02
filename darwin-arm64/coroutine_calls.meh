@@ -1,0 +1,87 @@
+mut CoroutineArgs:int64
+class CoroutineBox
+{
+	v:int64
+	label:string
+	fn init(v:int64) { self.v = v; self.label = "box" + v.str() }
+}
+fn coroutineArg(v:int64) int64 { CoroutineArgs += 1; ret v }
+fn coroutineNumber(v:int64, out:chan[int64]) { out <- v }
+fn coroutineRawFour(a:int8, b:uint64, enabled:bool, out:chan[int64])
+{
+	if a == -7 and b == 9 and enabled { out <- 42 }
+	else { out <- 0 }
+}
+fn coroutineRawZero() { CoroutineArgs += 1 }
+fn coroutineManaged(box:CoroutineBox, text:string, values:[]int64, out:chan[int64])
+{
+	out <- box.v + len(box.label) + len(text) + len(values)
+}
+fn coroutineLarge(a:int64, b:int64, c:int64, d:int64, e:int64,
+	f:int64, g:int64, h:int64, i:int64, number:float64, out:chan[int64])
+{
+	out <- a + b + c + d + e + f + g + h + i + int64(number)
+}
+fn coroutineScoped(v:int64, out:chan[int64]) int64
+{
+	co coroutineNumber(v, out)
+	ret 7
+}
+fn coroutineDepth(depth:int64, number:float64) int64
+{
+	if depth == 0 { ret int64(number) }
+	ret coroutineDepth(depth - 1, number) + 1
+}
+fn coroutineRecursive(out:chan[int64])
+{
+	out <- coroutineDepth(100, 3.5)
+}
+fn main()
+{
+	out = new(chan[int64], 1)
+	handle = co coroutineNumber(coroutineArg(12), out)
+	if <-out != 12 { ret }
+	if !wait(handle, 1000) { ret }
+	before = CoroutineArgs
+	handle = co coroutineRawFour(int8(coroutineArg(-7)), uint64(coroutineArg(9)), true, out)
+	rawFourResult = <-out
+	if rawFourResult != 42 or CoroutineArgs != before + 2 { ret }
+	wait(handle)
+	handle = co coroutineRawZero()
+	wait(handle)
+	if CoroutineArgs != before + 3 { ret }
+	pool
+	{
+		co coroutineNumber(23, out)
+	}
+	if <-out != 23 { ret }
+	box = new CoroutineBox(4)
+	text = "text" + int64(8).str()
+	values = [1, 2, 3]
+	handle = co coroutineManaged(box, text, values, out)
+	if <-out != 16 { ret }
+	wait(handle)
+	if box.v != 4 or text != "text8" or len(values) != 3 { ret }
+	handle = co coroutineLarge(coroutineArg(1), coroutineArg(2), coroutineArg(3),
+		coroutineArg(4), coroutineArg(5), coroutineArg(6), coroutineArg(7),
+		coroutineArg(8), coroutineArg(9), 3.5, out)
+	if <-out != 48 { ret }
+	wait(handle)
+	if CoroutineArgs != 13 { ret }
+	handle = co coroutineRecursive(out)
+	if <-out != 103 { ret }
+	wait(handle)
+	if coroutineScoped(17, out) != 7 or <-out != 17 { ret }
+	for i = 0; i < 10; i += 1
+	{
+		handle = co coroutineNumber(i, out)
+		if <-out != i { ret }
+		wait(handle)
+	}
+	handle = co coroutineNumber(19, out)
+	detach(handle)
+	if <-out != 19 { ret }
+	free(out)
+	println("coroutine calls ok")
+	eprintln("coroutine calls stderr ok")
+}

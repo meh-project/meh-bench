@@ -1,0 +1,13 @@
+input	variant	median_ns	change_pct	p95_ns	median_rss_bytes	max_rss_bytes
+/tmp/meh-compression-audit/random.input	baseline	31510000	0.0	32668000	22528000	22528000
+/tmp/meh-compression-audit/random.input	distance	31490000	-0.06	33113000	22511616	22511616
+/tmp/meh-compression-audit/random.input	both	31542000	0.1	32721000	22528000	22528000
+/tmp/meh-compression-audit/source.input	baseline	64290000	0.0	67099000	4882432	4882432
+/tmp/meh-compression-audit/source.input	distance	63840000	-0.7	67264000	4866048	4866048
+/tmp/meh-compression-audit/source.input	both	63985000	-0.47	67261000	4882432	4882432
+/tmp/meh-compression-corpora/inputs/aozora/haru-to-shura.utf8.txt	baseline	13542000	0.0	14391000	3555328	3555328
+/tmp/meh-compression-corpora/inputs/aozora/haru-to-shura.utf8.txt	distance	13508000	-0.25	14726000	3538944	3538944
+/tmp/meh-compression-corpora/inputs/aozora/haru-to-shura.utf8.txt	both	13486000	-0.41	14024000	3555328	3555328
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	baseline	2764000	0.0	2920000	3342336	3342336
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	distance	2776000	0.43	2906000	3325952	3325952
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	both	2762000	-0.07	2922000	3342336	3342336

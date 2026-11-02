@@ -1,0 +1,4 @@
+BUILD EVIDENCE/verification-cache/runtime-static/darwin-arm64/auto/d8a8b685/meh_runtime_static.meh -> EVIDENCE/verification-cache/runtime-static/darwin-arm64/auto/d8a8b685/libmeh_runtime.a: compiling
+BUILD EVIDENCE/verification-cache/runtime-static/darwin-arm64/auto/d8a8b685/libmeh_runtime.a: linked
+BUILD SOURCE/tests/concurrency/scoped_close_broadcast.meh -> TMP: compiling
+ok testScopedCloseBroadcast (1 checks)

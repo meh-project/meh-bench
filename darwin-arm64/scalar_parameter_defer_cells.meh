@@ -1,0 +1,66 @@
+mut ParameterCellTrace: string = ""
+
+fn scalarParametersMatch(flag: bool, narrow: int8, signed: int64, high: uint64, single: float32, double: float64, expectedFlag: bool, expectedNarrow: int8, expectedSigned: int64, expectedHigh: uint64, expectedSingle: float32, expectedDouble: float64) bool
+{
+	ret flag == expectedFlag and narrow == expectedNarrow and signed == expectedSigned and high == expectedHigh and single == expectedSingle and double == expectedDouble
+}
+
+fn captureScalarParameters(flag: bool, narrow: int8, signed: int64, high: uint64, single: float32, double: float64)
+{
+	for index: int64 = 0; index < 3; index += 1
+	{
+		label: int64 = index
+		defer {
+			if label == 1
+			{
+				if !scalarParametersMatch(flag, narrow, signed, high, single, double, true, int8(120), 10, uint64(0x8000000000000123), float32(5.5), 6.25) { exit(31) }
+			}
+			else
+			{
+				if !scalarParametersMatch(flag, narrow, signed, high, single, double, false, int8(121), 11, uint64(0x8000000000000124), float32(6.5), 7.25) { exit(32) }
+			}
+			ParameterCellTrace += label.str() + ";"
+			flag = !flag
+			narrow += int8(1)
+			signed += 1
+			high += uint64(1)
+			single += float32(1.0)
+			double += 1.0
+		}
+		flag = index == 1
+		narrow = int8(120)
+		signed = 10
+		high = uint64(0x8000000000000123)
+		single = float32(5.5)
+		double = 6.25
+		if index == 1 { ret }
+	}
+}
+
+fn captureTypedShadow(value: int64)
+{
+	value = 10
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer { ParameterCellTrace += "P" + value.str() + ";" }
+	}
+	for shadowIndex: int64 = 0; shadowIndex < 2; shadowIndex += 1
+	{
+		value: int64 = value + 1
+		defer { ParameterCellTrace += "S" + value.str() + ";" }
+		value = 20
+	}
+}
+
+fn main()
+{
+	ParameterCellTrace = ""
+	captureScalarParameters(false, int8(1), 2, uint64(3), float32(0.5), 0.75)
+	if ParameterCellTrace != "1;0;" { exit(1) }
+	ParameterCellTrace = ""
+	captureTypedShadow(5)
+	if ParameterCellTrace != "S20;S20;P10;P10;" { exit(2) }
+	ParameterCellTrace = ""
+	println("scalar parameter defer cells ok")
+	eprintln("scalar parameter defer cells stderr ok")
+}

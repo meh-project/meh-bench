@@ -1,0 +1,11 @@
+@mod codes
+
+enum Status
+{
+	Begin = 17
+	Ready
+	Done = 21
+}
+
+fn Value() int64 { ret Status.Ready }
+fn Next(value:int64) int64 { ret value + Status.Begin }

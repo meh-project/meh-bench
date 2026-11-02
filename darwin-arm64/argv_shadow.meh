@@ -1,0 +1,13 @@
+@mod argv_shadow
+
+mut argv:[]string
+
+fn main() int64
+{
+	if len(argv) != 0 { ret 1 }
+	argv.append("global")
+	if len(argv) != 1 or argv[0] != "global" { ret 2 }
+	println("argv shadow ok")
+	eprintln("argv shadow stderr ok")
+	ret 0
+}

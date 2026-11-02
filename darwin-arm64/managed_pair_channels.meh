@@ -1,0 +1,67 @@
+mut ManagedPairChannelDeaths:int64
+
+class ManagedPairChannelItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManagedPairChannelDeaths += 1 }
+}
+
+fn managedPairChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn checkManagedPairReceive[T](channel:chan[T])
+{
+	received = channel.recv()
+	item, label = received
+	if item.value != 10 or label != "original" { exit(2) }
+}
+
+fn checkBufferedTransfer()
+{
+	channel = managedPairChannel((new ManagedPairChannelItem(-1), "seed"), 2)
+	sourceItem = new ManagedPairChannelItem(10)
+	channel.send((sourceItem, "original"))
+	sourceItem = new ManagedPairChannelItem(20)
+	if ManagedPairChannelDeaths != 1 { exit(1) }
+	checkManagedPairReceive(channel)
+	if ManagedPairChannelDeaths != 2 { exit(3) }
+	channel.send((new ManagedPairChannelItem(30), "queued"))
+	close(channel)
+	free(channel)
+	if ManagedPairChannelDeaths != 3 { exit(4) }
+}
+
+fn sendManagedPairAfterReady[T](channel:chan[T], ready:chan[int64], done:chan[int64])
+{
+	value = (new ManagedPairChannelItem(40), "parked")
+	ready.send(1)
+	channel.send(value)
+	done.send(1)
+}
+
+fn checkParkedSenderClose()
+{
+	channel = managedPairChannel((new ManagedPairChannelItem(-2), "seed"), 0)
+	ready = new(chan[int64], 1)
+	done = new(chan[int64], 1)
+	worker = co sendManagedPairAfterReady(channel, ready, done)
+	if ready.recv() != 1 { exit(5) }
+	close(channel)
+	if done.recv() != 1 { exit(6) }
+	wait(worker)
+	free(channel)
+	free(ready)
+	free(done)
+}
+
+fn main()
+{
+	checkBufferedTransfer()
+	if ManagedPairChannelDeaths != 4 { exit(7) }
+	checkParkedSenderClose()
+	if ManagedPairChannelDeaths != 6 { exit(8) }
+	println("managed pair channels ok: " + ManagedPairChannelDeaths.str())
+}

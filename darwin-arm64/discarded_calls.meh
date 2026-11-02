@@ -1,0 +1,78 @@
+mut Calls:int64 = 0
+mut FloatScore:int64 = 0
+
+fn tick(value:int64) int64 { Calls += value; ret Calls }
+fn pair() int64, bool { Calls += 3; ret 7, true }
+fn triple() int64, bool, float64 { Calls += 4; ret 8, false, 1.5 }
+fn large() int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64, int64
+{
+	Calls += 6
+	ret 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+}
+
+fn nilList(values:[]int64) int64 { if len(values) == 0 { Calls += 10 }; ret len(values) }
+fn twoFloats(first:float64, second:float64) { FloatScore = int64(first * 10.0 + second) }
+fn nineFloats(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64)
+{
+	FloatScore = int64(a * 100.0 + i)
+}
+
+interface Stepper
+{
+	fn touch(value:int64)
+	fn read(value:int64) int64
+	fn pair() int64, bool
+}
+
+class Steps
+{
+	fn touch(value:int64) { Calls += value }
+	fn read(value:int64) int64 { Calls += value; ret Calls }
+	fn pair() int64, bool { Calls += 9; ret 42, true }
+}
+
+fn deferredResult() int64
+{
+	defer tick(11)
+	ret 42
+}
+
+fn deferredInterface(source:Stepper) int64
+{
+	defer source.touch(12)
+	ret 13
+}
+
+fn main() int64
+{
+	tick(1)
+	_, _ = pair()
+	_, _, _ = triple()
+	_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ = large()
+	if Calls != 14 { ret 1 }
+	steps = new Steps
+	steps.touch(5)
+	steps.read(2)
+	if Calls != 21 { ret 2 }
+	source:Stepper = steps
+	source.touch(7)
+	source.read(8)
+	_, _ = source.pair()
+	if Calls != 45 { ret 3 }
+	empty:[]int64 = nil
+	nilList(empty)
+	if Calls != 55 { ret 4 }
+	twoFloats(1.25, 2.5)
+	if FloatScore != 15 { ret 5 }
+	nineFloats(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+	if FloatScore != 109 { ret 6 }
+	if deferredResult() != 42 or Calls != 66 { ret 7 }
+	if deferredInterface(source) != 13 or Calls != 78 { ret 8 }
+	bytes(0)
+	strbytes("discarded builtin")
+	println("discarded calls ok")
+	eprintln("discarded calls stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

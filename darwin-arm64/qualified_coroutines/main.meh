@@ -1,0 +1,75 @@
+@dot ./workers
+class LocalWorker { fn Run(value:int64, out:chan[int64]) { out <- value + 100 } }
+fn completedWorker(worker:LocalWorker) LocalWorker, error { ret worker, nil }
+fn parameterShadow(workers:LocalWorker, out:chan[int64])
+{
+	handle = co workers.Run(3, out)
+	if out.recv() != 103 { exit(3) }
+	wait(handle)
+}
+fn qualifiedRound()
+{
+	out = new(chan[int64], 1)
+	handle = co workers.Run(workers.Number(7), out)
+	if out.recv() != 7 { exit(4) }
+	wait(handle)
+	handle = co (workers.Run(8, out))
+	if out.recv() != 8 { exit(5) }
+	wait(handle)
+	box = new Payload(9)
+	values = [10]
+	handle = co workers.Managed(box, "work", values, out)
+	box = nil
+	values = nil
+	if out.recv() != 19 { exit(6) }
+	wait(handle)
+	handle = co workers.Float(workers.Number(42), out)
+	if out.recv() != 42 { exit(7) }
+	wait(handle)
+	handle = co workers.Nested(11, out)
+	if out.recv() != 11 { exit(8) }
+	wait(handle)
+	if true
+	{
+		workers = new LocalWorker
+		workers.Run(1, out)
+		if out.recv() != 101 { exit(16) }
+		handle = co workers.Run(2, out)
+		if out.recv() != 102 { exit(9) }
+		wait(handle)
+	}
+	handle = co workers.Run(12, out)
+	if out.recv() != 12 { exit(10) }
+	wait(handle)
+	parameterShadow(new LocalWorker, out)
+	for workers = [new LocalWorker]
+	{
+		handle = co workers.Run(4, out)
+		if out.recv() != 104 { exit(11) }
+		wait(handle)
+	}
+	handle = co workers.Run(13, out)
+	if out.recv() != 13 { exit(12) }
+	wait(handle)
+	match completedWorker(new LocalWorker)
+	{
+		OK(workers): {
+			handle = co workers.Run(5, out)
+			if out.recv() != 105 { exit(13) }
+			wait(handle)
+		}
+		Err(problem): exit(14)
+	}
+	Run = fn (value:int64, out:chan[int64]) { out <- value + 200 }
+	handle = co Run(6, out)
+	if out.recv() != 206 { exit(17) }
+	wait(handle)
+	free(out)
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { qualifiedRound() }
+	if Deaths != 10000 { println(Deaths); exit(15) }
+	println("qualified coroutines ok")
+	eprintln("qualified coroutines stderr ok")
+}

@@ -1,0 +1,10 @@
+class EmptyGlobalClass {}
+mut EmptyGlobalRoot:EmptyGlobalClass = nil
+mut EmptyGlobalOther:EmptyGlobalClass = nil
+fn main()
+{
+	EmptyGlobalRoot = EmptyGlobalOther
+	EmptyGlobalRoot = EmptyGlobalRoot
+	EmptyGlobalRoot = nil
+	EmptyGlobalRoot, EmptyGlobalOther = EmptyGlobalOther, EmptyGlobalRoot
+}

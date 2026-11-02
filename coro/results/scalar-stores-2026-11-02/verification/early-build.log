@@ -1,0 +1,5 @@
+BUILD bench/coro/meh/pingpong.meh: starting
+BUILD EVIDENCE/early/cache/runtime-static/darwin-arm64/auto/0a5a38c0/meh_runtime_static.meh -> EVIDENCE/early/cache/runtime-static/darwin-arm64/auto/0a5a38c0/libmeh_runtime.a: compiling
+BUILD EVIDENCE/early/cache/runtime-static/darwin-arm64/auto/0a5a38c0/libmeh_runtime.a: linked
+BUILD bench/coro/meh/pingpong.meh -> EVIDENCE/early/pingpong: compiling
+BUILD SUCCEEDED: bench/coro/meh/pingpong.meh

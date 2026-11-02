@@ -1,0 +1,28 @@
+class MemoryAnyHolder { value:any }
+fn memoryAnyOwn(value:any) any { ret value }
+fn memoryAnyBorrow(value:any) borrow(value) any { ret value }
+fn memoryAnySave(value:any, values:map[string]any) { values["value"] = value }
+fn main()
+{
+	values = new(map[string]any)
+	holder = new MemoryAnyHolder
+	for i = 0; i < 400000; i += 1
+	{
+		label = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str()
+		holder.value = memoryAnyOwn(label)
+		memoryAnySave(holder.value, values)
+		value, found = values["value"]
+		if !found { ret }
+		value, found = values["value"]
+		values["copy"] = values["value"]
+		_, _ = values["copy"]
+		_, _ = values["copy":string]
+		borrowed = memoryAnyBorrow(label)
+		memoryAnySave(memoryAnyOwn(borrowed), values)
+		memoryAnyOwn(label)
+		holder.value = nil
+		if value == nil { ret }
+	}
+	println("any call memory ok")
+	eprintln("any call memory stderr ok")
+}

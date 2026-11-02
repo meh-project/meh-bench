@@ -1,0 +1,870 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index ed020608..578ade89 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -899,13 +899,13 @@ fn arm64ClassFieldOffset(info:StructInfo, index:int64, s:Arm64State) int64
+ 	if info.isClass { offset = 4 }
+ 	for i = 0; i < index and i < len(info.fields); i += 1
+ 	{
+-		size = arm64ObjectFieldSize(info.fields[i].typ, s)
++		size = arm64StorageSize(info.fields[i].typ, s)
+ 		alignment = size
+ 		if alignment > 8 { alignment = 8 }
+ 		if alignment > 1 and offset % alignment != 0 { offset = offset + alignment - offset % alignment }
+ 		offset = offset + size
+ 	}
+-	size = arm64ObjectFieldSize(info.fields[index].typ, s)
++	size = arm64StorageSize(info.fields[index].typ, s)
+ 	alignment = size
+ 	if alignment > 8 { alignment = 8 }
+ 	if alignment > 1 and offset % alignment != 0 { offset = offset + alignment - offset % alignment }
+@@ -926,7 +926,7 @@ fn arm64ClassSize(info:StructInfo, s:Arm64State) int64
+ 	if info.isClass { offset = 4 }
+ 	for i = 0; i < len(info.fields); i += 1
+ 	{
+-		size = arm64ObjectFieldSize(info.fields[i].typ, s)
++		size = arm64StorageSize(info.fields[i].typ, s)
+ 		alignment = size
+ 		if alignment > 8 { alignment = 8 }
+ 		if alignment > 1 and offset % alignment != 0 { offset = offset + alignment - offset % alignment }
+@@ -3271,14 +3271,17 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 			if field >= 0 and info != nil
+ 			{
+ 				fieldType = info.fields[field].typ
+-				if arm64InlineUnionView(n, s) or arm64InlineUnionView(n.parts[0], s) { ret arm64InlineUnionValue(n, s, depth) }
+ 				offset = arm64ClassFieldOffset(info, field, s)
+ 				if arm64CaptureTupleType(fieldType, s) { ret arm64TupleFieldValue(n, fieldType, offset, s, depth) }
+-				width = arm64ObjectMemberSize(info, field, s)
+-				if width == 0 { s.error = "Darwin/arm64 direct backend does not support this class field type"; ret "" }
++				if arm64StorageSize(fieldType, s) == 0 { s.error = "Darwin/arm64 direct backend does not support this class field type"; ret "" }
++				if fieldType.kind == TK.Struct and arm64UnionRecordArm(n.parts[0], s) and UnionInlineRecordNestedSupported(object, s.structInfos)
++				{
++					ret arm64MaterializeNestedUnionField(n.parts[0], field, fieldType, s, depth)
++				}
+ 				if arm64OwnedClassField(n, s) { ret arm64TemporaryClassField(n, fieldType, offset, s, depth) }
++				if info.isUnion and UnionInlineRecord(fieldType, s.structInfos) { ret arm64Expr(n.parts[0], s, depth + 1) }
+ 				receiver = arm64Expr(n.parts[0], s, depth + 1)
+-				hook = arm64TsanReadFieldHook(width, offset, s)
++				hook = arm64TsanReadFieldHook(arm64TsanAccessWidth(fieldType, s), offset, s)
+ 				baseRegister = "x0"
+ 				fieldOffset = offset.str()
+ 				if len(hook) > 0 { baseRegister = "x13"; fieldOffset = "0" }
+@@ -3290,9 +3293,9 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 					if len(hook) > 0 { secondOffset = "8" }
+ 					ret receiver + hook + "  ldr x1, [" + baseRegister + ", #" + secondOffset + "]\n  ldr x0, [" + baseRegister + ", #" + fieldOffset + "]\n"
+ 				}
+-				if width == 1 { ret receiver + hook + "  ldrb w0, [" + baseRegister + ", #" + fieldOffset + "]\n" + arm64Normalise(fieldType) }
+-				if width == 2 { ret receiver + hook + "  ldrh w0, [" + baseRegister + ", #" + fieldOffset + "]\n" + arm64Normalise(fieldType) }
+-				if width == 4 { ret receiver + hook + "  ldr w0, [" + baseRegister + ", #" + fieldOffset + "]\n" + arm64Normalise(fieldType) }
++				if arm64StorageSize(fieldType, s) == 1 { ret receiver + hook + "  ldrb w0, [" + baseRegister + ", #" + fieldOffset + "]\n" + arm64Normalise(fieldType) }
++				if arm64StorageSize(fieldType, s) == 2 { ret receiver + hook + "  ldrh w0, [" + baseRegister + ", #" + fieldOffset + "]\n" + arm64Normalise(fieldType) }
++				if arm64StorageSize(fieldType, s) == 4 { ret receiver + hook + "  ldr w0, [" + baseRegister + ", #" + fieldOffset + "]\n" + arm64Normalise(fieldType) }
+ 				ret receiver + hook + "  ldr x0, [" + baseRegister + ", #" + fieldOffset + "]\n" + arm64Normalise(fieldType)
+ 			}
+ 		}
+@@ -4975,8 +4978,7 @@ fn arm64EmitStatementSequence(statements:[]Node, s:Arm64State, epilogue:string,
+ 				info = arm64ClassInfo(objectType, s)
+ 				if field < 0 or info == nil { s.error = "Darwin/arm64 direct backend supports fields of simple local classes only"; ret }
+ 				fieldType = info.fields[field].typ
+-				width = arm64LvalueFieldSize(targetNode.parts[0], field, s)
+-				if width == 0 or (!arm64CanAssign(fieldType, n.parts[1], s) and !arm64ResultAssignable(fieldType, arm64ExprType(n.parts[1], s), s))
++				if arm64StorageSize(fieldType, s) == 0 or (!arm64CanAssign(fieldType, n.parts[1], s) and !arm64ResultAssignable(fieldType, arm64ExprType(n.parts[1], s), s))
+ 				{
+ 					line = n.line
+ 					if line <= 0 { line = s.sourceLine }
+@@ -4991,7 +4993,7 @@ fn arm64EmitStatementSequence(statements:[]Node, s:Arm64State, epilogue:string,
+ 				else { s.out += arm64Expr(targetNode.parts[0], s, 1) }
+ 				if guardObject { s.out += arm64OwnClass(targetNode.parts[0], objectType, s, 1) }
+ 				s.out += "  str x0, [sp, #" + base.str() + "]\n"
+-				offset = arm64LvalueFieldOffset(targetNode.parts[0], field, s)
++				offset = arm64ClassFieldOffset(info, field, s)
+ 				reload = ""
+ 				if rootedField { reload = arm64ReloadStructField(targetNode.parts[0], fieldRoot, s) }
+ 				if arm64CaptureTupleType(fieldType, s)
+@@ -5020,10 +5022,10 @@ fn arm64EmitStatementSequence(statements:[]Node, s:Arm64State, epilogue:string,
+ 					if n.kind == N.Compound { s.error = "Darwin/arm64 direct backend does not support compound assignment to collection fields at " + s.sourcePath + ":" + n.line.str(); ret }
+ 					s.out += arm64Expr(n.parts[1], s, 1) + reload + arm64StoreCollectionField(n, fieldType, s, offset, 1)
+ 				}
+-				else if info.isUnion and UnionInlineRecord(fieldType, s.structInfos) or arm64InlineUnionView(targetNode.parts[0], s) and UnionNumericRecord(fieldType, s.structInfos)
++				else if info.isUnion and UnionInlineRecord(fieldType, s.structInfos)
+ 				{
+ 					if n.kind == N.Compound { s.error = "Darwin/arm64 direct backend does not support compound assignment to struct fields at " + s.sourcePath + ":" + n.line.str(); ret }
+-					s.out += arm64Expr(n.parts[1], s, 1) + reload + arm64StoreUnionRecord(n.parts[1], fieldType, s, base, arm64InlineUnionView(targetNode.parts[0], s))
++					s.out += arm64Expr(n.parts[1], s, 1) + reload + arm64StoreUnionRecord(n.parts[1], fieldType, s, base)
+ 				}
+ 				else if arm64PlainStructType(fieldType, s)
+ 				{
+@@ -5040,11 +5042,11 @@ fn arm64EmitStatementSequence(statements:[]Node, s:Arm64State, epilogue:string,
+ 					if n.kind == N.Compound { s.out = s.out + arm64CompoundFieldValue(n, objectType, s) }
+ 					else { s.out += arm64Expr(n.parts[1], s, 1) + arm64ConvertResult(fieldType, arm64ExprType(n.parts[1], s)) }
+ 					s.out = s.out + reload + arm64Normalise(fieldType) + "  ldr x9, [sp, #" + base.str() + "]\n"
+-					s.out += arm64TsanWriteFieldHook(width, offset, 1, s)
++					s.out += arm64TsanWriteFieldHook(arm64TsanAccessWidth(fieldType, s), offset, 1, s)
+ 					if arm64ScalarFloatType(fieldType) { s.out += "  str d0, [x9, #" + offset.str() + "]\n" }
+-					else if width == 1 { s.out = s.out + "  strb w0, [x9, #" + offset.str() + "]\n" }
+-					else if width == 2 { s.out = s.out + "  strh w0, [x9, #" + offset.str() + "]\n" }
+-					else if width == 4 { s.out = s.out + "  str w0, [x9, #" + offset.str() + "]\n" }
++					else if arm64StorageSize(fieldType, s) == 1 { s.out = s.out + "  strb w0, [x9, #" + offset.str() + "]\n" }
++					else if arm64StorageSize(fieldType, s) == 2 { s.out = s.out + "  strh w0, [x9, #" + offset.str() + "]\n" }
++					else if arm64StorageSize(fieldType, s) == 4 { s.out = s.out + "  str w0, [x9, #" + offset.str() + "]\n" }
+ 					else { s.out = s.out + "  str x0, [x9, #" + offset.str() + "]\n" }
+ 				}
+ 				if guardObject { s.out += "  ldr x0, [sp, #" + base.str() + "]\n" + arm64ReleaseClass(objectType, s) }
+diff --git a/mehc/arm64_c_records.meh b/mehc/arm64_c_records.meh
+index 6e105ead..16aa7c78 100644
+--- a/mehc/arm64_c_records.meh
++++ b/mehc/arm64_c_records.meh
+@@ -1,8 +1,8 @@
+ @mod mehc
+ @dot compiler
+ 
+-// Native record values inline nested records; private ordinary records keep
+-// child pointers. Numeric fields use canonical words in both representations.
++// The bridge widens integers to int64/uint64 and floats to double. Direct
++// records keep narrow integer fields packed, so adapt those fields explicitly.
+ fn arm64CRecordGP(t:SType, s:Arm64State) bool
+ {
+ 	if t == nil or t.kind != TK.Struct or arm64ClassType(t, s) { ret false }
+@@ -106,19 +106,37 @@ fn arm64CRecordPacked(t:SType, s:Arm64State) bool
+ 	ret false
+ }
+ 
+-// Load a complete ordinary field, normalising its source-language value.
++// Load one compact private field as a complete canonical C argument word.
+ fn arm64CRecordFieldLoad(t:SType, base:string, offset:int64) string
+ {
+ 	operation = "ldr x9"
+-	if t.kind == TK.Bool { operation = "ldrb w9" }
+-	ret "  " + operation + ", [" + base + ", #" + offset.str() + "]\n" + Replace(Replace(arm64Normalise(t), "x0", "x9"), "w0", "w9")
++	if t.kind == TK.Int
++	{
++		if t.width == 8 { operation = "ldrsb x9" }
++		else if t.width == 16 { operation = "ldrsh x9" }
++		else if t.width == 32 { operation = "ldrsw x9" }
++	}
++	else if t.kind == TK.UInt
++	{
++		if t.width == 8 { operation = "ldrb w9" }
++		else if t.width == 16 { operation = "ldrh w9" }
++		else if t.width == 32 { operation = "ldr w9" }
++	}
++	else if t.kind == TK.Bool { operation = "ldrb w9" }
++	ret "  " + operation + ", [" + base + ", #" + offset.str() + "]\n"
+ }
+ 
+ fn arm64CRecordFieldStore(t:SType, base:string, offset:int64) string
+ {
+ 	operation = "str x10"
+-	if t.kind == TK.Bool { operation = "strb w10" }
+-	ret Replace(Replace(arm64Normalise(t), "x0", "x10"), "w0", "w10") + "  " + operation + ", [" + base + ", #" + offset.str() + "]\n"
++	if t.kind == TK.Int or t.kind == TK.UInt
++	{
++		if t.width == 8 { operation = "strb w10" }
++		else if t.width == 16 { operation = "strh w10" }
++		else if t.width == 32 { operation = "str w10" }
++	}
++	else if t.kind == TK.Bool { operation = "strb w10" }
++	ret "  " + operation + ", [" + base + ", #" + offset.str() + "]\n"
+ }
+ 
+ fn arm64CRecordCanonicalLoad(t:SType, base:string, offset:int64) string
+diff --git a/mehc/arm64_class_fields.meh b/mehc/arm64_class_fields.meh
+index aca06b42..ec63447a 100644
+--- a/mehc/arm64_class_fields.meh
++++ b/mehc/arm64_class_fields.meh
+@@ -10,30 +10,20 @@ fn arm64CompoundFieldValue(n:Node, ownerType:SType, s:Arm64State) string
+ 	scope = arm64CopyLocalScope(s)
+ 	s.locals = scope.locals
+ 	s.localTypes = scope.types
+-	name = "$compound-field-value"
+-	parent = n.parts[0].parts[0]
+-	info = arm64ClassInfo(ownerType, s)
+-	index = arm64ClassField(ownerType, n.parts[0].text, s)
+-	t = info.fields[index].typ
+-	offset = arm64LvalueFieldOffset(parent, index, s)
+-	width = arm64LvalueFieldSize(parent, index, s)
+-	// Read the original lvalue representation once; the binary emitter then
+-	// consumes a canonical scalar slot without re-evaluating its owner.
+-	s.locals[name] = s.scratchBase + 3
+-	s.localTypes[name] = t
+-	prefix = "  ldr x9, [sp, #" + (s.scratchBase * 8).str() + "]\n" + arm64ObjectFieldAddress("x13", "x9", offset) + arm64TsanReadHook(width, "x13", s)
+-	prefix += arm64LoadFieldValue(t, "x9", offset, width)
+-	register = "x0"
+-	if arm64ScalarFloatType(t) { register = "d0" }
+-	prefix += "  str " + register + ", [sp, #" + ((s.scratchBase + 3) * 8).str() + "]\n"
+-	field = new Node(N.Name)
+-	field.text = name
++	name = "$compound-field-owner"
++	s.locals[name] = s.scratchBase
++	s.localTypes[name] = ownerType
++	owner = new Node(N.Name)
++	owner.text = name
++	field = new Node(N.Member)
++	field.text = n.parts[0].text
++	append(field.parts, owner)
+ 	value = new Node(N.Binary)
+ 	value.text = n.text
+ 	value.line = n.line
+ 	append(value.parts, field)
+ 	append(value.parts, n.parts[1])
+-	assembly = prefix + arm64Expr(value, s, 1)
++	assembly = arm64Expr(value, s, 1)
+ 	s.locals = parentLocals
+ 	s.localTypes = parentTypes
+ 	ret assembly
+diff --git a/mehc/arm64_class_lifetimes.meh b/mehc/arm64_class_lifetimes.meh
+index a3a4db78..f8790057 100644
+--- a/mehc/arm64_class_lifetimes.meh
++++ b/mehc/arm64_class_lifetimes.meh
+@@ -420,9 +420,10 @@ fn arm64TemporaryClassField(n:Node, fieldType:SType, offset:int64, s:Arm64State,
+ {
+ 	base = (s.scratchBase + depth * s.scratchStride) * 8
+ 	assembly = arm64Expr(n.parts[0], s, depth + 1) + "  str x0, [sp, #" + base.str() + "]\n"
+-	info = arm64ClassInfo(arm64ExprType(n.parts[0], s), s)
+-	width = arm64ObjectMemberSize(info, arm64ClassField(arm64ExprType(n.parts[0], s), n.text, s), s)
++	width = arm64TsanAccessWidth(fieldType, s)
+ 	if fieldType.kind == TK.Interface { width = 16 }
++	inlineRecord = arm64ClassInfo(arm64ExprType(n.parts[0], s), s).isUnion and UnionInlineRecord(fieldType, s.structInfos)
++	if inlineRecord { width = 0 }
+ 	if width > 0 { assembly += "  ldr x0, [sp, #" + base.str() + "]\n" + arm64TsanReadSavedFieldHook(width, offset, base, s) + "  ldr x0, [sp, #" + base.str() + "]\n" }
+ 	register = "x0"
+ 	if arm64ScalarFloatType(fieldType) { assembly += "  ldr d0, [x0, #" + offset.str() + "]\n"; register = "d0" }
+@@ -431,11 +432,12 @@ fn arm64TemporaryClassField(n:Node, fieldType:SType, offset:int64, s:Arm64State,
+ 		assembly += "  ldr x1, [x0, #" + (offset + 8).str() + "]\n  ldr x0, [x0, #" + offset.str() + "]\n" + arm64RetainInterface(s, depth + 1)
+ 		assembly += "  str x1, [sp, #" + (base + 16).str() + "]\n"
+ 	}
++	else if inlineRecord { assembly += arm64CopyStruct(fieldType, s, depth + 1) }
+ 	else
+ 	{
+-		if width == 1 { assembly += "  ldrb w0, [x0, #" + offset.str() + "]\n" }
+-		else if width == 2 { assembly += "  ldrh w0, [x0, #" + offset.str() + "]\n" }
+-		else if width == 4 { assembly += "  ldr w0, [x0, #" + offset.str() + "]\n" }
++		if arm64StorageSize(fieldType, s) == 1 { assembly += "  ldrb w0, [x0, #" + offset.str() + "]\n" }
++		else if arm64StorageSize(fieldType, s) == 2 { assembly += "  ldrh w0, [x0, #" + offset.str() + "]\n" }
++		else if arm64StorageSize(fieldType, s) == 4 { assembly += "  ldr w0, [x0, #" + offset.str() + "]\n" }
+ 		else { assembly += "  ldr x0, [x0, #" + offset.str() + "]\n" }
+ 		assembly += arm64Normalise(fieldType)
+ 		if arm64StringType(fieldType) { assembly += arm64RetainString(s, depth + 1) }
+diff --git a/mehc/arm64_closures.meh b/mehc/arm64_closures.meh
+index cf2e268f..164a1924 100644
+--- a/mehc/arm64_closures.meh
++++ b/mehc/arm64_closures.meh
+@@ -32,7 +32,7 @@ fn arm64ClosureFields(info:StructInfo, s:Arm64State, depth:int64) string
+ 	for i = 0; i < len(info.fields); i += 1
+ 	{
+ 		field = info.fields[i]
+-		size = arm64ObjectFieldSize(field.typ, s)
++		size = arm64StorageSize(field.typ, s)
+ 		manualWideCapture = arm64ManagedWideTuple(field.typ, s) and s.currentSignature != nil and s.currentSignature.ownership == "manual"
+ 		if size == 0 or !arm64ABIValueType(field.typ, s) and !arm64PlainStructType(field.typ, s) and !arm64CaptureTupleType(field.typ, s)
+ 		{
+diff --git a/mehc/arm64_constructors.meh b/mehc/arm64_constructors.meh
+index 2285e460..ba755c3e 100644
+--- a/mehc/arm64_constructors.meh
++++ b/mehc/arm64_constructors.meh
+@@ -24,7 +24,7 @@ fn arm64NewClass(n:Node, t:SType, s:Arm64State, depth:int64) string
+ 	for i = 0; i < len(info.fields); i += 1
+ 	{
+ 		offset = arm64ClassFieldOffset(info, i, s)
+-		if arm64ObjectFieldSize(info.fields[i].typ, s) == 0
++		if arm64StorageSize(info.fields[i].typ, s) == 0
+ 		{
+ 			s.error = "Darwin/arm64 direct backend does not support constructor field '" + arm64ClassName(t, s) + "." + info.fields[i].name + "' of type '" + arm64TypeKey(info.fields[i].typ) + "' at " + s.sourcePath + ":" + s.sourceLine.str()
+ 			ret ""
+@@ -38,7 +38,7 @@ fn arm64NewClass(n:Node, t:SType, s:Arm64State, depth:int64) string
+ 			assembly += arm64StringValue("", s) + "  ldr x9, [sp, #" + base.str() + "]\n  str x0, [x9, #" + offset.str() + "]\n  mov x0, x9\n"
+ 		}
+ 		else if info.fields[i].typ.kind == TK.Bool { assembly += "  strb wzr, [x0, #" + offset.str() + "]\n" }
+-		else if arm64ObjectFieldSize(info.fields[i].typ, s) < 8 { assembly += "  str wzr, [x0, #" + offset.str() + "]\n" }
++		else if arm64StorageSize(info.fields[i].typ, s) < 8 { assembly += "  str wzr, [x0, #" + offset.str() + "]\n" }
+ 		else { assembly += "  str xzr, [x0, #" + offset.str() + "]\n" }
+ 	}
+ 	if info.methods["init"] != nil { assembly += arm64ClassInitCall(n, arm64ClassName(t, s), s, depth, base) }
+diff --git a/mehc/arm64_library_record_converters.meh b/mehc/arm64_library_record_converters.meh
+index f48be5f7..8ccf67e9 100644
+--- a/mehc/arm64_library_record_converters.meh
++++ b/mehc/arm64_library_record_converters.meh
+@@ -65,7 +65,7 @@ fn arm64LibraryRecordConverter(t:SType, s:Arm64State, toC:bool) string
+ 		store = "str x0"
+ 		sourceOffset = cOffset
+ 		destinationOffset = privateOffset
+-		size = arm64ObjectFieldSize(ft, s)
++		size = arm64StorageSize(ft, s)
+ 		if toC
+ 		{
+ 			sourceOffset = privateOffset
+diff --git a/mehc/arm64_object_fields.meh b/mehc/arm64_object_fields.meh
+deleted file mode 100644
+index 1d3c7967..00000000
+--- a/mehc/arm64_object_fields.meh
++++ /dev/null
+@@ -1,105 +0,0 @@
+-@mod mehc
+-@dot compiler
+-
+-// Ordinary objects match LLVM's numeric slots. Compact containers and union
+-// overlays retain their own representation; source width is not object width.
+-fn arm64ObjectFieldSize(t:SType, s:Arm64State) int64
+-{
+-	if arm64IntegerType(t) { ret 8 }
+-	ret arm64StorageSize(t, s)
+-}
+-
+-fn arm64ObjectMemberSize(info:StructInfo, index:int64, s:Arm64State) int64
+-{
+-	t = info.fields[index].typ
+-	if info.isUnion and arm64IntegerType(t) { ret t.width / 8 }
+-	ret arm64ObjectFieldSize(t, s)
+-}
+-
+-// Scaled load/store offsets can exceed add's unshifted immediate range.
+-// Materialise larger displacements in a scratch register without losing base.
+-fn arm64ObjectFieldAddress(destination:string, base:string, offset:int64) string
+-{
+-	if offset >= 0 and offset <= 4095 { ret "  add " + destination + ", " + base + ", #" + offset.str() + "\n" }
+-	scratch = "x13"
+-	if base == scratch { scratch = "x15" }
+-	ret arm64PutIntRegister(offset, scratch) + "  add " + destination + ", " + base + ", " + scratch + "\n"
+-}
+-
+-// This describes an addressable view only. Rvalue emission materialises these
+-// bytes into an owned ordinary record before allowing them to escape.
+-fn arm64InlineUnionView(n:Node, s:Arm64State) bool
+-{
+-	if n == nil { ret false }
+-	if n.kind == N.Group and len(n.parts) == 1 { ret arm64InlineUnionView(n.parts[0], s) }
+-	if arm64UnionRecordArm(n, s) { ret true }
+-	ret n.kind == N.Member and len(n.parts) == 1 and arm64InlineUnionView(n.parts[0], s) and UnionNumericRecord(arm64ExprType(n, s), s.structInfos)
+-}
+-
+-fn arm64InlineUnionOwner(n:Node, s:Arm64State) Node
+-{
+-	if n.kind == N.Group { ret arm64InlineUnionOwner(n.parts[0], s) }
+-	if arm64UnionRecordArm(n, s) { ret n.parts[0] }
+-	ret arm64InlineUnionOwner(n.parts[0], s)
+-}
+-
+-fn arm64InlineUnionOffset(n:Node, s:Arm64State) int64
+-{
+-	if n.kind == N.Group { ret arm64InlineUnionOffset(n.parts[0], s) }
+-	if arm64UnionRecordArm(n, s) { ret 0 }
+-	parent = n.parts[0]
+-	t = arm64ExprType(parent, s)
+-	index = arm64ClassField(t, n.text, s)
+-	ret arm64InlineUnionOffset(parent, s) + UnionInlineRecordFieldOffset(t, index, s.structInfos)
+-}
+-
+-// Read compact leaves directly. Only escaping record values need a canonical
+-// allocation; scalar reads must not create hidden owners in manual functions.
+-fn arm64InlineUnionValue(n:Node, s:Arm64State, depth:int64) string
+-{
+-	t = arm64ExprType(n, s)
+-	view = n
+-	offset = int64(0)
+-	if t.kind != TK.Struct
+-	{
+-		view = n.parts[0]
+-		parentType = arm64ExprType(view, s)
+-		offset = UnionInlineRecordFieldOffset(parentType, arm64ClassField(parentType, n.text, s), s.structInfos)
+-	}
+-	offset += arm64InlineUnionOffset(view, s)
+-	owner = arm64InlineUnionOwner(view, s)
+-	base = (s.scratchBase + depth * s.scratchStride) * 8
+-	assembly = arm64Expr(owner, s, depth + 1) + "  str x0, [sp, #" + (base + 16).str() + "]\n"
+-	if offset > 0 { assembly += arm64ObjectFieldAddress("x0", "x0", offset) }
+-	if t.kind == TK.Struct { assembly += arm64MaterializeUnionRecord(t, s, depth) }
+-	else { assembly += arm64TsanReadHook(t.width / 8, "x0", s) + arm64LoadFieldValue(t, "x0", 0, t.width / 8) }
+-	cleanup = arm64ReleaseFieldParent(owner, s)
+-	if len(cleanup) == 0 { ret assembly }
+-	register = "x0"
+-	if arm64ScalarFloatType(t) { register = "d0" }
+-	ret assembly + "  str " + register + ", [sp, #" + (base + 8).str() + "]\n  ldr x0, [sp, #" + (base + 16).str() + "]\n" + cleanup + "  ldr " + register + ", [sp, #" + (base + 8).str() + "]\n"
+-}
+-
+-fn arm64LvalueFieldOffset(parent:Node, index:int64, s:Arm64State) int64
+-{
+-	t = arm64ExprType(parent, s)
+-	if arm64InlineUnionView(parent, s) { ret UnionInlineRecordFieldOffset(t, index, s.structInfos) }
+-	ret arm64ClassFieldOffset(arm64ClassInfo(t, s), index, s)
+-}
+-
+-fn arm64LvalueFieldSize(parent:Node, index:int64, s:Arm64State) int64
+-{
+-	info = arm64ClassInfo(arm64ExprType(parent, s), s)
+-	if arm64InlineUnionView(parent, s) and info.fields[index].typ.kind != TK.Struct { ret info.fields[index].typ.width / 8 }
+-	ret arm64ObjectMemberSize(info, index, s)
+-}
+-
+-fn arm64LoadFieldValue(t:SType, base:string, offset:int64, width:int64) string
+-{
+-	load = "ldr x0"
+-	if arm64ScalarFloatType(t) { load = "ldr d0" }
+-	else if width == 1 { load = "ldrb w0" }
+-	else if width == 2 { load = "ldrh w0" }
+-	else if width == 4 { load = "ldr w0" }
+-	ret "  " + load + ", [" + base + ", #" + offset.str() + "]\n" + arm64Normalise(t)
+-}
+diff --git a/mehc/arm64_ownership_builtins.meh b/mehc/arm64_ownership_builtins.meh
+index 0958cc72..0d036c63 100644
+--- a/mehc/arm64_ownership_builtins.meh
++++ b/mehc/arm64_ownership_builtins.meh
+@@ -38,7 +38,7 @@ fn arm64OwnershipValue(n:Node, s:Arm64State, depth:int64) string
+ 		ownerType = arm64ExprType(source.parts[0], s)
+ 		info = arm64ClassInfo(ownerType, s)
+ 		index = arm64ClassField(ownerType, source.text, s)
+-		width = arm64ObjectFieldSize(t, s)
++		width = arm64StorageSize(t, s)
+ 		if info == nil or index < 0 or (width != 1 and width != 2 and width != 4 and width != 8 and width != 16)
+ 		{
+ 			s.error = "Darwin/arm64 direct backend does not support this taking field at " + s.sourcePath + ":" + source.line.str()
+diff --git a/mehc/arm64_struct_equality.meh b/mehc/arm64_struct_equality.meh
+index 0c567fd7..3ffb2167 100644
+--- a/mehc/arm64_struct_equality.meh
++++ b/mehc/arm64_struct_equality.meh
+@@ -73,9 +73,9 @@ fn arm64StructEquals(s:Arm64State) string
+ 			else
+ 			{
+ 				load = "ldr x"
+-				if arm64ObjectFieldSize(t, s) == 1 { load = "ldrb w" }
+-				else if arm64ObjectFieldSize(t, s) == 2 { load = "ldrh w" }
+-				else if arm64ObjectFieldSize(t, s) == 4 { load = "ldr w" }
++				if arm64StorageSize(t, s) == 1 { load = "ldrb w" }
++				else if arm64StorageSize(t, s) == 2 { load = "ldrh w" }
++				else if arm64StorageSize(t, s) == 4 { load = "ldr w" }
+ 				assembly += "  " + load + "0, [x9, #" + offset + "]\n  " + load + "1, [x10, #" + offset + "]\n"
+ 				if t.kind == TK.Str { assembly += "  bl _mehfn.strCmp\n  cmp w0, #0\n" }
+ 				else if arm64PlainStructType(t, s) { assembly += "  bl " + arm64StructEqualsSymbol(arm64StructName(t, s)) + "\n  cmp x0, #1\n" }
+diff --git a/mehc/arm64_struct_values.meh b/mehc/arm64_struct_values.meh
+index 3b4bb15c..554d4a61 100644
+--- a/mehc/arm64_struct_values.meh
++++ b/mehc/arm64_struct_values.meh
+@@ -80,7 +80,7 @@ fn arm64NewStruct(n:Node, t:SType, s:Arm64State, depth:int64) string
+ 		}
+ 		if info.isUnion and UnionInlineRecord(ft, s.structInfos)
+ 		{
+-			assembly += arm64StoreUnionRecord(value, ft, s, base, false)
++			assembly += arm64StoreUnionRecord(value, ft, s, base)
+ 			continue
+ 		}
+ 		assembly += arm64OwnString(value, ft, s, depth + 1) + arm64OwnCollection(value, ft, s, depth + 1) + arm64OwnClass(value, ft, s, depth + 1) + arm64OwnStruct(value, ft, s, depth + 1)
+@@ -88,9 +88,9 @@ fn arm64NewStruct(n:Node, t:SType, s:Arm64State, depth:int64) string
+ 		assembly += arm64Normalise(ft) + "  ldr x9, [sp, #" + base.str() + "]\n"
+ 		if arm64PlainStructType(ft, s) { assembly += "  ldr x10, [x9, #" + offset.str() + "]\n" }
+ 		if arm64ScalarFloatType(ft) { assembly += "  str d0, [x9, #" + offset.str() + "]\n" }
+-		else if arm64ObjectMemberSize(info, index, s) == 1 { assembly += "  strb w0, [x9, #" + offset.str() + "]\n" }
+-		else if arm64ObjectMemberSize(info, index, s) == 2 { assembly += "  strh w0, [x9, #" + offset.str() + "]\n" }
+-		else if arm64ObjectMemberSize(info, index, s) == 4 { assembly += "  str w0, [x9, #" + offset.str() + "]\n" }
++		else if arm64StorageSize(ft, s) == 1 { assembly += "  strb w0, [x9, #" + offset.str() + "]\n" }
++		else if arm64StorageSize(ft, s) == 2 { assembly += "  strh w0, [x9, #" + offset.str() + "]\n" }
++		else if arm64StorageSize(ft, s) == 4 { assembly += "  str w0, [x9, #" + offset.str() + "]\n" }
+ 		else { assembly += "  str x0, [x9, #" + offset.str() + "]\n" }
+ 		if arm64PlainStructType(ft, s) and s.currentSignature.ownership != "manual" { assembly += "  mov x0, x10\n" + arm64ReleaseStruct(ft, s) }
+ 	}
+@@ -157,7 +157,13 @@ fn arm64OwnedStruct(n:Node, s:Arm64State) bool
+ 	if arm64ChannelReceive(n, s) { ret true }
+ 	if n.kind == N.MatchExpr { ret true }
+ 	if n.kind == N.Group and len(n.parts) == 1 { ret arm64OwnedStruct(n.parts[0], s) }
+-	if arm64InlineUnionView(n, s) { ret true }
++	if n.kind == N.Member and len(n.parts) == 1 and arm64UnionRecordArm(n.parts[0], s)
++	{
++		parentType = arm64ExprType(n.parts[0], s)
++		parentInfo = arm64ClassInfo(parentType, s)
++		field = arm64ClassField(parentType, n.text, s)
++		if field >= 0 and field < len(parentInfo.fields) and UnionInlineRecordNestedSupported(parentType, s.structInfos) and parentInfo.fields[field].typ.kind == TK.Struct { ret true }
++	}
+ 	if n.kind == N.Call or n.kind == N.MemberCall or n.kind == N.CallIndirect
+ 	{
+ 		sig = arm64CallSignature(n, s)
+@@ -341,8 +347,6 @@ fn arm64StructFieldRoot(n:Node, s:Arm64State) Node
+ 		if root.kind == N.Member and len(root.parts) == 1 and arm64PlainStructType(arm64ExprType(root, s), s) { root = root.parts[0]; continue }
+ 		break
+ 	}
+-	if root.kind == N.Name and s.localTypes[root.text] != nil and arm64PlainStructType(arm64ExprType(root, s), s) { ret root }
+-	if arm64InlineUnionView(n, s) and arm64ClassType(arm64ExprType(root, s), s) { ret root }
+ 	if arm64ClassReleasable(arm64ExprType(root, s), s) and (s.currentSignature == nil or s.currentSignature.ownership != "manual") { ret root }
+ 	if root.kind == N.Index and len(root.parts) == 2 and arm64ListTypeFor(arm64ExprType(root.parts[0], s), s) and arm64PlainStructType(arm64ExprType(root, s), s) { ret root }
+ 	ret nil
+@@ -362,12 +366,9 @@ fn arm64StructFieldPath(n:Node, root:Node, s:Arm64State) string
+ 	{
+ 		field = fields[i]
+ 		t = arm64ExprType(field.parts[0], s)
+-		offset = arm64LvalueFieldOffset(field.parts[0], arm64ClassField(t, field.text, s), s)
+-		if arm64InlineUnionView(field, s)
+-		{
+-			if offset > 0 { assembly += "  add x9, x9, #" + offset.str() + "\n" }
+-			continue
+-		}
++		info = arm64ClassInfo(t, s)
++		offset = arm64ClassFieldOffset(info, arm64ClassField(t, field.text, s), s)
++		if info.isUnion and UnionInlineRecord(arm64ExprType(field, s), s.structInfos) { continue }
+ 		if s.tsanUserFunction
+ 		{
+ 			assembly += arm64PutIntRegister(offset, "x13") + "  add x13, x9, x13\n"
+@@ -383,11 +384,10 @@ fn arm64PrepareStructField(n:Node, root:Node, s:Arm64State) string
+ 	base = s.scratchBase * 8
+ 	assembly = ""
+ 	if arm64GlobalKey(root, s) != "" { ret arm64ReloadStructField(n, root, s) + "  ldr x0, [sp, #" + base.str() + "]\n" }
+-	if root.kind == N.Name and arm64PlainStructType(arm64ExprType(root, s), s) { ret arm64ReloadStructField(n, root, s) + "  ldr x0, [sp, #" + base.str() + "]\n" }
+ 	if arm64ClassType(arm64ExprType(root, s), s)
+ 	{
+ 		assembly = arm64Expr(root, s, 1)
+-		if (root.kind != N.Name or root.text != "self") and (s.currentSignature == nil or s.currentSignature.ownership != "manual") { assembly += arm64OwnClass(root, arm64ExprType(root, s), s, 1) }
++		if root.kind != N.Name or root.text != "self" { assembly += arm64OwnClass(root, arm64ExprType(root, s), s, 1) }
+ 		assembly += "  str x0, [sp, #" + (base + 8).str() + "]\n"
+ 	}
+ 	else
+@@ -408,10 +408,6 @@ fn arm64ReloadStructField(n:Node, root:Node, s:Arm64State) string
+ 		s.usedGlobals[key] = true
+ 		ret "  adrp x9, _var." + key + "@PAGE\n  add x9, x9, _var." + key + "@PAGEOFF\n" + arm64TsanReadHook(8, "x9", s) + "  ldr x9, [x9]\n" + arm64StructFieldPath(n, root, s) + "  str x9, [sp, #" + base.str() + "]\n"
+ 	}
+-	if root.kind == N.Name and arm64PlainStructType(arm64ExprType(root, s), s)
+-	{
+-		ret "  ldr x9, [sp, #" + (arm64Slot(s, root.text) * 8).str() + "]\n" + arm64StructFieldPath(n, root, s) + "  str x9, [sp, #" + base.str() + "]\n"
+-	}
+ 	assembly = "  ldr x9, [sp, #" + (base + 8).str() + "]\n"
+ 	if !arm64ClassType(arm64ExprType(root, s), s) { assembly += "  ldr x10, [sp, #" + (base + 16).str() + "]\n  ldr x9, [x9, #24]\n  add x13, x9, x10, lsl #3\n" + arm64TsanReadHook(8, "x13", s) + "  ldr x9, [x13]\n" }
+ 	ret assembly + arm64StructFieldPath(n, root, s) + "  str x9, [sp, #" + base.str() + "]\n"
+@@ -420,8 +416,6 @@ fn arm64ReloadStructField(n:Node, root:Node, s:Arm64State) string
+ fn arm64CleanupStructField(root:Node, s:Arm64State) string
+ {
+ 	if arm64GlobalKey(root, s) != "" { ret "" }
+-	if root.kind == N.Name and arm64PlainStructType(arm64ExprType(root, s), s) { ret "" }
+-	if arm64ClassType(arm64ExprType(root, s), s) and s.currentSignature != nil and s.currentSignature.ownership == "manual" { ret "" }
+ 	// The caller keeps self alive, including deinit after the count reaches zero.
+ 	if root.kind == N.Name and root.text == "self" { ret "" }
+ 	if arm64ClassType(arm64ExprType(root, s), s) { ret "  ldr x0, [sp, #" + (s.scratchBase * 8 + 8).str() + "]\n" + arm64ReleaseClass(arm64ExprType(root, s), s) }
+diff --git a/mehc/arm64_tsan.meh b/mehc/arm64_tsan.meh
+index 555f2524..44bb660a 100644
+--- a/mehc/arm64_tsan.meh
++++ b/mehc/arm64_tsan.meh
+@@ -13,6 +13,14 @@ fn arm64TsanAtomicFunction(s:Arm64State) bool
+ 	ret name == "raceAtomicAdd64" or name == "raceAtomicLoad64"
+ }
+ 
++fn arm64TsanAccessWidth(t:SType, s:Arm64State) int64
++{
++	if t == nil { ret 0 }
++	width = arm64StorageSize(t, s)
++	if width == 1 or width == 2 or width == 4 or width == 8 or width == 16 { ret width }
++	ret 0
++}
++
+ fn arm64TsanReadHook(width:int64, address:string, s:Arm64State) string
+ {
+ 	if !s.tsanUserFunction or width == 0 { ret "" }
+diff --git a/mehc/arm64_unions.meh b/mehc/arm64_unions.meh
+index 88917c30..1ab9f17c 100644
+--- a/mehc/arm64_unions.meh
++++ b/mehc/arm64_unions.meh
+@@ -28,47 +28,43 @@ fn arm64UnionRecordArm(n:Node, s:Arm64State) bool
+ 	ret index >= 0 and index < len(info.fields) and UnionInlineRecord(info.fields[index].typ, s.structInfos)
+ }
+ 
+-// x0 is an inline arm. Allocate ordinary storage, including its default child
+-// records, then widen the compact fields without exposing a view as a value.
+-fn arm64MaterializeUnionRecord(t:SType, s:Arm64State, depth:int64) string
++fn arm64MaterializeNestedUnionField(parent:Node, fieldIndex:int64, childType:SType, s:Arm64State, depth:int64) string
+ {
++	parentType = arm64ExprType(parent, s)
++	parentOffset = UnionInlineRecordFieldOffset(parentType, fieldIndex, s.structInfos)
+ 	base = (s.scratchBase + depth * s.scratchStride) * 8
+-	assembly = "  str x0, [sp, #" + base.str() + "]\n" + arm64ZeroStruct(t, s)
+-	assembly += "  str x0, [sp, #" + (base + 8).str() + "]\n"
+-	assembly += arm64UnpackUnionRecord(t, s, base, new([]int64), 0)
+-	ret assembly + "  ldr x0, [sp, #" + (base + 8).str() + "]\n"
+-}
+-
+-fn arm64UnpackUnionRecord(t:SType, s:Arm64State, base:int64, path:[]int64, sourceBase:int64) string
+-{
+-	info = arm64ClassInfo(t, s)
+-	assembly = ""
+-	for i, field = info.fields
++	assembly = arm64Expr(parent, s, depth + 1) + "  str x0, [sp, #" + base.str() + "]\n"
++	assembly += arm64ZeroStruct(childType, s)
++	childSlot = base + 8
++	assembly += "  str x0, [sp, #" + childSlot.str() + "]\n"
++	childInfo = arm64ClassInfo(childType, s)
++	for i = 0; i < len(childInfo.fields); i += 1
+ 	{
+-		sourceOffset = sourceBase + UnionInlineRecordFieldOffset(t, i, s.structInfos)
+-		destinationOffset = arm64ClassFieldOffset(info, i, s)
+-		if field.typ.kind == TK.Struct
++		field = childInfo.fields[i]
++		fieldOffset = UnionInlineRecordFieldOffset(childType, i, s.structInfos)
++		sourceOffset = parentOffset + fieldOffset
++		assembly += "  ldr x9, [sp, #" + base.str() + "]\n"
++		if sourceOffset > 0 { assembly += "  add x9, x9, #" + sourceOffset.str() + "\n" }
++		width = field.typ.width / 8
++		if s.tsanUserFunction
+ 		{
+-			childPath = new([]int64)
+-			for offset = path { append(childPath, offset) }
+-			append(childPath, destinationOffset)
+-			assembly += arm64UnpackUnionRecord(field.typ, s, base, childPath, sourceOffset)
+-			continue
++			assembly += "  add x13, x9, #0\n" + arm64TsanReadHook(width, "x13", s)
++			assembly += "  ldr x9, [sp, #" + base.str() + "]\n"
++			if sourceOffset > 0 { assembly += "  add x9, x9, #" + sourceOffset.str() + "\n" }
+ 		}
+-		width = field.typ.width / 8
+-		assembly += "  ldr x9, [sp, #" + base.str() + "]\n" + arm64ObjectFieldAddress("x9", "x9", sourceOffset)
+-		assembly += arm64TsanReadHook(width, "x9", s)
+-		load = "ldr x0"
+-		if width == 1 { load = "ldrb w0" }
+-		else if width == 2 { load = "ldrh w0" }
+-		else if width == 4 { load = "ldr w0" }
+-		// Floating union fields copy their bits unchanged into double storage.
+-		assembly += "  " + load + ", [x9]\n" + arm64Normalise(field.typ)
+-		assembly += "  ldr x9, [sp, #" + (base + 8).str() + "]\n"
+-		for offset = path { assembly += "  ldr x9, [x9, #" + offset.str() + "]\n" }
+-		assembly += "  str x0, [x9, #" + destinationOffset.str() + "]\n"
++		if width == 1 { assembly += "  ldrb w0, [x9]\n" }
++		else if width == 2 { assembly += "  ldrh w0, [x9]\n" }
++		else if width == 4 { assembly += "  ldr w0, [x9]\n" }
++		else { assembly += "  ldr x0, [x9]\n" }
++		assembly += arm64Normalise(field.typ)
++		destinationOffset = arm64ClassFieldOffset(childInfo, i, s)
++		assembly += "  ldr x9, [sp, #" + childSlot.str() + "]\n"
++		if width == 1 { assembly += "  strb w0, [x9, #" + destinationOffset.str() + "]\n" }
++		else if width == 2 { assembly += "  strh w0, [x9, #" + destinationOffset.str() + "]\n" }
++		else if width == 4 { assembly += "  str w0, [x9, #" + destinationOffset.str() + "]\n" }
++		else { assembly += "  str x0, [x9, #" + destinationOffset.str() + "]\n" }
+ 	}
+-	ret assembly
++	ret assembly + "  ldr x0, [sp, #" + childSlot.str() + "]\n"
+ }
+ 
+ fn arm64FreeUnion(n:Node, s:Arm64State, depth:int64) string
+@@ -123,89 +119,153 @@ fn arm64UnionEquals(info:StructInfo, symbol:string, s:Arm64State) string
+ 	ret assembly + "  mov x0, #1\n  ret\nL" + symbol + ".different:\n  mov x0, #0\n  ret\n"
+ }
+ 
+-// x0 is canonical ordinary storage. Packing scratch lives one depth beyond
+-// the destination, leaving its class/list root holds at +8/+16 untouched.
+-fn arm64StoreUnionRecord(source:Node, t:SType, s:Arm64State, destinationSlot:int64, compactChild:bool) string
++// x0 holds a record value and the caller's saved slot owns the union target.
++// The flat arm contains only complete numeric words, so copying in place is
++// safe even when the source is another arm at the same union address.
++fn arm64StoreUnionRecord(source:Node, t:SType, s:Arm64State, destinationSlot:int64) string
+ {
++	assembly = "  mov x14, x0\n  ldr x9, [sp, #" + destinationSlot.str() + "]\n"
+ 	info = arm64ClassInfo(t, s)
+-	working = destinationSlot + s.scratchStride * 8
+-	assembly = "  str x0, [sp, #" + (working + 48).str() + "]\n"
+-	nested = UnionInlineRecordNestedSupported(t, s.structInfos)
+-	if !compactChild and !nested and len(info.fields) == 1 and arm64IntegerType(info.fields[0].typ) and info.fields[0].typ.width < 64
+-	{
+-		// A single narrow top-level arm retains its full-word extension rule.
+-		assembly += arm64TsanReadHook(8, "x0", s) + "  ldr x0, [x0]\n" + arm64Normalise(info.fields[0].typ)
+-		assembly += "  ldr x9, [sp, #" + destinationSlot.str() + "]\n" + arm64TsanWriteFieldHook(8, 0, 1, s) + "  str x0, [x9]\n"
+-	}
+-	else if nested or compactChild or UnionInlineRecordPacked(t, s.structInfos)
++	if UnionInlineRecordNestedSupported(t, s.structInfos)
+ 	{
+-		leaves = info
+-		leafType = t
+-		if nested { leafType = info.fields[0].typ; leaves = arm64ClassInfo(leafType, s) }
+-		// Accepted compact forms have at most five numeric leaves. Stage all
+-		// values before clearing padding so self-assignment is deterministic.
+-		for i, field = leaves.fields
++		childType = info.fields[0].typ
++		childInfo = arm64ClassInfo(childType, s)
++		parentOffset = UnionInlineRecordFieldOffset(t, 0, s.structInfos)
++		assembly += "  str x14, [sp, #" + (destinationSlot + 24).str() + "]\n"
++		assembly += "  str xzr, [sp, #" + (destinationSlot + 56).str() + "]\n"
++		for i = 0; i < len(childInfo.fields); i += 1
+ 		{
+-			assembly += "  ldr x14, [sp, #" + (working + 48).str() + "]\n"
+-			zero = arm64Label(s)
+-			done = arm64Label(s)
+-			if nested
++			field = childInfo.fields[i]
++			fieldOffset = UnionInlineRecordFieldOffset(childType, i, s.structInfos)
++			if arm64UnionRecordArm(source, s)
++			{
++				sourceOffset = parentOffset + fieldOffset
++				assembly += "  ldr x14, [sp, #" + (destinationSlot + 24).str() + "]\n"
++				if sourceOffset > 0 { assembly += "  add x14, x14, #" + sourceOffset.str() + "\n" }
++			}
++			else
++			{
++				childOffset = arm64ClassFieldOffset(info, 0, s)
++				leafOffset = arm64ClassFieldOffset(childInfo, i, s)
++				assembly += "  ldr x14, [sp, #" + (destinationSlot + 24).str() + "]\n  ldr x14, [x14, #" + childOffset.str() + "]\n"
++				assembly += "  add x15, sp, #" + (destinationSlot + 56).str() + "\n  cmp x14, #0\n  csel x14, x14, x15, ne\n"
++				if leafOffset > 0 { assembly += "  add x14, x14, #" + leafOffset.str() + "\n" }
++			}
++			width = field.typ.width / 8
++			if s.tsanUserFunction
+ 			{
+-				assembly += "  ldr x14, [x14, #" + arm64ClassFieldOffset(info, 0, s).str() + "]\n  cbz x14, " + zero + "\n"
++				assembly += "  add x13, x14, #0\n" + arm64TsanReadHook(width, "x13", s)
++				assembly += "  ldr x14, [sp, #" + (destinationSlot + 24).str() + "]\n"
++				if arm64UnionRecordArm(source, s)
++				{
++					sourceOffset = parentOffset + fieldOffset
++					if sourceOffset > 0 { assembly += "  add x14, x14, #" + sourceOffset.str() + "\n" }
++				}
++				else
++				{
++					childOffset = arm64ClassFieldOffset(info, 0, s)
++					leafOffset = arm64ClassFieldOffset(childInfo, i, s)
++					assembly += "  ldr x14, [x14, #" + childOffset.str() + "]\n"
++					assembly += "  add x15, sp, #" + (destinationSlot + 56).str() + "\n  cmp x14, #0\n  csel x14, x14, x15, ne\n"
++					if leafOffset > 0 { assembly += "  add x14, x14, #" + leafOffset.str() + "\n" }
++				}
+ 			}
+-			offset = arm64ClassFieldOffset(leaves, i, s)
+-			assembly += "  add x14, x14, #" + offset.str() + "\n" + arm64TsanReadHook(8, "x14", s) + "  ldr x0, [x14]\n"
+-			if nested { assembly += "  b " + done + "\n" + zero + ":\n  mov x0, #0\n" + done + ":\n" }
+-			assembly += arm64Normalise(field.typ) + "  str x0, [sp, #" + (working + 8 + i * 8).str() + "]\n"
++			if width == 1 { assembly += "  ldrb w0, [x14]\n" }
++			else if width == 2 { assembly += "  ldrh w0, [x14]\n" }
++			else if width == 4 { assembly += "  ldr w0, [x14]\n" }
++			else { assembly += "  ldr x0, [x14]\n" }
++			assembly += arm64Normalise(field.typ) + "  str x0, [sp, #" + (destinationSlot + 8 + i * 8).str() + "]\n"
+ 		}
+ 		size = UnionInlineRecordSize(t, s.structInfos)
+-		if compactChild { size = UnionNumericRecordSize(t, s.structInfos) }
+-		assembly += arm64ClearUnionBytes(size, destinationSlot, s)
+-		for i, field = leaves.fields
++		for offset = 0; offset < size; offset += 8 { assembly += "  ldr x9, [sp, #" + destinationSlot.str() + "]\n  str xzr, [x9, #" + offset.str() + "]\n" }
++		for i = 0; i < len(childInfo.fields); i += 1
+ 		{
+-			offset = UnionInlineRecordFieldOffset(leafType, i, s.structInfos)
+-			if nested { offset += UnionInlineRecordFieldOffset(t, 0, s.structInfos) }
++			field = childInfo.fields[i]
++			offset = parentOffset + UnionInlineRecordFieldOffset(childType, i, s.structInfos)
+ 			width = field.typ.width / 8
+-			assembly += "  ldr x0, [sp, #" + (working + 8 + i * 8).str() + "]\n  ldr x9, [sp, #" + destinationSlot.str() + "]\n"
+-			assembly += arm64TsanWriteFieldHook(width, offset, 1, s)
+-			store = "str x0"
+-			if width == 1 { store = "strb w0" }
+-			else if width == 2 { store = "strh w0" }
+-			else if width == 4 { store = "str w0" }
+-			assembly += "  " + store + ", [x9, #" + offset.str() + "]\n"
++			assembly += "  ldr x0, [sp, #" + (destinationSlot + 8 + i * 8).str() + "]\n"
++			if s.tsanUserFunction { assembly += arm64TsanWriteFieldHook(width, offset, 1, s) }
++			assembly += "  ldr x9, [sp, #" + destinationSlot.str() + "]\n"
++			if width == 1 { assembly += "  strb w0, [x9, #" + offset.str() + "]\n" }
++			else if width == 2 { assembly += "  strh w0, [x9, #" + offset.str() + "]\n" }
++			else if width == 4 { assembly += "  str w0, [x9, #" + offset.str() + "]\n" }
++			else { assembly += "  str x0, [x9, #" + offset.str() + "]\n" }
+ 		}
++		if arm64OwnedStruct(source, s) { assembly += "  ldr x0, [sp, #" + (destinationSlot + 24).str() + "]\n" + arm64ReleaseStruct(t, s) }
++		ret assembly
+ 	}
+-	else
++	if len(info.fields) == 1 and (info.fields[0].typ.kind == TK.Int or info.fields[0].typ.kind == TK.UInt) and info.fields[0].typ.width < 64
+ 	{
+-		// Wide flat records have identical ordinary and inline field words.
+-		for offset = 0; offset < UnionInlineRecordSize(t, s.structInfos); offset += 8
++		fieldType = info.fields[0].typ
++		width = fieldType.width / 8
++		if s.tsanUserFunction { assembly += "  add x13, x14, #0\n" + arm64TsanReadHook(width, "x13", s) }
++		if fieldType.width == 8 { assembly += "  ldrb w0, [x14]\n" }
++		else if fieldType.width == 16 { assembly += "  ldrh w0, [x14]\n" }
++		else { assembly += "  ldr w0, [x14]\n" }
++		if fieldType.kind == TK.Int
+ 		{
+-			assembly += "  ldr x14, [sp, #" + (working + 48).str() + "]\n" + arm64ObjectFieldAddress("x14", "x14", offset)
+-			assembly += arm64TsanReadHook(8, "x14", s) + "  ldr x0, [x14]\n  ldr x9, [sp, #" + destinationSlot.str() + "]\n"
+-			assembly += arm64TsanWriteFieldHook(8, offset, 1, s) + "  str x0, [x9, #" + offset.str() + "]\n"
++			if fieldType.width == 8 { assembly += "  sxtb x0, w0\n" }
++			else if fieldType.width == 16 { assembly += "  sxth x0, w0\n" }
++			else { assembly += "  sxtw x0, w0\n" }
+ 		}
++		assembly += arm64TsanWriteFieldHook(8, 0, 1, s) + "  str x0, [x9]\n"
++		if arm64OwnedStruct(source, s) { assembly += "  mov x0, x14\n" + arm64ReleaseStruct(t, s) }
++		ret assembly
+ 	}
+-	// Materialised arm values are compiler-owned even in manual callers.
+-	if arm64OwnedStruct(source, s) { assembly += "  ldr x0, [sp, #" + (working + 48).str() + "]\n" + arm64ReleaseStruct(t, s) }
+-	ret assembly
+-}
+-
+-// Clear only the selected inline extent; a nested child's assignment must
+-// preserve other bytes in an overlapping, wider union arm.
+-fn arm64ClearUnionBytes(size:int64, destinationSlot:int64, s:Arm64State) string
+-{
+-	assembly = ""
+-	offset = int64(0)
+-	for offset < size
++	if len(info.fields) == 2 and ((info.fields[0].typ.kind == TK.Int or info.fields[0].typ.kind == TK.UInt) and info.fields[0].typ.width < 64 or (info.fields[1].typ.kind == TK.Int or info.fields[1].typ.kind == TK.UInt) and info.fields[1].typ.width < 64)
+ 	{
+-		width = int64(8)
+-		store = "str xzr"
+-		if size - offset < 8 { width = 4; store = "str wzr" }
+-		if size - offset < 4 { width = 2; store = "strh wzr" }
+-		if size - offset < 2 { width = 1; store = "strb wzr" }
+-		assembly += "  ldr x9, [sp, #" + destinationSlot.str() + "]\n" + arm64TsanWriteFieldHook(width, offset, 1, s)
+-		assembly += "  " + store + ", [x9, #" + offset.str() + "]\n"
+-		offset += width
++		// Stage both values before clearing the destination: the source may be
++		// the same inline arm, and its padding must be canonical zeroes.
++		assembly += "  str x14, [sp, #" + (destinationSlot + 24).str() + "]\n"
++		for i = 0; i < 2; i += 1
++		{
++			field = info.fields[i]
++			fieldType = field.typ
++			offset = UnionInlineRecordFieldOffset(t, i, s.structInfos)
++			width = fieldType.width / 8
++			if s.tsanUserFunction
++			{
++				assembly += "  ldr x13, [sp, #" + (destinationSlot + 24).str() + "]\n  add x13, x13, #" + offset.str() + "\n" + arm64TsanReadHook(width, "x13", s)
++			}
++			assembly += "  ldr x14, [sp, #" + (destinationSlot + 24).str() + "]\n"
++			if width == 1 { assembly += "  ldrb w0, [x14, #" + offset.str() + "]\n" }
++			else if width == 2 { assembly += "  ldrh w0, [x14, #" + offset.str() + "]\n" }
++			else if width == 4 { assembly += "  ldr w0, [x14, #" + offset.str() + "]\n" }
++			else { assembly += "  ldr x0, [x14, #" + offset.str() + "]\n" }
++			assembly += "  str x0, [sp, #" + (destinationSlot + 8 + i * 8).str() + "]\n"
++		}
++		size = UnionInlineRecordSize(t, s.structInfos)
++		for offset = 0; offset < size; offset += 8
++		{
++			assembly += "  ldr x9, [sp, #" + destinationSlot.str() + "]\n  str xzr, [x9, #" + offset.str() + "]\n"
++		}
++		for i = 0; i < 2; i += 1
++		{
++			fieldType = info.fields[i].typ
++			offset = UnionInlineRecordFieldOffset(t, i, s.structInfos)
++			width = fieldType.width / 8
++			assembly += "  ldr x0, [sp, #" + (destinationSlot + 8 + i * 8).str() + "]\n"
++			if s.tsanUserFunction { assembly += arm64TsanWriteFieldHook(width, offset, 1, s) }
++			assembly += "  ldr x9, [sp, #" + destinationSlot.str() + "]\n"
++			if width == 1 { assembly += "  strb w0, [x9, #" + offset.str() + "]\n" }
++			else if width == 2 { assembly += "  strh w0, [x9, #" + offset.str() + "]\n" }
++			else if width == 4 { assembly += "  str w0, [x9, #" + offset.str() + "]\n" }
++			else { assembly += "  str x0, [x9, #" + offset.str() + "]\n" }
++		}
++		if arm64OwnedStruct(source, s) { assembly += "  ldr x0, [sp, #" + (destinationSlot + 24).str() + "]\n" + arm64ReleaseStruct(t, s) }
++		ret assembly
++	}
++	for offset = 0; offset < UnionInlineRecordSize(t, s.structInfos); offset += 8
++	{
++		if s.tsanUserFunction
++		{
++			assembly += "  add x13, x14, #" + offset.str() + "\n" + arm64TsanReadHook(8, "x13", s)
++		}
++		assembly += "  ldr x0, [x14, #" + offset.str() + "]\n" + arm64TsanWriteFieldHook(8, offset, 1, s)
++		assembly += "  str x0, [x9, #" + offset.str() + "]\n"
+ 	}
++	// A temporary's boxed storage was copied into the inline arm. It must be
++	// destroyed even in manual code, where this operation consumes that value.
++	if arm64OwnedStruct(source, s) { assembly += "  mov x0, x14\n" + arm64ReleaseStruct(t, s) }
+ 	ret assembly
+ }
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index 9656e997..6b6add95 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -21,7 +21,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = cacheField(resolvedBackend(o)) + cacheField(llvmBuildIdentity(o)) + cacheField(selectedTarget(o)) + cacheField(sysroot)
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+-	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v12") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
++	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v13") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)
+ 	s = s + cacheField(o.macosVersion)

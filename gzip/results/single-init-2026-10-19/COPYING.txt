@@ -1,0 +1,13 @@
+From the repository root, after reviewing this bundle:
+
+test ! -e bench/gzip/results/single-init-2026-10-19
+mkdir -p bench/gzip/results
+cp -R /tmp/meh-single-init-publication-20261019/single-init-2026-10-19 bench/gzip/results/
+ruby bench/gzip/results/single-init-2026-10-19/audit.rb
+
+Optional deterministic confidence-interval reproduction (no applications or timings):
+ruby bench/gzip/results/single-init-2026-10-19/audit.rb --bootstrap
+
+The source patch is candidate.patch. The parent has already applied the exact patch;
+do not apply it a second time. No binaries, caches or copied corpus/output payloads
+are published. Absolute paths in original ledgers are historical provenance.

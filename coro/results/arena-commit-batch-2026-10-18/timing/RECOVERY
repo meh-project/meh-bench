@@ -1,0 +1,4 @@
+All 704 timed observations completed and passed their original result/stderr parsers.
+The final guard referenced programs-candidate.sha256 rather than the actual programs.sha256.
+No timings were rerun. Verified complete unique paired rows and corrected executable/compiler/input guards.
+Original failing timing.log and measured-runner.rb are retained.

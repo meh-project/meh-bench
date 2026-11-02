@@ -1,0 +1,3591 @@
+sample=1 fixture=hot_loop variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.50 real         0.48 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  35  involuntary context switches
+            21207836  instructions retired
+            10805364  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=hot_loop variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  67  involuntary context switches
+            21208816  instructions retired
+            10797185  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=hot_loop variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.65 real         0.62 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2034  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  65  involuntary context switches
+            21189941  instructions retired
+            10957712  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=float_math variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.36 real         0.34 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  88  involuntary context switches
+            21277062  instructions retired
+            10461031  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=float_math variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.30 real         0.28 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  29  involuntary context switches
+            21260481  instructions retired
+            10122323  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=float_math variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  96  involuntary context switches
+            21266329  instructions retired
+            11004422  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=string_scan variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  18  involuntary context switches
+            21272690  instructions retired
+            10465940  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=string_scan variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  17  involuntary context switches
+            21217909  instructions retired
+            10068028  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=string_scan variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2138  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  17  involuntary context switches
+            21181981  instructions retired
+             9843316  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=interface_dispatch variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  53  involuntary context switches
+            21246288  instructions retired
+            10487761  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=interface_dispatch variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1950  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  28  involuntary context switches
+            21347847  instructions retired
+            10208480  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=interface_dispatch variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.82 real         0.80 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 101  involuntary context switches
+            21256156  instructions retired
+            10699218  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_arrays variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2049  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  41  involuntary context switches
+            21353609  instructions retired
+            10627367  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_arrays variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  87  involuntary context switches
+            21233599  instructions retired
+            10472730  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_arrays variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2143  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  47  involuntary context switches
+            21249970  instructions retired
+            10456583  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_maps variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2049  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  29  involuntary context switches
+            22274031  instructions retired
+            10225008  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_maps variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2050  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  28  involuntary context switches
+            21304504  instructions retired
+             9711786  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_maps variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.07 real         1.05 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2148  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 148  involuntary context switches
+            21313036  instructions retired
+            11652573  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_calls variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1948  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  98  involuntary context switches
+            21301171  instructions retired
+            11352211  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_calls variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  52  involuntary context switches
+            21302938  instructions retired
+            10703670  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=numeric_calls variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.80 real         0.78 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  51  involuntary context switches
+            21215283  instructions retired
+            12048549  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=parse_records variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.16 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  90  involuntary context switches
+            21291659  instructions retired
+            10127554  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=parse_records variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  24  involuntary context switches
+            21275573  instructions retired
+             9722152  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=parse_records variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.01 real         0.99 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  73  involuntary context switches
+            21227217  instructions retired
+            11058770  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=syntax_tool variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  33  involuntary context switches
+            21221974  instructions retired
+            10627106  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=syntax_tool variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  82  involuntary context switches
+            21202120  instructions retired
+            10874911  cycles elapsed
+             1294624  peak memory footprint
+sample=1 fixture=syntax_tool variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.77 user         0.01 sys
+             2441216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2258  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  75  involuntary context switches
+            21281030  instructions retired
+            11383850  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=hot_loop variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  68  involuntary context switches
+            21239398  instructions retired
+            10693475  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=hot_loop variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.64 real         0.62 user         0.01 sys
+             2113536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2045  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 107  involuntary context switches
+            21228654  instructions retired
+            11216814  cycles elapsed
+             1311008  peak memory footprint
+sample=2 fixture=hot_loop variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  34  involuntary context switches
+            21225794  instructions retired
+            10561322  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=float_math variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.30 real         0.28 user         0.01 sys
+             2129920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1968  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  72  involuntary context switches
+            21373665  instructions retired
+            10866742  cycles elapsed
+             1327392  peak memory footprint
+sample=2 fixture=float_math variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                  49  involuntary context switches
+            21221864  instructions retired
+            11654048  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=float_math variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.36 real         0.34 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  34  involuntary context switches
+            21241037  instructions retired
+            10233688  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=string_scan variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2179  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  24  involuntary context switches
+            21616029  instructions retired
+            10150208  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=string_scan variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2138  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  70  involuntary context switches
+            21270760  instructions retired
+             9933241  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=string_scan variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  40  involuntary context switches
+            21345241  instructions retired
+            10135865  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=interface_dispatch variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1950  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  36  involuntary context switches
+            21236307  instructions retired
+             9986019  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=interface_dispatch variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.82 real         0.80 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 103  involuntary context switches
+            21280136  instructions retired
+            11270340  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=interface_dispatch variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  33  involuntary context switches
+            21326452  instructions retired
+            11217709  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_arrays variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2129920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2081  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 100  involuntary context switches
+            21453856  instructions retired
+            12337820  cycles elapsed
+             1327392  peak memory footprint
+sample=2 fixture=numeric_arrays variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2143  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  32  involuntary context switches
+            21459116  instructions retired
+            10807154  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_arrays variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  61  involuntary context switches
+            21208000  instructions retired
+            10911705  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_maps variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2047  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  29  involuntary context switches
+            21233951  instructions retired
+            10528130  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_maps variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.07 real         1.05 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2148  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  99  involuntary context switches
+            21215905  instructions retired
+            11379978  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_maps variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2049  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  28  involuntary context switches
+            21261929  instructions retired
+             9838034  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_calls variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  90  involuntary context switches
+            21279007  instructions retired
+            10754602  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_calls variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.80 real         0.78 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  74  involuntary context switches
+            21313323  instructions retired
+            10606441  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=numeric_calls variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1948  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  64  involuntary context switches
+            21338702  instructions retired
+            10750400  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=parse_records variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  23  involuntary context switches
+            21227998  instructions retired
+             9851114  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=parse_records variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.02 real         0.99 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 121  involuntary context switches
+            21268498  instructions retired
+            11639797  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=parse_records variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  23  involuntary context switches
+            21222664  instructions retired
+            10460956  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=syntax_tool variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  96  involuntary context switches
+            21223324  instructions retired
+            10272024  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=syntax_tool variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.77 user         0.01 sys
+             2441216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2258  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  99  involuntary context switches
+            21235925  instructions retired
+            10630188  cycles elapsed
+             1294624  peak memory footprint
+sample=2 fixture=syntax_tool variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.45 real         0.42 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 247  involuntary context switches
+            21257461  instructions retired
+            11394521  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=hot_loop variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.64 real         0.62 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2034  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 156  involuntary context switches
+            21442847  instructions retired
+            11932504  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=hot_loop variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  73  involuntary context switches
+            21229525  instructions retired
+            10555240  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=hot_loop variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  79  involuntary context switches
+            21369848  instructions retired
+            10537639  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=float_math variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2129920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2077  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  54  involuntary context switches
+            21415282  instructions retired
+            12296460  cycles elapsed
+             1327392  peak memory footprint
+sample=3 fixture=float_math variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.36 real         0.34 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 107  involuntary context switches
+            21240639  instructions retired
+            11192514  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=float_math variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.29 real         0.28 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  24  involuntary context switches
+            21201986  instructions retired
+            10290659  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=string_scan variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2138  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  18  involuntary context switches
+            21264995  instructions retired
+             9701310  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=string_scan variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                  21  involuntary context switches
+            21219048  instructions retired
+             9788325  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=string_scan variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  17  involuntary context switches
+            21220535  instructions retired
+            10309187  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=interface_dispatch variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.83 real         0.81 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 132  involuntary context switches
+            21297727  instructions retired
+            11315360  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=interface_dispatch variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  74  involuntary context switches
+            21308117  instructions retired
+            10514508  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=interface_dispatch variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1950  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  23  involuntary context switches
+            21246286  instructions retired
+            10190426  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_arrays variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2143  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  58  involuntary context switches
+            21296975  instructions retired
+            10828429  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_arrays variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 141  involuntary context switches
+            21248243  instructions retired
+            10767200  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_arrays variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  36  involuntary context switches
+            21214510  instructions retired
+            10614804  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_maps variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.07 real         1.05 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2148  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 164  involuntary context switches
+            21288176  instructions retired
+            11548928  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_maps variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2047  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  24  involuntary context switches
+            21286717  instructions retired
+            10085253  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_maps variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2049  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  33  involuntary context switches
+            21315882  instructions retired
+             9681563  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_calls variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.80 real         0.78 user         0.01 sys
+             2113536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2063  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  45  involuntary context switches
+            21363063  instructions retired
+            11243684  cycles elapsed
+             1311008  peak memory footprint
+sample=3 fixture=numeric_calls variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1948  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  97  involuntary context switches
+            21362333  instructions retired
+            11055705  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=numeric_calls variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  95  involuntary context switches
+            21265355  instructions retired
+            10417750  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=parse_records variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.02 real         0.99 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 122  involuntary context switches
+            21458750  instructions retired
+            11748084  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=parse_records variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  20  involuntary context switches
+            21217938  instructions retired
+            10369246  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=parse_records variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  17  involuntary context switches
+            21238382  instructions retired
+             9780555  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=syntax_tool variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.77 user         0.01 sys
+             2441216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2258  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  75  involuntary context switches
+            21243630  instructions retired
+            10756216  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=syntax_tool variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  29  involuntary context switches
+            21250482  instructions retired
+            10227499  cycles elapsed
+             1294624  peak memory footprint
+sample=3 fixture=syntax_tool variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 104  involuntary context switches
+            21291877  instructions retired
+            11211025  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=hot_loop variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.48 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  37  involuntary context switches
+            21253403  instructions retired
+            10865703  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=hot_loop variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 103  involuntary context switches
+            21219080  instructions retired
+            10572414  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=hot_loop variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.64 real         0.62 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2035  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                  53  involuntary context switches
+            21675105  instructions retired
+            11236436  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=float_math variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.36 real         0.34 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  61  involuntary context switches
+            21268218  instructions retired
+            10175280  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=float_math variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.29 real         0.28 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  35  involuntary context switches
+            21239055  instructions retired
+            10535521  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=float_math variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  84  involuntary context switches
+            21208621  instructions retired
+            11086498  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=string_scan variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  19  involuntary context switches
+            21613037  instructions retired
+            11060949  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=string_scan variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  17  involuntary context switches
+            21183418  instructions retired
+            10830376  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=string_scan variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2140  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  28  involuntary context switches
+            21631371  instructions retired
+             9986365  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=interface_dispatch variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  63  involuntary context switches
+            21254960  instructions retired
+            10747321  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=interface_dispatch variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1950  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  78  involuntary context switches
+            21262544  instructions retired
+            10331122  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=interface_dispatch variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.82 real         0.80 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  97  involuntary context switches
+            21285046  instructions retired
+            11082708  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_arrays variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  69  involuntary context switches
+            21212400  instructions retired
+            11466901  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_arrays variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 102  involuntary context switches
+            21237984  instructions retired
+            10961646  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_arrays variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2143  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  57  involuntary context switches
+            21264460  instructions retired
+            10466874  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_maps variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2050  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  33  involuntary context switches
+            21288915  instructions retired
+            10358027  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_maps variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2047  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  26  involuntary context switches
+            21202073  instructions retired
+             9508914  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_maps variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.07 real         1.05 user         0.02 sys
+             2113536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2162  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 154  involuntary context switches
+            21319233  instructions retired
+            12447067  cycles elapsed
+             1311008  peak memory footprint
+sample=4 fixture=numeric_calls variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1948  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 110  involuntary context switches
+            21221106  instructions retired
+            10546455  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_calls variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  30  involuntary context switches
+            21242721  instructions retired
+            11424611  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=numeric_calls variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.81 real         0.78 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 109  involuntary context switches
+            21273027  instructions retired
+            11478168  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=parse_records variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                  26  involuntary context switches
+            21270346  instructions retired
+            10118447  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=parse_records variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.16 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  48  involuntary context switches
+            21294460  instructions retired
+            10516489  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=parse_records variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.01 real         0.99 user         0.01 sys
+             2129920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2065  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  81  involuntary context switches
+            21458932  instructions retired
+            13036361  cycles elapsed
+             1327392  peak memory footprint
+sample=4 fixture=syntax_tool variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  23  involuntary context switches
+            21241653  instructions retired
+            10493272  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=syntax_tool variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  89  involuntary context switches
+            21328298  instructions retired
+            10718713  cycles elapsed
+             1294624  peak memory footprint
+sample=4 fixture=syntax_tool variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.77 user         0.01 sys
+             2441216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2258  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  38  involuntary context switches
+            21239710  instructions retired
+            10942716  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=hot_loop variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 106  involuntary context switches
+            21252920  instructions retired
+            10517139  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=hot_loop variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.64 real         0.62 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2034  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  53  involuntary context switches
+            21270282  instructions retired
+            10927043  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=hot_loop variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  31  involuntary context switches
+            21203412  instructions retired
+            10509260  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=float_math variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.30 real         0.29 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1955  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  67  involuntary context switches
+            21384475  instructions retired
+            10955120  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=float_math variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 103  involuntary context switches
+            21233796  instructions retired
+            11477887  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=float_math variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.36 real         0.34 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1954  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  37  involuntary context switches
+            21231809  instructions retired
+            10621200  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=string_scan variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  24  involuntary context switches
+            21265886  instructions retired
+             9902499  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=string_scan variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2138  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  88  involuntary context switches
+            21264888  instructions retired
+             9717740  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=string_scan variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  22  involuntary context switches
+            21224168  instructions retired
+             9921858  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=interface_dispatch variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  44  involuntary context switches
+            21276932  instructions retired
+            10777160  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=interface_dispatch variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.82 real         0.80 user         0.01 sys
+             2113536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2062  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  97  involuntary context switches
+            21343570  instructions retired
+            11280959  cycles elapsed
+             1311008  peak memory footprint
+sample=5 fixture=interface_dispatch variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.35 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  30  involuntary context switches
+            21212148  instructions retired
+            10497195  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_arrays variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  78  involuntary context switches
+            21252933  instructions retired
+            10822343  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_arrays variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2143  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  24  involuntary context switches
+            21253237  instructions retired
+            10142277  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_arrays variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  85  involuntary context switches
+            21202580  instructions retired
+            11728257  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_maps variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2129920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2063  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  24  involuntary context switches
+            21354387  instructions retired
+            10432752  cycles elapsed
+             1327392  peak memory footprint
+sample=5 fixture=numeric_maps variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.07 real         1.05 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2148  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 100  involuntary context switches
+            21240099  instructions retired
+            11751801  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_maps variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2047  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  25  involuntary context switches
+            21242892  instructions retired
+             9851780  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_calls variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  37  involuntary context switches
+            21236602  instructions retired
+            10706449  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_calls variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.80 real         0.78 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 108  involuntary context switches
+            21291598  instructions retired
+            10971127  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=numeric_calls variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1948  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  74  involuntary context switches
+            21531891  instructions retired
+            10710494  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=parse_records variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  25  involuntary context switches
+            21289963  instructions retired
+             9926907  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=parse_records variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.01 real         0.99 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 155  involuntary context switches
+            21290986  instructions retired
+            11438821  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=parse_records variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1956  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  40  involuntary context switches
+            21289634  instructions retired
+            10765230  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=syntax_tool variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.44 real         0.41 user         0.01 sys
+             2113536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2067  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 222  involuntary context switches
+            22072839  instructions retired
+            16217783  cycles elapsed
+             1311008  peak memory footprint
+sample=5 fixture=syntax_tool variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.77 user         0.01 sys
+             2441216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2258  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                  93  involuntary context switches
+            21272695  instructions retired
+            11031905  cycles elapsed
+             1294624  peak memory footprint
+sample=5 fixture=syntax_tool variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  36  involuntary context switches
+            21257956  instructions retired
+            11037232  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=hot_loop variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.64 real         0.62 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2034  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  93  involuntary context switches
+            21281812  instructions retired
+            11134410  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=hot_loop variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  26  involuntary context switches
+            21235920  instructions retired
+            10462149  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=hot_loop variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  81  involuntary context switches
+            21241745  instructions retired
+            10696889  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=float_math variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.48 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  35  involuntary context switches
+            21229452  instructions retired
+            10380954  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=float_math variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.36 real         0.34 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 110  involuntary context switches
+            21265516  instructions retired
+            10417911  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=float_math variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.29 real         0.28 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  33  involuntary context switches
+            21289374  instructions retired
+            10582051  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=string_scan variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2138  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  16  involuntary context switches
+            21212526  instructions retired
+             9851341  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=string_scan variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  17  involuntary context switches
+            21182329  instructions retired
+             9698011  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=string_scan variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  27  involuntary context switches
+            21208183  instructions retired
+            10332516  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=interface_dispatch variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.83 real         0.80 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 109  involuntary context switches
+            21243160  instructions retired
+            11026504  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=interface_dispatch variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  88  involuntary context switches
+            21302040  instructions retired
+            10219407  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=interface_dispatch variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1950  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  40  involuntary context switches
+            21306712  instructions retired
+            11162788  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_arrays variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.45 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2143  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  54  involuntary context switches
+            21260679  instructions retired
+            10654629  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_arrays variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  71  involuntary context switches
+            21225645  instructions retired
+            10340920  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_arrays variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  53  involuntary context switches
+            21272167  instructions retired
+            11261391  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_maps variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.07 real         1.05 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2148  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 118  involuntary context switches
+            21231779  instructions retired
+            11613956  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_maps variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2050  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  37  involuntary context switches
+            21300752  instructions retired
+             9977600  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_maps variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2047  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  28  involuntary context switches
+            21249033  instructions retired
+             9475760  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_calls variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.78 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  76  involuntary context switches
+            21181789  instructions retired
+            11075655  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_calls variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1948  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  76  involuntary context switches
+            21187932  instructions retired
+            10651278  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=numeric_calls variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  40  involuntary context switches
+            21218107  instructions retired
+            10442191  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=parse_records variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.02 real         0.99 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 175  involuntary context switches
+            21227213  instructions retired
+            11638972  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=parse_records variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  26  involuntary context switches
+            21272803  instructions retired
+             9983284  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=parse_records variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.16 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  25  involuntary context switches
+            21217312  instructions retired
+             9875960  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=syntax_tool variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.77 user         0.01 sys
+             2441216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2258  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  96  involuntary context switches
+            21205989  instructions retired
+            10775005  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=syntax_tool variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  25  involuntary context switches
+            21226864  instructions retired
+            10330474  cycles elapsed
+             1294624  peak memory footprint
+sample=6 fixture=syntax_tool variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.43 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2051  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 119  involuntary context switches
+            21580534  instructions retired
+            12459154  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=hot_loop variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  29  involuntary context switches
+            21229080  instructions retired
+            10548133  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=hot_loop variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.49 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  83  involuntary context switches
+            21292200  instructions retired
+            10591656  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=hot_loop variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.64 real         0.62 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2034  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  43  involuntary context switches
+            21224639  instructions retired
+            11330838  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=float_math variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.36 real         0.34 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 123  involuntary context switches
+            21247606  instructions retired
+            10554623  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=float_math variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.30 real         0.28 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  34  involuntary context switches
+            21186362  instructions retired
+            10396117  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=float_math variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.48 real         0.47 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  36  involuntary context switches
+            21273631  instructions retired
+            10751211  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=string_scan variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  31  involuntary context switches
+            21226769  instructions retired
+            10074083  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=string_scan variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.13 real         0.12 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2178  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  21  involuntary context switches
+            21228846  instructions retired
+             9870067  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=string_scan variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.14 real         0.13 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2139  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  23  involuntary context switches
+            21217087  instructions retired
+            10042966  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=interface_dispatch variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.35 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1951  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  55  involuntary context switches
+            21230361  instructions retired
+            10618331  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=interface_dispatch variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.34 real         0.33 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1950  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  83  involuntary context switches
+            21357331  instructions retired
+            10500509  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=interface_dispatch variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.82 real         0.80 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  57  involuntary context switches
+            21323059  instructions retired
+            10775866  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_arrays variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  78  involuntary context switches
+            21236167  instructions retired
+            10274882  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_arrays variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2053  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  28  involuntary context switches
+            21212824  instructions retired
+            10624155  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_arrays variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.46 real         0.44 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2143  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  98  involuntary context switches
+            21228597  instructions retired
+            10336201  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_maps variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  32  involuntary context switches
+            21291056  instructions retired
+             9813792  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_maps variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.02 real         0.01 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  32  involuntary context switches
+            21256009  instructions retired
+             9753410  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_maps variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.09 real         1.06 user         0.02 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2148  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 254  involuntary context switches
+            21223584  instructions retired
+            11210538  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_calls variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1948  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  96  involuntary context switches
+            22117312  instructions retired
+            11046450  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_calls variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.58 real         0.56 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1953  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  28  involuntary context switches
+            21251639  instructions retired
+            11197055  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=numeric_calls variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.80 real         0.78 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  79  involuntary context switches
+            21240176  instructions retired
+            10918767  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=parse_records variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2113536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1967  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  25  involuntary context switches
+            21351401  instructions retired
+            10484498  cycles elapsed
+             1311008  peak memory footprint
+sample=7 fixture=parse_records variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.17 real         0.15 user         0.00 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1958  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  19  involuntary context switches
+            21197784  instructions retired
+             9817935  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=parse_records variant=llvm batch=5 stdout: five expected matches stderr: empty
+        1.01 real         0.99 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  93  involuntary context switches
+            21227536  instructions retired
+            10965112  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=syntax_tool variant=baseline batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2054  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  41  involuntary context switches
+            21279158  instructions retired
+            11057638  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=syntax_tool variant=candidate batch=5 stdout: five expected matches stderr: empty
+        0.42 real         0.41 user         0.01 sys
+             2097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2048  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  39  involuntary context switches
+            21250709  instructions retired
+            11002867  cycles elapsed
+             1294624  peak memory footprint
+sample=7 fixture=syntax_tool variant=llvm batch=5 stdout: five expected matches stderr: empty
+        0.79 real         0.77 user         0.01 sys
+             2441216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2258  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 112  involuntary context switches
+            21272709  instructions retired
+            10966767  cycles elapsed
+             1294624  peak memory footprint

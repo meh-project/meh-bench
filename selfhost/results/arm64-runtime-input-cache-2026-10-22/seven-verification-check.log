@@ -1,0 +1,5 @@
+Verified all 1,399 recorded payload entries by complete independent sequential extraction, PAX metadata, sizes/SHA-256, link identities, inventory, gzip trailer and closing originals.
+Completed cold-profile caches/native traces/calibration copies retired only after verification. Warm role caches, producers and observations retained.
+Detailed original inventory and per-file verification are retained in seven-verification.tar.gz (see SHA256SUMS and the shared archive inventory). Both entries were independently extracted and compared before external collection.
+3ec28f24a49d9c76b20d420c070ebc1713ce667badbbf6c0603a482d1f86915a  seven-payload.list (151679 bytes in verification archive)
+a3f6b400cbbc54d8220da4a62ea951b117b1cbc0087fd2dec383462f1e0860c0  seven-verification-check.log (157429 bytes in verification archive)

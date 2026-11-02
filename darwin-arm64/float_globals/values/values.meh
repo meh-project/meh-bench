@@ -1,0 +1,6 @@
+@mod values
+mut Stored:float64 = 4.25
+mut Expression:float64 = 1.25 + 0.5
+const Constant:float64 = 3
+fn Replace() float64 { Stored = -42.0; ret 0.25 }
+fn Read() float64 { ret Stored }

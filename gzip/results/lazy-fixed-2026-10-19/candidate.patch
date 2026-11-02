@@ -1,0 +1,38 @@
+diff --git a/stdlib/gzip/incremental.meh b/stdlib/gzip/incremental.meh
+index a3518dbe..cf08897f 100644
+--- a/stdlib/gzip/incremental.meh
++++ b/stdlib/gzip/incremental.meh
+@@ -198,10 +198,11 @@ class GzipInflateState
+ 	fn initReader(reader:BitReader)
+ 	{
+ 		self.br = reader
+-		self.fixedLit = new Huffman
+-		self.err = self.fixedLit.build(fixedLitLengths(), false)
+-		self.fixedDist = new Huffman
+-		if self.err == nil { self.err = self.fixedDist.build(fixedDistLengths(), true) }
++		self.fixedLit = nil
++		self.fixedDist = nil
++		self.lit = nil
++		self.dist = nil
++		self.err = nil
+ 		self.lbase = lengthBase()
+ 		self.lextra = lengthExtra()
+ 		self.dbase = distBase()
+@@ -280,6 +281,17 @@ class GzipInflateState
+ 		}
+ 		else if self.blockType == 1
+ 		{
++			if self.fixedLit == nil
++			{
++				lit = new Huffman
++				e = lit.build(fixedLitLengths(), false)
++				if e != nil { ret e }
++				dist = new Huffman
++				e = dist.build(fixedDistLengths(), true)
++				if e != nil { ret e }
++				self.fixedLit = lit
++				self.fixedDist = dist
++			}
+ 			self.lit = self.fixedLit
+ 			self.dist = self.fixedDist
+ 		}

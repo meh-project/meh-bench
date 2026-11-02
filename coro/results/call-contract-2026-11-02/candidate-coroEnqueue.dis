@@ -1,0 +1,76 @@
+000000010004763c <_mehfn.coroEnqueue>:
+10004763c:     	cbz	x28, 0x1000476f4 <_mehfn.coroEnqueue+0xb8>
+100047640:     	subs	x9, sp, #0x320
+100047644:     	b.lo	0x100047650 <_mehfn.coroEnqueue+0x14>
+100047648:     	cmp	x9, x28
+10004764c:     	b.hs	0x1000476f4 <_mehfn.coroEnqueue+0xb8>
+100047650:     	sub	sp, sp, #0xa0
+100047654:     	stp	x29, x30, [sp, #0x90]
+100047658:     	add	x29, sp, #0x90
+10004765c:     	str	x8, [sp, #0x80]
+100047660:     	str	x0, [sp]
+100047664:     	str	d0, [sp, #0x40]
+100047668:     	str	x1, [sp, #0x8]
+10004766c:     	str	d1, [sp, #0x48]
+100047670:     	str	x2, [sp, #0x10]
+100047674:     	str	d2, [sp, #0x50]
+100047678:     	str	x3, [sp, #0x18]
+10004767c:     	str	d3, [sp, #0x58]
+100047680:     	str	x4, [sp, #0x20]
+100047684:     	str	d4, [sp, #0x60]
+100047688:     	str	x5, [sp, #0x28]
+10004768c:     	str	d5, [sp, #0x68]
+100047690:     	str	x6, [sp, #0x30]
+100047694:     	str	d6, [sp, #0x70]
+100047698:     	str	x7, [sp, #0x38]
+10004769c:     	str	d7, [sp, #0x78]
+1000476a0:     	mov	x0, #0x320              ; =800
+1000476a4:     	bl	0x100048e38 <_meh_morestack>
+1000476a8:     	ldr	x0, [sp]
+1000476ac:     	ldr	d0, [sp, #0x40]
+1000476b0:     	ldr	x1, [sp, #0x8]
+1000476b4:     	ldr	d1, [sp, #0x48]
+1000476b8:     	ldr	x2, [sp, #0x10]
+1000476bc:     	ldr	d2, [sp, #0x50]
+1000476c0:     	ldr	x3, [sp, #0x18]
+1000476c4:     	ldr	d3, [sp, #0x58]
+1000476c8:     	ldr	x4, [sp, #0x20]
+1000476cc:     	ldr	d4, [sp, #0x60]
+1000476d0:     	ldr	x5, [sp, #0x28]
+1000476d4:     	ldr	d5, [sp, #0x68]
+1000476d8:     	ldr	x6, [sp, #0x30]
+1000476dc:     	ldr	d6, [sp, #0x70]
+1000476e0:     	ldr	x7, [sp, #0x38]
+1000476e4:     	ldr	d7, [sp, #0x78]
+1000476e8:     	ldr	x8, [sp, #0x80]
+1000476ec:     	ldp	x29, x30, [sp, #0x90]
+1000476f0:     	add	sp, sp, #0xa0
+1000476f4:     	sub	sp, sp, #0x20
+1000476f8:     	str	x29, [sp, #0x10]
+1000476fc:     	str	x30, [sp, #0x18]
+100047700:     	mov	x29, sp
+100047704:     	add	x29, x29, #0x10
+100047708:     	mov	x11, x0
+10004770c:     	mov	x0, x1
+100047710:     	and	x0, x0, #0x1
+100047714:     	str	x0, [sp, #0x8]
+100047718:     	cmp	x0, #0x0
+10004771c:     	cset	x0, ne
+100047720:     	mov	x12, x0
+100047724:     	mov	x0, #0x0                ; =0
+100047728:     	cmp	x0, #0x0
+10004772c:     	cset	x0, ne
+100047730:     	mov	x13, x0
+100047734:     	mov	x0, x11
+100047738:     	mov	x1, x12
+10004773c:     	mov	x2, x13
+100047740:     	bl	0x100031b84 <_mehfn.coroEnqueueMode>
+100047744:     	cmp	x0, #0x0
+100047748:     	cset	x0, ne
+10004774c:     	cmp	x0, #0x0
+100047750:     	cset	x0, ne
+100047754:     	ldr	x29, [sp, #0x10]
+100047758:     	ldr	x30, [sp, #0x18]
+10004775c:     	add	sp, sp, #0x20
+100047760:     	ret
+

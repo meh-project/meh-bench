@@ -1,0 +1,13 @@
+@manual
+@mod manual_defer_linear_duplicate_transfer
+class LinearDuplicateProbe { fn Read() int64 { ret 1 } }
+fn consumeLinearDuplicate(value:take LinearDuplicateProbe) { free(value) }
+fn runLinearDuplicate()
+{
+	owner:LinearDuplicateProbe = new LinearDuplicateProbe
+	defer {
+		consumeLinearDuplicate(owner)
+		consumeLinearDuplicate(owner)
+	}
+}
+fn main() { runLinearDuplicate() }

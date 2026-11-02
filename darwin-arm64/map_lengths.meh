@@ -1,0 +1,43 @@
+mut Calls:int64
+
+class Holder
+{
+	values:map[string]string
+}
+
+fn current(holder:Holder) map[string]string { Calls += 1; ret holder.values }
+fn add(holder:Holder) map[string]string
+{
+	holder.values["added"] = "value"
+	ret holder.values
+}
+
+fn main() int64
+{
+	holder = new Holder
+	holder.values = new(map[string]string)
+	if len(holder.values) != 0 or holder.values.len() != 0 { ret 1 }
+	holder.values["first"] = "one"
+	alias = holder.values
+	if len(current(holder)) != 1 or Calls != 1 { ret 2 }
+	holder.values["first"] = "updated"
+	if current(holder).len() != 1 or Calls != 2 { ret 3 }
+	if len(add(holder)) != 2 or alias.len() != 2 { ret 4 }
+	for i = 0; i < 30; i += 1 { holder.values[i.str()] = "value" }
+	if len(holder.values) != 32 or len(alias) != 32 { ret 5 }
+	integers = new(map[int64]bool)
+	integers[3] = true
+	integers[9] = false
+	integers[3] = false
+	if len(integers) != 2 or integers.len() != 2 { ret 6 }
+	flags = new(map[bool]int64)
+	flags[true] = 1
+	flags[false] = 2
+	if len(flags) != 2 or flags.len() != 2 { ret 7 }
+	nested = new(map[string][]string)
+	nested["empty"] = new([]string)
+	if len(nested) != 1 or nested.len() != 1 { ret 8 }
+	println("map lengths ok")
+	eprintln("map lengths stderr ok")
+	ret 0
+}

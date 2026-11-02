@@ -1,0 +1,30 @@
+@mod main
+mut CallbackCalls:int64 = 0
+mut FirstTrace:int64 = 0
+mut MapTrace:int64 = 0
+mut ApplyTrace:int64 = 0
+fn First[T](items:[]T) T { ret items[0] }
+fn MapValue[T](items:map[string]T) T { ret items["answer"] }
+fn Apply[T](callback:fn (int64) T, index:int64) T { ret callback(index) }
+fn ReturnIndex(index:int64) int64 { CallbackCalls += 1; ret index }
+fn main()
+{
+	defer {
+		if FirstTrace != 21 or MapTrace != 21 or ApplyTrace != 21 or CallbackCalls != 2 { exit(3) }
+		println("loop generic container and function results ok")
+		eprintln("loop generic container and function results stderr ok")
+	}
+	for index:int64 = 0; index < 2; index += 1
+	{
+		items:[]int64 = [index + 1]
+		first = First(items)
+		mapping:map[string]int64 = map[string]int64 { "answer": index + 1 }
+		mapped = MapValue(mapping)
+		applied = Apply(ReturnIndex, index + 1)
+		defer {
+			FirstTrace = FirstTrace * 10 + first
+			MapTrace = MapTrace * 10 + mapped
+			ApplyTrace = ApplyTrace * 10 + applied
+		}
+	}
+}

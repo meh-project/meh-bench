@@ -1,0 +1,22 @@
+@mod parenthesized_local_callback_cell
+mut ArgumentCalls:int64 = 0
+mut FunctionCalls:int64 = 0
+fn nestedArgument() int64 { ArgumentCalls += 1; ret 11 }
+fn makeInitialValue(seed:int64) int64 { FunctionCalls += 1; ret seed }
+fn runParenthesizedCallback() int64
+{
+	callback:fn (int64) int64 = makeInitialValue
+	value = (callback)(nestedArgument())
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { value += 10; println("deferred=" + value.str()) }
+	}
+	value = 100
+	ret value
+}
+fn main()
+{
+	if runParenthesizedCallback() != 100 or ArgumentCalls != 1 or FunctionCalls != 1 { exit(1) }
+	println("parenthesized callback initializer ok")
+	eprintln("parenthesized callback initializer stderr ok")
+}

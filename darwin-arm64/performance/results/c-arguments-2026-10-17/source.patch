@@ -1,0 +1,24 @@
+diff --git a/mehc/arm64_meh_abi_arguments.meh b/mehc/arm64_meh_abi_arguments.meh
+index 13a58cf5..66a7fabb 100644
+--- a/mehc/arm64_meh_abi_arguments.meh
++++ b/mehc/arm64_meh_abi_arguments.meh
+@@ -57,15 +57,17 @@ class Arm64MehABIArguments
+ 		for index, location = self.locations
+ 		{
+ 			t = self.types[index]
+-			source = arm64StackAddress("x9", base + index * 8)
+ 			if location >= 0
+ 			{
+ 				register = "x" + (location / 8).str()
+ 				if location >= 64 { register = "d" + ((location - 64) / 8).str() }
+-				assembly += source + "  ldr " + register + ", [x9]\n"
++				// Register arguments only read the pack. Keep the access SP-relative
++				// so allocation can distinguish it from an escaping stack address.
++				assembly += arm64LoadStackWord(register, base + index * 8)
+ 			}
+ 			else
+ 			{
++				source = arm64StackAddress("x9", base + index * 8)
+ 				assembly += source + "  ldr x9, [x9]\n" + arm64StackAddress("x10", -location - 1)
+ 				store = "str x9"
+ 				if t.kind == TK.Bool { store = "strb w9" }

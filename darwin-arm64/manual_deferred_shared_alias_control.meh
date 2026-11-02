@@ -1,0 +1,23 @@
+@manual
+@mod manual_deferred_shared_alias_control_module
+mut ManualSharedAliasDeaths:int64
+class ManualSharedAliasOwner
+{
+	fn Read() int64 { ret 41 }
+	fn deinit() { ManualSharedAliasDeaths += 1 }
+}
+fn runManualSharedAlias()
+{
+	owner:ManualSharedAliasOwner = new ManualSharedAliasOwner
+	alias:ManualSharedAliasOwner = share(owner)
+	defer { free(owner) }
+	if owner.Read() != 41 or alias.Read() != 41 { exit(1) }
+	free(alias)
+}
+fn main()
+{
+	runManualSharedAlias()
+	if ManualSharedAliasDeaths != 1 { exit(2) }
+	println("manual deferred shared alias ok")
+	eprintln("manual deferred shared alias stderr ok")
+}

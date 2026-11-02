@@ -1,0 +1,37 @@
+class ExitCode
+{
+	value:int32
+	fn terminate(value:int64) { exit(evaluated(value)) }
+}
+
+fn evaluated(value:int64) int64 { println("exit evaluated"); ret value }
+fn terminate(value:int64)
+{
+	defer println("nested exit defer must not run")
+	exit(evaluated(value))
+	println("after nested exit must not run")
+}
+
+fn main() int64
+{
+	defer println("exit defer must not run")
+	println("before exit")
+	eprintln("exit stderr ok")
+	mode = argv[0]
+	if mode == "narrow" { exit(int32(evaluated(-1))) }
+	if mode == "unsigned" { exit(uint64(evaluated(263))) }
+	if mode == "field"
+	{
+		box = new ExitCode
+		box.value = int32(evaluated(-1))
+		exit(box.value)
+	}
+	if mode == "loop" { for true { exit(evaluated(7)) } }
+	if mode == "method" { box = new ExitCode; box.terminate(7) }
+	if mode == "nested" { terminate(7) }
+	exit(evaluated(int64(mode)))
+	println("after exit must not run")
+	ret 99
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

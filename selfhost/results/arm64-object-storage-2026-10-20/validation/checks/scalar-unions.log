@@ -1,0 +1,5 @@
+scalar unions: none passed on darwin-arm64 llvm with zero leaks
+scalar unions: address passed on darwin-arm64 llvm with zero leaks
+scalar unions: undefined passed on darwin-arm64 llvm with zero leaks
+scalar unions: thread passed on darwin-arm64 llvm with zero leaks
+scalar unions: managed fields rejected promptly with source locations on both backends

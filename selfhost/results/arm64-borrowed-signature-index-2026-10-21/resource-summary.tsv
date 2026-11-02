@@ -1,0 +1,3 @@
+builder	kernel_root_peak_rss_bytes	kernel_root_peak_footprint_bytes	native_wait4_job_peak_rss_bytes	native_sampled_root_peak_rss_bytes	native_samples	periodic_root_peak_rss_bytes	periodic_tree_peak_rss_bytes	periodic_samples	file_bytes	section_bytes
+baseline	890257408	882377688	890257408	886685696	5525	840761344	1004453888	558	8922256	8692267
+candidate	890568704	882672600	890568704	883752960	4930	795934720	971849728	491	8922256	8692267

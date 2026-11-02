@@ -1,0 +1,43 @@
+@inc os
+// depth: N nested frames built by a post-order recursion that sends through a
+// channel, so the optimizer cannot fold it into a loop. Exercises on-demand
+// stack growth from a small initial commit.
+fn Fill(n:int64, sink:chan[int64])
+{
+	if n > 0 {
+		Fill(n-1, sink)
+		sink <- n
+	}
+}
+
+fn depthWorker(n:int64, sink:chan[int64], done:chan[int64])
+{
+	Fill(n, sink)
+	done <- 1
+}
+
+fn main()
+{
+	// Keep this benchmark within the portable stack-growth envelope. It still
+	// exercises nested frames and channel delivery without making a benchmark
+	// run depend on a multi-hundred-megabyte stack reservation.
+	n = 4000
+	sink = new(chan[int64], n)
+	done = new(chan[int64], 1)
+	w = co depthWorker(n, sink, done)
+	start = nano()
+	wait(w)
+	total = 0
+	for i=1:n
+	{
+		total += <-sink
+	}
+	close(sink)
+	free(sink)
+	free(done)
+	elapsed = nano() - start
+	os.ProfileStop()
+	println("depth {} -> {}", n, total)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+}

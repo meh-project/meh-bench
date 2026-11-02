@@ -1,0 +1,1 @@
+all 24 worker/arena/pipeline checks pass; signed zero, subnormal, infinity and NaN cases match

@@ -1,0 +1,182 @@
+@inc os
+
+union ScalarOverlay
+{
+	bits:uint64
+	fraction:float64
+	byte:uint8
+	half:uint16
+	word:uint32
+	signedByte:int8
+	signedHalf:int16
+	signedWord:int32
+}
+union TinyOverlay { byte:uint8; flag:bool }
+union ShortOverlay { half:uint16; byte:uint8 }
+union WordOverlay { word:uint32; byte:uint8 }
+struct UnionContainer { before:uint8; value:ScalarOverlay; after:int16 }
+class UnionHolder { value:ScalarOverlay }
+struct NestedAssignmentRecord { bits:uint64; small:int16; label:string }
+class NestedAssignmentHolder { value:NestedAssignmentRecord }
+mut unionFreeGlobal:ScalarOverlay
+
+fn changeOverlay(value:ScalarOverlay) ScalarOverlay
+{
+	value.byte = uint8(42)
+	ret value
+}
+
+@manual
+fn manuallyFreeUnion()
+{
+	value = new ScalarOverlay
+	value.bits = uint64(42)
+	free(value)
+}
+
+fn exerciseExplicitUnionFree() int64
+{
+	// These low words would look like different reference counts if union
+	// storage were accidentally passed through the class release path.
+	for marker = 0; marker < 3; marker += 1
+	{
+		value = new ScalarOverlay
+		bits = uint64(marker)
+		if marker == 2 { bits = uint64(42) }
+		value.bits = bits
+		copy = value
+		free((value))
+		if copy.bits != bits { ret 32 }
+		free(copy)
+	}
+	free(new ScalarOverlay)
+	value = new ScalarOverlay
+	free(changeOverlay(value))
+	if value.bits != uint64(0) { ret 33 }
+	// Reading a field produces a value; explicit destruction must not leave
+	// its enclosing object's independently owned storage dangling.
+	holder = new UnionHolder
+	holder.value.bits = uint64(42)
+	if holder.value.bits != uint64(42) { ret 35 }
+	free(holder.value)
+	if holder.value.bits != uint64(42) { ret 34 }
+	// Reloading an ordinary record's field path must also preserve the RHS
+	// integer or string pointer while ThreadSanitizer reads its owner.
+	plain = new NestedAssignmentHolder
+	plain.value.bits = uint64(97)
+	plain.value.small = int16(-123)
+	plain.value.label = "field-" + int64(5).str()
+	if plain.value.bits != uint64(97) or plain.value.small != int16(-123) or plain.value.label != "field-5" { ret 36 }
+	unionFreeGlobal = new ScalarOverlay
+	unionFreeGlobal.bits = uint64(42)
+	free(unionFreeGlobal)
+	manuallyFreeUnion()
+	ret 0
+}
+
+fn exerciseScalarUnions() int64
+{
+	value = new ScalarOverlay
+	if value.bits != uint64(0) or value.fraction != 0.0 { ret 1 }
+	value.fraction = 1.5
+	if value.bits != uint64(4609434218613702656) { ret 2 }
+	value.bits = uint64(4612811918334230528)
+	if value.fraction != 2.5 { ret 3 }
+	value.bits = uint64(0)
+	value.word = uint32(305419896)
+	if value.bits != uint64(305419896) or value.half != uint16(22136) or value.byte != uint8(120) { ret 4 }
+	value.byte = uint8(170)
+	if value.word != uint32(305419946) { ret 5 }
+	value.half = uint16(48076)
+	if value.word != uint32(305445836) { ret 6 }
+
+	// Copies and argument/result transfers keep independent value storage.
+	copy = value
+	copy.word = uint32(9)
+	if value.word != uint32(305445836) or copy.word != uint32(9) { ret 7 }
+	changed = changeOverlay(value)
+	if changed.byte != uint8(42) or value.byte != uint8(204) { ret 8 }
+	if changeOverlay(value).byte != uint8(42) { ret 28 }
+	callback = fn (item:ScalarOverlay) ScalarOverlay { ret changeOverlay(item) }
+	callbackResult = callback(value)
+	if callbackResult.byte != uint8(42) or value.byte != uint8(204) { ret 29 }
+	shared = share(value)
+	shared.byte = uint8(3)
+	if value.byte != uint8(204) { ret 30 }
+	left = value
+	right = shared
+	left, right = right, left
+	if left.byte != uint8(3) or right.byte != uint8(204) { ret 31 }
+	if copy == value or copy != copy { ret 9 }
+	copy = value
+	if copy != value { ret 10 }
+
+	// Union equality is bitwise, including NaNs and signed floating zero.
+	value.bits = uint64(9221120237041090561)
+	copy = value
+	if value != copy { ret 11 }
+	copy.bits = uint64(9221120237041090562)
+	if value == copy { ret 12 }
+	value.fraction = 0.0
+	copy.fraction = -0.0
+	if value == copy { ret 13 }
+	value.bits = uint64(255)
+	if value.signedByte != int8(-1) { ret 25 }
+	value.bits = uint64(65535)
+	if value.signedHalf != int16(-1) { ret 26 }
+	value.bits = uint64(4294967295)
+	if value.signedWord != int32(-1) { ret 27 }
+
+	// Enclosing ordinary records retain their normal field layout and copying.
+	container = new UnionContainer
+	container.before = uint8(17)
+	container.value.fraction = 3.5
+	container.after = int16(-19)
+	containerCopy = container
+	containerCopy.value.bits = uint64(0)
+	if container.before != uint8(17) or container.after != int16(-19) or container.value.fraction != 3.5 { ret 14 }
+	if containerCopy.value.bits != uint64(0) { ret 15 }
+	holder = new UnionHolder
+	holder.value = container.value
+	holder.value.fraction = 4.5
+	if holder.value.fraction != 4.5 or container.value.fraction != 3.5 { ret 16 }
+
+	// Sub-word unions read only their logical storage in bitwise comparisons.
+	tiny = new TinyOverlay
+	if tiny.flag or tiny.byte != uint8(0) { ret 17 }
+	tiny.flag = true
+	if tiny.byte != uint8(1) { ret 18 }
+	tinyCopy = tiny
+	if tinyCopy != tiny { ret 19 }
+	tinyCopy.byte = uint8(2)
+	if tinyCopy == tiny or !tinyCopy.flag { ret 20 }
+	short = new ShortOverlay
+	short.half = uint16(4660)
+	if short.byte != uint8(52) { ret 21 }
+	shortCopy = short
+	if shortCopy != short { ret 22 }
+	word = new WordOverlay
+	word.word = uint32(305419896)
+	if word.byte != uint8(120) { ret 23 }
+	wordCopy = word
+	if wordCopy != word { ret 24 }
+	ret 0
+}
+
+fn main() int64
+{
+	repeat, present = os.Getenv("MEH_UNION_REPEAT")
+	count:int64 = 1
+	if present and repeat == "1" { count = 32 }
+	if present and repeat == "2" { count = 128 }
+	for i = 0; i < count; i += 1
+	{
+		result = exerciseScalarUnions()
+		if result != 0 { eprintln("scalar union failure " + result.str()); ret result }
+		result = exerciseExplicitUnionFree()
+		if result != 0 { eprintln("scalar union free failure " + result.str()); ret result }
+	}
+	println("scalar unions ok")
+	eprintln("scalar unions stderr ok")
+	ret 0
+}

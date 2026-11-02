@@ -1,0 +1,21 @@
+mut AppendMemoryDestroyed:int64
+class AppendMemoryHolder
+{
+	texts:[]string
+	bytes:[]byte
+	fn deinit() { AppendMemoryDestroyed += 1 }
+}
+fn appendMemoryParent() AppendMemoryHolder { ret new AppendMemoryHolder }
+fn main() int64
+{
+	for i = 0; i < 200000; i += 1
+	{
+		append(appendMemoryParent().texts, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str())
+		appendMemoryParent().texts.append("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str())
+		appendMemoryParent().bytes.append(byte(7))
+	}
+	if AppendMemoryDestroyed != 600000 { ret 1 }
+	println("list append memory ok")
+	eprintln("list append memory stderr ok")
+	ret 0
+}

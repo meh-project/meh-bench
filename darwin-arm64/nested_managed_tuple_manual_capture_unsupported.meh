@@ -1,0 +1,16 @@
+@manual
+fn capture[T](value:take T)
+{
+	moved = take(value)
+	callback = fn () { _, _ = moved }
+	callback()
+	pair, marker = moved
+	inner = take(pair)
+	left, right = inner
+	strRelease(uint64(take(left)))
+	take(right)
+	take(moved)
+	take(inner)
+}
+
+fn main() { value = (("managed", int64(2)), int64(2)); capture(take(value)) }

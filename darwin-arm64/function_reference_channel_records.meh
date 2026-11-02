@@ -1,0 +1,40 @@
+mut FunctionReferenceChannelDeaths:int64
+
+class FunctionReferenceChannelProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { FunctionReferenceChannelDeaths += 1 }
+}
+
+struct FunctionReferenceChannelRecord
+{
+	channel:chan[int64]
+	probe:FunctionReferenceChannelProbe
+}
+
+fn functionReferenceChannelIdentity(value:FunctionReferenceChannelRecord) FunctionReferenceChannelRecord
+{
+	ret value
+}
+
+fn main() int64
+{
+	value = new FunctionReferenceChannelRecord{channel:new(chan[int64], 1), probe:new FunctionReferenceChannelProbe(11)}
+	typed:fn (FunctionReferenceChannelRecord) FunctionReferenceChannelRecord = functionReferenceChannelIdentity
+	typedCopy = typed(value)
+	inferred = functionReferenceChannelIdentity
+	inferredCopy = inferred(value)
+	typedCopy.channel.send(31)
+	if inferredCopy.channel.recv() != 31 { ret 1 }
+	inferredCopy.channel.send(47)
+	if value.channel.recv() != 47 { ret 2 }
+	free(value.channel)
+	typedCopy = new FunctionReferenceChannelRecord
+	inferredCopy = new FunctionReferenceChannelRecord
+	if FunctionReferenceChannelDeaths != 0 { ret 3 }
+	value = new FunctionReferenceChannelRecord
+	if FunctionReferenceChannelDeaths != 1 { ret 4 }
+	println("function reference channel records ok")
+	ret 0
+}

@@ -1,0 +1,346 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 418e5494..76061178 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -6758,12 +6758,14 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 			ret 1
+ 		}
+ 		allocatedLocals = false
++		instructionInfo:Arm64FunctionInstructions = nil
++		if s.optimiseMachine or s.allocateLocals { instructionInfo = new Arm64FunctionInstructions }
+ 		if s.allocateLocals and stackWord == 0
+ 		{
+ 			marker = "// meh local frame exit\n"
+ 			prefix = Join(sourcePieces[prologuePiece + 1:], "")
+ 			body = Replace(s.out, frameEpilogue, marker)
+-			allocation = arm64AllocateFunctionLocals(prefix + body, allocationScope, s)
++			allocation = arm64AllocateFunctionLocals(prefix + body, allocationScope, s, instructionInfo)
+ 			if allocation.applied and allocation.frameSize <= 32760
+ 			{
+ 				allocatedLocals = true
+@@ -6788,7 +6790,7 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 		{
+ 			body = Replace(s.out, frameEpilogue, "")
+ 			prefix = Join(sourcePieces[prologuePiece + 1:], "")
+-			compactSize = arm64MachineFrameSize(prefix + body, s.localCount * 8, s.frameSize)
++			compactSize = arm64FunctionFrameSize(prefix + body, s.localCount * 8, s.frameSize, instructionInfo)
+ 			if compactSize < s.frameSize
+ 			{
+ 				s.frameSize = compactSize
+@@ -6805,7 +6807,8 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 			sourcePieces[prologuePiece] = arm64StackAdjust(s.frameSize, true)
+ 			s.out = Replace(s.out, frameEpilogue, arm64StackAdjust(s.frameSize, false))
+ 		}
+-		if s.optimiseMachine { s.out = arm64ForwardStackValues(s.out, s.frameSize) }
++		if s.optimiseMachine { s.out = arm64ForwardFunctionStackValues(s.out, s.frameSize, instructionInfo) }
++		instructionInfo = nil
+ 		append(sourcePieces, s.out)
+ 		if s.debugInfo { append(sourcePieces, arm64DebugFunction(function, symbol, arm64Label(s), s)) }
+ 		s.scalarRegisters = new(map[string]string)
+diff --git a/mehc/arm64_machine.meh b/mehc/arm64_machine.meh
+index 707e90ad..5562554a 100644
+--- a/mehc/arm64_machine.meh
++++ b/mehc/arm64_machine.meh
+@@ -21,6 +21,34 @@ class Arm64MachineInstruction
+ 	definition:string
+ 	use:string
+ 	stackOffset:int64
++	frameSize:int64
++}
++
++// One function owns this working storage. Text and fields are immutable;
++// frame-dependent effects are decoded again after the frame changes.
++class Arm64FunctionInstructions
++{
++	source:string
++	lines:[]string
++	decoded:map[string]Arm64MachineInstruction
++	fn init()
++	{
++		self.lines = new([]string)
++		self.decoded = new(map[string]Arm64MachineInstruction)
++	}
++}
++
++fn arm64FunctionLines(assembly:string, info:Arm64FunctionInstructions) []string
++{
++	if info != nil and info.source == assembly and len(info.lines) > 0 { ret info.lines }
++	lines = Split(assembly, "\n")
++	if info != nil
++	{
++		info.source = ""
++		info.lines = new([]string)
++		if len(lines) <= 8192 { info.source = assembly; info.lines = lines }
++	}
++	ret lines
+ }
+ 
+ // Register views share an identity for invalidation. Full-width forwarding
+@@ -42,11 +70,16 @@ fn arm64MachineRegisterIdentity(register:string) string
+ }
+ 
+ fn arm64DecodeMachineInstruction(line:string, frameSize:int64) Arm64MachineInstruction
++{
++	ret arm64DecodeMachineFields(line, Fields(line), frameSize)
++}
++
++fn arm64DecodeMachineFields(line:string, fields:[]string, frameSize:int64) Arm64MachineInstruction
+ {
+ 	i = new Arm64MachineInstruction
+ 	i.text = line
+-	fields = Fields(line)
+ 	i.fields = fields
++	i.frameSize = frameSize
+ 	if len(fields) < 2 { ret i }
+ 	op = fields[0]
+ 	destination = TrimSuffix(fields[1], ",")
+@@ -98,14 +131,43 @@ fn arm64DecodeMachineInstruction(line:string, frameSize:int64) Arm64MachineInstr
+ 	ret i
+ }
+ 
++fn arm64FunctionInstruction(line:string, frameSize:int64, info:Arm64FunctionInstructions) Arm64MachineInstruction
++{
++	if info == nil { ret arm64DecodeMachineInstruction(line, frameSize) }
++	prior = info.decoded[line]
++	if prior != nil and prior.frameSize == frameSize { ret prior }
++	i:Arm64MachineInstruction = nil
++	if prior != nil { i = arm64DecodeMachineFields(line, prior.fields, frameSize) }
++	else { i = arm64DecodeMachineInstruction(line, frameSize) }
++	// Replacing an existing entry is safe at the limit. New operands have a
++	// new text key, and excess entries use the original uncached decoder.
++	if prior != nil or len(info.decoded) < 8192 { info.decoded[line] = i }
++	ret i
++}
++
++fn arm64FunctionFields(line:string, info:Arm64FunctionInstructions) []string
++{
++	if info != nil
++	{
++		i = info.decoded[line]
++		if i != nil { ret i.fields }
++	}
++	ret Fields(line)
++}
++
+ // Decode only within the allocator's existing work budget. Callers retain
+ // the original assembly on failure; decoded storage belongs to one function.
+ fn arm64DecodeMachineFunction(assembly:string, frameSize:int64) []Arm64MachineInstruction
+ {
+-	lines = Split(assembly, "\n")
++	ret arm64DecodeFunctionInstructions(assembly, frameSize, nil)
++}
++
++fn arm64DecodeFunctionInstructions(assembly:string, frameSize:int64, info:Arm64FunctionInstructions) []Arm64MachineInstruction
++{
++	lines = arm64FunctionLines(assembly, info)
+ 	if len(lines) > 8192 { ret new([]Arm64MachineInstruction) }
+ 	instructions = new([]Arm64MachineInstruction)
+-	for line = lines { append(instructions, arm64DecodeMachineInstruction(line, frameSize)) }
++	for line = lines { append(instructions, arm64FunctionInstruction(line, frameSize, info)) }
+ 	ret instructions
+ }
+ 
+@@ -133,14 +195,19 @@ fn arm64MachinePreservedScalar(register:string) bool
+ // liveness. Unknown memory effects and every control-flow boundary forget all
+ // facts, including calls that may suspend, relocate stacks or run cleanup.
+ fn arm64ForwardStackValues(assembly:string, frameSize:int64) string
++{
++	ret arm64ForwardFunctionStackValues(assembly, frameSize, nil)
++}
++
++fn arm64ForwardFunctionStackValues(assembly:string, frameSize:int64, info:Arm64FunctionInstructions) string
+ {
+ 	available = new(map[int64]Arm64MachineValue)
+ 	generations = new(map[string]int64)
+ 	pieces = new([]string)
+ 	previous:Arm64MachineInstruction = nil
+-	for line = Split(assembly, "\n")
++	for line = arm64FunctionLines(assembly, info)
+ 	{
+-		i = arm64DecodeMachineInstruction(line, frameSize)
++		i = arm64FunctionInstruction(line, frameSize, info)
+ 		prior = previous
+ 		previous = i
+ 		if i.kind == Arm64MachineKind.Boundary
+diff --git a/mehc/arm64_machine_frames.meh b/mehc/arm64_machine_frames.meh
+index 94a738e4..7f337acd 100644
+--- a/mehc/arm64_machine_frames.meh
++++ b/mehc/arm64_machine_frames.meh
+@@ -5,11 +5,16 @@
+ // words. Address-taken objects, incoming stack arguments, cancellation tables
+ // and debug frames retain the original layout. Local homes never move.
+ fn arm64MachineFrameSize(assembly:string, localBytes:int64, oldSize:int64) int64
++{
++	ret arm64FunctionFrameSize(assembly, localBytes, oldSize, nil)
++}
++
++fn arm64FunctionFrameSize(assembly:string, localBytes:int64, oldSize:int64, info:Arm64FunctionInstructions) int64
+ {
+ 	end = localBytes
+-	for line = Split(assembly, "\n")
++	for line = arm64FunctionLines(assembly, info)
+ 	{
+-		fields = Fields(line)
++		fields = arm64FunctionFields(line, info)
+ 		stack = Contains(line, "[sp")
+ 		for field = fields
+ 		{
+@@ -17,7 +22,7 @@ fn arm64MachineFrameSize(assembly:string, localBytes:int64, oldSize:int64) int64
+ 			if field == "x29" or field == "x29," or field == "w29" or field == "w29," or HasPrefix(field, "[x29") { ret oldSize }
+ 		}
+ 		if !stack { continue }
+-		i = arm64DecodeMachineInstruction(line, oldSize)
++		i = arm64FunctionInstruction(line, oldSize, info)
+ 		if i.kind != Arm64MachineKind.Load and i.kind != Arm64MachineKind.Store { ret oldSize }
+ 		if i.stackOffset + 8 > end { end = i.stackOffset + 8 }
+ 	}
+diff --git a/mehc/arm64_machine_locals.meh b/mehc/arm64_machine_locals.meh
+index e9131277..20d3ce09 100644
+--- a/mehc/arm64_machine_locals.meh
++++ b/mehc/arm64_machine_locals.meh
+@@ -10,21 +10,21 @@
+ // coroutine leaf may hold numeric scalars in them only when it cannot call
+ // (and therefore cannot suspend or grow the stack after assigning locals).
+ // External tail branches and indirect control flow are rejected by the CFG.
+-fn arm64LocalAllocationLeaf(assembly:string) bool
++fn arm64LocalAllocationLeaf(assembly:string, info:Arm64FunctionInstructions) bool
+ {
+-	for line = Split(assembly, "\n")
++	for line = arm64FunctionLines(assembly, info)
+ 	{
+-		fields = Fields(line)
++		fields = arm64FunctionFields(line, info)
+ 		if len(fields) > 0 and (fields[0] == "bl" or fields[0] == "blr") { ret false }
+ 	}
+ 	ret true
+ }
+ 
+-fn arm64AllocateFunctionLocals(assembly:string, scope:Arm64LocalScope, s:Arm64State) Arm64LocalAllocation
++fn arm64AllocateFunctionLocals(assembly:string, scope:Arm64LocalScope, s:Arm64State, info:Arm64FunctionInstructions) Arm64LocalAllocation
+ {
+ 	offsets = new([]int64)
+ 	banks = new([]int64)
+-	if s.allocateLocals and (!s.usesCoroutines or arm64LocalAllocationLeaf(assembly)) and !s.currentSignature.unsafe and
++	if s.allocateLocals and (!s.usesCoroutines or arm64LocalAllocationLeaf(assembly, info)) and !s.currentSignature.unsafe and
+ 		!s.currentSignature.naked and !s.currentSignature.noreturn and
+ 		!s.statementBindings and s.cancellationFrameSlot < 0 and s.coroutineScopeSlot < 0
+ 	{
+@@ -48,5 +48,5 @@ fn arm64AllocateFunctionLocals(assembly:string, scope:Arm64LocalScope, s:Arm64St
+ 		}
+ 		offsets[j + 1] = slot; banks[j + 1] = bank
+ 	}
+-	ret arm64AllocateLocalHomes(assembly, s.frameSize, s.outgoingSlots * 8, offsets, banks)
++	ret arm64AllocateDecodedLocalHomes(assembly, s.frameSize, s.outgoingSlots * 8, offsets, banks, info)
+ }
+diff --git a/mehc/arm64_machine_rewrite.meh b/mehc/arm64_machine_rewrite.meh
+index 12e5cecd..bcdd6a00 100644
+--- a/mehc/arm64_machine_rewrite.meh
++++ b/mehc/arm64_machine_rewrite.meh
+@@ -68,12 +68,17 @@ fn arm64UnusedLocalRegisters(used:map[string]bool, simd:bool) []string
+ }
+ 
+ fn arm64AllocateLocalHomes(assembly:string, frameSize:int64, minimumBytes:int64, offsets:[]int64, banks:[]int64) Arm64LocalAllocation
++{
++	ret arm64AllocateDecodedLocalHomes(assembly, frameSize, minimumBytes, offsets, banks, nil)
++}
++
++fn arm64AllocateDecodedLocalHomes(assembly:string, frameSize:int64, minimumBytes:int64, offsets:[]int64, banks:[]int64, info:Arm64FunctionInstructions) Arm64LocalAllocation
+ {
+ 	r = new Arm64LocalAllocation
+ 	r.assembly = assembly; r.frameSize = frameSize
+ 	r.saved = new([]string)
+ 	if len(offsets) == 0 or len(offsets) > 64 { ret r }
+-	instructions = arm64DecodeMachineFunction(assembly, frameSize)
++	instructions = arm64DecodeFunctionInstructions(assembly, frameSize, info)
+ 	if len(instructions) == 0 or !arm64LocalHomesSafe(instructions) { ret r }
+ 	f = arm64BuildDecodedLocalCFG(instructions, frameSize, offsets, banks)
+ 	if !arm64LocalLiveness(f) { ret r }
+diff --git a/tests/toolchain/fixtures/arm64_machine_allocation_unit.meh b/tests/toolchain/fixtures/arm64_machine_allocation_unit.meh
+index 3e850b06..5c45597d 100644
+--- a/tests/toolchain/fixtures/arm64_machine_allocation_unit.meh
++++ b/tests/toolchain/fixtures/arm64_machine_allocation_unit.meh
+@@ -5,8 +5,38 @@ fn require(ok:bool, label:string)
+ 	if !ok { println("CFG allocation failure: {}", label); exit(1) }
+ }
+ 
++fn checkSharedInstructions()
++{
++	info = new Arm64FunctionInstructions
++	// Identical text shares immutable instruction facts, but loop weights belong
++	// to each occurrence. The first load is outside the backward branch.
++	source = "  str x0, [sp, #0]\n  ldr x0, [sp, #0]\nLagain:\n  ldr x0, [sp, #0]\n  sub x0, x0, #1\n  str x0, [sp, #0]\n  cbnz x0, Lagain\n  ret\n"
++	offsets = [int64(0)]
++	banks = [int64(0)]
++	instructions = arm64DecodeFunctionInstructions(source, 256, info)
++	f = arm64BuildDecodedLocalCFG(instructions, 256, offsets, banks)
++	require(arm64LocalLiveness(f), "shared instructions preserve loop liveness")
++	require(f.operations[1].weight == 1 and f.operations[3].weight == 4, "shared text keeps occurrence weights independent")
++	// A second CFG must not inherit mutable facts from the first traversal.
++	again = arm64BuildDecodedLocalCFG(instructions, 256, offsets, banks)
++	require(arm64LocalLiveness(again) and again.locals[0].weight == f.locals[0].weight, "repeated shared CFG has fresh occurrence facts")
++	cached = arm64AllocateDecodedLocalHomes(source, 256, 0, offsets, banks, info)
++	legacy = arm64AllocateLocalHomes(source, 256, 0, offsets, banks)
++	require(cached.applied and cached.applied == legacy.applied and cached.assembly == legacy.assembly, "shared allocation preserves assembly")
++	require(cached.frameSize == legacy.frameSize and cached.saveOffset == legacy.saveOffset and Join(cached.saved, ",") == Join(legacy.saved, ","), "shared allocation preserves frame and saved registers")
++	budget = ""
++	for i = 0; i < 8192; i += 1 { budget += "  ret\n" }
++	require(len(arm64DecodeFunctionInstructions(budget, 256, info)) == 0, "shared decode keeps final empty line in budget")
++	cached = arm64AllocateDecodedLocalHomes(budget, 256, 0, offsets, banks, info)
++	require(!cached.applied and cached.assembly == budget and cached.frameSize == 256, "shared oversized function retains original")
++	for i = 1; i < 65; i += 1 { append(offsets, i * 8); append(banks, int64(0)) }
++	cached = arm64AllocateDecodedLocalHomes(source, 1024, 0, offsets, banks, info)
++	require(!cached.applied and cached.assembly == source and cached.frameSize == 1024, "shared allocation retains 64-local limit")
++}
++
+ fn main()
+ {
++	checkSharedInstructions()
+ 	budget = ""
+ 	for i = 0; i < 8192; i += 1 { budget += "  ret\n" }
+ 	// The final empty line counts towards the existing operation budget.
+diff --git a/tests/toolchain/fixtures/arm64_machine_unit.meh b/tests/toolchain/fixtures/arm64_machine_unit.meh
+index ff716f5a..f90ff3bf 100644
+--- a/tests/toolchain/fixtures/arm64_machine_unit.meh
++++ b/tests/toolchain/fixtures/arm64_machine_unit.meh
+@@ -11,8 +11,41 @@ fn expectMachine(name:string, source:string, expected:string)
+ 	}
+ }
+ 
++fn expectInstructionInfo(ok:bool, name:string)
++{
++	if !ok { println("instruction information failed: {}", name); exit(1) }
++}
++
++fn checkInstructionInfo()
++{
++	info = new Arm64FunctionInstructions
++	line = "  ldr x0, [sp, #32]"
++	original = arm64FunctionInstruction(line, 256, info)
++	expectInstructionInfo(original.kind == Arm64MachineKind.Load and original.stackOffset == 32, "original frame load")
++	shrunk = arm64FunctionInstruction(line, 48, info)
++	expectInstructionInfo(shrunk.kind == Arm64MachineKind.Boundary, "frame shrink invalidates stack facts")
++	expectInstructionInfo(original.kind == Arm64MachineKind.Load and original.frameSize == 256, "earlier facts remain immutable")
++	grown = arm64FunctionInstruction(line, 256, info)
++	expectInstructionInfo(grown.kind == Arm64MachineKind.Load and grown.definition == "x0", "frame growth rechecks operands")
++	changed = arm64FunctionInstruction("  ldr d9, [sp, #8]", 256, info)
++	expectInstructionInfo(changed.kind == Arm64MachineKind.Load and changed.definition == "d9" and changed.stackOffset == 8, "changed operands have independent facts")
++	unknown = "  mystery x9, [sp, #8] // retained exactly"
++	opaque = arm64FunctionInstruction(unknown, 256, info)
++	expectInstructionInfo(opaque.kind == Arm64MachineKind.Boundary and opaque.text == unknown, "unknown text retained")
++	source = "  str x0, [sp, #32]\n  mov x0, #1\n  ldr x1, [sp, #32]\n"
++	expectInstructionInfo(arm64FunctionFrameSize(source, 16, 256, info) == arm64MachineFrameSize(source, 16, 256), "shared frame analysis")
++	expectInstructionInfo(arm64ForwardFunctionStackValues(source, 256, info) == arm64ForwardStackValues(source, 256), "shared forwarding")
++	expectInstructionInfo(arm64ForwardFunctionStackValues(source, 48, info) == source, "forwarding after frame change")
++	info = new Arm64FunctionInstructions
++	for i = 0; i < 8193; i += 1 { arm64FunctionInstruction("  mov x0, #" + i.str(), 256, info) }
++	expectInstructionInfo(len(info.decoded) == 8192, "bounded per-function storage")
++	fallback = arm64FunctionInstruction("  str x9, [sp, #0]", 256, info)
++	expectInstructionInfo(fallback.kind == Arm64MachineKind.Store and fallback.use == "x9" and len(info.decoded) == 8192, "uncached fallback retains effects")
++}
++
+ fn main()
+ {
++	checkInstructionInfo()
+ 	if arm64MachineFrameSize("  str x0, [sp, #32]\n  bl _callee\n  ldr x0, [sp, #32]\n", 16, 256) != 64 { exit(2) }
+ 	if arm64MachineFrameSize("  bl _callee\n", 64, 256) != 80 { exit(3) }
+ 	if arm64MachineFrameSize("  mov x0, sp\n", 16, 256) != 256 { exit(4) }

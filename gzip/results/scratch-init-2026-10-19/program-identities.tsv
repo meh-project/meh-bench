@@ -1,0 +1,9 @@
+mode	variant	program	bytes	sha256
+memory	baseline	/tmp/meh-gzip-scratch-20261019/performance/programs/memory/baseline	246112	f8ce7c612a47207de8b85f2fb5ba443dbd5ce851cd20444892581e503821e307
+stream	baseline	/tmp/meh-gzip-scratch-20261019/performance/programs/stream/baseline	336960	bba303885e1a8090fa2516ff01b8ae65c2a00edc8d3c05fb4bf7944fe8691dbe
+coroutine	baseline	/tmp/meh-gzip-scratch-20261019/performance/programs/coroutine/baseline	623312	b7aa7e97b2fabc62ec19afc3369a97dd45f08f820fc10dedc72138ded7dcf473
+memory	candidate	/tmp/meh-gzip-scratch-20261019/performance/programs/memory/candidate	246112	f8ce7c612a47207de8b85f2fb5ba443dbd5ce851cd20444892581e503821e307
+stream	candidate	/tmp/meh-gzip-scratch-20261019/performance/programs/stream/candidate	336960	bba303885e1a8090fa2516ff01b8ae65c2a00edc8d3c05fb4bf7944fe8691dbe
+coroutine	candidate	/tmp/meh-gzip-scratch-20261019/performance/programs/coroutine/candidate	623312	b7aa7e97b2fabc62ec19afc3369a97dd45f08f820fc10dedc72138ded7dcf473
+compress	baseline	/tmp/meh-gzip-scratch-20261019/performance/programs/compress/baseline	340016	35c4315158588330e6646204496cf91ebf6ac4dc54fb4cf5b863b76ff335c83b
+compress	candidate	/tmp/meh-gzip-scratch-20261019/performance/programs/compress/candidate	340016	c5c1a047f64fcccacded26ffba00cf25ea2e121ae99fe6c7444f9c22fe58f2f9

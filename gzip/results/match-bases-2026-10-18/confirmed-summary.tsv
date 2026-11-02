@@ -1,0 +1,7 @@
+input	variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes	output_bytes
+/tmp/meh-compression-audit/mixed.input	base	44812000	45670000	14024704	14024704	2689792
+/tmp/meh-compression-audit/mixed.input	combined	44495000	45248000	14008320	14008320	2689792
+/tmp/meh-compression-audit/mixed.input	tail	44782000	45598000	14024704	14024704	2689792
+/tmp/meh-compression-audit/random.input	base	31843000	32993000	22528000	22528000	8000633
+/tmp/meh-compression-audit/random.input	combined	32102000	33338000	22511616	22511616	8000633
+/tmp/meh-compression-audit/random.input	tail	31916000	32969000	22528000	22528000	8000633

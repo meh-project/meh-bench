@@ -1,0 +1,7 @@
+/tmp/meh-codegen-overhaul/coro-leaf/numeric-baseline 374976
+/tmp/meh-codegen-overhaul/coro-leaf/numeric-candidate 374976
+/tmp/meh-codegen-overhaul/coro-leaf/numeric-llvm 331936
+/tmp/meh-codegen-overhaul/coro-leaf/controls/fanout-baseline 375104
+/tmp/meh-codegen-overhaul/coro-leaf/controls/fanout-candidate 375120
+/tmp/meh-codegen-overhaul/coro-leaf/controls/spawnwarm-baseline 375648
+/tmp/meh-codegen-overhaul/coro-leaf/controls/spawnwarm-candidate 375648

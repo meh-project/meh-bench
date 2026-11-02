@@ -1,0 +1,18 @@
+@inc os
+@inc benchmark
+
+fn main()
+{
+	wanted = os.Envint("MEHPROCS", 1) - 1
+	start = nano()
+	created = benchmark.CoroPoolStart()
+	elapsed = nano() - start
+	if created != wanted
+	{
+		eprintln("poolcold: wanted {} new workers, got {}", wanted, created)
+		exit(1)
+	}
+	println("pool_workers_created {}", created)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+}

@@ -1,0 +1,5 @@
+MEH_LLVM_PREFIX=
+MEH_LLVM_SHARDS=
+MEHPROCS=
+CC=/opt/homebrew/opt/llvm/bin/clang
+CXX=/opt/homebrew/opt/llvm/bin/clang++

@@ -1,0 +1,91 @@
+mut ChannelMapDeaths:int64
+mut GlobalChannelMap:map[string]chan[ChannelMapProbe]
+interface ChannelMapReader { fn read() int64 }
+class ChannelMapProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn read() int64 { ret self.code }
+	fn deinit() { ChannelMapDeaths += 1 }
+}
+struct ChannelMapRecord { text:string; probe:ChannelMapProbe }
+class ChannelMapHolder { values:map[string]chan[int64] }
+class ChannelMapNode
+{
+	children:map[string]chan[ChannelMapNode]
+	fn deinit() { ChannelMapDeaths += 1 }
+}
+fn channelMapRound()
+{
+	empty:chan[int64]
+	values = map[string]chan[int64]{ "nil":empty, "value":new(chan[int64], 1) }
+	channel, found = values["value"]
+	channel <- 7
+	if !found or channel.recv() != 7 { exit(1) }
+	channel, found = values["nil"]
+	if !found { exit(2) }
+	channel, found = values["missing"]
+	if found { exit(3) }
+	_, found = values["value"]
+	if !found { exit(4) }
+	for key, channel = values
+	{
+		if key == "nil" { continue }
+		channel <- 8
+		if channel.recv() != 8 { exit(5) }
+		break
+	}
+	holder = new ChannelMapHolder
+	holder.values = map[string]chan[int64]{ "field":new(chan[int64], 1) }
+	channel = holder.values["field"]
+	channel <- 9
+	if channel.recv() != 9 { exit(6) }
+	holder.values = new(map[string]chan[int64])
+	objects = map[string]chan[ChannelMapProbe]{ "object":new(chan[ChannelMapProbe], 1) }
+	objectChannel = objects["object"]
+	objectChannel <- new ChannelMapProbe(1)
+	before = ChannelMapDeaths
+	delete(objects, "object")
+	if ChannelMapDeaths != before + 1 { exit(7) }
+	readers = map[string]chan[ChannelMapReader]{ "reader":new(chan[ChannelMapReader], 1) }
+	readerChannel = readers["reader"]
+	readerChannel <- new ChannelMapProbe(2)
+	before = ChannelMapDeaths
+	readers["reader"] = new(chan[ChannelMapReader], 1)
+	if ChannelMapDeaths != before + 1 { exit(8) }
+	callbacks = map[string]chan[fn () int64]{ "callback":new(chan[fn () int64], 1) }
+	callbackChannel = callbacks["callback"]
+	probe = new ChannelMapProbe(3)
+	callbackChannel <- fn () int64 { ret probe.read() }
+	probe = nil
+	boxed = map[string]chan[any]{ "any":new(chan[any], 1) }
+	boxChannel = boxed["any"]
+	boxChannel <- new ChannelMapProbe(4)
+	records = map[string]chan[ChannelMapRecord]{ "record":new(chan[ChannelMapRecord], 1) }
+	recordChannel = records["record"]
+	recordChannel <- new ChannelMapRecord{text:format("record {}", 5), probe:new ChannelMapProbe(5)}
+	growth = new(map[int64]chan[ChannelMapProbe])
+	for index = 0; index < 32; index += 1
+	{
+		growth[index] = new(chan[ChannelMapProbe], 1)
+		objectChannel = growth[index]
+		objectChannel <- new ChannelMapProbe(index)
+	}
+	GlobalChannelMap = map[string]chan[ChannelMapProbe]{ "global":new(chan[ChannelMapProbe], 1) }
+	objectChannel = GlobalChannelMap["global"]
+	objectChannel <- new ChannelMapProbe(6)
+	GlobalChannelMap = new(map[string]chan[ChannelMapProbe])
+	nested = map[string]map[string]chan[ChannelMapProbe]{ "outer":map[string]chan[ChannelMapProbe]{ "inner":new(chan[ChannelMapProbe], 1) } }
+	objectChannel = nested["outer"]["inner"]
+	objectChannel <- new ChannelMapProbe(7)
+	node = new ChannelMapNode
+	node.children = map[string]chan[ChannelMapNode]{ "child":new(chan[ChannelMapNode], 1) }
+	free(empty)
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { channelMapRound() }
+	if ChannelMapDeaths != 400000 { println(ChannelMapDeaths); exit(9) }
+	println("channel maps ok")
+	eprintln("channel maps stderr ok")
+}

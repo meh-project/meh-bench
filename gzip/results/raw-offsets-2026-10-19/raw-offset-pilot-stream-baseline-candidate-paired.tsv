@@ -1,0 +1,6 @@
+input	baseline_ns	candidate_ns	median_change_percent	paired_median_percent	paired_low95_percent	paired_high95_percent	candidate_faster_pairs	pairs	baseline_rss	candidate_rss
+/tmp/meh-compression-audit/mixed.input	5342000	4319000	-19.1501	-19.0425	-21.5752	-16.5277	15	15	1851392	1835008
+/tmp/meh-compression-audit/random.input	4106000	3218000	-21.6269	-21.1398	-22.7352	-19.6905	15	15	1818624	1802240
+/tmp/meh-compression-audit/source.input	11720000	11114000	-5.1706	-4.2007	-6.3068	-1.0027	12	15	1867776	1851392
+/tmp/meh-compression-audit/text.input	5278000	4269000	-19.1171	-20.1638	-21.8265	-16.2368	15	15	1851392	1835008
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	5711000	5603000	-1.8911	-1.7707	-2.3755	-1.2348	14	15	1851392	1835008

@@ -1,0 +1,30 @@
+@mod defer_generic_self_receiver
+
+mut GenericSelfReceiverTrace:int64 = 0
+
+class GenericSelfReceiverBox
+{
+	base:int64
+	fn init(base:int64) { self.base = base }
+	fn run()
+	{
+		for index:int64 = 1; index <= 2; index += 1
+		{
+			value = identity(self.base + index)
+			defer recordGenericSelfReceiver(value)
+		}
+	}
+}
+
+fn identity[T](value:T) T { ret value }
+fn recordGenericSelfReceiver(value:int64) { GenericSelfReceiverTrace = GenericSelfReceiverTrace * 10 + value }
+
+fn main() int64
+{
+	box = new GenericSelfReceiverBox(10)
+	box.run()
+	if GenericSelfReceiverTrace != 131 { ret 1 }
+	println("deferred generic self receiver ok")
+	eprintln("deferred generic self receiver stderr ok")
+	ret 0
+}

@@ -1,0 +1,33 @@
+mut Evaluations:int64 = 0
+
+fn evaluate(value:bool) bool
+{
+	Evaluations += 1
+	ret value
+}
+
+fn combineBooleanStrings(first:string, second:string) string { ret first + ":" + second }
+
+class BooleanHolder { value:bool }
+
+fn main() int64
+{
+	if true.str() != "true" or false.str() != "false" { ret 1 }
+	holder = new BooleanHolder
+	holder.value = true
+	if holder.value.str() != "true" { ret 2 }
+	truth = evaluate(true).str()
+	falsehood = evaluate(false).str()
+	if truth != "true" or falsehood != "false" or Evaluations != 2 { ret 3 }
+	if combineBooleanStrings(evaluate(true).str(), evaluate(false).str()) != "true:false" or Evaluations != 4 { ret 4 }
+	for value = [true, false]
+	{
+		if value.str() != evaluate(value).str() { ret 5 }
+	}
+	if Evaluations != 6 { ret 6 }
+	println("{} {}", truth, falsehood)
+	eprintln("{}:{}", (1 < 2).str(), (2 < 1).str())
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

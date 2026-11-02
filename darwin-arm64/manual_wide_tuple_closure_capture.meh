@@ -1,0 +1,33 @@
+@mod manual_wide_tuple_closure_capture
+
+mut ManualWideCaptureDeaths:int64
+class ManualWideCaptureProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManualWideCaptureDeaths += 1 }
+}
+
+@manual
+fn captureManualWide[T](value:borrow T) fn () T
+{
+	ret fn () T { ret value }
+}
+
+fn exerciseCapture()
+{
+	value = (new ManualWideCaptureProbe(1), "captured", new ManualWideCaptureProbe(2))
+	callback = captureManualWide(value)
+	value = (new ManualWideCaptureProbe(3), "replacement", new ManualWideCaptureProbe(4))
+	if ManualWideCaptureDeaths != 0 { exit(1) }
+	captured = callback()
+	first, text, last = captured
+	if first.value != 1 or text != "captured" or last.value != 2 { exit(2) }
+}
+
+fn main()
+{
+	exerciseCapture()
+	if ManualWideCaptureDeaths != 4 { println("manual wide capture destruction count {}", ManualWideCaptureDeaths); exit(3) }
+	println("manual wide tuple closure capture ok")
+}

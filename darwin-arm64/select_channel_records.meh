@@ -1,0 +1,12 @@
+struct SelectChannelRecord { nested:chan[int64]; code:int64 }
+fn main()
+{
+	outer = new(chan[SelectChannelRecord], 1)
+	inner = new(chan[int64], 1)
+	outer <- new SelectChannelRecord{nested:inner, code:41}
+	received:SelectChannelRecord
+	select { case received = <-outer: if received.code != 41 { exit(1) }; default: exit(2) }
+	free(received.nested)
+	free(outer)
+	println("select channel records ok")
+}

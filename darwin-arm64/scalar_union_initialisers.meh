@@ -1,0 +1,47 @@
+union LiteralOverlay
+{
+	bits:uint64
+	fraction:float64
+	fraction32:float32
+	byte:uint8
+	half:uint16
+	signedByte:int8
+}
+union LiteralByteOverlay { byte:uint8; flag:bool }
+mut literalOrder:int64
+fn literalBits() uint64 { literalOrder = literalOrder * 10 + 1; ret uint64(305419896) }
+fn literalByte() uint8 { literalOrder = literalOrder * 10 + 2; ret uint8(170) }
+fn literalHalf() uint16 { literalOrder = literalOrder * 10 + 3; ret uint16(48076) }
+
+fn exerciseUnionInitialisers() int64
+{
+	value = new LiteralOverlay{bits:uint64(42)}
+	if value.bits != uint64(42) { ret 1 }
+	floating = new LiteralOverlay{fraction:1.5}
+	if floating.bits != uint64(4609434218613702656) { ret 2 }
+	rounded = new LiteralOverlay{fraction32:float32(1.25)}
+	if rounded.fraction != 1.25 { ret 3 }
+	literalOrder = 0
+	ordered = new LiteralOverlay{bits:literalBits(), byte:literalByte(), half:literalHalf()}
+	if literalOrder != 123 or ordered.bits != uint64(305445836) { ret 4 }
+	signed = new LiteralOverlay{bits:uint64(0), signedByte:int8(-1)}
+	if signed.bits != uint64(255) or signed.signedByte != int8(-1) { ret 5 }
+	tiny = new LiteralByteOverlay{byte:uint8(2), flag:true}
+	if tiny.byte != uint8(1) or !tiny.flag { ret 6 }
+	// A literal result can be read and discarded without leaking its storage.
+	if (new LiteralOverlay{fraction:2.5}).bits != uint64(4612811918334230528) { ret 7 }
+	_ = new LiteralOverlay{bits:uint64(42)}
+	ret 0
+}
+
+fn main() int64
+{
+	for i = 0; i < 32; i += 1
+	{
+		result = exerciseUnionInitialisers()
+		if result != 0 { eprintln("scalar union initialiser failure " + result.str()); ret result }
+	}
+	println("scalar union initialisers ok")
+	eprintln("scalar union initialisers stderr ok")
+	ret 0
+}

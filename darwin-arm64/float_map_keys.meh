@@ -1,0 +1,92 @@
+mut FloatKeyGlobal:map[float64]string = map[float64]string{ 1.25: "global" }
+mut FloatKeyCalls:int64
+mut FloatKeyHoldersDestroyed:int64
+mut FloatKeyValuesDestroyed:int64
+class FloatKeyValue
+{
+	value:int64
+	fn init(i:int64) { self.value = i }
+	fn deinit() { FloatKeyValuesDestroyed += 1 }
+}
+class FloatKeyHolder
+{
+	texts:map[float64]string
+	fn init(i:int64) { self.texts = map[float64]string{ 1.25: "old " + i.str() } }
+	fn deinit() { FloatKeyHoldersDestroyed += 1 }
+}
+fn floatKey() float64 { FloatKeyCalls += 1; ret 1.25 }
+fn floatKeyValue() float64 { FloatKeyCalls += 10; ret 2.5 }
+fn floatKeyHolder(i:int64) FloatKeyHolder { ret new FloatKeyHolder(i) }
+fn replaceFloatKeyGlobal(i:int64) float64
+{
+	FloatKeyGlobal = map[float64]string{ 1.25: "new " + i.str() }
+	ret 1.25
+}
+fn replaceFloatKeyField(holder:FloatKeyHolder) float64
+{
+	holder.texts = map[float64]string{ 2.5: "fresh" }
+	ret 1.25
+}
+fn floatKeyWork(i:int64)
+{
+	FloatKeyCalls = 0
+	fractions = map[float64]float64{ floatKey(): floatKeyValue(), -2.5: 1.25 }
+	if FloatKeyCalls != 11 { exit(1) }
+	fractions[floatKey()] += 1.25
+	value, found = fractions[floatKey()]
+	if !found or value != 3.75 or FloatKeyCalls != 13 { exit(2) }
+	missing, found = fractions[99.5]
+	if found or missing != 0.0 { exit(3) }
+	keySum = 0.0
+	valueSum = 0.0
+	for key, number = fractions { keySum += key; valueSum += number }
+	if keySum != -1.25 or valueSum != 5.0 { exit(4) }
+	for key, _ = fractions { if key != 1.25 and key != -2.5 { exit(5) } }
+	alias = fractions
+	fractions.delete(-2.5)
+	if len(alias) != 1 or alias[1.25] != 3.75 { exit(6) }
+	delete(fractions, 1.25)
+	if len(fractions) != 0 { exit(7) }
+	fractions[2.5] = 7.5
+	number, present = fractions[2.5]
+	for present
+	{
+		if number != 7.5 { exit(8) }
+		number, present = fractions[-2.5]
+	}
+	positive = 0.0
+	negative = -positive
+	nan = 0.0 / 0.0
+	bits = map[float64]int64{ positive: 1, negative: 2, nan: 3 }
+	if len(bits) != 3 or bits[positive] != 1 or bits[negative] != 2 or bits[nan] != 3 { exit(9) }
+	FloatKeyGlobal = map[float64]string{ 1.25: "payload " + i.str() }
+	text = FloatKeyGlobal[replaceFloatKeyGlobal(i)]
+	if text != "payload " + i.str() or FloatKeyGlobal[1.25] != "new " + i.str() { exit(10) }
+	holder = new FloatKeyHolder(i)
+	fieldText = holder.texts[replaceFloatKeyField(holder)]
+	if fieldText != "old " + i.str() or holder.texts[2.5] != "fresh" { exit(11) }
+	temporaryText = floatKeyHolder(i).texts[1.25]
+	if temporaryText != "old " + i.str() { exit(12) }
+	objects = map[float64]FloatKeyValue{ 1.25: new FloatKeyValue(i) }
+	object = objects[1.25]
+	delete(objects, 1.25)
+	if object.value != i { exit(13) }
+	boxed = map[float64]any{ 1.25: i, 2.5: "boxed " + i.str(), -2.5: 3.75 }
+	boxedNumber, found = boxed[1.25:int64]
+	if !found or boxedNumber != i { exit(14) }
+	boxedText, found = boxed[2.5:string]
+	if !found or boxedText != "boxed " + i.str() { exit(15) }
+	boxedFloat, found = boxed[-2.5:float64]
+	if !found or boxedFloat != 3.75 { exit(16) }
+	wrong, found = boxed[1.25:string]
+	if found or wrong != "" { exit(17) }
+	flags = map[float64]bool{ 1.25: true, 2.5: false }
+	if !flags[1.25] or flags[2.5] { exit(18) }
+}
+fn main()
+{
+	if FloatKeyGlobal[1.25] != "global" { exit(19) }
+	for i = 0; i < 100000; i += 1 { floatKeyWork(i) }
+	if FloatKeyHoldersDestroyed != 200000 or FloatKeyValuesDestroyed != 100000 { exit(20) }
+	println("float map keys ok")
+}

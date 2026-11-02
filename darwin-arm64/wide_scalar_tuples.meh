@@ -1,0 +1,152 @@
+@mod widetuple
+
+mut Trace:int64
+mut Deferred:int64
+
+fn next(value:int64) int64 { Trace = Trace * 10 + value; ret value }
+fn note() { Deferred += 1 }
+fn identity[T](value:T) T { ret value }
+fn forwarded[T](value:T) T { defer note(); ret identity(value) }
+fn split[T](value:T) T, int64 { ret value, 99 }
+fn zero[T](sample:T) T { value:T; ret value }
+
+fn sum3[T](value:T) int64
+{
+	a, b, c = value
+	ret int64(a) + int64(b) + int64(c)
+}
+
+fn five[T](a:int64, b:int64, c:int64, d:int64, e:int64, value:T, tail:int64) int64
+{
+	ret a + b + c + d + e + sum3(value) + tail
+}
+
+fn six[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, value:T, tail:int64) int64
+{
+	ret a + b + c + d + e + f + sum3(value) + tail
+}
+
+fn seven[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, value:T, tail:int64) int64
+{
+	ret a + b + c + d + e + f + g + sum3(value) + tail
+}
+
+fn eight[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, value:T, tail:int64) int64
+{
+	ret a + b + c + d + e + f + g + h + sum3(value) + tail
+}
+
+fn sum8[T](value:T, tail:int64) int64
+{
+	a, b, c, d, e, f, g, h = value
+	ret int64(a) + int64(b) + int64(c) + int64(d) + int64(e) + int64(f) + int64(g) + int64(h) + tail
+}
+
+fn sum9[T](value:T, tail:int64) int64
+{
+	a, b, c, d, e, f, g, h, i = value
+	ret int64(a) + int64(b) + int64(c) + int64(d) + int64(e) + int64(f) + int64(g) + int64(h) + int64(i) + tail
+}
+
+fn task[T](value:T, tail:int64, out:chan[int64]) { out <- sum9(value, tail) }
+
+fn Verify() int64
+{
+	triple = identity((next(1), next(2), next(3)))
+	if Trace != 123 or sum3(triple) != 6 { ret 1 }
+	copy = triple
+	triple = identity((int64(7), int64(8), int64(9)))
+	if sum3(copy) != 6 or sum3(triple) != 24 { ret 2 }
+	if five(1, 2, 3, 4, 5, copy, 100) != 121 { ret 3 }
+	if six(1, 2, 3, 4, 5, 6, copy, 100) != 127 { ret 4 }
+	if seven(1, 2, 3, 4, 5, 6, 7, copy, 100) != 134 { ret 5 }
+	if eight(1, 2, 3, 4, 5, 6, 7, 8, copy, 100) != 142 { ret 6 }
+	selected = match true { true: copy; ?: triple }
+	if sum3(selected) != 6 { ret 7 }
+	narrow = forwarded((int8(-7), uint16(600), true))
+	a, b, c = narrow
+	if a != -7 or b != 600 or !c or Deferred != 1 { ret 8 }
+	wideA:int16 = 0
+	wideB:uint32 = 0
+	wideA, wideB, _ = narrow
+	if wideA != -7 or wideB != 600 { ret 9 }
+	floatA:float64 = 0
+	floatA, _, _ = narrow
+	if floatA != -7 { ret 10 }
+	floatTuple = forwarded((float32(1.5), float64(2.25), int8(-3)))
+	fa, fb, fc = floatTuple
+	if fa != 1.5 or fb != 2.25 or fc != -3 or Deferred != 2 { ret 11 }
+	for index:int64 = 0; index < 3; index += 1
+	{
+		iteration = identity((index, index + 1, index + 2))
+		if sum3(iteration) != index * 3 + 3 { ret 12 }
+	}
+	sevenLanes = forwarded((1, 2, 3, 4, 5, 6, 7))
+	s1, s2, s3, s4, s5, s6, s7 = sevenLanes
+	if s1 + s2 + s3 + s4 + s5 + s6 + s7 != 28 { ret 13 }
+	eightLanes = forwarded((1, 2, 3, 4, 5, 6, 7, 8))
+	if sum8(eightLanes, 100) != 136 { ret 14 }
+	nineLanes = forwarded((1, 2, 3, 4, 5, 6, 7, 8, 9))
+	if sum9(nineLanes, 100) != 145 { ret 15 }
+	if sum9(identity(identity(nineLanes)), 200) != 245 { ret 16 }
+	returned3, marker3 = split(copy)
+	if sum3(returned3) != 6 or marker3 != 99 { ret 17 }
+	returned8, marker8 = split(eightLanes)
+	if sum8(returned8, marker8) != 135 { ret 18 }
+	returned9, marker9 = split(nineLanes)
+	if sum9(returned9, marker9) != 144 { ret 19 }
+	booleans = forwarded((true, false, true, false, true, false, true, false, true))
+	b1, b2, b3, b4, b5, b6, b7, b8, b9 = booleans
+	if !b1 or b2 or !b3 or b4 or !b5 or b6 or !b7 or b8 or !b9 { ret 20 }
+	if Deferred != 6 { ret 21 }
+	long = identity((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12))
+	l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12 = long
+	if l1 + l2 + l3 + l4 + l5 + l6 + l7 + l8 + l9 + l10 + l11 + l12 != 78 { ret 22 }
+	empty = zero(nineLanes)
+	if sum9(empty, 0) != 0 { ret 23 }
+	chosen = match false { true: empty; ?: identity(nineLanes) }
+	if sum9(chosen, 300) != 345 { ret 24 }
+	mixed = identity((int8(-1), true, uint16(600), float64(2.5), false, float32(1.25), uint64(18446744073709551615), int32(-2147483648), uint8(255)))
+	m1, m2, m3, m4, m5, m6, m7, m8, m9 = mixed
+	if m1 != -1 or !m2 or m3 != 600 or m4 != 2.5 or m5 or m6 != 1.25 or m7 != 18446744073709551615 or m8 != -2147483648 or m9 != 255 { ret 25 }
+	identity(nineLanes)
+	_, _, _, _, _, _, _, _, _ = nineLanes
+	out = new(chan[int64])
+	handle = co task(nineLanes, 400, out)
+	actual = <-out
+	wait(handle)
+	free(out)
+	if actual != 445 { ret 26 }
+	shared = share(nineLanes)
+	moved = move(nineLanes)
+	if sum9(shared, 0) != 45 or sum9(moved, 0) != 45 { ret 27 }
+	taken = take(moved)
+	if sum9(taken, 0) != 45 { ret 28 }
+	signedValue:int8 = 127
+	signedOne:int8 = 1
+	unsignedValue:uint8 = 255
+	unsignedOne:uint8 = 1
+	narrowPair = identity((signedValue + signedOne, unsignedValue + unsignedOne))
+	signedFloat:float64 = 0
+	unsignedFloat:float64 = 0
+	signedFloat, unsignedFloat = narrowPair
+	if signedFloat != -128 or unsignedFloat != 0 { ret 29 }
+	signedWide:int32 = 0
+	unsignedWide:uint32 = 0
+	signedWide, unsignedWide = narrowPair
+	if signedWide != -128 or unsignedWide != 0 { ret 30 }
+	narrowTriple = identity((signedValue + signedOne, true, unsignedValue + unsignedOne))
+	signedFloat, _, unsignedFloat = narrowTriple
+	if signedFloat != -128 or unsignedFloat != 0 { ret 31 }
+	signedWide, _, unsignedWide = narrowTriple
+	if signedWide != -128 or unsignedWide != 0 { ret 32 }
+	ret 0
+}
+
+fn main() int64
+{
+	result = Verify()
+	if result != 0 { eprintln("wide scalar tuple case " + result.str() + " failed"); ret result }
+	println("wide scalar tuples ok")
+	ret 0
+}

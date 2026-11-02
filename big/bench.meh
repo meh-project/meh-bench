@@ -1,0 +1,57 @@
+// bench/big measures the modular-exponentiation path used by RSA signing and
+// primality testing. Run with: mehc bench bench/big/bench.meh --run modpow
+@inc benchmark
+@inc big
+
+fn oddValue(bits:int64) big.BigInt
+{
+	value = big.Big(1)
+	for i = 1; i < bits; i += 1
+	{
+		value.mul(big.Big(2)); value.add(big.Big(1))
+	}
+	ret value
+}
+
+fn checkModPow()
+{
+	value = big.Big(3).modPow(big.Big(5), big.Big(7))
+	if value.toStr() != "5"
+	{
+		println("big modPow correctness failure: 3^5 mod 7 = {}", value.toStr())
+		exit(1)
+	}
+	even = big.Big(2).modPow(big.Big(10), big.Big(100))
+	if even.toStr() != "24"
+	{
+		println("big modPow even-modulus failure: 2^10 mod 100 = {}", even.toStr())
+		exit(1)
+	}
+	wide, e = big.Parse("3")
+	modulus, e = big.Parse("115792089237316195423570985008687907853269984665640564039457584007913129639935")
+	expected = "73740492735000388523055701583706993844736755744761445265025523458259156044068"
+	result = wide.modPow(big.Big(65537), modulus)
+	if result.toStr() != expected
+	{
+		println("big modPow wide failure: got {}", result.toStr())
+		exit(1)
+	}
+}
+
+fn benchModPow(b:benchmark.Bench)
+{
+	checkModPow()
+	for bits = [256, 1024, 2048]
+	{
+		modulus = oddValue(bits)
+		start = nano()
+		result = big.Big(3).modPow(big.Big(65537), modulus)
+		elapsed = nano() - start
+		if result.isZero() and modulus.cmp(big.Big(1)) > 0
+		{
+			println("big modPow unexpectedly returned zero at {} bits", bits)
+			exit(1)
+		}
+		println("modPow {} bits: {} ns", bits, elapsed)
+	}
+}

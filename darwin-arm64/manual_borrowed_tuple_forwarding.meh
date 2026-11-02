@@ -1,0 +1,35 @@
+@mod manualborrowedtupleforwarding
+
+mut Destroyed:int64
+
+class ManualBorrowedForwardProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() { Destroyed += 1 } }
+
+@manual
+fn readBorrowed[T](pair:borrow[T]) int64
+{
+	probe, label = pair
+	ret probe.value + int64(label.len())
+}
+
+@manual
+fn forwardBorrowed[T](pair:borrow[T]) int64
+{
+	ret readBorrowed(pair)
+}
+
+fn check(value:int64, label:string)
+{
+	pair = (new ManualBorrowedForwardProbe(value), label)
+	result = forwardBorrowed(pair)
+	probe, observedLabel = pair
+	if result != value + int64(label.len()) or probe.value != value or observedLabel != label { exit(1) }
+}
+
+fn main()
+{
+	check(1, "x")
+	if Destroyed != 1 { exit(2) }
+	check(3, "z")
+	if Destroyed != 2 { exit(3) }
+	println("manual borrowed tuple forwarding ok")
+}

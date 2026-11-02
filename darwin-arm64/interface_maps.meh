@@ -1,0 +1,150 @@
+mut InterfaceMapDeaths:int64
+mut InterfaceMapEvaluations:int64
+mut GlobalReaderMap:map[string]InterfaceMapReader
+mut GlobalCallbackMap:map[string]fn (int64) int64
+interface InterfaceMapReader { fn read() int64 }
+class InterfaceMapProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn read() int64 { ret self.code }
+	fn deinit() { InterfaceMapDeaths += 1 }
+}
+class InterfaceMapHolder { readers:map[string]InterfaceMapReader }
+fn makeInterfaceMapReader(code:int64) InterfaceMapReader { ret new InterfaceMapProbe(code) }
+fn makeReaderMap(code:int64) map[string]InterfaceMapReader
+{
+	ret map[string]InterfaceMapReader{ "owned":makeInterfaceMapReader(code) }
+}
+fn replaceGlobalReaderMap() string
+{
+	GlobalReaderMap = new(map[string]InterfaceMapReader)
+	ret "replace"
+}
+fn replaceGlobalCallbackMap() int64
+{
+	GlobalCallbackMap = new(map[string]fn (int64) int64)
+	ret 1
+}
+fn readerMapSource(values:map[string]InterfaceMapReader) map[string]InterfaceMapReader
+{
+	InterfaceMapEvaluations += 1
+	ret values
+}
+fn escapedMapReader() InterfaceMapReader
+{
+	for _, reader = map[string]InterfaceMapReader{ "return":makeInterfaceMapReader(6) } { ret reader }
+	exit(1)
+	ret nil
+}
+fn escapedMapCallback() fn (int64) int64
+{
+	probe = new InterfaceMapProbe(10)
+	for _, callback = map[string]fn (int64) int64{ "return":fn (extra:int64) int64 { ret probe.code + extra } } { ret callback }
+	exit(2)
+	ret nil
+}
+fn interfaceMapRound()
+{
+	reader:InterfaceMapReader = new InterfaceMapProbe(1)
+	values = map[string]InterfaceMapReader{ "reader":reader, "nil":nil }
+	reader = nil
+	if values["reader"].read() != 1 { exit(23) }
+	copy = values["reader"]
+	delete(values, "reader")
+	if copy.read() != 1 { exit(3) }
+	copy = nil
+	copy, found = values["missing"]
+	if found or copy != nil { exit(4) }
+	copy, found = values["nil"]
+	if !found or copy != nil { exit(5) }
+	values["reader"] = makeInterfaceMapReader(2)
+	copy, found = values["reader"]
+	_, found = values["reader"]
+	delete(values, "reader")
+	if !found or copy.read() != 2 { exit(6) }
+	copy = nil
+	probe = new InterfaceMapProbe(3)
+	callback = fn (extra:int64) int64 { ret probe.code + extra }
+	callbacks = map[string]fn (int64) int64{ "borrowed":callback, "nil":nil }
+	callback = nil
+	probe = nil
+	callback, found = callbacks["borrowed"]
+	_, found = callbacks["borrowed"]
+	delete(callbacks, "borrowed")
+	if !found or callback(1) != 4 { exit(7) }
+	callback = nil
+	callback, found = callbacks["missing"]
+	if found or callback != nil { exit(8) }
+	callback, found = callbacks["nil"]
+	if !found or callback != nil { exit(9) }
+	probe = new InterfaceMapProbe(4)
+	callbacks["fresh"] = fn (extra:int64) int64 { ret probe.code + extra }
+	probe = nil
+	callback = callbacks["fresh"]
+	delete(callbacks, "fresh")
+	if callback(1) != 5 { exit(10) }
+	callback = nil
+	holder = new InterfaceMapHolder
+	holder.readers = map[string]InterfaceMapReader{ "field":makeInterfaceMapReader(5) }
+	key = "outer"
+	reader = nil
+	for key, reader = readerMapSource(holder.readers)
+	{
+		holder.readers = new(map[string]InterfaceMapReader)
+		if key != "field" or reader.read() != 5 { exit(11) }
+		continue
+	}
+	if key != "outer" or reader != nil { exit(12) }
+	reader = escapedMapReader()
+	if reader.read() != 6 { exit(13) }
+	reader = nil
+	GlobalReaderMap = map[string]InterfaceMapReader{ "replace":makeInterfaceMapReader(7) }
+	copy = GlobalReaderMap[replaceGlobalReaderMap()]
+	if copy.read() != 7 { exit(14) }
+	copy = nil
+	copy, found = makeReaderMap(8)["owned"]
+	if !found or copy.read() != 8 { exit(15) }
+	copy = nil
+	probe = new InterfaceMapProbe(9)
+	numbers = map[int64]fn (int64) int64{ 1:fn (extra:int64) int64 { ret probe.code + extra } }
+	probe = nil
+	for key, callback = numbers
+	{
+		delete(numbers, key)
+		if callback(1) != 10 { exit(16) }
+		break
+	}
+	callback = escapedMapCallback()
+	if callback(1) != 11 { exit(17) }
+	callback = nil
+	probe = new InterfaceMapProbe(11)
+	GlobalCallbackMap = map[string]fn (int64) int64{ "replace":fn (extra:int64) int64 { ret probe.code + extra } }
+	probe = nil
+	if GlobalCallbackMap["replace"](replaceGlobalCallbackMap()) != 12 { exit(24) }
+	empty:map[string]InterfaceMapReader
+	for _, reader = empty { exit(18) }
+	empty = new(map[string]InterfaceMapReader)
+	for _, _ = empty { exit(19) }
+	emptyCallbacks:map[string]fn (int64) int64
+	for _, callback = emptyCallbacks { exit(20) }
+}
+fn interfaceMapGrowth()
+{
+	values = new(map[int64]InterfaceMapReader)
+	for i = 0; i < 48; i += 1 { values[i] = makeInterfaceMapReader(i) }
+	for i = 0; i < 48; i += 1
+	{
+		reader = values[i]
+		delete(values, i)
+		if reader.read() != i { exit(21) }
+	}
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { interfaceMapRound() }
+	interfaceMapGrowth()
+	if InterfaceMapDeaths != 110048 or InterfaceMapEvaluations != 10000 { println(InterfaceMapDeaths); println(InterfaceMapEvaluations); exit(22) }
+	println("interface maps ok")
+	eprintln("interface maps stderr ok")
+}

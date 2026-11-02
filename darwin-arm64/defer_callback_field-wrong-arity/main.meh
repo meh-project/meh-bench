@@ -1,0 +1,10 @@
+@mod defer_field_wrong_arity
+class FieldCallReceiver { callback:fn (int64) int64 }
+fn callbackValue(value:int64) int64 { ret value }
+fn main()
+{
+	receiver:FieldCallReceiver = new FieldCallReceiver
+	receiver.callback = callbackValue
+	value = receiver.callback()
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

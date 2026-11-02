@@ -1,0 +1,124 @@
+mut RecordAppendCreated:int64
+mut RecordAppendDeaths:int64
+mut RecordAppendCalls:int64
+mut RecordAppendGlobal:RecordAppendValue
+mut RecordAppendOwner:RecordAppendHolder = nil
+
+class RecordAppendProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code; RecordAppendCreated += 1 }
+	fn read() int64 { ret self.code }
+	fn deinit() { RecordAppendDeaths += 1 }
+}
+interface RecordAppendReader { fn read() int64 }
+struct RecordAppendValue
+{
+	items:[]RecordAppendProbe
+	witness:RecordAppendProbe
+	bytes:[]byte
+	words:[]string
+	floats:[]float32
+	readers:[]RecordAppendReader
+	callbacks:[]fn () int64
+	boxed:[]any
+	nested:[][]RecordAppendProbe
+}
+struct RecordAppendNested { value:RecordAppendValue }
+class RecordAppendHolder { value:RecordAppendValue }
+
+fn makeAppendRecord(code:int64) RecordAppendValue
+{
+	RecordAppendCalls += 1
+	ret new RecordAppendValue{items:[new RecordAppendProbe(code)], witness:new RecordAppendProbe(-code)}
+}
+fn temporaryRecordArgument(before:int64) RecordAppendProbe
+{
+	if RecordAppendDeaths != before + 1 { exit(1) }
+	ret new RecordAppendProbe(2)
+}
+fn replaceAppendRecord() RecordAppendProbe
+{
+	RecordAppendGlobal = new RecordAppendValue
+	ret new RecordAppendProbe(3)
+}
+fn replaceAppendRecordOwner() RecordAppendProbe
+{
+	RecordAppendOwner = nil
+	ret new RecordAppendProbe(4)
+}
+fn borrowAppendRecord(value:borrow[RecordAppendValue]) borrow(value) RecordAppendValue { ret value }
+
+@unsafe
+fn recordAppendRound()
+{
+	before = RecordAppendDeaths
+	makeAppendRecord(1).items.append(temporaryRecordArgument(before))
+	if RecordAppendDeaths != before + 3 { exit(2) }
+	append(makeAppendRecord(2).items, new RecordAppendProbe(3))
+	if RecordAppendDeaths != before + 6 { exit(3) }
+	value = makeAppendRecord(4)
+	value.items.append(new RecordAppendProbe(5))
+	copy = value
+	append(copy.items, new RecordAppendProbe(6))
+	if len(value.items) != 3 or value.items[2].code != 6 { exit(4) }
+	value.items = nil
+	if len(copy.items) != 3 { exit(5) }
+	borrowAppendRecord(copy).items.append(new RecordAppendProbe(7))
+	if len(copy.items) != 4 { exit(6) }
+	RecordAppendGlobal = makeAppendRecord(8)
+	RecordAppendGlobal.items.append(replaceAppendRecord())
+	if len(RecordAppendGlobal.items) != 0 { exit(7) }
+	RecordAppendGlobal.items.append(new RecordAppendProbe(9))
+	if len(RecordAppendGlobal.items) != 1 { exit(8) }
+	RecordAppendOwner = new RecordAppendHolder
+	RecordAppendOwner.value = makeAppendRecord(10)
+	RecordAppendOwner.value.items.append(replaceAppendRecordOwner())
+	if RecordAppendOwner != nil { exit(9) }
+	nested = new RecordAppendNested{value:makeAppendRecord(11)}
+	nested.value.items.append(new RecordAppendProbe(12))
+	if len(nested.value.items) != 2 { exit(10) }
+	indexed = [makeAppendRecord(13)]
+	indexed[0].items.append(new RecordAppendProbe(14))
+	if len(indexed[0].items) != 2 { exit(11) }
+	new RecordAppendValue{items:[new RecordAppendProbe(15)]}.items.append(new RecordAppendProbe(16))
+	empty = new RecordAppendValue
+	empty.items.append(new RecordAppendProbe(17))
+	for i = 0; i < 32; i += 1 { empty.bytes.append(byte(i)) }
+	if len(empty.bytes) != 32 or empty.bytes[31] != 31 { exit(12) }
+	new RecordAppendValue{}.bytes.append(byte(255))
+	owned = "owned " + int64(7).str()
+	refs = rawLoad32(rawAddr(owned), 0)
+	empty.words.append(owned)
+	if rawLoad32(rawAddr(owned), 0) != refs + 1 { exit(13) }
+	empty.words = nil
+	if rawLoad32(rawAddr(owned), 0) != refs { exit(14) }
+	empty.floats.append(float32(1.25))
+	if empty.floats[0] != 1.25 { exit(15) }
+	reader:RecordAppendReader = new RecordAppendProbe(18)
+	empty.readers.append(reader)
+	if empty.readers[0].read() != 18 { exit(16) }
+	probe = new RecordAppendProbe(19)
+	callback = fn () int64 { ret probe.code }
+	empty.callbacks.append(callback)
+	if empty.callbacks[0]() != 19 { exit(17) }
+	empty.boxed.append(new RecordAppendProbe(20))
+	boxes = map[string]any{"value":empty.boxed[0]}
+	boxed, ok = boxes["value":RecordAppendProbe]
+	if !ok or boxed.code != 20 { exit(18) }
+	empty.nested.append([new RecordAppendProbe(21)])
+	if empty.nested[0][0].code != 21 { exit(19) }
+	RecordAppendGlobal = new RecordAppendValue
+}
+
+fn main()
+{
+	for i = 0; i < 10000; i += 1
+	{
+		recordAppendRound()
+		if RecordAppendCreated != RecordAppendDeaths { println("{} {}", RecordAppendCreated, RecordAppendDeaths); exit(20) }
+	}
+	if RecordAppendCreated != 310000 or RecordAppendCalls != 70000 { println("{} {}", RecordAppendCreated, RecordAppendCalls); exit(21) }
+	println("record list append ok")
+	eprintln("record list append stderr ok")
+}

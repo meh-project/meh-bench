@@ -1,0 +1,102 @@
+mut EqualDestroyed:int64
+mut EqualReceivers:int64
+class EqualProbe { fn deinit() { EqualDestroyed += 1 } }
+struct EqualEmpty {}
+struct EqualLeaf
+{
+	code:int16
+	byteValue:uint8
+	wide:uint32
+	flag:bool
+	ratio:float64
+	text:string
+	problem:error
+	probe:EqualProbe
+	values:[]int64
+	bytes:[]byte
+	lookup:map[string]string
+	tags:set[string]
+}
+struct EqualOuter { leaf:EqualLeaf; empty:EqualEmpty }
+class EqualHolder { value:EqualOuter }
+
+fn equalReceiver(holder:EqualHolder) EqualHolder { EqualReceivers += 1; ret holder }
+fn equalReplace(holder:EqualHolder) EqualHolder
+{
+	holder.value = new EqualOuter{leaf:new EqualLeaf{code:9, text:"replacement"}}
+	ret holder
+}
+fn equalTemporary() EqualHolder
+{
+	holder = new EqualHolder
+	holder.value.leaf = new EqualLeaf{code:7, text:"temporary", probe:new EqualProbe}
+	ret holder
+}
+
+fn equalCases()
+{
+	probe = new EqualProbe
+	lookup = new(map[string]string)
+	lookup["key"] = "value"
+	tags = new(set[string])
+	tags.add("tag")
+	a = new EqualOuter{leaf:new EqualLeaf{code:int16(-123), byteValue:uint8(255), wide:uint32(4294967295), flag:true, ratio:1.25, text:"equal" + 7.str(), problem:error("problem" + 7.str()), probe:probe, values:[1, 2], bytes:[byte(3)], lookup:lookup, tags:tags}}
+	b = a
+	if a != b or !(a == b) or (new EqualEmpty != new EqualEmpty) { exit(1) }
+	b.leaf.text = "equal" + 7.str()
+	if a != b { exit(2) }
+	b.leaf.code = 0
+	if a == b or !(a != b) { exit(3) }
+	b = a
+	b.leaf.flag = false
+	if a == b { exit(4) }
+	b = a
+	b.leaf.byteValue = 0
+	if a == b { exit(5) }
+	b = a
+	b.leaf.wide = 0
+	if a == b { exit(6) }
+	b = a
+	b.leaf.problem = nil
+	if a == b { exit(7) }
+	b = a
+	b.leaf.values = [1, 2]
+	if a == b { exit(8) }
+	b = a
+	b.leaf.bytes = [byte(3)]
+	if a == b { exit(9) }
+	b = a
+	b.leaf.lookup = new(map[string]string)
+	b.leaf.lookup["key"] = "value"
+	if a == b { exit(10) }
+	b = a
+	b.leaf.tags = new(set[string])
+	b.leaf.tags.add("tag")
+	if a == b { exit(11) }
+	b = a
+	b.leaf.probe = nil
+	if a == b { exit(12) }
+	a.leaf.ratio = -0.0
+	b = a
+	b.leaf.ratio = 0.0
+	if a != b { exit(13) }
+	b.leaf.ratio = nan()
+	if b == b or !(b != b) { exit(14) }
+	if (new EqualOuter != new EqualOuter) { exit(15) }
+	values = [a, a]
+	if values[0] != values[1] { exit(16) }
+	holder = new EqualHolder
+	holder.value = new EqualOuter{leaf:new EqualLeaf{code:7, text:"original"}}
+	if equalReceiver(holder).value != equalReceiver(holder).value or EqualReceivers != 2 { exit(17) }
+	if holder.value == equalReplace(holder).value { exit(18) }
+	if equalTemporary().value == equalTemporary().value { exit(19) }
+	if EqualDestroyed != 2 { eprintln("temporary equality destruction count " + EqualDestroyed.str()); exit(20) }
+}
+
+fn main()
+{
+	equalCases()
+	if EqualDestroyed != 3 { eprintln("equality destruction count " + EqualDestroyed.str()); exit(21) }
+	println("struct equality ok")
+	eprintln("struct equality stderr ok")
+}

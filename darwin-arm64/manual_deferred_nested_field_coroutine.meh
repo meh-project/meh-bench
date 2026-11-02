@@ -1,0 +1,28 @@
+@mod manual_deferred_nested_field_coroutine
+
+class Owner { value: int64 }
+class Holder { owner: Owner }
+
+fn worker(owner: borrow[Owner])
+{
+	owner.value += 1
+}
+
+@manual
+fn run(holder: borrow[Holder])
+{
+	for index: int64 = 0; index < 1; index += 1
+	{
+		handle = co worker(holder.owner)
+		defer { wait(handle) }
+	}
+}
+
+fn main()
+{
+	holder = new Holder
+	holder.owner = new Owner
+	run(holder)
+	println(holder.owner.value.str())
+	free(holder)
+}

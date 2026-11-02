@@ -1,0 +1,41 @@
+mut StructListMemoryDestroyed:int64
+class StructListMemoryProbe
+{
+	fn deinit() { StructListMemoryDestroyed += 1 }
+}
+struct StructListMemoryValue { label:string; probe:StructListMemoryProbe }
+fn structListMemoryValues(i:int64) []StructListMemoryValue
+{
+	value = new StructListMemoryValue
+	value.label = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str()
+	value.probe = new StructListMemoryProbe
+	ret [value]
+}
+fn structListMemoryCases() int64
+{
+	for i = 0; i < 100000; i += 1
+	{
+		value = structListMemoryValues(i)[0]
+		if len(value.label) < 65 { ret 1 }
+		values = structListMemoryValues(i)[0:1]
+		values[0] = value
+		append(values, value)
+		values[0].label = value.label
+		values[1].probe = value.probe
+		for copy = values
+		{
+			if len(copy.label) < 65 { ret 2 }
+			continue
+		}
+	}
+	ret 0
+}
+fn main() int64
+{
+	status = structListMemoryCases()
+	if status != 0 { eprintln("plain struct list memory case " + status.str()); ret status }
+	if StructListMemoryDestroyed != 200000 { eprintln("plain struct list memory destruction count " + StructListMemoryDestroyed.str()); ret 3 }
+	println("plain struct list memory ok")
+	eprintln("plain struct list memory stderr ok")
+	ret 0
+}

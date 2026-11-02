@@ -1,0 +1,57 @@
+diff --git a/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh b/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
+index de36592b..0aa1c8e3 100644
+--- a/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
++++ b/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
+@@ -675,14 +675,21 @@ check_local_immediate_compound() {
+ 		printf 'error: nonzero literal divisor retains a per-iteration zero check\n' >&2; return 1;
+ 	fi
+ 	awk '
+-		/mov[[:space:]]+x0, #0x1f/ { if (previous ~ /str[[:space:]]+x0, \[sp,/) bad=1; saw_mul=1 }
+ 		/mov[[:space:]]+x0, #0xfff1/ { if (previous ~ /str[[:space:]]+x0, \[sp,/) bad=1; saw_rem=1 }
+ 		{ previous=$0 }
+-		END { exit !(saw_mul && saw_rem && !bad) }
++		END { exit !(saw_rem && !bad) }
+ 	' "$TMP/local-immediate-compound-object.disassembly" || {
+ 		printf 'error: direct integer literal operands still use stack staging\n' >&2; return 1;
+ 	}
+-	grep -Eq 'madd[[:space:]]+x0, x9, x10, x0' "$TMP/local-immediate-compound-object.disassembly" || {
++	"$OBJDUMP" -d --disassemble-symbols=_step "$object" > "$TMP/local-immediate-compound-step.disassembly"
++	grep -Eq '<_step>:' "$TMP/local-immediate-compound-step.disassembly" &&
++		grep -Eq 'mov[[:space:]]+x10, #0x1f' "$TMP/local-immediate-compound-step.disassembly" || {
++		printf 'error: direct multiply factor is not materialised in its destination register\n' >&2; return 1;
++	}
++	if grep -Eq 'mov[[:space:]]+x10, x0' "$TMP/local-immediate-compound-step.disassembly"; then
++		printf 'error: direct multiply factor retains an extra register move\n' >&2; return 1;
++	fi
++	grep -Eq 'madd[[:space:]]+x0, x9, x10, x0' "$TMP/local-immediate-compound-step.disassembly" || {
+ 		printf 'error: direct local multiply-add does not use one instruction\n' >&2; return 1;
+ 	}
+ 	awk '
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 2ddce512..acd23b82 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -2601,7 +2601,9 @@ fn arm64LocalIntegerMultiplyAdd(n:Node, s:Arm64State) string, bool
+ 	{
+ 		ret "", false
+ 	}
+-	assembly = arm64LoadIntegerLocal(left.text, "x9", s) + arm64PutInt(factor.value) + "  mov x10, x0\n"
++	assembly = arm64LoadIntegerLocal(left.text, "x9", s)
++	if s.optimiseMachine { assembly += arm64PutIntRegister(factor.value, "x10") }
++	else { assembly += arm64PutInt(factor.value) + "  mov x10, x0\n" }
+ 	assembly += arm64LoadIntegerLocal(addend.text, "x0", s) + "  madd x0, x9, x10, x0\n"
+ 	ret assembly, true
+ }
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index 10bdad4c..a17d3163 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -21,7 +21,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = cacheField(resolvedBackend(o)) + cacheField(llvmBuildIdentity(o)) + cacheField(selectedTarget(o)) + cacheField(sysroot)
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+-	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v16") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
++	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v17") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)
+ 	s = s + cacheField(o.macosVersion)

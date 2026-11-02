@@ -1,0 +1,1 @@
+shared C ABI: record copies, borrowed parameters/results, private forwarding, packed booleans, mixed tuples and nested four/five-float results pass; Meh aliases retain their private ABI

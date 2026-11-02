@@ -1,0 +1,19 @@
+fn main() int64
+{
+	min:int64 = -9223372036854775807 - 1
+	max:int64 = 9223372036854775807
+	unsignedMax:uint64 = 18446744073709551615
+	hexValue:uint64 = 0xabcdef1234567890
+	if min.str() != "-9223372036854775808" or max.str() != "9223372036854775807" { ret 1 }
+	if unsignedMax.str() != "18446744073709551615" { ret 2 }
+	if format("{} {}", min, max) != "-9223372036854775808 9223372036854775807" { ret 3 }
+	if format("{:u}|{:x}|{:X}|{:o}|{:b}", unsignedMax, unsignedMax, unsignedMax, unsignedMax, unsignedMax) != "18446744073709551615|ffffffffffffffff|FFFFFFFFFFFFFFFF|1777777777777777777777|1111111111111111111111111111111111111111111111111111111111111111" { ret 4 }
+	if format("{:u}|{:x}|{:X}|{:o}|{:b}", uint64(0), uint64(0), uint64(0), uint64(0), uint64(0)) != "0|0|0|0|0" { ret 5 }
+	if format("{:x}|{:X}", hexValue, hexValue) != "abcdef1234567890|ABCDEF1234567890" { ret 6 }
+	if format("{:+d}|{:#x}|{:#X}|{:#o}|{:8d}|{:-8d}", 42, 42, 42, 42, 42, 42) != "+42|0x2a|0X2A|052|      42|42      " { ret 7 }
+	if int64(0).str() != "0" or uint64(0).str() != "0" { ret 8 }
+	if int64(-1).str() != "-1" or uint64(1).str() != "1" { ret 9 }
+	println("integer formatting boundaries ok")
+	eprintln("integer formatting boundaries stderr ok")
+	ret 0
+}

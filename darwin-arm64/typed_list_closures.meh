@@ -1,0 +1,26 @@
+class TypedListClosureHolder { callbacks:[]fn (int64) int64 }
+fn typedListClosureFactory() []fn (int64) int64
+{
+	label = "captured" + " value"
+	ret [fn (v:int64) int64 { ret v + len(label) }]
+}
+fn typedListClosureNested() [][]fn (int64) int64
+{
+	amount = 5
+	ret [[fn (v:int64) int64 { ret v + amount }]]
+}
+fn main() int64
+{
+	callbacks = typedListClosureFactory()
+	if callbacks[0](2) != 16 { ret 1 }
+	offset = 7
+	local:[]fn (int64) int64 = [fn (v:int64) int64 { ret v + offset }]
+	if local[0](3) != 10 { ret 2 }
+	holder = new TypedListClosureHolder
+	holder.callbacks = [fn (v:int64) int64 { ret v + offset + 1 }]
+	if holder.callbacks[0](3) != 11 { ret 3 }
+	if typedListClosureNested()[0][0](4) != 9 { ret 4 }
+	println("typed list closures ok")
+	eprintln("typed list closures stderr ok")
+	ret 0
+}

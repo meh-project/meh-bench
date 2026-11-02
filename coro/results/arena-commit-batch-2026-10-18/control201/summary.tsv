@@ -1,0 +1,2 @@
+fixture	count	workers	baseline_ms	candidate_ms	change_percent	control_a_ms	control_b_ms	control_change_percent	paired_median_change_percent	paired_bootstrap_low_percent	paired_bootstrap_high_percent
+spawnwarm	10000	4	6.067	5.750	-5.225	5.922	6.026	1.756	-5.139	-7.554	-2.069

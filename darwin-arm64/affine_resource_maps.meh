@@ -1,0 +1,24 @@
+fn main()
+{
+	bufferValue = new buffer(1)
+	bufferValue.appendByte(65)
+	buffers = map[string]buffer{"bytes": move(bufferValue)}
+	storedBuffer, foundBuffer = buffers["bytes"]
+	if !foundBuffer or storedBuffer.len() != 1 { exit(1) }
+
+	mutexValue = new mutex
+	mutexes = map[string]mutex{"lock": move(mutexValue)}
+	storedMutex, foundMutex = mutexes["lock"]
+	if !foundMutex { exit(2) }
+	storedMutex.lock()
+	storedMutex.unlock()
+
+	waitgroupValue = new waitgroup
+	waitgroups = map[string]waitgroup{"group": move(waitgroupValue)}
+	storedWaitgroup, foundWaitgroup = waitgroups["group"]
+	if !foundWaitgroup { exit(3) }
+	storedWaitgroup.add(1)
+	storedWaitgroup.done()
+	storedWaitgroup.join()
+	println("affine resource maps ok")
+}

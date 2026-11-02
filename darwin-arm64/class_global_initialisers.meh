@@ -1,0 +1,36 @@
+mut ClassStartupInitialised:int64
+mut ClassStartupDestroyed:int64
+class ClassStartupValue
+{
+	value:int64
+	label:string
+	fn init(value:int64)
+	{
+		ClassStartupInitialised += 1
+		self.value = value
+		self.label = "startup " + value.str()
+	}
+	fn Read() int64 { ret self.value }
+	fn deinit() { ClassStartupDestroyed += 1 }
+}
+mut ClassStartupFirst:ClassStartupValue = new ClassStartupValue(7)
+mut ClassStartupUnread:ClassStartupValue = new ClassStartupValue(9)
+mut ClassStartupDefault:ClassStartupValue = nil
+fn classStartupWork(i:int64)
+{
+	ClassStartupFirst = new ClassStartupValue(i)
+	current = ClassStartupFirst
+	ClassStartupFirst = new ClassStartupValue(i + 1)
+	if current.Read() != i or current.label != "startup " + i.str() { exit(2) }
+	free(current)
+	if ClassStartupFirst.Read() != i + 1 { exit(3) }
+	ClassStartupFirst = nil
+}
+fn main()
+{
+	if ClassStartupInitialised != 2 or ClassStartupFirst.Read() != 7 { exit(1) }
+	if ClassStartupDefault != nil { exit(4) }
+	for i = 0; i < 100000; i += 1 { classStartupWork(i) }
+	if ClassStartupInitialised != 200002 or ClassStartupDestroyed != 200001 { exit(5) }
+	println("class global initialisers ok")
+}

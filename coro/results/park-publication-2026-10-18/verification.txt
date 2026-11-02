@@ -1,0 +1,4 @@
+Reparsed 3414 ordinary observations in seven completed cohorts.
+Verified paired sample completeness, result protocols, worker reports, positive timing/RSS, empty ordinary stderr.
+Verified compiler/input/program hashes, twelve byte-identical caller comparisons and eighty zero-leak smoke reports.
+No broader functional, sanitizer, fixpoint, installation or Linux checks were run for these rejected prototypes.

@@ -1,0 +1,2 @@
+Verified 62 focused-check payloads by complete independent sequential extraction, PAX metadata, sizes/SHA-256, hardlinks, inventory, gzip trailer and closing originals.
+Retired only completed direct/LLVM validation caches; the experiment source, producer and all observations remain.

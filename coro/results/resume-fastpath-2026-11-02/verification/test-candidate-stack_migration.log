@@ -1,0 +1,16 @@
+BUILD SOURCE/tests/concurrency/stack_migration.meh: starting
+BUILD TMP -> TMP: compiling
+BUILD TMP: linked
+BUILD SOURCE/tests/concurrency/stack_migration.meh -> TMP: compiling
+BUILD SUCCEEDED: SOURCE/tests/concurrency/stack_migration.meh
+BUILD SOURCE/tests/concurrency/stack_migration.meh: starting
+BUILD TMP -> TMP: compiling
+BUILD TMP: linked
+BUILD SOURCE/tests/concurrency/stack_migration.meh -> TMP: compiling
+BUILD SUCCEEDED: SOURCE/tests/concurrency/stack_migration.meh
+BUILD SOURCE/tests/concurrency/stack_migration.meh: starting
+BUILD TMP -> TMP: compiling
+BUILD TMP: linked
+BUILD SOURCE/tests/concurrency/stack_migration.meh -> TMP: compiling
+BUILD SUCCEEDED: SOURCE/tests/concurrency/stack_migration.meh
+stack migration: ok

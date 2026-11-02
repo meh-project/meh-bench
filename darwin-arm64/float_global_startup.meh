@@ -1,0 +1,13 @@
+// Startup must return to the text section before emitting the C entry point.
+const FloatStartupLarge:uint64 = 9223372036854775808
+const FloatStartupSum:uint64 = FloatStartupLarge + 2048
+mut FloatStartupLiteral:float64 = FloatStartupLarge
+mut FloatStartupExpression:float64 = FloatStartupSum
+mut FloatStartupFraction:float64 = 1.25 + 2.5
+fn main()
+{
+	if FloatStartupLiteral != float64(FloatStartupLarge) { exit(1) }
+	if FloatStartupExpression != float64(FloatStartupSum) { exit(2) }
+	if FloatStartupFraction != 3.75 { exit(3) }
+	println("float global startup ok")
+}

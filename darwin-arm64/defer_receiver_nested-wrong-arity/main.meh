@@ -1,0 +1,10 @@
+@mod nested_callback_wrong_arity
+struct CallbackInner { callback:fn (int64) int64 }
+struct CallbackOuter { inner:CallbackInner }
+fn nestedCallback(value:int64) int64 { ret value + 1 }
+fn main()
+{
+	owner:CallbackOuter = new CallbackOuter{inner:new CallbackInner{callback:nestedCallback}}
+	value = owner.inner.callback()
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

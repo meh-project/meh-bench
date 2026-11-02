@@ -1,0 +1,8 @@
+@mod local_noncallable_precedence
+fn makeInitialValue(seed:int64) int64 { ret seed }
+fn main()
+{
+	makeInitialValue:int64 = 3
+	value = makeInitialValue(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

@@ -1,0 +1,55 @@
+mut WeakCopyDestroyed:int64
+class WeakCopyValue { fn deinit() { WeakCopyDestroyed += 1 } }
+struct WeakCopyRecord { label:string; target:weak WeakCopyValue }
+struct WeakCopyNested { inner:WeakCopyRecord }
+class WeakCopyBox { inner:WeakCopyRecord }
+mut WeakCopyGlobal:WeakCopyRecord
+fn weakCopyIdentity(value:WeakCopyRecord) WeakCopyRecord { ret value }
+fn weakCopyOwnedRead()
+{
+	target = new WeakCopyValue
+	record = new WeakCopyRecord
+	record.target = target
+	owned = record.target
+	free(target)
+	if record.target == nil or owned != record.target { exit(8) }
+	free(owned)
+	if record.target != nil { exit(9) }
+}
+fn weakCopyWork()
+{
+	first = new WeakCopyValue
+	second = new WeakCopyValue
+	original = new WeakCopyRecord
+	original.label = "record"
+	original.target = first
+	copy = original
+	copy.target = second
+	if original.target != first or copy.target != second { exit(1) }
+	returned = weakCopyIdentity(original)
+	nested = new WeakCopyNested
+	nested.inner = original
+	nestedCopy = nested
+	box = new WeakCopyBox
+	box.inner = original
+	items = [original]
+	WeakCopyGlobal = original
+	captured = original
+	callback = fn () bool { ret captured.target == nil }
+	free(first)
+	if original.target != nil or returned.target != nil or nested.inner.target != nil or nestedCopy.inner.target != nil { exit(2) }
+	if box.inner.target != nil or items[0].target != nil or WeakCopyGlobal.target != nil or !callback() { exit(3) }
+	if copy.target != second or copy.label != "record" { exit(4) }
+	free(second)
+	if copy.target != nil { exit(5) }
+	WeakCopyGlobal = new WeakCopyRecord
+	fresh = new WeakCopyBox
+	fresh.inner.target = new WeakCopyValue
+	if fresh.inner.target != nil { exit(6) }
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { weakCopyWork(); weakCopyOwnedRead() }
+	if WeakCopyDestroyed != 400000 { exit(7) }
+	println("weak record copies ok")
+}

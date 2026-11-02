@@ -1,0 +1,4 @@
+fn main()
+{
+	value = ((new(chan[int64]), int64(2)), int64(3))
+}

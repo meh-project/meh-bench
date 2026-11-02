@@ -1,0 +1,17 @@
+@mod manual_borrowed_tuple_escape_unsupported
+
+class ManualBorrowedEscapeProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() {} }
+mut EscapedBorrowedProbe:ManualBorrowedEscapeProbe = nil
+
+@manual
+fn escapeBorrowed[T](pair:borrow[T])
+{
+	probe, _ = pair
+	EscapedBorrowedProbe = probe
+}
+
+fn main()
+{
+	pair = (new ManualBorrowedEscapeProbe(1), "x")
+	escapeBorrowed(pair)
+}

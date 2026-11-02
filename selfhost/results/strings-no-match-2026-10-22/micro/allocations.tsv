@@ -1,0 +1,17 @@
+input	variant	repetitions	raw_allocs	raw_frees
+empty	baseline	50000	400722	400757
+empty	candidate	50000	722	742
+too-long	baseline	50000	400722	400757
+too-long	candidate	50000	722	742
+past-end	baseline	50000	400722	400757
+past-end	candidate	50000	722	742
+exact	baseline	50000	400693	400728
+exact	candidate	50000	400693	400728
+head	baseline	50000	400693	400728
+head	candidate	50000	400693	400728
+tail	baseline	50000	400735	400770
+tail	candidate	50000	400735	400770
+miss	baseline	50000	400722	400757
+miss	candidate	50000	400722	400757
+short-control	baseline	50000	693	713
+short-control	candidate	50000	693	713

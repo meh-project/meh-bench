@@ -1,0 +1,11 @@
+class BorrowedParameterProbe { fn Read() int64 { ret 1 } }
+fn runBorrowedParameterFree(owner: borrow[BorrowedParameterProbe])
+{
+ for index: int64 = 0; index < 1; index += 1 { defer { _ = owner.Read() } }
+ free(owner)
+}
+fn main()
+{
+ owner = new BorrowedParameterProbe
+ runBorrowedParameterFree(owner)
+}

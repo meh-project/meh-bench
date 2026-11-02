@@ -1,0 +1,64 @@
+mut WidenArgumentDestroyed:int64
+mut WidenArgumentGlobal:float64
+interface WidenArgumentReader { fn Read(value:float64, offset:float64) float64 }
+class WidenArgumentBox
+{
+	value:float64
+	fn init(value:float64) { self.value = value }
+	fn Read(value:float64, offset:float64) float64 { ret value + offset }
+	fn deinit() { WidenArgumentDestroyed += 1 }
+}
+class WidenArgumentHolder { reader:WidenArgumentReader; callback:fn (float64) float64 }
+fn widenArgumentRead(value:float64) float64 { ret value }
+fn widenArgumentSigned() int64 { ret -17 }
+fn widenArgumentUnsigned() uint64 { ret 9223372036854775808 }
+fn widenArgumentMany(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64, j:float64) float64
+{
+	ret a + b + c + d + e + f + g + h + i + j
+}
+fn widenArgumentWork()
+{
+	high:uint64 = 9223372036854775808
+	maximum:uint64 = 18446744073709551615
+	signed:int8 = -17
+	small:byte = byte(250)
+	if widenArgumentRead(high) != 9223372036854775808.0 { exit(1) }
+	if widenArgumentRead(maximum) != 18446744073709551616.0 { exit(2) }
+	if widenArgumentRead(signed) != -17.0 or widenArgumentRead(small) != 250.0 { exit(3) }
+	box = new WidenArgumentBox(widenArgumentUnsigned())
+	if box.value != 9223372036854775808.0 or box.Read(signed, small) != 233.0 { exit(4) }
+	reader:WidenArgumentReader = box
+	if reader.Read(widenArgumentSigned(), small) != 233.0 { exit(5) }
+	holder = new WidenArgumentHolder
+	holder.reader = reader
+	holder.callback = widenArgumentRead
+	if holder.reader.Read(high, 0) != 9223372036854775808.0 { exit(6) }
+	if (holder.callback)(maximum) != 18446744073709551616.0 { exit(7) }
+	typed:fn (float64) float64 = widenArgumentRead
+	if typed(widenArgumentUnsigned()) != 9223372036854775808.0 { exit(8) }
+	offset:float64 = 0.5
+	captured = fn (value:float64) float64 { ret value + offset }
+	if captured(signed) != -16.5 or captured(small) != 250.5 { exit(9) }
+	if widenArgumentMany(signed, small, widenArgumentSigned(), small, signed, small, signed, small, widenArgumentSigned(), small) != 1165.0 { exit(10) }
+	value:float64 = 0.0
+	value += high
+	if value != 9223372036854775808.0 { exit(11) }
+	value -= high
+	if value != 0.0 { exit(11) }
+	value = 1.0
+	value *= high
+	if value != 9223372036854775808.0 { exit(12) }
+	value /= high
+	if value != 1.0 { exit(13) }
+	WidenArgumentGlobal = 0.0
+	WidenArgumentGlobal += high
+	if WidenArgumentGlobal != 9223372036854775808.0 { exit(14) }
+	WidenArgumentGlobal /= high
+	if WidenArgumentGlobal != 1.0 { exit(15) }
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { widenArgumentWork() }
+	if WidenArgumentDestroyed != 100000 { exit(16) }
+	println("float argument widening ok")
+}

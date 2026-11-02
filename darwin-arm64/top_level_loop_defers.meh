@@ -1,0 +1,37 @@
+mut TopLoopTrace:string = ""
+mut TopLoopEvents:int64
+
+fn recordTopLoop(label:string)
+{
+	TopLoopEvents += 1
+	TopLoopTrace += label + TopLoopEvents.str() + ";"
+}
+
+fn verifyTopLoop()
+{
+	if TopLoopTrace != "E1;E2;A3;N4;N5;N6;N7;C8;D9;C10;B11;" or TopLoopEvents != 11 { exit(1) }
+	TopLoopTrace = ""
+	println("top-level loop defers ok")
+	eprintln("top-level loop defers stderr ok")
+}
+
+defer verifyTopLoop()
+defer recordTopLoop("B")
+for i = 0; i < 2; i += 1
+{
+	defer recordTopLoop("C")
+	if i == 0 { defer recordTopLoop("D") }
+	defer each recordTopLoop("E")
+}
+for i = 0; i < 0; i += 1
+{
+	defer recordTopLoop("Q")
+}
+for i = 0; i < 2; i += 1
+{
+	for j = 0; j < 2; j += 1
+	{
+		defer recordTopLoop("N")
+	}
+}
+defer recordTopLoop("A")

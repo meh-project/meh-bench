@@ -1,0 +1,7 @@
+removed_relative_path	sha256	surviving_canonical
+./compiler-pairs/builders/baseline	b9bf2703b77c68b6089b93bb4844524beff087c39f80cd41a4c8dca0a47fe681	.bench-work/evidence/arm64-register-field-scan/selfhost/stages/third
+./compiler-pairs/builders/candidate	34cd8daa3794bb485741a5e45fb4aa18ce8d6eca50bb42a9f944826936a80fa5	.bench-work/evidence/arm64-borrowed-signature-index/selfhost/stages/third
+./profiles/builders/baseline	b9bf2703b77c68b6089b93bb4844524beff087c39f80cd41a4c8dca0a47fe681	.bench-work/evidence/arm64-register-field-scan/selfhost/stages/third
+./profiles/builders/candidate	34cd8daa3794bb485741a5e45fb4aa18ce8d6eca50bb42a9f944826936a80fa5	.bench-work/evidence/arm64-borrowed-signature-index/selfhost/stages/third
+./profiles-v2/builders/baseline	b9bf2703b77c68b6089b93bb4844524beff087c39f80cd41a4c8dca0a47fe681	.bench-work/evidence/arm64-register-field-scan/selfhost/stages/third
+./profiles-v2/builders/candidate	34cd8daa3794bb485741a5e45fb4aa18ce8d6eca50bb42a9f944826936a80fa5	.bench-work/evidence/arm64-borrowed-signature-index/selfhost/stages/third

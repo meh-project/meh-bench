@@ -1,0 +1,5 @@
+control	kernel_peak_rss_bytes	sampled_peak_rss_bytes	kernel_peak_footprint_bytes	wait4_peak_rss_bytes	exit_status
+zero	1409024	1376256	999712	1409024	0
+pulse	68485120	1376256	68108648	68485120	0
+child	1409024	1376256	999712	135266304	0
+status	1409024	1376256	999712	1409024	23

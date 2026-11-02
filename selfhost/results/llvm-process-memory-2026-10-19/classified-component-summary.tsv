@@ -1,0 +1,4 @@
+variant	samples	compiler_peak_rss_bytes	tree_peak_rss_bytes	opt_peak_rss_bytes	llc_sum_peak_rss_bytes	llc_single_peak_rss_bytes	max_observed_llc_count	other_children_peak_rss_bytes
+before	3408	6321586176	11229495296	3556163584	6036078592	891600896	10	3095429120
+after	3237	4038803456	9336471552	3271131136	6113083392	895926272	10	3134767104
+four-workers	3461	4038901760	9250275328	3438198784	6027067392	1769668608	4	2889695232

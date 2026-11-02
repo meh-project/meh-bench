@@ -1,0 +1,97 @@
+@mod nestedmanagedtuplelocals
+
+mut Destroyed:int64
+class Item
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn deinit() { Destroyed += 1 }
+}
+struct Record { label:string; item:Item }
+
+fn fresh(number:int64) Record
+{
+	value = new(Record)
+	value.label = "record-" + number.str()
+	value.item = new Item(number)
+	ret value
+}
+
+fn records()
+{
+	inner = (fresh(11), int64(2))
+	value = (inner, ("outer-" + int64(3).str(), true))
+	copy = value
+	value = value
+	inner = (fresh(22), int64(4))
+	value = (inner, ("replacement", false))
+	if Destroyed != 0 { exit(1) }
+	pair, outer = copy
+	record, marker = pair
+	label, flag = outer
+	if record.label != "record-11" or record.item.number != 11 or marker != 2 or label != "outer-3" or !flag { exit(2) }
+	record.label = "private"
+	pair, _ = copy
+	original, _ = pair
+	if original.label != "record-11" { exit(3) }
+	_, _ = ((fresh(33), int64(6)), int64(7))
+	if Destroyed != 1 { exit(4) }
+	_, _ = copy
+	if Destroyed != 1 { exit(5) }
+	_ = copy
+	pair, _ = copy
+	original, _ = pair
+	if original.label != "record-11" or original.item.number != 11 { exit(14) }
+	_ = ((fresh(66), int64(6)), int64(7))
+	if Destroyed != 2 { exit(9) }
+	_ = type(((fresh(77), int64(8)), int64(9)))
+	if Destroyed != 3 { exit(10) }
+}
+
+fn retained()
+{
+	item = new Item(44)
+	values = [item]
+	numbers = map[string]int64{"answer":42}
+	labels = set("blue", "green")
+	value = ((item, "label-" + int64(44).str()), (values, (numbers, labels)))
+	copy = value
+	value = ((new Item(55), "next"), (new([]Item), (new(map[string]int64), new(set[string]))))
+	item = nil
+	values = new([]Item)
+	numbers = new(map[string]int64)
+	labels = new(set[string])
+	if Destroyed != 5 { exit(15) }
+	first, collections = copy
+	kept, label = first
+	keptValues, maps = collections
+	keptNumbers, keptLabels = maps
+	if kept.number != 44 or label != "label-44" or keptValues[0].number != 44 or keptNumbers["answer"] != 42 or !keptLabels.contains("blue") { exit(6) }
+	_, _ = copy
+}
+
+fn loopLocals()
+{
+	for index:int64 = 0; index < 4; index += 1
+	{
+		if Destroyed != 7 + index { exit(11) }
+		value = ((fresh(88 + index), index), int64(9))
+		copy = value
+		if index == 1 { continue }
+		pair, _ = copy
+		record, marker = pair
+		if record.item.number != 88 + index or marker != index { exit(12) }
+		if index == 2 { break }
+	}
+}
+
+fn main()
+{
+	records()
+	if Destroyed != 5 { eprintln("record destructions: " + Destroyed.str()); exit(7) }
+	retained()
+	if Destroyed != 7 { eprintln("total destructions: " + Destroyed.str()); exit(8) }
+	loopLocals()
+	if Destroyed != 10 { eprintln("loop destructions: " + Destroyed.str()); exit(13) }
+	println("nested managed tuple locals ok: " + Destroyed.str())
+}

@@ -1,0 +1,11 @@
+@mod grouped_callback_namespace_shadow
+@inc ./provider
+class CallbackReceiver { Callback:fn (int64) int64 }
+fn localCallback(value:int64) int64 { ret value + 1 }
+fn main()
+{
+	provider:CallbackReceiver = new CallbackReceiver
+	provider.Callback = localCallback
+	value = (provider.Callback)(4)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

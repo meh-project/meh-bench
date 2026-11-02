@@ -1,0 +1,2 @@
+Verified 184 calibrated CPU analysis payloads after independent extraction. Native trace bundles, compiler images and caches omitted; exported CPU XML, summaries, controls, failed attempts, source and trace/image identity records retained. Raw host metadata stays outside Git.
+cpu-analysis-evidence.tgz 3707027 bytes SHA256 240d950954f561d90cb6234ee79d7904757dc20830f815b9fb87bc723565a8f1

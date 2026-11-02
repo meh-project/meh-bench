@@ -1,0 +1,3 @@
+Verified 464 cold-cohort payloads by complete independent sequential extraction, PAX metadata, sizes/SHA-256, hardlinks, inventory, gzip trailer and closing originals.
+Retired only duplicate cold-cohort builders and compiler outputs; both original producers, warm role caches and all observations remain.
+cfbe53e2b13cf25695b5a655755c8b5a9f1e1abe4319c8502c2e79c24ae6f11b  cold-evidence.tar.gz

@@ -1,0 +1,14 @@
+class ExplicitMoveCellProbe
+{
+	fn Read() int64 { ret 1 }
+}
+fn main()
+{
+	value: ExplicitMoveCellProbe = new ExplicitMoveCellProbe
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer { _ = value.Read() }
+	}
+	owner: ExplicitMoveCellProbe = move(value)
+	_ = value.Read()
+}

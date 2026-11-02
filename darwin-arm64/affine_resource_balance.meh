@@ -1,0 +1,40 @@
+fn exerciseAffineResourceMaps()
+{
+	bufferValue = new buffer(8)
+	buffers = map[string]buffer{"bytes": move(bufferValue)}
+
+	mutexValue = new mutex
+	mutexes = map[string]mutex{"lock": move(mutexValue)}
+
+	waitgroupValue = new waitgroup
+	waitgroups = map[string]waitgroup{"group": move(waitgroupValue)}
+}
+
+fn exerciseAffineResourceChannels()
+{
+	bufferChannel = new(chan[buffer], 1)
+	bufferValue = new buffer(8)
+	bufferChannel.send(move(bufferValue))
+	free(bufferChannel)
+
+	mutexChannel = new(chan[mutex], 1)
+	mutexValue = new mutex
+	mutexChannel.send(move(mutexValue))
+	free(mutexChannel)
+}
+
+fn main()
+{
+	repeat:int64 = 32
+	requested, present = envGet("MEH_AFFINE_REPEAT")
+	if present and requested == "128" { repeat = 128 }
+	mode = "all"
+	requestedMode, hasMode = envGet("MEH_AFFINE_KIND")
+	if hasMode and (requestedMode == "maps" or requestedMode == "channels") { mode = requestedMode }
+	for i = 0; i < repeat; i += 1
+	{
+		if mode != "channels" { exerciseAffineResourceMaps() }
+		if mode != "maps" { exerciseAffineResourceChannels() }
+	}
+	println(format("affine resource {} balance check: {} iterations", mode, repeat))
+}

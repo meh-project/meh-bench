@@ -1,0 +1,17 @@
+Tue Oct 27 18:24:42 UTC 2026
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+arm64
+machdep.cpu.brand_string: Apple M1 Max
+hw.ncpu: 10
+hw.memsize: 34359738368
+mehc (v0.74.0-dirty)
+1835956e72565479c5d837c53b9f4f263e4578c117c5ae98337baeb0cde25627  /tmp/meh-native-643a-selfhost-clean/third
+b6da7c0468f87e57e7371da6519200d44f9b8eb570d6924a9fec174ae3e757bf  /tmp/meh-native-build-timings-caef.sh
+source archive: /tmp/meh-native-final-caef
+cache root: /tmp/meh-native-build-timings-caef/cache
+pairs: 7
+backend: automatic native Darwin/arm64; pipeline: neon; optimisation: project default (balanced)
+static stdlib: embedded in compiler; stdlib_s=0 means no separate library build
+compiler/controller: residual wall time, including wrapper preparation and process startup

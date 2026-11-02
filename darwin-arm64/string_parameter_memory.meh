@@ -1,0 +1,20 @@
+fn count(value:string) int64 { ret len(value) }
+interface ParameterCounter { fn count(value:string) int64 }
+class Counter { fn count(value:string) int64 { ret len(value) } }
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	reader:ParameterCounter = new Counter
+	callback = fn (value:string) int64 { ret len(value) }
+	for i = 0; i < 50000; i += 1
+	{
+		if count("s" + payload) != 4097 { ret 1 }
+		if reader.count("s" + payload) != 4097 { ret 2 }
+		if callback("s" + payload) != 4097 { ret 3 }
+	}
+	println("string parameter memory ok")
+	eprintln("string parameter memory stderr ok")
+	ret 0
+}

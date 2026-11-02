@@ -1,0 +1,14 @@
+BUILD tests/toolchain/fixtures/duplicate_c_extern/main.meh: starting
+BUILD tests/toolchain/fixtures/duplicate_c_extern/main.meh -> /tmp/meh-codegen-overhaul/ir-extern-fix/baseline: compiling
+BUILD /tmp/meh-codegen-overhaul/ir-extern-fix/baseline: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/ir-extern-fix/baseline: optimising LLVM IR
+
+----------------------------------------
+/opt/homebrew/opt/llvm/bin/opt: /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T//mehc-build-11844-1792276769967129000/mehc-1792276769967355000.ll:84:16: error: invalid redefinition of function 'sqrt'
+declare double @sqrt(double)
+               ^
+
+----------------------------------------
+BUILD FAILED: tests/toolchain/fixtures/duplicate_c_extern/main.meh
+error: LLVM IR verification failed
+1 errors, 0 warnings

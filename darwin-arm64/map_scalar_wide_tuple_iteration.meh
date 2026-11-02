@@ -1,0 +1,40 @@
+@mod map_scalar_wide_tuple_iteration
+
+fn makeMap[T](first:T, second:T) map[string]T
+{
+	ret map[string]T{"first":first, "second":second}
+}
+
+fn main()
+{
+	three = makeMap((int64(1), int64(2), int64(3)), (int64(4), int64(5), int64(6)))
+	seen = int64(0)
+	for key, value = three
+	{
+		first, second, third = value
+		if key == "first"
+		{
+			if first != 1 or second != 2 or third != 3 { exit(1) }
+		}
+		else if key == "second"
+		{
+			if first != 4 or second != 5 or third != 6 { exit(2) }
+		}
+		else { exit(3) }
+		seen += 1
+	}
+	if seen != 2 { exit(4) }
+	free(three)
+
+	five = makeMap((int64(11), int64(12), int64(13), int64(14), int64(15)), (int64(21), int64(22), int64(23), int64(24), int64(25)))
+	seen = 0
+	for _, value = five
+	{
+		first, second, third, fourth, fifth = value
+		if first + second + third + fourth + fifth != 65 and first + second + third + fourth + fifth != 115 { exit(5) }
+		seen += 1
+	}
+	if seen != 2 { exit(6) }
+	free(five)
+	println("wide scalar map tuple iteration ok")
+}

@@ -1,0 +1,12 @@
+struct InnerChannelRecord { channel:chan[int64]; code:int64 }
+struct OuterChannelRecord { value:InnerChannelRecord }
+fn main()
+{
+	channel = new(chan[int64], 1)
+	values = [new OuterChannelRecord{value:new InnerChannelRecord{channel:channel, code:37}}]
+	total = 0
+	for item = values { total += item.value.code }
+	free(channel)
+	if total != 37 { exit(1) }
+	println("nested channel record lists ok")
+}

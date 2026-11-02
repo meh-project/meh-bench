@@ -1,0 +1,94 @@
+fn borrowedTemporary(value:string) borrow(value) string { ret value }
+@manual
+fn manualBorrowedTemporary(value:string) borrow(value) string { ret value }
+fn genericTemporary[T](item:T) borrow(item) T { ret item }
+fn genericCaller(source:string) borrow(source) string
+{
+	alias = genericTemporary(source)
+	if alias != source { exit(82) }
+	ret source
+}
+fn inspectTemporary(value:borrow string) int64 { ret len(value) }
+fn freshTemporary(value:string) string { ret value }
+fn temporaryPair(value:borrow string) string, int64 { ret value, len(value) }
+fn temporaryNumbers(value:borrow string) float64, int64 { ret 1.25, len(value) }
+fn temporaryWide(value:borrow string) string, int64, int64, int64, int64, int64, int64, int64, int64
+{
+	ret value, 1, 2, 3, 4, 5, 6, 7, len(value)
+}
+interface TemporaryReader { fn read() int64 }
+class TemporaryPayload { count:int64; fn read() int64 { ret self.count } }
+fn temporaryInterface(value:borrow string) TemporaryReader
+{
+	result = new TemporaryPayload
+	result.count = len(value)
+	ret result
+}
+fn temporaryFunction(value:borrow string) fn () int64
+{
+	count = len(value)
+	ret fn () int64 { ret count }
+}
+fn temporaryVoid(value:borrow string) { if len(value) == 0 { exit(80) } }
+fn secondTemporary(first:borrow string, second:string) borrow(second) string
+{
+	if len(first) == 0 { exit(81) }
+	ret second
+}
+interface TemporaryInspector { fn inspect(value:borrow string) int64 }
+class TemporaryMethods
+{
+	fn inspect(value:borrow string) int64 { ret len(value) }
+}
+
+fn main() int64
+{
+	root = "borrowed" + " source"
+	alias = borrowedTemporary(root)
+	if alias != root or inspectTemporary(root) != 15 { ret 1 }
+	owned = borrowedTemporary("owned" + " source")
+	nested = borrowedTemporary(borrowedTemporary("nested" + " source"))
+	if owned != "owned source" or nested != "nested source" { ret 2 }
+	second = secondTemporary("first" + " temporary", "second" + " temporary")
+	if second != "second temporary" { ret 2 }
+	generic = genericTemporary("generic" + " source")
+	if generic != "generic source" { ret 2 }
+	genericParent = genericCaller("caller" + " source")
+	if genericParent != "caller source" { ret 2 }
+	manual = manualBorrowedTemporary("manual" + " source")
+	if manual != "manual source" { ret 2 }
+	left, right = borrowedTemporary("left" + " temporary"), borrowedTemporary("right" + " temporary")
+	if left != "left temporary" or right != "right temporary" { ret 3 }
+	text, count = temporaryPair("paired" + " temporary")
+	if text != "paired temporary" or count != 16 { ret 4 }
+	fraction, count = temporaryNumbers("numeric" + " temporary")
+	if fraction != 1.25 or count != 17 { ret 5 }
+	wide, a, b, c, d, e, f, g, count = temporaryWide("indirect" + " temporary")
+	if wide != "indirect temporary" or a + b + c + d + e + f + g != 28 or count != 18 { ret 6 }
+	reader = temporaryInterface("interface" + " temporary")
+	if reader.read() != 19 { ret 7 }
+	callback = temporaryFunction("function" + " temporary")
+	if callback() != 18 { ret 8 }
+	methods = new TemporaryMethods
+	if methods.inspect("method" + " temporary") != 16 { ret 8 }
+	inspector:TemporaryInspector = methods
+	if inspector.inspect("dispatch" + " temporary") != 18 { ret 8 }
+	temporaryVoid("void" + " temporary")
+	freshTemporary("discarded" + " result")
+	_ = borrowedTemporary("discarded" + " borrowed result")
+	_, count = temporaryPair("discarded" + " pair")
+	if count != 14 { ret 9 }
+	_, _, _, _, _, _, _, _, count = temporaryWide("discarded" + " indirect")
+	if count != 18 { ret 10 }
+	_, count = "discarded" + " expression", 21
+	if count != 21 { ret 11 }
+	for i = 0; i < 1000; i += 1
+	{
+		_ = borrowedTemporary("reused" + " allocation")
+		if inspectTemporary("fresh" + " argument") != 14 { ret 12 }
+	}
+	if root != "borrowed source" or alias != root or owned != "owned source" or nested != "nested source" or text != "paired temporary" or wide != "indirect temporary" { ret 13 }
+	println("string temporary lifetimes ok")
+	eprintln("string temporary lifetimes stderr ok")
+	ret 0
+}

@@ -1,0 +1,6 @@
+a99ae4c5bbce50c03453b707c177438ba9a6ee0002db2036d4a8727717f1d281  ${EVIDENCE}/simple-condition-fanout
+4ca13f63c4d5377d496a19cb40c702622fd75b7fc2954c63eab6def2a03e24b0  ${EVIDENCE}/inline-copies-fanout
+74e1308697e1cbd159ade3392f9bbf16a040c7e4bb969c69d3d472c5be8ff47b  ${EVIDENCE}/simple-condition-spawnlocal
+3844c1774d0a3939395a0d6818c9bb294e518db7b30ff45e9dba960c231f127b  ${EVIDENCE}/inline-copies-spawnlocal
+1da1319783cf48e30200f75443898b3a348c5e5c4e28a1f6f52bb77f5e5c26d6  ${EVIDENCE}/simple-condition-pingpong
+cddd19c5711d37c9e93861cef501ed45ac65fc75eb245e7c4ec40ea891a07a5f  ${EVIDENCE}/inline-copies-pingpong

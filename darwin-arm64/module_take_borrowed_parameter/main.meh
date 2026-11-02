@@ -1,0 +1,10 @@
+@mod main
+@inc ./provider
+fn passBorrow(value:borrow string) int64
+{
+	ret provider.Consume(value)
+}
+fn main()
+{
+	_ = passBorrow("borrowed")
+}

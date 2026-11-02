@@ -1,0 +1,12 @@
+root = '/tmp/meh-decode-refresh-20261018'
+stream = File.read('bench/gzip/compare/meh/gunzip_stream.meh')
+stream.sub!("\tsource, e = os.Open", "\tfor iteration = 0; iteration < 1800; iteration += 1\n\t{\n\tsource, e = os.Open")
+stream.sub!("\teprintln(\"bench_time_ns {}\", elapsed)\n\teprintln(\"bench_peak_rss_bytes {}\", os.PeakRSS())\n\tprintln(count)", "\tif count != 7999998 { eprintln(\"wrong count {}\", count); exit(1) }\n\t}\n\tprintln(\"stream ok\")")
+File.write(root+'/stream/main.meh', stream)
+memory = File.read('bench/gzip/compare/meh/decompress.meh')
+memory.sub!("\tstart = nano()", "\tfor iteration = 0; iteration < 1800; iteration += 1\n\t{\n\tstart = nano()")
+memory.sub!("\teprintln(\"bench_time_ns {}\", nano() - start)\n\teprintln(\"bench_peak_rss_bytes {}\", os.PeakRSS())\n", '')
+memory.sub!("\tdst, we = os.Create", "\tif len(out) != 7999998 { eprintln(\"wrong length\"); exit(1) }\n\tif iteration != 1799 { continue }\n\tdst, we = os.Create")
+memory.sub!("\tprintln(len(out))", "\tprintln(len(out))\n\t}")
+File.write(root+'/memory/main.meh', memory)
+File.write(root+'/inlining-example.meh', File.read('docs/inlining.md').scan(/```meh\n(.*?)```/m).map(&:first).join("\n"))

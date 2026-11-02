@@ -1,0 +1,1 @@
+Nine real builds/executions pass on the existing hot_loop fixture. All6same-producer direct images are byte-identical across roles and preparation/warm/cold. LLVM semantics pass. All closing guards pass. No performance claim.

@@ -1,0 +1,10 @@
+// replace: replaces every occurrence in a multi-megabyte string, exercising
+// the run-based segment copying.
+@inc strings
+
+fn main()
+{
+	s = strings.Repeat("abc", 1000000)
+	out = strings.Replace(s, "b", "X")
+	println("replace len {} sample {}", len(out), strings.ByteAt(out, 1))
+}

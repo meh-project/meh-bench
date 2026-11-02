@@ -1,0 +1,5 @@
+fn main() int64
+{
+	values = [1]
+	ret values[1]
+}

@@ -1,0 +1,29 @@
+mut EqualMemoryDestroyed:int64
+class EqualMemoryProbe { fn deinit() { EqualMemoryDestroyed += 1 } }
+struct EqualMemoryLeaf { code:int64; text:string; problem:error; probe:EqualMemoryProbe }
+struct EqualMemoryOuter { leaf:EqualMemoryLeaf }
+class EqualMemoryHolder { value:EqualMemoryOuter }
+
+fn equalMemoryHolder(code:int64) EqualMemoryHolder
+{
+	holder = new EqualMemoryHolder
+	holder.value = new EqualMemoryOuter{leaf:new EqualMemoryLeaf{code:code, text:"owned" + code.str(), problem:error("problem" + code.str()), probe:new EqualMemoryProbe}}
+	ret holder
+}
+
+fn equalMemoryWork(i:int64)
+{
+	original = new EqualMemoryOuter{leaf:new EqualMemoryLeaf{code:i, text:"copy" + i.str(), problem:error("problem" + i.str()), probe:new EqualMemoryProbe}}
+	copy = original
+	if original != copy { exit(1) }
+	if equalMemoryHolder(i).value == equalMemoryHolder(i).value { exit(2) }
+	if EqualMemoryDestroyed != i * 3 + 2 { eprintln("early equality destruction count " + EqualMemoryDestroyed.str()); exit(3) }
+}
+
+fn main()
+{
+	for i = 0; i < 50000; i += 1 { equalMemoryWork(i) }
+	if EqualMemoryDestroyed != 150000 { eprintln("equality destruction count " + EqualMemoryDestroyed.str()); exit(4) }
+	println("struct equality memory ok")
+	eprintln("struct equality memory stderr ok")
+}

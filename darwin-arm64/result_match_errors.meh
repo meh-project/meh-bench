@@ -1,0 +1,46 @@
+fn resultMatchError(value:int64, fail:bool) int64, error
+{
+	if fail { ret value, error(format("result match error {} with a deliberately long allocated message", value)) }
+	ret value, nil
+}
+fn resultMatchErrorReturn(value:int64) error
+{
+	match resultMatchError(value, true)
+	{
+		OK(_): exit(1)
+		Err(problem): ret problem
+	}
+	ret nil
+}
+fn resultMatchErrorRound()
+{
+	match resultMatchError(7, false) { OK(value): { if value != 7 { exit(2) } }; Err(_): exit(3) }
+	match resultMatchError(7, true)
+	{
+		OK(_): exit(4)
+		Err(problem):
+		{
+			old = problem
+			problem = error("replacement")
+			if old.str() != "result match error 7 with a deliberately long allocated message" or problem.str() != "replacement" { exit(5) }
+			match resultMatchError(9, true) { OK(_): exit(6); Err(_, nested): { if nested == nil { exit(7) } } }
+		}
+	}
+	match resultMatchError(11, true) { OK(_): exit(8); Err(_): nil }
+	problem = resultMatchErrorReturn(13)
+	if problem.str() != "result match error 13 with a deliberately long allocated message" { exit(9) }
+	for index = 0; index < 3; index += 1
+	{
+		match resultMatchError(index, true)
+		{
+			OK(_): exit(10)
+			Err(_): { if index == 0 { continue }; break }
+		}
+		exit(11)
+	}
+}
+fn main()
+{
+	for count = 0; count < 100000; count += 1 { resultMatchErrorRound() }
+	println("result match errors ok")
+}

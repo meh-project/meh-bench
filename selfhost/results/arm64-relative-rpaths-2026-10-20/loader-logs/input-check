@@ -1,0 +1,3 @@
+/tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/mehc: OK
+/Users/orb/src/meh/mehc/libmeh_std.dylib: OK
+/Users/orb/src/meh/mehc/libmeh_runtime.dylib: OK

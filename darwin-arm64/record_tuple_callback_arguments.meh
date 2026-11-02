@@ -1,0 +1,102 @@
+@mod recordtuplecallbackarguments
+
+mut Destroyed:int64
+class CallbackArgumentProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+struct CallbackArgumentRecord { probe:CallbackArgumentProbe; text:string }
+
+fn fresh(value:int64) CallbackArgumentRecord
+{
+	record = new(CallbackArgumentRecord)
+	record.probe = new CallbackArgumentProbe(value)
+	record.text = "value-" + value.str()
+	ret record
+}
+fn reader[T](sample:T) fn (T) int64
+{
+	ret fn (pair:T) int64 { record, marker = pair; ret record.probe.value + marker }
+}
+fn replacing[T](sample:T) fn (T, T) int64
+{
+	ret fn (pair:T, replacement:T) int64
+	{
+		pair = replacement
+		record, marker = pair
+		ret record.probe.value + marker
+	}
+}
+fn borrowRecord(record:borrow[CallbackArgumentRecord]) borrow(record) CallbackArgumentRecord { ret record }
+fn borrowSecond(marker:int64, record:borrow[CallbackArgumentRecord]) borrow(record) CallbackArgumentRecord { ret record }
+fn consumer[T](sample:borrow[T]) fn (value:take[T]) { ret fn (value:take[T]) {} }
+fn consumingTask[T](sample:borrow[T], done:chan[int64]) fn (value:take[T])
+{
+	ret fn (value:take[T]) { done <- 7 }
+}
+
+fn checkReader()
+{
+	source = (fresh(11), int64(1))
+	callback = reader(source)
+	if callback(source) != 12 or Destroyed != 0 { exit(1) }
+	if callback((fresh(22), int64(2))) != 24 or Destroyed != 1 { exit(2) }
+	record, marker = source
+	if record.text != "value-11" or marker != 1 { exit(3) }
+}
+fn checkReplacement()
+{
+	source = (fresh(55), int64(5))
+	replacement = (fresh(66), int64(6))
+	callback = replacing(source)
+	if callback(source, replacement) != 72 or Destroyed != 2 { exit(6) }
+	record, marker = source
+	if record.probe.value != 55 or marker != 5 { exit(7) }
+}
+fn checkBorrowedRecord()
+{
+	callback = borrowRecord
+	view = callback(fresh(77))
+	if view.probe.value != 77 or view.text != "value-77" or Destroyed != 4 { exit(8) }
+	typed:fn (record:borrow[CallbackArgumentRecord]) borrow(record) CallbackArgumentRecord = borrowRecord
+	typedView = typed(fresh(88))
+	secondCallback = borrowSecond
+	secondView = secondCallback(123, fresh(99))
+	if typedView.probe.value != 88 or typedView.text != "value-88" or secondView.probe.value != 99 or secondView.text != "value-99" or Destroyed != 4 { exit(13) }
+}
+fn checkTakenCallbacks()
+{
+	source = (fresh(200), int64(20))
+	callback = consumer(source)
+	callback((fresh(211), int64(21)))
+	if Destroyed != 8 { eprintln("temporary take destructions: " + Destroyed.str()); exit(14) }
+	callback(take(source))
+	if Destroyed != 9 { eprintln("named take destructions: " + Destroyed.str()); exit(15) }
+	done = new(chan[int64])
+	taskSource = (fresh(222), int64(22))
+	task = consumingTask(taskSource, done)
+	handle = co task(take(taskSource))
+	actual = <-done
+	wait(handle)
+	if actual != 7 or Destroyed != 10 { exit(16) }
+	handle = co task((fresh(233), int64(23)))
+	actual = <-done
+	wait(handle)
+	if actual != 7 or Destroyed != 11 { exit(17) }
+	free(done)
+}
+fn main()
+{
+	checkReader()
+	if Destroyed != 2 { exit(9) }
+	checkReplacement()
+	if Destroyed != 4 { exit(11) }
+	checkBorrowedRecord()
+	if Destroyed != 7 { exit(12) }
+	checkTakenCallbacks()
+	if Destroyed != 11 { exit(18) }
+	println("record tuple callback arguments ok")
+	eprintln("record tuple callback arguments stderr ok")
+}

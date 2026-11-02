@@ -1,0 +1,12 @@
+built control pingpong
+built control select
+built control fanout
+built control spawnlocal
+built candidate pingpong
+built candidate select
+built candidate fanout
+built candidate spawnlocal
+built llvm pingpong
+built llvm select
+built llvm fanout
+built llvm spawnlocal

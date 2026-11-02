@@ -1,0 +1,19 @@
+mut FloatAssignmentCalls:int64
+fn assignmentValue() float64 { FloatAssignmentCalls += 1; ret 2.5 }
+fn main() int64
+{
+	value = 0.0
+	value = assignmentValue()
+	value += assignmentValue()
+	value *= 2
+	value -= 1.0
+	value /= 3.0
+	if value != 3.0 or FloatAssignmentCalls != 2 { ret 1 }
+	value = value + assignmentValue()
+	if value != 5.5 or FloatAssignmentCalls != 3 { ret 2 }
+	for i = 0; i < 4; i += 1 { value += 0.5 }
+	if value != 7.5 { ret 3 }
+	println("float local assignments ok")
+	eprintln("float local assignments stderr ok")
+	ret 0
+}

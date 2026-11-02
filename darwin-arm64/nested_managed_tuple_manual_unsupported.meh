@@ -1,0 +1,6 @@
+@manual
+fn main()
+{
+	value = (("nested-" + int64(1).str(), int64(2)), int64(3))
+	_, _ = value
+}

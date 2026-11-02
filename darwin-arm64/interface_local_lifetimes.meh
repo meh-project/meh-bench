@@ -1,0 +1,73 @@
+interface LocalSource { fn read() int64 }
+mut LocalDestroyed:int64
+class LocalProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { LocalDestroyed += 1 }
+}
+class LocalHolder { source:LocalSource; callback:fn (int64) int64 }
+fn localIdentity(source:LocalSource) LocalSource { ret source }
+fn localUse(source:LocalSource) int64 { ret source.read() }
+fn localBorrow(source:LocalSource) borrow(source) LocalSource { ret source }
+fn localConsume(source:take LocalSource) int64 { ret source.read() }
+fn localReplaceCallback(holder:LocalHolder) int64
+{
+	holder.callback = fn (value:int64) int64 { ret value + 1 }
+	ret 5
+}
+fn localReplace(source:LocalSource) int64
+{
+	source = new LocalProbe(9)
+	ret source.read()
+}
+fn localCallback(label:string) fn () string
+{
+	callback = fn () string { ret label }
+	copy = callback
+	callback = nil
+	ret copy
+}
+fn localCases() int64
+{
+	source:LocalSource = new LocalProbe(3)
+	alias = source
+	source = source
+	source = nil
+	if alias.read() != 3 or LocalDestroyed != 0 { ret 1 }
+	returned = localIdentity(alias)
+	if localReplace(alias) != 9 or alias.read() != 3 or returned.read() != 3 { ret 2 }
+	if localUse(new LocalProbe(4)) != 4 { ret 3 }
+	if localBorrow(new LocalProbe(10)).read() != 10 or localConsume(new LocalProbe(11)) != 11 { ret 9 }
+	holder = new LocalHolder
+	holder.source = alias
+	holder.source = new LocalProbe(5)
+	holder.callback = fn (value:int64) int64 { ret value + 2 }
+	if holder.callback(localReplaceCallback(holder)) != 7 or holder.callback(5) != 6 { ret 10 }
+	copy = holder.source
+	holder.source = nil
+	if copy.read() != 5 { ret 4 }
+	closure = fn () int64 { ret returned.read() }
+	returned = nil
+	if closure() != 3 { ret 5 }
+	callback = localCallback("owned " + 17.str())
+	if callback() != "owned 17" { ret 6 }
+	for i = 0; i < 3; i += 1
+	{
+		entry:LocalSource = new LocalProbe(i)
+		if entry.read() != i { ret 7 }
+		if i == 0 { continue }
+		if i == 2 { break }
+	}
+	ret 0
+}
+fn main() int64
+{
+	status = localCases()
+	if status != 0 { ret status }
+	if LocalDestroyed != 9 { eprintln(LocalDestroyed); ret 8 }
+	println("interface local lifetimes ok")
+	eprintln("interface local lifetimes stderr ok")
+	ret 0
+}

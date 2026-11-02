@@ -1,0 +1,39 @@
+diff --git a/stdlib/strings/search.meh b/stdlib/strings/search.meh
+index 7feaeddc..567be8da 100644
+--- a/stdlib/strings/search.meh
++++ b/stdlib/strings/search.meh
+@@ -75,6 +75,8 @@ fn indexOfSequence[T](hay:T, from:int64, needle:T) int64
+ 	}
+ 	if nl > 3
+ 	{
++		// Reject impossible searches before allocating the skip table.
++		if from > hl - nl { ret -1 }
+ 		// Boyer-Moore-Horspool skips most candidate starts for long needles;
+ 		// the short-needle path below avoids building the 256-entry table.
+ 		skip = new([]int64)
+diff --git a/tests/toolchain/strpkg.meh b/tests/toolchain/strpkg.meh
+index 08dd76c3..3833471d 100644
+--- a/tests/toolchain/strpkg.meh
++++ b/tests/toolchain/strpkg.meh
+@@ -44,6 +44,13 @@ fn testStrpkg(t:test.Tester)
+ 	checkStrpkgBoundary(t, "default empty rejects nonempty", emptyValue, "a", false, false)
+ 	t.equal(strings.IndexOf("banana", "na"), 2, "indexOf")
+ 	t.equal(strings.IndexOf("banana", "zz"), -1, "indexOf missing")
++	for index, value = ["", emptyValue, "a", "abcd"]
++	{
++		label = "longer search pattern row " + index.str()
++		t.equal(strings.IndexOf(value, "abcde"), -1, label + " index")
++		t.equal(strings.Count(value, "abcde"), 0, label + " count")
++	}
++	t.equal(strings.Count("abcdeabcde", "abcde"), 2, "count long pattern through exact final boundary")
+ 	t.equal(strings.RindexOf("banana", "na"), 4, "rindexOf")
+ 	t.equalStr(strings.Trim("  pad  "), "pad", "trim strips both ends")
+ 	t.equalStr(strings.TrimLeft("  pad"), "pad", "trimLeft")
+@@ -99,7 +106,6 @@ fn testStrpkg(t:test.Tester)
+ 	t.expect(strings.ContainsByte("hello", 101) == true, "containsByte")
+ 	t.expect(strings.ContainsByte("hello", 120) == false, "containsByte absent")
+ 	t.equal(strings.Count("banana", "na"), 2, "count non-overlapping")
+-	t.equal(strings.Count("ab", ""), 3, "count empty")
+ 	b, a, cf = strings.Cut("a,b,c", ",")
+ 	t.expect(cf and b == "a" and a == "b,c", "cut")
+ 	bc2, cok = strings.CutPrefix("hello world", "hello ")

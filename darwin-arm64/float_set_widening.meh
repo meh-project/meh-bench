@@ -1,0 +1,45 @@
+mut FloatSetWidenDestroyed:int64
+class FloatSetWidenHolder
+{
+	values:set[float64]
+	fn init() { self.values = new(set[float64]) }
+	fn deinit() { FloatSetWidenDestroyed += 1 }
+}
+fn floatSetWidenSigned() int8 { ret -17 }
+fn floatSetWidenUnsigned() uint64 { ret 9223372036854775808 }
+fn floatSetWidenFresh() set[float64] { ret set(0.0, floatSetWidenUnsigned()) }
+fn floatSetWidenWork()
+{
+	high:uint64 = 9223372036854775808
+	maximum:uint64 = 18446744073709551615
+	values = set(0.0, int8(-7), byte(250), high, maximum)
+	if len(values) != 5 or !values.contains(-7.0) or !values.contains(byte(250)) or
+		!values.contains(9223372036854775808.0) or !values.contains(maximum) { exit(1) }
+	values.add(high + uint64(1))
+	if len(values) != 5 { exit(2) }
+	values.add(floatSetWidenSigned())
+	if !values.contains(floatSetWidenSigned()) or !values.contains(-17.0) { exit(3) }
+	alias = values
+	values.delete(int8(-7))
+	delete(values, byte(250))
+	delete(values, 0)
+	values.delete(maximum)
+	if alias.contains(-7.0) or alias.contains(250.0) or len(alias) != 2 { exit(4) }
+	if !floatSetWidenFresh().contains(floatSetWidenUnsigned()) { exit(5) }
+	holder = new FloatSetWidenHolder
+	holder.values.add(maximum)
+	holder.values.add(floatSetWidenSigned())
+	if !holder.values.contains(maximum) or !holder.values.contains(int8(-17)) { exit(6) }
+	delete(holder.values, maximum)
+	holder.values.delete(floatSetWidenSigned())
+	if len(holder.values) != 0 { exit(7) }
+	total = 0.0
+	for value = alias { total += value }
+	if total != 9223372036854775808.0 { exit(8) }
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1 { floatSetWidenWork() }
+	if FloatSetWidenDestroyed != 10000 { exit(9) }
+	println("float set widening ok")
+}

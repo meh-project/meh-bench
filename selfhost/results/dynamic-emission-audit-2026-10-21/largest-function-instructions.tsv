@@ -1,0 +1,6 @@
+metric	direct	llvm
+instructions	107778	29103
+load_store_instructions	58288	11134
+direct_calls_bl	25078	5427
+indirect_calls_blr	0	0
+branch_instructions	1373	1068

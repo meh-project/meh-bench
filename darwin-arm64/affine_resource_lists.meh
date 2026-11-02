@@ -1,0 +1,23 @@
+fn main()
+{
+	bufferValue = new buffer(1)
+	bufferValue.appendByte(65)
+	buffers = list((move(bufferValue)))
+	buffers[0].appendByte(66)
+	if buffers[0].len() != 2 { exit(1) }
+	fresh = list(new buffer(1))
+	fresh[0].appendByte(67)
+	if fresh[0].len() != 1 { exit(2) }
+
+	mutexValue = new mutex
+	mutexes = [move(mutexValue)]
+	mutexes[0].lock()
+	mutexes[0].unlock()
+
+	waitgroupValue = new waitgroup
+	waitgroups = [move(waitgroupValue)]
+	waitgroups[0].add(1)
+	waitgroups[0].done()
+	waitgroups[0].join()
+	println("affine resource lists ok")
+}

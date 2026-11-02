@@ -1,0 +1,321 @@
+@unsafe
+fn Lengthbaseline0(length:int64) int64
+{
+	// RFC 1951 gives 258 its own code, with no extra bits.
+	if length == 258 { ret 28 }
+	if length <= 10
+	{
+		ret length - 3
+	}
+	if length <= 18
+	{
+		ret 8 + (length - 11) / 2
+	}
+	if length <= 34
+	{
+		ret 12 + (length - 19) / 4
+	}
+	if length <= 66
+	{
+		ret 16 + (length - 35) / 8
+	}
+	if length <= 130
+	{
+		ret 20 + (length - 67) / 16
+	}
+	if length <= 226
+	{
+		ret 24 + (length - 131) / 32
+	}
+	ret 27
+}
+@unsafe
+fn Distbaseline0(distance:int64) int64
+{
+	if distance <= 4
+	{
+		ret distance - 1
+	}
+	if distance <= 8
+	{
+		ret 4 + ((distance - 1) >> 1 & 1)
+	}
+	if distance <= 16
+	{
+		ret 6 + ((distance - 1) >> 2 & 1)
+	}
+	if distance <= 32
+	{
+		ret 8 + ((distance - 1) >> 3 & 1)
+	}
+	if distance <= 64
+	{
+		ret 10 + ((distance - 1) >> 4 & 1)
+	}
+	if distance <= 128
+	{
+		ret 12 + ((distance - 1) >> 5 & 1)
+	}
+	if distance <= 256
+	{
+		ret 14 + ((distance - 1) >> 6 & 1)
+	}
+	if distance <= 512
+	{
+		ret 16 + ((distance - 1) >> 7 & 1)
+	}
+	if distance <= 1024
+	{
+		ret 18 + ((distance - 1) >> 8 & 1)
+	}
+	if distance <= 2048
+	{
+		ret 20 + ((distance - 1) >> 9 & 1)
+	}
+	if distance <= 4096
+	{
+		ret 22 + ((distance - 1) >> 10 & 1)
+	}
+	if distance <= 8192
+	{
+		ret 24 + ((distance - 1) >> 11 & 1)
+	}
+	if distance <= 16384
+	{
+		ret 26 + ((distance - 1) >> 12 & 1)
+	}
+	if distance <= 32768
+	{
+		ret 28 + ((distance - 1) >> 13 & 1)
+	}
+	ret 29
+}
+@unsafe
+fn Lengthbaseline1(length:int64) int64
+{
+	// RFC 1951 gives 258 its own code, with no extra bits.
+	if length == 258 { ret 28 }
+	if length <= 10
+	{
+		ret length - 3
+	}
+	if length <= 18
+	{
+		ret 8 + (length - 11) / 2
+	}
+	if length <= 34
+	{
+		ret 12 + (length - 19) / 4
+	}
+	if length <= 66
+	{
+		ret 16 + (length - 35) / 8
+	}
+	if length <= 130
+	{
+		ret 20 + (length - 67) / 16
+	}
+	if length <= 226
+	{
+		ret 24 + (length - 131) / 32
+	}
+	ret 27
+}
+@unsafe
+fn Distbaseline1(distance:int64) int64
+{
+	if distance <= 4
+	{
+		ret distance - 1
+	}
+	if distance <= 8
+	{
+		ret 4 + ((distance - 1) >> 1 & 1)
+	}
+	if distance <= 16
+	{
+		ret 6 + ((distance - 1) >> 2 & 1)
+	}
+	if distance <= 32
+	{
+		ret 8 + ((distance - 1) >> 3 & 1)
+	}
+	if distance <= 64
+	{
+		ret 10 + ((distance - 1) >> 4 & 1)
+	}
+	if distance <= 128
+	{
+		ret 12 + ((distance - 1) >> 5 & 1)
+	}
+	if distance <= 256
+	{
+		ret 14 + ((distance - 1) >> 6 & 1)
+	}
+	if distance <= 512
+	{
+		ret 16 + ((distance - 1) >> 7 & 1)
+	}
+	if distance <= 1024
+	{
+		ret 18 + ((distance - 1) >> 8 & 1)
+	}
+	if distance <= 2048
+	{
+		ret 20 + ((distance - 1) >> 9 & 1)
+	}
+	if distance <= 4096
+	{
+		ret 22 + ((distance - 1) >> 10 & 1)
+	}
+	if distance <= 8192
+	{
+		ret 24 + ((distance - 1) >> 11 & 1)
+	}
+	if distance <= 16384
+	{
+		ret 26 + ((distance - 1) >> 12 & 1)
+	}
+	if distance <= 32768
+	{
+		ret 28 + ((distance - 1) >> 13 & 1)
+	}
+	ret 29
+}
+@unsafe
+fn Lengthdistance0(length:int64) int64
+{
+	// RFC 1951 gives 258 its own code, with no extra bits.
+	if length == 258 { ret 28 }
+	if length <= 10
+	{
+		ret length - 3
+	}
+	if length <= 18
+	{
+		ret 8 + (length - 11) / 2
+	}
+	if length <= 34
+	{
+		ret 12 + (length - 19) / 4
+	}
+	if length <= 66
+	{
+		ret 16 + (length - 35) / 8
+	}
+	if length <= 130
+	{
+		ret 20 + (length - 67) / 16
+	}
+	if length <= 226
+	{
+		ret 24 + (length - 131) / 32
+	}
+	ret 27
+}
+@unsafe
+fn Distdistance0(distance:int64) int64
+{
+	if distance <= 4 { ret distance - 1 }
+	if distance > 32768 { ret 29 }
+	value = distance - 1
+	extra = 62 - int64(rawClz64(uint64(value)))
+	ret 2 + extra * 2 + ((value >> extra) & 1)
+}
+@unsafe
+fn Lengthdistance1(length:int64) int64
+{
+	// RFC 1951 gives 258 its own code, with no extra bits.
+	if length == 258 { ret 28 }
+	if length <= 10
+	{
+		ret length - 3
+	}
+	if length <= 18
+	{
+		ret 8 + (length - 11) / 2
+	}
+	if length <= 34
+	{
+		ret 12 + (length - 19) / 4
+	}
+	if length <= 66
+	{
+		ret 16 + (length - 35) / 8
+	}
+	if length <= 130
+	{
+		ret 20 + (length - 67) / 16
+	}
+	if length <= 226
+	{
+		ret 24 + (length - 131) / 32
+	}
+	ret 27
+}
+@unsafe
+fn Distdistance1(distance:int64) int64
+{
+	if distance <= 4 { ret distance - 1 }
+	if distance > 32768 { ret 29 }
+	value = distance - 1
+	extra = 62 - int64(rawClz64(uint64(value)))
+	ret 2 + extra * 2 + ((value >> extra) & 1)
+}
+@unsafe
+fn Lengthboth0(length:int64) int64
+{
+	if length == 258 { ret 28 }
+	if length <= 10 { ret length - 3 }
+	if length > 226 { ret 27 }
+	value = length - 3
+	extra = 61 - int64(rawClz64(uint64(value)))
+	ret 4 + extra * 4 + ((value >> extra) & 3)
+}
+@unsafe
+fn Distboth0(distance:int64) int64
+{
+	if distance <= 4 { ret distance - 1 }
+	if distance > 32768 { ret 29 }
+	value = distance - 1
+	extra = 62 - int64(rawClz64(uint64(value)))
+	ret 2 + extra * 2 + ((value >> extra) & 1)
+}
+@unsafe
+fn Lengthboth1(length:int64) int64
+{
+	if length == 258 { ret 28 }
+	if length <= 10 { ret length - 3 }
+	if length > 226 { ret 27 }
+	value = length - 3
+	extra = 61 - int64(rawClz64(uint64(value)))
+	ret 4 + extra * 4 + ((value >> extra) & 3)
+}
+@unsafe
+fn Distboth1(distance:int64) int64
+{
+	if distance <= 4 { ret distance - 1 }
+	if distance > 32768 { ret 29 }
+	value = distance - 1
+	extra = 62 - int64(rawClz64(uint64(value)))
+	ret 2 + extra * 2 + ((value >> extra) & 1)
+}
+@unsafe
+fn main()
+{
+ lengths = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
+ distances = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577]
+ expected = 0
+ for value = 3; value <= 258; value += 1
+ {
+  if expected + 1 < len(lengths) and value >= lengths[expected + 1] { expected += 1 }
+  if Lengthbaseline0(value) != expected or Lengthbaseline1(value) != expected or Lengthdistance0(value) != expected or Lengthdistance1(value) != expected or Lengthboth0(value) != expected or Lengthboth1(value) != expected { eprintln("length {} expected {}", value, expected); exit(1) }
+ }
+ expected = 0
+ for value = 1; value <= 32768; value += 1
+ {
+  if expected + 1 < len(distances) and value >= distances[expected + 1] { expected += 1 }
+  if Distbaseline0(value) != expected or Distbaseline1(value) != expected or Distdistance0(value) != expected or Distdistance1(value) != expected or Distboth0(value) != expected or Distboth1(value) != expected { eprintln("distance {} expected {}", value, expected); exit(2) }
+ }
+ println("code indices: all 33024 valid inputs match format bases across six implementations")
+}

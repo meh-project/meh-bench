@@ -1,0 +1,62 @@
+Read-only review during zero-branch wider verification, main012a61f6 / candidate022f0c76. No new compiler code or tests executed.
+
+ARM64 local selection:
+arm64LocalIntegerMultiplyAdd currently recognises (signed64local * literal) + signed64local, rejects UBSan, materialises the factor into x0 and then moves it to x10. arm64LoadIntegerLocal accepts an explicit destination and either moves from the scalar cache or loads the home. arm64PutIntRegister already materialises a64-bit constant into a requested register without using an additional expression temporary. A bounded subsequent multiply-category experiment can first remove that factor-register move, then extend compatible pure64-bit local/literal operand forms with independently checked costs.
+
+Preserve source order in the emitted loads. For (a*b)+c, load a into x9, factor b into x10, c into x0, then MADD x0,x9,x10,x0. For c+(a*b), load c first, then a and b. For c-(a*b), that same order permits MSUB x0,x9,x10,x0. Do NOT map (a*b)-c onto MSUB: the order is opposite. Retain generic lowering when an intermediate has a narrower type, checked arithmetic applies, operands are incompatible or calls/effects would need extra live scratch values/spills. Extending effectful operands indiscriminately could add stores across calls and lose the single-instruction benefit. No floating reassociation or ABI/storage change.
+
+Policy audit remains necessary: existing MADD is guarded by UBSan, not by s.optimiseMachine. Do not silently change established debug/sanitiser/size output while broadening new forms. A new pattern must prove64-bit operand/result compatibility, literal representation (including signed minimum) and checked fallback. Reuse existing literal/call/compound fixtures with named operand-order/wrapping rows and scoped machine-shape assertions; do not add an entrypoint per pattern. Compare each candidate with its immediate predecessor and keep broad runtime/compile/size/RSS costs separate from a focused one-word reduction.
+
+MIR/amd64 reference verified directly through GitHub API and raw pinned source:
+https://github.com/vnmakarov/mir/blob/a8ab7c31cd5f9b23b77d84c60b3d83e62d9d304c/mir-gen-x86_64.c
+Source SHA256 d118e7a4a5aead5b5d964de33952a06d5aa1d0d39f5ca7fd34b0a5926ae4619c; local reference and MIT licence retained in mir-primary-followup. The API returns that exact commit for the old pin and current master. Browser cache misses did not mean the revision was invalid. The browser master snapshot was older/different; use the pinned downloaded file for any subsequent line-level audit.
+
+Observed MIR x86-64 source has LEA-oriented ADD/MUL rows and explicit pattern constraints for immediate width, address scales1/2/4/8 and signed32-bit displacement; target_insn_ok_p uses the shared pattern finder. Future Meh amd64 idea (untested inference): consider LEA for compatible pure64-bit c+a*scale forms only where encoding/register/flag constraints and measured costs allow. Do not assume ARM64 MADD/MSUB have a general amd64 equivalent, or copy an encoding string from a table/comment without independent assembler/decoder checks. Leave LLVM's own instruction combining to LLVM unless generation cost is the measured issue.
+
+2026-10-21 read-only follow-up during single-bit timing (candidate f00134e4, main62d38635; no source edits or extra tests/builds):
+arm64LoadIntegerLocal (arm64_backend.meh442) moves a cached register, otherwise emits raw ldr destination,[sp,#arm64Slot*8]. It does not call arm64LoadStackWord or validate the scaled offset. arm64LoadStackWord (same file431) handles offsets beyond32760 by forming an address IN x9. Therefore broadening MADD/MSUB to additional local operand shapes must not blindly use that larger-offset helper after an earlier operand is live in x9; it would overwrite that operand. First prove each new selected home's offset is encodable (or that a cached register is used), retaining generic fallback otherwise, or separately implement and verify destination/scratch-aware address formation. This is a source-level constraint audit, NOT a demonstrated regression in current workloads, and is not grounds for an unrelated rewrite during the frozen benchmark. The existing MADD pattern already uses arm64LoadIntegerLocal; preserving its old policy is separate from safely widening new selections.
+Next test-family extension should cover new operand order/width cases and this address/scratch fallback if it becomes newly reachable; reuse local_immediate_compound.meh and its scoped object checks instead of adding a standalone entrypoint. arm64PutIntRegister(value,"x10") already exists and can remove the old factor mov without adding another temporary, but its performance/code-policy acceptance remains untested.
+Future amd64 inference: instruction-pattern legality must cover displacement encodability and scratch/destination interference as well as scale and signedness. A successful arithmetic identity is insufficient to select a memory/address instruction. Keep this with the already pinned MIR target_insn_ok_p/shared-pattern-finder review; no amd64 code or assembler claim is introduced here.
+
+Additional source distinctions for that follow-up:
+- Generic N.Name scalar lowering in arm64_backend.meh3234 also calls arm64LoadIntegerLocal. A generic fallback alone does NOT repair pre-existing out-of-range local loads. Establish the actual supported frame/slot bounds before calling an oversized-home case a new regression or adding an executable test. The x9 clobber concern applies specifically if a future change starts substituting arm64LoadStackWord for operand loads; it is not a claim that current MADD uses that helper.
+- Generic scalar Name and the existing MADD matcher share local lookup/load semantics. Member/capture-field expressions go through different paths and should keep fallback unless separately proven. Compatible new forms should require exact64-bit integer intermediates/operands and preserve the existing checked path.
+- Existing check_local_immediate_compound still has an object-wide AWK oracle requiring mov x0,#0x1f for the factor in step, followed by a separate MADD presence check. Direct materialisation into x10 will intentionally change that factor shape. Replace this weaker object-wide oracle with a scoped step check when implementing that step; retain the separate remainder/staging and semantic checks. This is an opportunity to improve the existing test, not add another entrypoint/compiler build. The existing family already uses one object build and two semantic backend builds.
+- Original MADD selection is active outside s.optimiseMachine except UBSan. To preserve existing debug/none/debug-info/sanitiser/legacy code policy, keep its old factor emission in restricted modes; gate new forms and the destination-materialisation optimisation through the established machine-policy guard. Size and balanced modes can use the new form when otherwise legal. Validate rather than silently changing that policy.
+
+Further read-only source findings retained with the independent confirmation:
+Read-only integer selection review during independent single-bit confirmation.
+Frozen candidate: 548926af, main: 56bf83f9. No compiler edits, tests or builds added.
+
+LLVM width evidence:
+mehc/compiler/irgen_core.meh: IrGen.resolveLlvmType returns i64 for TK.Int and TK.UInt. Widths affect explicit conversions and storage, not the LLVM SSA integer spelling.
+mehc/compiler/irgen_expr.meh: IrGen.genBinary keeps bitwise left-operand type/signedness, emits the ordinary operation using llvmType(left.typ), and returns the ExprValue without inserting result-width truncation. AND is therefore a full 64-bit operation on the operands' existing values.
+mehc/compiler/irgen_ops.meh: binOp("&") is and; unsigned selection also falls back to the ordinary bitwise spelling.
+mehc/compiler/irgen_fields.meh: inferBinaryType preserves the left operand for bitwise operations, excluding them from the signed/unsigned arithmetic promotion rule.
+
+Consequences:
+- The current full-width single-bit branch recogniser must preserve the already-normalised operand value, rather than infer that every AND result is truncated to the apparent narrow left type. This agrees with the source-level proof used for the direct emitter. No result-width cap or language change is introduced.
+- This is a source proof, not an additional executed boundary test. Existing two-backend width truth tables and high-bit/effect/fallback controls remain the executed evidence. Further tests should target a distinct new conversion/storage boundary if introduced, rather than duplicate those rows.
+- For the later MADD/MSUB work, prove the product and add/sub intermediate are compatible 64-bit integers before reassociation. A narrower typed arithmetic intermediate may have an explicit conversion/storage boundary even though its LLVM SSA spelling is i64.
+- genBinary's analyser contract permits signed/unsigned arithmetic mixing only in the documented fitting nonnegative literal/enum case. Do not treat arbitrary signed/unsigned local pairs as accepted new source programmes.
+- Signed LLVM arithmetic uses nsw outside UBSan; UBSan emits overflow intrinsics for signed add/sub/mul. Do not use LLVM overflow-poison cases as independent wrapping oracles. Use unsigned64 cases for well-defined modulo boundaries, signed cases whose intermediate operations fit, and explicit checked-overflow fallback controls.
+
+Future amd64 inference:
+Register width or SSA spelling alone does not prove source-level reassociation legality. Retain the same type/conversion/evaluation-order/checked-operation proofs before selecting LEA or other fused address/arithmetic forms. Source semantics and target encoding legality remain separate; no amd64 implementation or performance result is claimed.
+Bounded future cache candidate; read-only review, NOT implemented or benchmarked.
+Frozen candidate 548926af / main56bf83f9 during single-bit compiler confirmation.
+
+Observed source:
+mehc/compiler/irgen_core.meh: IrGen.llvmType first constructs t.kind.str()+"fn:"+t.name and queries llvmTypeCache. IrGen.resolveLlvmType returns the constant spelling i64 for both TK.Int and TK.UInt, irrespective of name or source width.
+Repository-wide references to llvmTypeCache are its field, initialisation and the lookup/insertion in llvmType; the bridge reference to resolveLlvmType is a comment about canonical slots. No cache iteration/output consumer was found in the checked mehc source.
+
+Candidate to evaluate after the current selection phase and profiles:
+For TK.Int/TK.UInt only, call the existing unchanged resolveLlvmType before constructing the string cache key. Keep the named/tuple/interface cache path and its existing behaviour. This avoids duplicating type spelling rules or adding class fields, runtime ABI, global ownership state or a new helper. Leave floating-point paths unchanged.
+The source proof concerns an invariant primitive representation; it does not justify freezing interfaces, aliases, generic layouts or lazily synthesised function interfaces.
+
+Evidence still needed:
+Measure actual primitive-query frequency/cost in separate diagnostic runs, and choose this change only if the phase/workload evidence supports it. Verify byte-identical IR for unchanged inputs at fixed source/cache/output pathnames, then affected direct/LLVM semantic and bridge/ABI controls and required compiler self-host verification. Measure compiler throughput and root/tree RSS separately; no heap-byte or practical RAM reduction is established by eliminating transient keys alone.
+No new test entrypoint is proposed: reuse existing integer-width/conversion, bridge and scalar test families plus full generated-IR equivalence evidence.
+
+Future amd64 inference:
+The same IrGen feeds LLVM amd64 generation, so an invariant-type fast path may reduce compiler frontend work there too. This removes work inside the running compiler before it emits IR; LLVM instruction combining cannot remove that work afterwards. Generated programme performance should remain unchanged if full IR equivalence holds. These are hypotheses and acceptance conditions, not measured benefits.

@@ -1,0 +1,4 @@
+ M bench/selfhost/README.md
+ M bench/selfhost/results/reachability-2026-10-17/README.md
+?? bench/selfhost/compare-builders.sh
+?? bench/selfhost/results/reachability-2026-10-17/protection/

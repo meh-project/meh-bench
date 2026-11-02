@@ -1,0 +1,42 @@
+@mod nestedmanagedtupleshare
+
+mut Destroyed:int64
+
+class Item
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn deinit() { Destroyed += 1 }
+}
+
+struct Leaf { label:string; item:Item }
+struct Record { leaf:Leaf; label:string }
+
+fn fresh(number:int64) Record
+{
+	leaf = new(Leaf)
+	leaf.label = "leaf-" + number.str()
+	leaf.item = new Item(number)
+	record = new(Record)
+	record.leaf = leaf
+	record.label = "record-" + number.str()
+	ret record
+}
+
+fn main()
+{
+	source = ((fresh(1), int64(11)), int64(12))
+	copy = share(source)
+	source = ((fresh(2), int64(21)), int64(22))
+	if Destroyed != 0 { exit(1) }
+	pair, tail = copy
+	record, marker = pair
+	if record.label != "record-1" or record.leaf.label != "leaf-1" or record.leaf.item.number != 1 or marker != 11 or tail != 12 { exit(2) }
+	record = fresh(9)
+	pair = (fresh(10), int64(10))
+	discard = share(copy)
+	discard = ((fresh(3), int64(31)), int64(32))
+	copy = ((fresh(4), int64(41)), int64(42))
+	if Destroyed != 1 { eprintln("share cleanup count: " + Destroyed.str()); exit(3) }
+	println("nested managed tuple share ok: " + Destroyed.str())
+}

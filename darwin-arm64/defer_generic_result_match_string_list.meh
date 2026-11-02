@@ -1,0 +1,31 @@
+@mod defer_generic_result_match_string_list
+
+fn genericResultStringListPair[T](value: T, fail: bool) T, error
+{
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+
+fn captureGenericResultMatchStringLists()
+{
+	seed:[]string = ["ok"]
+	for index: int64 = 0; index < 2; index += 1
+	{
+		values = match genericResultStringListPair(seed, index == 1)
+		{
+			OK(value, _): [value[0], value[0] + "!"]
+			Err(_): ["fallback"]
+		}
+		defer {
+			println(values[0])
+			if len(values) > 1 { println(values[1]) }
+		}
+	}
+}
+
+fn main()
+{
+	captureGenericResultMatchStringLists()
+	println("generic result match string-list defer ok")
+	eprintln("generic result match string-list defer stderr ok")
+}

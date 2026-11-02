@@ -1,0 +1,8 @@
+fixture=stream
+rounds=375
+inputs=3
+warmups=2
+baseline_compiler_source=a0
+library_code=43671991
+evidence_docs=55ff6774,4308ba98
+candidate=constant-raw-offset

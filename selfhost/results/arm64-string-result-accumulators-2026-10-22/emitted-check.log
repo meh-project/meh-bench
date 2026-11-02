@@ -1,0 +1,7 @@
+emitted-secondResult.asm: strAppend
+emitted-indirectResult.asm: strAppend
+emitted-io.asm: strAppend
+emitted-duplicateResult.asm: strConcat
+baseline-readamount.asm: strConcat
+candidate-readamount.asm: strConcat
+optimised-readamount.asm: strAppend

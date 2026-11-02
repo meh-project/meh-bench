@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "production_commit": "886411b6",
+  "candidate": "one-line gzip stream initialisation change",
+  "code_endpoint": "f2178407",
+  "documentation_endpoint": "ff49e4b7",
+  "calibration_commit": "85726bc2",
+  "archive": "evidence.tar.gz",
+  "archive_sha256": "99da6cf22ab0fab0c0ee23752cf2007ec128d6f51248a3a80327643f6367c446",
+  "archive_files": 807,
+  "provenance": {
+    "historical_three_role": "historical/three-role",
+    "historical_metadata_audit": "historical/macho-audit",
+    "neutral_path_build": "neutral-build",
+    "controlled_four_role": "controlled",
+    "production_correctness": "production"
+  },
+  "historical_counts": {
+    "measured": 69804,
+    "warmups": 3852
+  },
+  "controlled_counts": {
+    "cohorts": 44,
+    "rounds": 84,
+    "blocks_per_cohort": 7,
+    "warmup_rounds": 12,
+    "measured": 14784,
+    "warmups": 2112,
+    "comparisons": 308
+  },
+  "selected_followup_cohorts": 0,
+  "inputs_timed": 22,
+  "modes_timed": [
+    "stream",
+    "coroutine"
+  ]
+}

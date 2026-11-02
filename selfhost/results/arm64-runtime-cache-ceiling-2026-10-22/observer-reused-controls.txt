@@ -1,0 +1,2 @@
+Unchanged native observer matches the calibrated fresh-concat memory controls by SHA-256.
+8540ebc67b16873a6b97caf91f697ec2d26d06112268dc988e05027281f1ceef  /Users/orb/src/meh/.bench-work/evidence/arm64-fresh-concat/memory/tool/observe

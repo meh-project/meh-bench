@@ -1,0 +1,103 @@
+mut BorrowReferenceDeaths:int64
+interface BorrowReferenceNamed { fn code() int64 }
+class BorrowReferenceProbe
+{
+	fn code() int64 { ret 7 }
+	fn read() borrow(self) BorrowReferenceProbe, int64 { ret self, 8 }
+	fn deinit() { BorrowReferenceDeaths += 1 }
+}
+interface BorrowReferenceReader
+{
+	fn read(value:borrow[BorrowReferenceProbe]) borrow(value) BorrowReferenceProbe, int64
+}
+class BorrowReferenceReaderImpl
+{
+	fn read(value:borrow[BorrowReferenceProbe]) borrow(value) BorrowReferenceProbe, int64 { ret value, 9 }
+}
+fn borrowReferenceClass(value:borrow[BorrowReferenceProbe]) borrow(value) BorrowReferenceProbe, int64 { ret value, 7 }
+fn borrowReferenceList(values:borrow[[]BorrowReferenceProbe]) borrow(values) []BorrowReferenceProbe, int64 { ret values, 7 }
+fn borrowReferenceMap(values:borrow[map[string]BorrowReferenceProbe]) borrow(values) map[string]BorrowReferenceProbe, int64 { ret values, 7 }
+fn borrowReferenceSet(values:borrow[set[string]]) borrow(values) set[string], int64 { ret values, 7 }
+fn borrowReferenceInterface(value:borrow[BorrowReferenceNamed]) borrow(value) BorrowReferenceNamed, int64 { ret value, 7 }
+fn borrowReferenceString(value:borrow[string]) borrow(value) string, borrow(value) string { ret value, value }
+fn borrowReferenceSplit(left:BorrowReferenceProbe, right:BorrowReferenceProbe) borrow(left) BorrowReferenceProbe, borrow(right) BorrowReferenceProbe { ret left, right }
+fn borrowReferenceMany(value:borrow[BorrowReferenceProbe]) borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe, borrow(value) BorrowReferenceProbe { ret value, value, value, value, value, value, value, value, value }
+fn borrowReferenceRound(reader:BorrowReferenceReader)
+{
+	before = BorrowReferenceDeaths
+	source = new BorrowReferenceProbe
+	alias, code = borrowReferenceClass(source)
+	source = nil
+	if BorrowReferenceDeaths != before or alias.code() != 7 or code != 7 { exit(1) }
+	alias = nil
+	if BorrowReferenceDeaths != before + 1 { exit(2) }
+	temporary, code = borrowReferenceClass(new BorrowReferenceProbe)
+	if BorrowReferenceDeaths != before + 1 or temporary.code() != 7 { exit(3) }
+	_, code = borrowReferenceClass(new BorrowReferenceProbe)
+	if BorrowReferenceDeaths != before + 2 { exit(4) }
+	method, code = new BorrowReferenceProbe().read()
+	if BorrowReferenceDeaths != before + 2 or method.code() != 7 or code != 8 { exit(5) }
+	dispatched, code = reader.read(new BorrowReferenceProbe)
+	if BorrowReferenceDeaths != before + 2 or dispatched.code() != 7 or code != 9 { exit(6) }
+	listSource:[]BorrowReferenceProbe = [new BorrowReferenceProbe]
+	list, code = borrowReferenceList(listSource)
+	listSource = nil
+	if BorrowReferenceDeaths != before + 2 or len(list) != 1 or list[0].code() != 7 { exit(7) }
+	list = nil
+	if BorrowReferenceDeaths != before + 3 { exit(8) }
+	mapSource = new(map[string]BorrowReferenceProbe)
+	mapSource["probe"] = new BorrowReferenceProbe
+	values, code = borrowReferenceMap(mapSource)
+	mapSource = new(map[string]BorrowReferenceProbe)
+	value, found = values["probe"]
+	if !found or value.code() != 7 or BorrowReferenceDeaths != before + 3 { exit(9) }
+	value = nil
+	values = new(map[string]BorrowReferenceProbe)
+	if BorrowReferenceDeaths != before + 4 { exit(10) }
+	setSource = set("allocated " + 7.str())
+	words, code = borrowReferenceSet(setSource)
+	setSource = new(set[string])
+	if !words.contains("allocated 7") or code != 7 { exit(11) }
+	namedSource:BorrowReferenceNamed = new BorrowReferenceProbe
+	named, code = borrowReferenceInterface(namedSource)
+	namedSource = nil
+	if BorrowReferenceDeaths != before + 4 or named.code() != 7 { exit(12) }
+	named = nil
+	if BorrowReferenceDeaths != before + 5 { exit(13) }
+	text = format("borrowed tuple {}", 7)
+	first, second = borrowReferenceString(text)
+	text = "replaced"
+	if first != "borrowed tuple 7" or second != first { exit(14) }
+	first, second = borrowReferenceString(format("temporary tuple {}", 9))
+	if first != "temporary tuple 9" or second != first { exit(15) }
+	a, b, c, d, e, f, g, h, i = borrowReferenceMany(new BorrowReferenceProbe)
+	if BorrowReferenceDeaths != before + 5 or a.code() != 7 or i.code() != 7 { exit(16) }
+	left, right = borrowReferenceSplit(new BorrowReferenceProbe, new BorrowReferenceProbe)
+	if BorrowReferenceDeaths != before + 5 or left.code() != 7 or right.code() != 7 { exit(19) }
+	callback = borrowReferenceClass
+	fnAlias, code = callback(new BorrowReferenceProbe)
+	if BorrowReferenceDeaths != before + 5 or fnAlias.code() != 7 { exit(17) }
+	listCallback = borrowReferenceList
+	fnList, code = listCallback([new BorrowReferenceProbe])
+	if len(fnList) != 1 or fnList[0].code() != 7 { exit(20) }
+	mapCallback = borrowReferenceMap
+	fnMap, code = mapCallback(new(map[string]BorrowReferenceProbe))
+	fnMap["probe"] = new BorrowReferenceProbe
+	if len(fnMap) != 1 { exit(21) }
+	setCallback = borrowReferenceSet
+	fnSet, code = setCallback(set("function word"))
+	if !fnSet.contains("function word") { exit(22) }
+	interfaceCallback = borrowReferenceInterface
+	fnNamed, code = interfaceCallback(new BorrowReferenceProbe)
+	if fnNamed.code() != 7 { exit(23) }
+	stringCallback = borrowReferenceString
+	fnFirst, fnSecond = stringCallback(format("function tuple {}", 7))
+	if fnFirst != "function tuple 7" or fnSecond != fnFirst { exit(24) }
+}
+fn main()
+{
+	reader:BorrowReferenceReader = new BorrowReferenceReaderImpl
+	for index = 0; index < 10000; index += 1 { borrowReferenceRound(reader) }
+	if BorrowReferenceDeaths != 150000 { println(BorrowReferenceDeaths); exit(18) }
+	println("borrowed reference tuples ok")
+}

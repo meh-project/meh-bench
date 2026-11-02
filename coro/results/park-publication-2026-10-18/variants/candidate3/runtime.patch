@@ -1,0 +1,32 @@
+--- a/stdlib/runtime/coro.meh
++++ b/stdlib/runtime/coro.meh
+@@ -1704,0 +1705,5 @@
++		if action == 2 and !fastScoped and coroConfiguredWorkerTotal() > 1
++		{
++			ready = schedWorkerCount(rawLoadPtr(worker, 0))
++			if ready > 1 and ready <= CoroSmallReadyLimit { coroWorkerPublishSmallReady(worker, ready) }
++		}
+--- a/stdlib/runtime/sched.meh
++++ b/stdlib/runtime/sched.meh
+@@ -257 +257 @@
+-fn schedWorkerPop(worker:uint64) uint64
++fn schedWorkerTakeHead(worker:uint64) uint64
+@@ -269 +268,0 @@
+-	if schedStatsEnabled { schedStatsAdd(SchedStatsLocalDequeue, 1) }
+@@ -272,0 +272,7 @@
++fn schedWorkerPop(worker:uint64) uint64
++{
++	coro = schedWorkerTakeHead(worker)
++	if coro != uint(0) and schedStatsEnabled { schedStatsAdd(SchedStatsLocalDequeue, 1) }
++	ret coro
++}
++
+@@ -404,0 +411,6 @@
++	count:int64, localPeak:int64)
++{
++	schedPublishShard(schedGlobalShard(worker), head, tail, count, localPeak)
++}
++
++fn schedPublishShard(shard:int64, head:uint64, tail:uint64,
+@@ -411 +422,0 @@
+-	shard = schedGlobalShard(worker)

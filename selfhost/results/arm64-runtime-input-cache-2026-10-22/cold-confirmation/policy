@@ -1,0 +1,1 @@
+Compiler artefact cache recreated for every role/run at the same pathname; OS caches not flushed. One worker/shard; generic/neon balanced full-static compilation.

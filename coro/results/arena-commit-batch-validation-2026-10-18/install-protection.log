@@ -1,0 +1,9 @@
+isolated compiler/tool/library installation passed
+darwin_arm64_asan started
+darwin_arm64_asan passed
+darwin_arm64_ubsan started
+darwin_arm64_ubsan passed
+direct_tsan started
+direct_tsan passed
+tsan_stack_reuse started
+tsan_stack_reuse passed

@@ -1,0 +1,27 @@
+mut NestedMatchDestroyed:int64
+class NestedMatchItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { NestedMatchDestroyed += 1 }
+}
+
+fn exercise()
+{
+	value = ((new NestedMatchItem(1), "original"), int64(3))
+	selected = match true { true: value; ?: value }
+	value = ((new NestedMatchItem(2), "replacement"), int64(4))
+	pair, tail = selected
+	item, label = pair
+	if item.value != 1 or label != "original" or tail != 3 { exit(1) }
+	_ = match true { true: value; ?: value }
+	if NestedMatchDestroyed != 0 { exit(2) }
+	selected = value
+}
+
+fn main()
+{
+	exercise()
+	if NestedMatchDestroyed != 2 { exit(4) }
+	println("nested managed tuple match ok: " + NestedMatchDestroyed.str())
+}

@@ -1,0 +1,4 @@
+role	samples	batch_count	median_wall_s	median_user_s	median_system_s	median_maxrss_bytes
+baseline	15	5	0.093485	0.084	0.004	2310144.0
+candidate	15	5	0.093415	0.084	0.004	2310144.0
+llvm	15	5	0.17426	0.16	0.008	2310144.0

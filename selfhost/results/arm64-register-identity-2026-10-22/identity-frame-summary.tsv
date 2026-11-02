@@ -1,0 +1,3 @@
+builder	fixed_entry_frame_bytes	instruction_text_bytes	instructions
+baseline	224	1260	315
+candidate	272	2392	598

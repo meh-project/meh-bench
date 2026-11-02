@@ -1,0 +1,3 @@
+tests/gzip/gzip_differential_test.sh: OK
+/tmp/meh-arm64-resume-20261020/test-inventory/gzip-consolidated/compiler.sh: OK
+/tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/selfhost/stages/third: OK

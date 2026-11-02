@@ -1,0 +1,3 @@
+Initial attempt exited1 before any compilation or measurement at the sandboxed hardware metadata query.
+Captured error: sysctl: sysctl fmt -1 1024 1: Operation not permitted
+The builds directory is empty. CPU model/RAM/core-count metadata was subsequently read successfully with authorised elevation into hardware.txt. Preserve this attempt; use a fresh output directory and hash that metadata input for the actual measurement.

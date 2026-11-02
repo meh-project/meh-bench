@@ -1,0 +1,7 @@
+fixture	count	family	workers	baseline_ms	candidate_ms	change_percent	baseline_peak_rss_KiB	candidate_peak_rss_KiB
+fanout	10000	0	4	7.022	6.484	-7.66	5040.0	5072.0
+fanout	100000	0	4	62.128	62.146	0.03	17776.0	17760.0
+spawnwarm	1000	0	10	1.086	1.096	0.92	4176.0	4512.0
+spawnwarm	10000	0	4	7.402	7.027	-5.07	24096.0	24208.0
+spawnwarm	100000	0	10	132.234	142.801	7.99	217632.0	218016.0
+spawnwarm	100000	0	2	65.972	66.758	1.19	217536.0	217520.0

@@ -1,0 +1,84 @@
+mut Calls:int64
+
+class Holder
+{
+	values:map[string]int64
+}
+
+fn current(holder:Holder) map[string]int64 { Calls = Calls * 10 + 1; ret holder.values }
+fn key(value:string) string { Calls = Calls * 10 + 2; ret value }
+
+fn main() int64
+{
+	holder = new Holder
+	holder.values = new(map[string]int64)
+	values = holder.values
+	delete(values, "absent")
+	values.delete("absent")
+	if len(values) != 0 { ret 1 }
+	values["first"] = 42
+	values["second"] = 99
+	delete(current(holder), key("first"))
+	if Calls != 12 or len(values) != 1 { ret 2 }
+	value, found = values["first"]
+	if found or value != 0 { ret 3 }
+	if values["second"] != 99 { ret 4 }
+	Calls = 0
+	current(holder).delete(key("second"))
+	if Calls != 12 or holder.values.len() != 0 { ret 5 }
+	values["first"] = 7
+	delete(holder.values, "first")
+	delete(holder.values, "first")
+	if len(values) != 0 { ret 6 }
+	for i = 0; i < 40; i += 1 { values[i.str()] = i }
+	for i = 0; i < 40; i += 2 { values.delete(i.str()) }
+	if len(values) != 20 { ret 7 }
+	for i = 0; i < 40; i += 1
+	{
+		_, present = values[i.str()]
+		if present != (i % 2 == 1) { ret 8 }
+	}
+	for i = 0; i < 40; i += 2 { values[i.str()] = i + 100 }
+	if len(values) != 40 or values["0"] != 100 or values["39"] != 39 { ret 9 }
+	for len(values) > 0
+	{
+		for name, _ = values { delete(values, name); break }
+	}
+	flags = new(map[bool]int64)
+	flags[false] = 10
+	flags[true] = 20
+	delete(flags, false)
+	if len(flags) != 1 or flags[true] != 20 { ret 10 }
+	flags.delete(true)
+	if len(flags) != 0 { ret 11 }
+	numbers = new(map[int64]bool)
+	numbers[-7] = true
+	numbers[9] = false
+	numbers.delete(-7)
+	_, present = numbers[-7]
+	if present or len(numbers) != 1 { ret 12 }
+	delete(numbers, 9)
+	if len(numbers) != 0 { ret 13 }
+	texts = new(map[string]string)
+	texts["dynamic" + " key"] = "dynamic" + " value"
+	delete(texts, "dynamic key")
+	text, presentText = texts["dynamic key"]
+	if presentText or text != "" or len(texts) != 0 { ret 14 }
+	objects = new(map[int64]Holder)
+	objects[1] = holder
+	objects[2] = holder
+	objects.delete(1)
+	if len(objects) != 1 or len(objects[2].values) != 0 { ret 15 }
+	delete(objects, 2)
+	if len(objects) != 0 { ret 16 }
+	narrow = new(map[int32]int64)
+	narrow[int32(-1)] = 33
+	narrow[int32(7)] = 44
+	delete(narrow, int32(-1))
+	if len(narrow) != 1 or narrow[int32(7)] != 44 { ret 17 }
+	narrow.delete(int32(7))
+	if len(narrow) != 0 { ret 18 }
+	println("map deletion ok")
+	eprintln("map deletion stderr ok")
+	ret 0
+}

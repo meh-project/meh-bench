@@ -1,0 +1,3 @@
+workload	workers	variant	median_ns	p95_ns	peak_rss_bytes
+fanout	10	control	104320000	106787000	21135360
+fanout	10	candidate	104872000	109274000	20955136

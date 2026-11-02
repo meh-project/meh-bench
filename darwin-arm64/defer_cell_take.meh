@@ -1,0 +1,17 @@
+class TakeCapturedLoopProbe
+{
+ value: int64
+ fn init(value: int64) { self.value = value }
+ fn Read() int64 { ret self.value }
+}
+fn consumeCapturedLoopTake(value: take TakeCapturedLoopProbe) { }
+fn main()
+{
+ value: TakeCapturedLoopProbe = new TakeCapturedLoopProbe(9)
+ for index = 0; index < 1; index += 1
+ {
+  defer { _ = value.Read() }
+ }
+ consumeCapturedLoopTake(value)
+ println(value.Read())
+}

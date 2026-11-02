@@ -1,0 +1,9 @@
+{
+  "decision": "reject private variable-offset v1",
+  "reason": "confirmed compression slowdowns do not meet same-input competitor exception",
+  "reference_comparisons": 8,
+  "measured_calls": 936,
+  "warmup_calls": 72,
+  "confidence_bound_proof": "For every input/reference, the minimum observed Meh time exceeds the maximum reference time. Every pooled or paired median ratio from any joint cycle bootstrap is therefore above one; no 95% upper bound can satisfy the declared pass rule. No bootstrap draws are needed for this rejection.",
+  "candidate_compiler_sha256": "93be2cc18aa3a39b4dd664876716bade741cec6ab3c36ef0837975f525ead51f"
+}

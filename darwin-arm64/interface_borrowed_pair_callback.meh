@@ -1,0 +1,63 @@
+@mod interfaceborrowedpaircallback
+
+mut PairDestroyed:int64
+mut RunnerDestroyed:int64
+
+class PairCallbackProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { PairDestroyed += 1 }
+}
+struct PairCallbackRecord { probe:PairCallbackProbe; text:string }
+
+interface PairCallbackRunner { fn run(callback:fn () int64) int64 }
+class PairCallbackRunnerImpl
+{
+	fn run(callback:fn () int64) int64 { ret callback() }
+	fn deinit() { RunnerDestroyed += 1 }
+}
+
+fn freshPairCallbackRecord(value:int64) PairCallbackRecord
+{
+	record = new(PairCallbackRecord)
+	record.probe = new PairCallbackProbe(value)
+	record.text = "value-" + value.str()
+	ret record
+}
+
+fn explicitBorrowedPairCallback[T](sample:T) fn (pair:borrow[T]) borrow(pair) T
+{
+	ret fn (pair:borrow[T]) borrow(pair) T { ret pair }
+}
+
+fn checkBorrowedPairCallback()
+{
+	source = (freshPairCallbackRecord(33), int64(3))
+	callback = explicitBorrowedPairCallback(source)
+	named = callback(source)
+	temporary = callback((freshPairCallbackRecord(44), int64(4)))
+	first, firstMarker = named
+	second, secondMarker = temporary
+	if first.probe.value != 33 or firstMarker != 3 or second.probe.value != 44 or secondMarker != 4 or PairDestroyed != 0 { exit(1) }
+	first.text = "private view"
+	again, againMarker = source
+	if again.text != "value-33" or againMarker != 3 { exit(2) }
+}
+
+fn checkNamedInterfaceDispatch()
+{
+	runner:PairCallbackRunner = new PairCallbackRunnerImpl
+	if runner.run(fn () int64 { ret 47 }) != 47 or RunnerDestroyed != 0 { exit(3) }
+	runner = nil
+	if RunnerDestroyed != 1 { exit(4) }
+}
+
+fn main()
+{
+	checkBorrowedPairCallback()
+	checkNamedInterfaceDispatch()
+	if PairDestroyed != 2 or RunnerDestroyed != 1 { exit(5) }
+	println("interface borrowed pair callback ok")
+	eprintln("interface borrowed pair callback stderr ok")
+}

@@ -1,0 +1,64 @@
+@mod interface_tuple_coroutines
+
+interface CoroutineTupleReadable { fn value() int64 }
+mut CoroutineTupleDestroyed:int64
+
+class CoroutineTupleSource
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn value() int64 { ret self.number }
+	fn deinit() { CoroutineTupleDestroyed += 1 }
+}
+
+fn coroutineTupleSource(number:int64) CoroutineTupleReadable
+{
+	ret new CoroutineTupleSource(number)
+}
+
+fn coroutineTupleRead[T](pair:T, gate:chan[int64], out:chan[int64], pad0:int64, pad1:int64, pad2:int64)
+{
+	item, marker = pair
+	<-gate
+	if item == nil { out <- marker + pad0 + pad1 + pad2; ret }
+	out <- item.value() + marker + pad0 + pad1 + pad2
+}
+
+fn coroutineTupleImmediate[T](pair:T, out:chan[int64])
+{
+	item, marker = pair
+	out <- item.value() + marker
+}
+
+fn main()
+{
+	gate = new(chan[int64], 2)
+	out = new(chan[int64], 2)
+
+	// Seven packed words force heap-backed coroutine arguments. The child
+	// receives the owned interface lane and releases it after using the tuple.
+	handle = co coroutineTupleRead((coroutineTupleSource(7), int64(5)), gate, out, 0, 0, 0)
+	gate <- 0
+	if <-out != 12 { exit(1) }
+	wait(handle)
+	if CoroutineTupleDestroyed != 1 { exit(2) }
+
+	// Three packed words use the inline descriptor path.
+	handle = co coroutineTupleImmediate((coroutineTupleSource(10), int64(2)), out)
+	if <-out != 12 { exit(3) }
+	wait(handle)
+	if CoroutineTupleDestroyed != 2 { exit(4) }
+
+	// Nil interfaces still occupy the managed tuple lane in the coroutine pack.
+	empty:CoroutineTupleReadable
+	handle = co coroutineTupleRead((empty, int64(9)), gate, out, 1, 2, 3)
+	gate <- 0
+	if <-out != 15 { exit(5) }
+	wait(handle)
+	if CoroutineTupleDestroyed != 2 { exit(6) }
+
+	free(gate)
+	free(out)
+	println("interface tuple coroutine ok")
+	eprintln("interface tuple coroutine stderr ok")
+}

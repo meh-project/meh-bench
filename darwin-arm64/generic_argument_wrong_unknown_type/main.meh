@@ -1,0 +1,3 @@
+@mod main
+fn Identity[T](value:T) T { ret value }
+fn main() { _ = Identity[MissingGenericType](1) }

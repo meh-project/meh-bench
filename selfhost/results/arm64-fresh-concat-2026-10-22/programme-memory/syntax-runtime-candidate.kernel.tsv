@@ -1,0 +1,2 @@
+root_pid	samples	kernel_peak_rss_bytes	sampled_peak_rss_bytes	kernel_peak_footprint_bytes	wait4_peak_rss_bytes	exit_status	end_query_retries
+50538	8	1736704	1736704	1081632	1736704	0	0

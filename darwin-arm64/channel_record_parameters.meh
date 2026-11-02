@@ -1,0 +1,10 @@
+struct ChannelParameterRecord { channel:chan[int64]; code:int64 }
+fn inspect(value:ChannelParameterRecord) int64 { ret value.code }
+fn main()
+{
+	channel = new(chan[int64], 1)
+	result = inspect(new ChannelParameterRecord{channel:channel, code:52})
+	free(channel)
+	if result != 52 { exit(1) }
+	println("channel record parameters ok")
+}

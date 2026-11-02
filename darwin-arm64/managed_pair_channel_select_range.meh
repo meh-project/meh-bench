@@ -1,0 +1,63 @@
+mut ManagedPairSelectRangeDeaths:int64
+
+class ManagedPairSelectRangeItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManagedPairSelectRangeDeaths += 1 }
+}
+
+fn managedPairSelectRangeChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn checkSelectedPairTransfer()
+{
+	channel = managedPairSelectRangeChannel((new ManagedPairSelectRangeItem(-1), "seed"), 1)
+	select { case channel <- (new ManagedPairSelectRangeItem(10), "selected"): nil; default: exit(1) }
+	selected = (new ManagedPairSelectRangeItem(-2), "old")
+	select { case selected = <-channel: nil; default: exit(2) }
+	selectedItem, selectedLabel = selected
+	if selectedItem.value != 10 or selectedLabel != "selected" { exit(3) }
+	close(channel)
+	free(channel)
+}
+
+fn checkUnboundReceiveCleanup()
+{
+	channel = managedPairSelectRangeChannel((int64(0), new ManagedPairSelectRangeItem(-3)), 1)
+	channel.send((int64(20), new ManagedPairSelectRangeItem(20)))
+	select { case <-channel: nil; default: exit(4) }
+	if ManagedPairSelectRangeDeaths != 5 { exit(5) }
+	close(channel)
+	free(channel)
+}
+
+fn checkPairRangeAndClose()
+{
+	channel = managedPairSelectRangeChannel((int64(0), new ManagedPairSelectRangeItem(-4)), 2)
+	channel.send((int64(30), new ManagedPairSelectRangeItem(30)))
+	channel.send((int64(40), new ManagedPairSelectRangeItem(40)))
+	close(channel)
+	sum = int64(0)
+	for pair = channel
+	{
+		code, item = pair
+		if item.value != code { exit(6) }
+		sum += code
+	}
+	if sum != 70 { exit(7) }
+	free(channel)
+}
+
+fn main()
+{
+	checkSelectedPairTransfer()
+	if ManagedPairSelectRangeDeaths != 3 { exit(8) }
+	checkUnboundReceiveCleanup()
+	if ManagedPairSelectRangeDeaths != 5 { exit(10) }
+	checkPairRangeAndClose()
+	if ManagedPairSelectRangeDeaths != 8 { exit(9) }
+	println("managed pair channel select and range ok: " + ManagedPairSelectRangeDeaths.str())
+}

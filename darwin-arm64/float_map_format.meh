@@ -1,0 +1,20 @@
+fn floatMapFormatRound()
+{
+	narrow = map[float32]float32{float32(1.25):float32(2.5), float32(-2.5):float32(1.25)}
+	wide = map[float64]float64{1.25:2.5, -2.5:1.25}
+	if format("{}", narrow) != "{-2.5: 1.25, 1.25: 2.5}" { exit(1) }
+	if format("{}", narrow) != format("{}", wide) { exit(2) }
+	if format("{:.2f}", narrow) != "{-2.50: 1.25, 1.25: 2.50}" { exit(3) }
+	if format("{}", map[string]float32{"fraction":float32(1.25)}) != "{\"fraction\": 1.25}" { exit(4) }
+	if format("{}", map[float32]string{float32(1.25):"value"}) != "{1.25: \"value\"}" { exit(5) }
+	if format("{}", map[int64][]float32{1:[float32(1.25), float32(2.5)]}) != "{1: [1.25, 2.5]}" { exit(6) }
+	unrounded:float32 = 16777217
+	if format("{:.0f}", map[float32]float32{unrounded:unrounded}) != "{16777217: 16777217}" { exit(7) }
+	if format("{}", map[string]float32{"zero":float32(-0.0)}) != "{\"zero\": -0}" { exit(8) }
+	if format("{}", map[string]float32{"nan":float32(nan()), "inf":float32(inf(1))}) != "{\"inf\": inf, \"nan\": nan}" { exit(9) }
+}
+fn main()
+{
+	for i = 0; i < 10000; i += 1 { floatMapFormatRound() }
+	println("float map format ok")
+}

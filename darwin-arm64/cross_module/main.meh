@@ -1,0 +1,14 @@
+@mod cross_module_main
+@inc ./helpers
+
+fn main() int64
+{
+	value = helpers.ExportedSum(1, 2, 3, 4, 5, 6, 7, 8, 9)
+	if value != 45
+	{
+		eprintln("imported source call failed")
+		ret 1
+	}
+	println("imported source call ok")
+	ret 0
+}

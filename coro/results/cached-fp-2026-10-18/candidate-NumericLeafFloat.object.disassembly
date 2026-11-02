@@ -1,0 +1,104 @@
+00000000000037e4 <_NumericLeafFloat>:
+    37e4:      	cbz	x28, 0x38a4 <_NumericLeafFloat+0xc0>
+    37e8:      	mov	x9, sp
+    37ec:      	subs	x9, x9, x28
+    37f0:      	b.lo	0x3800 <_NumericLeafFloat+0x1c>
+    37f4:      	mov	x10, #0x330             ; =816
+    37f8:      	cmp	x9, x10
+    37fc:      	b.hs	0x38a4 <_NumericLeafFloat+0xc0>
+    3800:      	sub	sp, sp, #0xa0
+    3804:      	stp	x29, x30, [sp, #0x90]
+    3808:      	add	x29, sp, #0x90
+    380c:      	str	x8, [sp, #0x80]
+    3810:      	str	x0, [sp]
+    3814:      	str	d0, [sp, #0x40]
+    3818:      	str	x1, [sp, #0x8]
+    381c:      	str	d1, [sp, #0x48]
+    3820:      	str	x2, [sp, #0x10]
+    3824:      	str	d2, [sp, #0x50]
+    3828:      	str	x3, [sp, #0x18]
+    382c:      	str	d3, [sp, #0x58]
+    3830:      	str	x4, [sp, #0x20]
+    3834:      	str	d4, [sp, #0x60]
+    3838:      	str	x5, [sp, #0x28]
+    383c:      	str	d5, [sp, #0x68]
+    3840:      	str	x6, [sp, #0x30]
+    3844:      	str	d6, [sp, #0x70]
+    3848:      	str	x7, [sp, #0x38]
+    384c:      	str	d7, [sp, #0x78]
+    3850:      	mov	x0, #0x330              ; =816
+    3854:      	bl	0x3854 <_NumericLeafFloat+0x70>
+    3858:      	ldr	x0, [sp]
+    385c:      	ldr	d0, [sp, #0x40]
+    3860:      	ldr	x1, [sp, #0x8]
+    3864:      	ldr	d1, [sp, #0x48]
+    3868:      	ldr	x2, [sp, #0x10]
+    386c:      	ldr	d2, [sp, #0x50]
+    3870:      	ldr	x3, [sp, #0x18]
+    3874:      	ldr	d3, [sp, #0x58]
+    3878:      	ldr	x4, [sp, #0x20]
+    387c:      	ldr	d4, [sp, #0x60]
+    3880:      	ldr	x5, [sp, #0x28]
+    3884:      	ldr	d5, [sp, #0x68]
+    3888:      	ldr	x6, [sp, #0x30]
+    388c:      	ldr	d6, [sp, #0x70]
+    3890:      	ldr	x7, [sp, #0x38]
+    3894:      	ldr	d7, [sp, #0x78]
+    3898:      	ldr	x8, [sp, #0x80]
+    389c:      	ldp	x29, x30, [sp, #0x90]
+    38a0:      	add	sp, sp, #0xa0
+    38a4:      	sub	sp, sp, #0x30
+    38a8:      	str	x29, [sp, #0x20]
+    38ac:      	str	x30, [sp, #0x28]
+    38b0:      	mov	x29, sp
+    38b4:      	add	x29, x29, #0x20
+    38b8:      	str	d9, [sp]
+    38bc:      	str	x19, [sp, #0x8]
+    38c0:      	str	d8, [sp, #0x10]
+    38c4:      	str	x20, [sp, #0x18]
+    38c8:      	fmov	d9, d0
+    38cc:      	mov	x0, x0
+    38d0:      	mov	x19, x0
+    38d4:      	fmov	d0, d9
+    38d8:      	fmov	d8, d0
+    38dc:      	fmov	d0, d9
+    38e0:      	fmov	d1, #0.50000000
+    38e4:      	fadd	d0, d0, d1
+    38e8:      	fmov	d9, d0
+    38ec:      	movz	x0, #0x0, lsl #48
+    38f0:      	mov	x20, x0
+    38f4:      	mov	x11, x20
+    38f8:      	fmov	d16, d8
+    38fc:      	fmov	d17, d9
+
+0000000000003900 <.Lmeh356>:
+    3900:      	mov	x0, x11
+    3904:      	mov	x9, x0
+    3908:      	mov	x0, x19
+    390c:      	cmp	x9, x0
+    3910:      	b.ge	0x392c <.Lmeh357>
+    3914:      	fadd	d16, d16, d17
+    3918:      	adrp	x9, 0x3000 <.Lmeh308+0x2bc>
+    391c:      	ldr	d1, [x9]
+    3920:      	fadd	d17, d17, d1
+
+0000000000003924 <.Lmeh358>:
+    3924:      	add	x11, x11, #0x1
+    3928:      	b	0x3900 <.Lmeh356>
+
+000000000000392c <.Lmeh357>:
+    392c:      	mov	x20, x11
+    3930:      	fmov	d8, d16
+    3934:      	fmov	d9, d17
+    3938:      	fmov	d0, d8
+    393c:      	fmov	d1, d9
+    3940:      	fadd	d0, d0, d1
+    3944:      	ldr	d9, [sp]
+    3948:      	ldr	x19, [sp, #0x8]
+    394c:      	ldr	d8, [sp, #0x10]
+    3950:      	ldr	x20, [sp, #0x18]
+    3954:      	ldr	x29, [sp, #0x20]
+    3958:      	ldr	x30, [sp, #0x28]
+    395c:      	add	sp, sp, #0x30
+    3960:      	ret
+

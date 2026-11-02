@@ -1,0 +1,9 @@
+// split: splits a multi-megabyte string into many parts, exercising the
+// byte-range scan (formerly a quadratic suffix-copy per separator).
+@inc strings
+
+fn main()
+{
+	parts = strings.Split(strings.Repeat("ab,", 500000), ",")
+	println("split parts {}", len(parts))
+}

@@ -1,0 +1,52 @@
+@mod recordtuplecoroutinearguments
+
+mut Destroyed:int64
+class CoroutineArgumentProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+struct CoroutineArgumentLeaf { label:string; probe:CoroutineArgumentProbe }
+struct CoroutineArgumentRecord { leaf:CoroutineArgumentLeaf; label:string }
+
+fn fresh(value:int64) CoroutineArgumentRecord
+{
+	leaf = new(CoroutineArgumentLeaf)
+	leaf.label = "leaf-" + value.str()
+	leaf.probe = new CoroutineArgumentProbe(value)
+	record = new(CoroutineArgumentRecord)
+	record.leaf = leaf
+	record.label = "record-" + value.str()
+	ret record
+}
+fn task[T](pair:T, out:chan[int64])
+{
+	record, marker = pair
+	record.label = "task private copy"
+	record.leaf.label = "task private leaf"
+	out <- record.leaf.probe.value + marker
+}
+fn checkCoroutineArguments()
+{
+	source = (fresh(88), int64(8))
+	out = new(chan[int64])
+	handle = co task(source, out)
+	actual = <-out
+	wait(handle)
+	if actual != 96 or Destroyed != 0 { exit(1) }
+	record, marker = source
+	if record.label != "record-88" or record.leaf.label != "leaf-88" or marker != 8 { exit(2) }
+	handle = co task((fresh(99), int64(9)), out)
+	actual = <-out
+	wait(handle)
+	if actual != 108 or Destroyed != 1 { exit(3) }
+	free(out)
+}
+fn main()
+{
+	checkCoroutineArguments()
+	if Destroyed != 2 { exit(4) }
+	println("record tuple coroutine arguments ok")
+	eprintln("record tuple coroutine arguments stderr ok")
+}

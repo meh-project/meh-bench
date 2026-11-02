@@ -1,0 +1,41 @@
+@manual
+@mod defer_nullable_class_cells
+
+mut NullableClassDeferDeaths: int64 = 0
+mut NullableClassDeferTrace: int64 = 0
+
+class NullableClassDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { NullableClassDeferDeaths += 1 }
+}
+
+fn captureNullableClassDefer(returnEarly: bool)
+{
+	value: NullableClassDeferProbe? = nil
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if value == nil { NullableClassDeferTrace = NullableClassDeferTrace * 10 + 1 }
+			else if value.value == 21 { NullableClassDeferTrace = NullableClassDeferTrace * 10 + 2 }
+			else { exit(1) }
+			value = nil
+		}
+		value = new NullableClassDeferProbe(20 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	NullableClassDeferDeaths = 0
+	NullableClassDeferTrace = 0
+	captureNullableClassDefer(false)
+	if NullableClassDeferTrace != 21 or NullableClassDeferDeaths != 2 { exit(2) }
+	NullableClassDeferTrace = 0
+	captureNullableClassDefer(true)
+	if NullableClassDeferTrace != 21 or NullableClassDeferDeaths != 4 { exit(3) }
+	println("defer nullable class cells ok")
+	eprintln("defer nullable class cells stderr ok")
+}

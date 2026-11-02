@@ -1,0 +1,33 @@
+@mod defer_explicit_variant_type_arguments
+mut ProbeTrace:string = ""
+variant ProbeValue
+{
+	Number(value:int64)
+	Empty
+}
+fn identity[T](value:T) T { ret value }
+fn matches(value:ProbeValue, expected:int64) bool
+{
+	observed = match value { Number(number): number; Empty: -1 }
+	ProbeTrace += observed.str() + ":" + expected.str() + ";"
+	ret observed == expected
+}
+@manual
+fn capture()
+{
+	for index:int64 = 0; index < 2; index += 1
+	{
+		value = ProbeValue.Number(index + 7)
+		result = identity[ProbeValue](value)
+		if !matches(result, index + 7) { exit(2) }
+		defer { _ = matches(result, index + 7) }
+	}
+}
+fn main()
+{
+	capture()
+	if ProbeTrace != "7:7;8:8;8:9;7:9;" { exit(1) }
+	ProbeTrace = ""
+	println("defer explicit variant type arguments ok")
+	eprintln("defer explicit variant type arguments stderr ok")
+}

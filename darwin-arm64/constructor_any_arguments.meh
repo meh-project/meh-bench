@@ -1,0 +1,64 @@
+mut ConstructorAnyDestroyed:int64
+class ConstructorAnyBox
+{
+	value:any
+	fn init(value:any) { self.value = value }
+	fn deinit() { ConstructorAnyDestroyed += 1 }
+}
+class ConstructorAnyFallible
+{
+	value:any
+	fn init(value:any, fail:bool) error
+	{
+		self.value = value
+		if fail { ret error("constructor failure") }
+		ret nil
+	}
+	fn deinit() { ConstructorAnyDestroyed += 1 }
+}
+fn constructorAnyCases(n:int64)
+{
+	values = new(map[string]any)
+	number = new ConstructorAnyBox(61)
+	values["number"] = number.value
+	integer, ok = values["number":int64]
+	if !ok or integer != 61 { exit(1) }
+	text = new ConstructorAnyBox("constructor " + n.str())
+	values["text"] = text.value
+	label, ok = values["text":string]
+	if !ok or label != "constructor " + n.str() { exit(2) }
+	floating = new ConstructorAnyBox(1.25)
+	values["float"] = floating.value
+	fraction, ok = values["float":float64]
+	if !ok or fraction != 1.25 { exit(3) }
+	problem = new ConstructorAnyBox(error("boxed error"))
+	values["error"] = problem.value
+	err, ok = values["error":error]
+	if !ok or err == nil or err.str() != "boxed error" { exit(4) }
+	empty = new ConstructorAnyBox(nil)
+	if empty.value != nil { exit(5) }
+	boxed:any = n
+	copy = new ConstructorAnyBox(boxed)
+	values["copy"] = copy.value
+	integer, ok = values["copy":int64]
+	if !ok or integer != n { exit(6) }
+	passed, err = new ConstructorAnyFallible(71, false)
+	if passed == nil or err != nil { exit(7) }
+	values["passed"] = passed.value
+	integer, ok = values["passed":int64]
+	if !ok or integer != 71 { exit(8) }
+	failed, err = new ConstructorAnyFallible("failed " + n.str(), true)
+	if failed == nil or err == nil or err.str() != "constructor failure" { exit(9) }
+	values["failed"] = failed.value
+	label, ok = values["failed":string]
+	if !ok or label != "failed " + n.str() { exit(10) }
+}
+fn main()
+{
+	for n = 0; n < 10000; n += 1
+	{
+		constructorAnyCases(n)
+		if ConstructorAnyDestroyed != (n + 1) * 8 { exit(11) }
+	}
+	println("constructor any arguments ok")
+}

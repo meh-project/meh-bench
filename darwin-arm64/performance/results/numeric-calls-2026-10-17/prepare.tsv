@@ -1,0 +1,4 @@
+fixture	backend	build_status	run_status	binary_bytes	stdout_match	stderr_empty
+numeric_calls	llvm	0	0	315408	yes	yes
+numeric_calls	darwin-arm64	0	0	119296	yes	yes
+numeric_calls	baseline-direct	0	0	119296	yes	yes

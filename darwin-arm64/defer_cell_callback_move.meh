@@ -1,0 +1,10 @@
+class CallbackMoveMisuseProbe { fn Read() int64 { ret 1 } }
+fn runCallbackMoveMisuse()
+{
+ owner: CallbackMoveMisuseProbe = new CallbackMoveMisuseProbe
+ for index: int64 = 0; index < 1; index += 1
+ {
+  defer { _ = move(owner); _ = owner.Read() }
+ }
+}
+fn main() { runCallbackMoveMisuse() }

@@ -1,0 +1,4 @@
+# Known mehc check divergences. This list is empty: mehc check now agrees with
+# the C++ compiler on accept/reject for every example, stdlib and test file.
+# Re-add a line here only for a genuine not-yet-implemented feature; the
+# harness fails on any divergence not listed.

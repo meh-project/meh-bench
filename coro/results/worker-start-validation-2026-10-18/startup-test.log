@@ -1,0 +1,5 @@
+worker startup locks: native dynamic and fixed-one passed
+worker startup locks: llvm dynamic and fixed-one passed
+worker startup locks: former guards reproduce mask 0
+worker startup locks: native full/partial creation failures passed
+worker startup locks: llvm full/partial creation failures passed

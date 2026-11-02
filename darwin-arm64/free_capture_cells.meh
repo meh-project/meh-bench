@@ -1,0 +1,112 @@
+mut FreeCellDeaths: int64 = 0
+mut FreeCellConditionalRuns: int64 = 0
+mut FreeCellItemRuns: int64 = 0
+mut FreeCellOuterRuns: int64 = 0
+mut FreeCellEarlyRuns: int64 = 0
+mut FreeCellTrace: string = ""
+
+class FreeCellProbe
+{
+	code: int64
+	fn init(code: int64) { self.code = code }
+	fn deinit() { FreeCellDeaths += 1 }
+}
+
+fn exerciseFreeCaptureCells()
+{
+	outer: FreeCellProbe = new FreeCellProbe(1)
+	outerMap: map[string]string = new(map[string]string)
+	outerMap["outer-1"] = "outer-1"
+	outerSet: set[string] = new(set[string])
+	outerSet.add("outer-1")
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		item: FreeCellProbe = new FreeCellProbe(10 + label)
+		itemMap: map[string]string = new(map[string]string)
+		itemMap["item-" + label.str()] = "item-" + label.str()
+		itemSet: set[string] = new(set[string])
+		itemSet.add("item-" + label.str())
+		defer {
+			if item.code != 20 + label { exit(1) }
+			if len(itemMap) != 1 or itemMap["item-new-" + label.str()] != "item-new-" + label.str() { exit(2) }
+			if len(itemSet) != 1 or !itemSet.contains("item-new-" + label.str()) { exit(3) }
+			FreeCellItemRuns += 1
+			FreeCellTrace += "i" + label.str()
+		}
+		if index == 1
+		{
+			defer {
+				if outer.code != 3 or len(outerMap) != 1 or outerMap["outer-3"] != "outer-3" { exit(4) }
+				if len(outerSet) != 1 or !outerSet.contains("outer-3") { exit(5) }
+				FreeCellConditionalRuns += 1
+				FreeCellTrace += "c" + label.str()
+			}
+		}
+		defer {
+			if outer.code != 3 or len(outerMap) != 1 or outerMap["outer-3"] != "outer-3" { exit(6) }
+			if len(outerSet) != 1 or !outerSet.contains("outer-3") { exit(7) }
+			FreeCellOuterRuns += 1
+			FreeCellTrace += "u" + label.str()
+		}
+		free(item)
+		item = new FreeCellProbe(20 + label)
+		free(itemMap)
+		itemMap = new(map[string]string)
+		itemMap["item-new-" + label.str()] = "item-new-" + label.str()
+		free(itemSet)
+		itemSet = new(set[string])
+		itemSet.add("item-new-" + label.str())
+		free(outer)
+		outer = new FreeCellProbe(2 + label)
+		free(outerMap)
+		outerMap = new(map[string]string)
+		outerMap["outer-" + (2 + label).str()] = "outer-" + (2 + label).str()
+		free(outerSet)
+		outerSet = new(set[string])
+		outerSet.add("outer-" + (2 + label).str())
+	}
+}
+
+fn exerciseFreeCaptureEarlyReturn() int64
+{
+	value: FreeCellProbe = new FreeCellProbe(30)
+	values: map[string]string = new(map[string]string)
+	values["old"] = "old"
+	words: set[string] = new(set[string])
+	words.add("old")
+	defer {
+		if value.code != 31 or len(values) != 1 or values["new"] != "new" { exit(8) }
+		if len(words) != 1 or !words.contains("new") { exit(9) }
+		FreeCellEarlyRuns += 1
+		FreeCellTrace += "e"
+	}
+	free(value)
+	value = new FreeCellProbe(31)
+	free(values)
+	values = new(map[string]string)
+	values["new"] = "new"
+	free(words)
+	words = new(set[string])
+	words.add("new")
+	ret 7
+}
+
+fn main()
+{
+	FreeCellDeaths = 0
+	FreeCellConditionalRuns = 0
+	FreeCellItemRuns = 0
+	FreeCellOuterRuns = 0
+	FreeCellEarlyRuns = 0
+	FreeCellTrace = ""
+	exerciseFreeCaptureCells()
+	if exerciseFreeCaptureEarlyReturn() != 7 { exit(10) }
+	if FreeCellConditionalRuns != 1 or FreeCellEarlyRuns != 1 { exit(11) }
+	if FreeCellItemRuns != 2 or FreeCellOuterRuns != 2 { exit(12) }
+	if FreeCellTrace != "u1c1i1u0i0e" { exit(13) }
+	if FreeCellDeaths != 9 { exit(14) }
+	FreeCellTrace = ""
+	println("free capture cells ok")
+	eprintln("free capture cells stderr ok")
+}

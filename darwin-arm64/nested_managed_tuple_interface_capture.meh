@@ -1,0 +1,61 @@
+mut NestedInterfaceCaptureDestroyed:int64
+interface NestedInterfaceCaptureReader { fn value() int64 }
+
+class NestedInterfaceCaptureItem
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn value() int64 { ret self.code }
+	fn deinit() { NestedInterfaceCaptureDestroyed += 1 }
+}
+
+fn capture[T](sample:T) fn () T
+{
+	ret fn () T { ret sample }
+}
+
+fn captureNonNilInterface() int64
+{
+	reader:NestedInterfaceCaptureReader = new NestedInterfaceCaptureItem(17)
+	empty:NestedInterfaceCaptureReader
+	sample = ((reader, "kept"), int64(3))
+	callback = capture(sample)
+	reader = nil
+	sample = ((empty, "replaced"), int64(4))
+	result = callback()
+	pair, tail = result
+	capturedReader, text = pair
+	if capturedReader == nil { ret 1 }
+	if capturedReader.value() != 17 { ret 2 }
+	if text != "kept" { ret 3 }
+	if tail != 3 { ret 4 }
+	capturedReader = nil
+	callback = nil
+	ret 0
+}
+
+fn captureNilInterface() int64
+{
+	reader:NestedInterfaceCaptureReader
+	sample = ((reader, "nil"), int64(5))
+	callback = capture(sample)
+	sample = ((reader, "replaced"), int64(6))
+	result = callback()
+	pair, tail = result
+	capturedReader, text = pair
+	if capturedReader != nil { ret 1 }
+	if text != "nil" { ret 2 }
+	if tail != 5 { ret 3 }
+	callback = nil
+	ret 0
+}
+
+fn main()
+{
+	first = captureNonNilInterface()
+	if first != 0 { eprintln("non-nil capture failed: " + first.str()); exit(1) }
+	second = captureNilInterface()
+	if second != 0 { eprintln("nil capture failed: " + second.str()); exit(1) }
+	if NestedInterfaceCaptureDestroyed != 1 { eprintln("unexpected destructor count: " + NestedInterfaceCaptureDestroyed.str()); exit(1) }
+	println("nested managed tuple interface capture ok: " + NestedInterfaceCaptureDestroyed.str())
+}

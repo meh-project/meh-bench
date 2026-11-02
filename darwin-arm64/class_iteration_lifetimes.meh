@@ -1,0 +1,96 @@
+mut ClassIterationDestroyed:int64
+class ClassIterationItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ClassIterationDestroyed += 1 }
+}
+fn classIterationMap() map[string]ClassIterationItem
+{
+	items = new(map[string]ClassIterationItem)
+	items["item"] = new ClassIterationItem(10)
+	ret items
+}
+fn classIterationReturn() ClassIterationItem
+{
+	for item = [new ClassIterationItem(18)] { ret item }
+	ret nil
+}
+fn main() int64
+{
+	iterations = 0
+	for item = [new ClassIterationItem(1), new ClassIterationItem(2)]
+	{
+		if ClassIterationDestroyed != iterations { ret 1 }
+		local = new ClassIterationItem(item.value)
+		iterations += 1
+		continue
+	}
+	if iterations != 2 or ClassIterationDestroyed != 4 { ret 2 }
+	items = [new ClassIterationItem(5)]
+	for item = items
+	{
+		items = nil
+		if item.value != 5 or ClassIterationDestroyed != 4 { ret 3 }
+	}
+	if ClassIterationDestroyed != 5 { ret 4 }
+	values = new(map[string]ClassIterationItem)
+	values["first"] = new ClassIterationItem(1)
+	values["second"] = new ClassIterationItem(2)
+	iterations = 0
+	for key, value = values
+	{
+		if ClassIterationDestroyed != 5 + iterations * 2 { ret 5 }
+		values.delete(key)
+		if value.value < 1 or value.value > 2 { ret 6 }
+		local = new ClassIterationItem(value.value)
+		iterations += 1
+		continue
+	}
+	if iterations != 2 or ClassIterationDestroyed != 9 { ret 7 }
+	for key, value = classIterationMap() { if value.value != 10 { ret 8 }; break }
+	if ClassIterationDestroyed != 10 { ret 9 }
+	for item = [new ClassIterationItem(11), new ClassIterationItem(12)] { break }
+	if ClassIterationDestroyed != 12 { ret 10 }
+	escaped:ClassIterationItem = nil
+	for item = [new ClassIterationItem(13)] { escaped = item }
+	if escaped.value != 13 or ClassIterationDestroyed != 12 { ret 11 }
+	escaped = nil
+	if ClassIterationDestroyed != 13 { ret 12 }
+	for outer = [new ClassIterationItem(15)]
+	{
+		for inner = [new ClassIterationItem(14)] { break }
+		if outer.value != 15 or ClassIterationDestroyed != 14 { ret 13 }
+		break
+	}
+	if ClassIterationDestroyed != 15 { ret 14 }
+	values["shadowed"] = new ClassIterationItem(16)
+	for values, item = values
+	{
+		if values != "shadowed" or item.value != 16 { ret 15 }
+	}
+	if len(values) != 1 or ClassIterationDestroyed != 15 { ret 16 }
+	values.delete("shadowed")
+	if ClassIterationDestroyed != 16 { ret 17 }
+	for _, _ = classIterationMap() { continue }
+	empty = new([]ClassIterationItem)
+	for item = empty { ret 18 }
+	for _, _ = values { ret 19 }
+	if ClassIterationDestroyed != 17 { ret 20 }
+	indexed = [new ClassIterationItem(19), new ClassIterationItem(20)]
+	for index, item = indexed
+	{
+		if index == 0 and item.value != 19 { ret 23 }
+		if index == 1 and item.value != 20 { ret 24 }
+	}
+	if ClassIterationDestroyed != 17 { ret 25 }
+	indexed = nil
+	if ClassIterationDestroyed != 19 { ret 26 }
+	returned = classIterationReturn()
+	if returned.value != 18 or ClassIterationDestroyed != 19 { ret 21 }
+	returned = nil
+	if ClassIterationDestroyed != 20 { ret 22 }
+	println("class iteration lifetimes ok")
+	eprintln("class iteration lifetimes stderr ok")
+	ret 0
+}

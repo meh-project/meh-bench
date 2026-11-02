@@ -1,0 +1,22 @@
+@mod defer_generic_spread_record_list
+
+struct DeferSpreadRecord { value: int64 }
+mut DeferSpreadTrace: int64 = 0
+
+fn firstDeferSpread[T](values: ...T) T { ret values[0] }
+
+fn captureDeferSpreadRecords()
+{
+	for index: int64 = 1; index <= 2; index += 1
+	{
+		selected = firstDeferSpread([new DeferSpreadRecord{value: index}]...)
+		defer { DeferSpreadTrace = DeferSpreadTrace * 10 + selected.value }
+	}
+}
+
+fn main()
+{
+	captureDeferSpreadRecords()
+	println(DeferSpreadTrace.str())
+	eprintln("generic record spread defer stderr ok")
+}

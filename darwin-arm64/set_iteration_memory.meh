@@ -1,0 +1,20 @@
+fn main() int64
+{
+	for i = 0; i < 200000; i += 1
+	{
+		values = set("key" + i.str(), "other" + i.str())
+		count = 0
+		for value = values
+		{
+			values.delete(value)
+			if len(value) == 0 { ret 1 }
+			count += 1
+		}
+		if count != 2 { ret 2 }
+		for value = set("continue" + i.str()) { continue }
+		for value = set("break" + i.str()) { break }
+	}
+	println("set iteration memory ok")
+	eprintln("set iteration memory stderr ok")
+	ret 0
+}

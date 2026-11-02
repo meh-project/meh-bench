@@ -1,0 +1,9 @@
+class BranchFreeProbe { fn Read() int64 { ret 1 } }
+fn runBranchFreeThenRead(enabled: bool)
+{
+ owner: BranchFreeProbe = new BranchFreeProbe
+ for index: int64 = 0; index < 1; index += 1 { defer { _ = owner.Read() } }
+ if enabled { free(owner) }
+ _ = owner.Read()
+}
+fn main() { runBranchFreeThenRead(true) }

@@ -1,0 +1,11 @@
+@mod inferred_alias_move_read
+fn invalidAliasMoveRead()
+{
+	source:int64 = 3
+	value = source
+	for index:int64 = 0; index < 1; index += 1
+	{
+		defer { _ = move(value); _ = value }
+	}
+}
+fn main() { invalidAliasMoveRead() }

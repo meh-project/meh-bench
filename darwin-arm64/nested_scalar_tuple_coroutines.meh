@@ -1,0 +1,58 @@
+@mod nestedscalartuplecoroutines
+
+fn smallTask[T](out:chan[int64], value:T)
+{
+	pair, flag = value
+	a, b = pair
+	result = int64(a) + int64(b)
+	if flag { result += 1 }
+	out <- result
+}
+fn deepTask[T](before:int64, value:T, after:int64, out:chan[float64])
+{
+	upper, lower = value
+	pair, flag = upper
+	a, b = pair
+	c, d = lower
+	result = float64(a) + float64(b) + float64(c) + float64(d) + float64(before) + float64(after)
+	if flag { result += 1 }
+	out <- result
+}
+fn largeTask[T](value:T, out:chan[int64])
+{
+	first, second, third = value
+	a, b, c = first
+	d, e, f = second
+	g, h, i = third
+	out <- a + b + c + d + e + f + g + h + i
+}
+fn main()
+{
+	out = new(chan[int64])
+	small = ((int8(-7), uint16(600)), true)
+	handle = co smallTask(out, small)
+	actual = <-out
+	wait(handle)
+	if actual != 594 { exit(1) }
+	handle = co smallTask(out, ((int8(8), uint16(9)), false))
+	actual = <-out
+	wait(handle)
+	if actual != 17 { exit(2) }
+	handle = co largeTask(((int64(1), int64(2), int64(3)), (int64(4), int64(5), int64(6)), (int64(7), int64(8), int64(9))), out)
+	actual = <-out
+	wait(handle)
+	if actual != 45 { exit(5) }
+	free(out)
+	floats = new(chan[float64])
+	deep = (((float32(1.5), int64(4)), true), (float64(2.25), int8(-2)))
+	handle = co deepTask(10, deep, 20, floats)
+	floatActual = <-floats
+	wait(handle)
+	if floatActual != 36.75 { exit(3) }
+	handle = co deepTask(1, (((float32(2.5), int64(3)), false), (float64(4.25), int8(-1))), 2, floats)
+	floatActual = <-floats
+	wait(handle)
+	if floatActual != 11.75 { exit(4) }
+	free(floats)
+	println("nested scalar tuple coroutines ok")
+}

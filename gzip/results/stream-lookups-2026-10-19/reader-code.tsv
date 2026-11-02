@@ -1,0 +1,5 @@
+variant	instructions	call_sites	list_retains	list_releases	list_gets
+baseline	2078	153	7	6	0
+production	1994	135	1	0	0
+coroutine-baseline	2277	180	7	6	0
+coroutine-final	2193	162	1	0	0

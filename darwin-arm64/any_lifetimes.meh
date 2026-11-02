@@ -1,0 +1,85 @@
+mut AnyHoldersDestroyed:int64
+class LifetimeAnyHolder
+{
+	value:any
+	fn deinit() { AnyHoldersDestroyed += 1 }
+}
+fn anyBorrow(value:any) borrow(value) any { ret value }
+fn anyOwned(value:any) any { ret value }
+fn anyClear(holder:LifetimeAnyHolder) int64 { holder.value = nil; ret 0 }
+fn anySave(value:any, values:map[string]any, unused:int64) { values["saved"] = value }
+fn anyMake() any { ret "made" + " value" }
+fn anyTemporaryHolder() LifetimeAnyHolder
+{
+	holder = new LifetimeAnyHolder
+	holder.value = "temporary" + " parent"
+	ret holder
+}
+fn anyCases() int64
+{
+	values = new(map[string]any)
+	value:any = "local" + " value"
+	alias = value
+	value = nil
+	values["saved"] = alias
+	text, ok = values["saved":string]
+	if !ok or text != "local value" { ret 1 }
+	value = alias
+	value = value
+	alias = nil
+	values["saved"] = value
+	text, ok = values["saved":string]
+	if !ok or text != "local value" { ret 2 }
+	holder = new LifetimeAnyHolder
+	holder.value = anyOwned(value)
+	anySave(holder.value, values, anyClear(holder))
+	text, ok = values["saved":string]
+	if !ok or text != "local value" or holder.value != nil { ret 3 }
+	borrowed = anyBorrow("borrowed" + " temporary")
+	values["saved"] = anyOwned(borrowed)
+	text, ok = values["saved":string]
+	if !ok or text != "borrowed temporary" { ret 4 }
+	anySave(42, values, 0)
+	number, ok = values["saved":int64]
+	if !ok or number != 42 { ret 5 }
+	anySave(anyMake(), values, 0)
+	text, ok = values["saved":string]
+	if !ok or text != "made value" { ret 6 }
+	anyMake()
+	value, found = values["saved"]
+	if !found { ret 7 }
+	values["copy"] = values["saved"]
+	delete(values, "saved")
+	values["saved"] = value
+	text, ok = values["saved":string]
+	if !ok or text != "made value" { ret 8 }
+	value, found = values["missing"]
+	if found or value != nil { ret 9 }
+	_, found = values["copy"]
+	if !found { ret 10 }
+	_, _ = values["copy":string]
+	_, _ = values["missing"]
+	holder.value = anyTemporaryHolder().value
+	if AnyHoldersDestroyed != 1 { ret 11 }
+	copied = holder.value
+	free(holder)
+	values["saved"] = copied
+	text, ok = values["saved":string]
+	if !ok or text != "temporary parent" or AnyHoldersDestroyed != 2 { ret 12 }
+	captured = copied
+	callback = fn () any { ret captured }
+	copied = nil
+	captured = nil
+	values["saved"] = callback()
+	text, ok = values["saved":string]
+	if !ok or text != "temporary parent" { ret 13 }
+	ret 0
+}
+fn main() int64
+{
+	status = anyCases()
+	if status != 0 { ret status }
+	println("any lifetimes ok")
+	eprintln("any lifetimes stderr ok")
+	ret 0
+}

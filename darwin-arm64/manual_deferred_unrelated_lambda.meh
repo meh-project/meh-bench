@@ -1,0 +1,23 @@
+@manual
+@mod manual_deferred_unrelated_lambda_control_module
+mut ManualLambdaOuterDeaths:int64
+class ManualLambdaOuterOwner
+{
+	fn Read() int64 { ret 41 }
+	fn deinit() { ManualLambdaOuterDeaths += 1 }
+}
+@auto fn consumeManualLambda(callback:take[fn () int64]) int64 { ret callback() }
+fn runManualLambdaControl()
+{
+	owner:ManualLambdaOuterOwner = new ManualLambdaOuterOwner
+	defer { free(owner) }
+	callback = fn () int64 { ret 7 }
+	if consumeManualLambda(callback) != 7 { exit(1) }
+}
+fn main()
+{
+	runManualLambdaControl()
+	if ManualLambdaOuterDeaths != 1 { exit(2) }
+	println("manual deferred unrelated lambda ok")
+	eprintln("manual deferred unrelated lambda stderr ok")
+}

@@ -1,0 +1,148 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 578bc4ce..a85904d7 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -3410,14 +3410,16 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 		if n.text == "rawStore8" or n.text == "rawStore16" or n.text == "rawStore32" or n.text == "rawStore64" or n.text == "rawStorePtr" or n.text == "rawStoreVolatile8" or n.text == "rawStoreVolatile16" or n.text == "rawStoreVolatile32" or n.text == "rawStoreVolatile64"
+ 		{
+ 			if len(n.parts) != 3 { s.error = "raw store requires an address, offset and value"; ret "" }
+-			base = (s.scratchBase + depth * s.scratchStride) * 8
+-			assembly = arm64Expr(n.parts[0], s, depth + 1) + "  str x0, [sp, #" + base.str() + "]\n"
+-			assembly = assembly + arm64Expr(n.parts[1], s, depth + 1) + "  str x0, [sp, #" + (base + 8).str() + "]\n"
+-			assembly = assembly + arm64Expr(n.parts[2], s, depth + 1) + "  mov x11, x0\n  ldr x9, [sp, #" + base.str() + "]\n  ldr x10, [sp, #" + (base + 8).str() + "]\n  add x9, x9, x10\n"
+ 			width = int64(8)
+ 			if n.text == "rawStore8" or n.text == "rawStoreVolatile8" { width = 1 }
+ 			else if n.text == "rawStore16" or n.text == "rawStoreVolatile16" { width = 2 }
+ 			else if n.text == "rawStore32" or n.text == "rawStoreVolatile32" { width = 4 }
++			constantAccess = arm64RawConstantAccess(n, width, true, s, depth)
++			if len(constantAccess) > 0 { ret constantAccess }
++			base = (s.scratchBase + depth * s.scratchStride) * 8
++			assembly = arm64Expr(n.parts[0], s, depth + 1) + "  str x0, [sp, #" + base.str() + "]\n"
++			assembly = assembly + arm64Expr(n.parts[1], s, depth + 1) + "  str x0, [sp, #" + (base + 8).str() + "]\n"
++			assembly = assembly + arm64Expr(n.parts[2], s, depth + 1) + "  mov x11, x0\n  ldr x9, [sp, #" + base.str() + "]\n  ldr x10, [sp, #" + (base + 8).str() + "]\n  add x9, x9, x10\n"
+ 			assembly += arm64TsanWriteHook(width, "x9", 1, s)
+ 			if width == 1 { ret assembly + "  strb w11, [x9]\n" }
+ 			if width == 2 { ret assembly + "  strh w11, [x9]\n" }
+@@ -3432,6 +3434,8 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 			else if HasSuffix(n.text, "16") { width = 16 }
+ 			else if HasSuffix(n.text, "32") { width = 32 }
+ 			accessWidth = width / 8
++			constantAccess = arm64RawConstantAccess(n, accessWidth, false, s, depth)
++			if len(constantAccess) > 0 { ret constantAccess }
+ 			base = (s.scratchBase + depth * s.scratchStride) * 8
+ 			assembly = arm64Expr(n.parts[0], s, depth + 1) + "  str x0, [sp, #" + base.str() + "]\n"
+ 			assembly = assembly + arm64Expr(n.parts[1], s, depth + 1) + "  mov x10, x0\n  ldr x9, [sp, #" + base.str() + "]\n  add x9, x9, x10\n"
+diff --git a/mehc/arm64_raw_memory.meh b/mehc/arm64_raw_memory.meh
+index 2afd59f6..387886d4 100644
+--- a/mehc/arm64_raw_memory.meh
++++ b/mehc/arm64_raw_memory.meh
+@@ -1,6 +1,36 @@
+ @mod mehc
+ @dot compiler
+ 
++// Fold encodable byte offsets into scalar raw accesses. Stores only keep the
++// address in a scratch register when reading the value cannot call or clobber
++// it. Other expressions and instrumented accesses retain the ordinary path.
++fn arm64RawConstantAccess(n:Node, width:int64, storing:bool, s:Arm64State, depth:int64) string
++{
++	if s.tsan or n.parts[1].kind != N.IntLit { ret "" }
++	offset = n.parts[1].value
++	if offset < 0 or offset % width != 0 or offset / width > 4095 { ret "" }
++	if storing
++	{
++		value = n.parts[2]
++		if value.kind != N.IntLit and
++			!(value.kind == N.Name and arm64IntegerType(s.localTypes[value.text])) { ret "" }
++	}
++	assembly = arm64Expr(n.parts[0], s, depth + 1)
++	address = "x0"
++	register = "x0"
++	instruction = "ldr"
++	if storing
++	{
++		assembly += "  mov x9, x0\n" + arm64Expr(n.parts[2], s, depth + 1)
++		address = "x9"
++		instruction = "str"
++	}
++	if width == 1 { instruction += "b"; register = "w0" }
++	else if width == 2 { instruction += "h"; register = "w0" }
++	else if width == 4 { register = "w0" }
++	ret assembly + "  " + instruction + " " + register + ", [" + address + ", #" + offset.str() + "]\n"
++}
++
+ // Parsed nodes remain alive throughout emission, so identity separates calls
+ // even when they share a source line or are used inside different scopes.
+ fn arm64RawLoadKey(n:Node) uint64
+diff --git a/tests/toolchain/fixtures/raw_volatile_roundtrip.meh b/tests/toolchain/fixtures/raw_volatile_roundtrip.meh
+index ae9f33c5..1c57c390 100644
+--- a/tests/toolchain/fixtures/raw_volatile_roundtrip.meh
++++ b/tests/toolchain/fixtures/raw_volatile_roundtrip.meh
+@@ -28,10 +28,59 @@ fn volatileValue() int64
+ 	ret int64(0x123456789ABCDEF0)
+ }
+ 
++mut VolatileCalls:int64 = 0
++
++fn countedAddress(address:uint64) uint64
++{
++	VolatileCalls += 1
++	ret address
++}
++
++fn countedValue() int64
++{
++	if VolatileCalls != 9 { exit(13) }
++	VolatileCalls += 1
++	ret volatileValue()
++}
++
++@unsafe
++fn constantOffsets(address:uint64, value:int64)
++{
++	// Largest scaled immediates for each width, followed by the first offset
++	// requiring the ordinary path. Keep address calls observable and singular.
++	rawStoreVolatile8(countedAddress(address), 4095, value)
++	rawStoreVolatile16(countedAddress(address), 8190, value)
++	rawStoreVolatile32(countedAddress(address), 16380, value)
++	rawStoreVolatile64(countedAddress(address), 32760, value)
++	if rawLoadVolatile8(countedAddress(address), 4095) != (value & 0xFF) or
++		rawLoadVolatile16(countedAddress(address), 8190) != (value & 0xFFFF) or
++		rawLoadVolatile32(countedAddress(address), 16380) != (value & 0xFFFFFFFF) or
++		rawLoadVolatile64(countedAddress(address), 32760) != value { exit(7) }
++	if VolatileCalls != 8 { exit(8) }
++	rawStore8(address, 4096, 0xABC)
++	rawStore16(address, 8192, 0x12345)
++	rawStore32(address, 16384, 0x123456789)
++	rawStore64(address, 32768, value)
++	if rawLoad8(address, 4096) != 0xBC or rawLoad16(address, 8192) != 0x2345 or
++		rawLoad32(address, 16384) != 0x23456789 or rawLoad64(address, 32768) != value { exit(9) }
++	// Unaligned and negative offsets must preserve the byte address exactly.
++	rawStore64(address, 41, value)
++	if rawLoad64(address, 41) != value { exit(10) }
++	rawStore64(address + uint(48), -8, value)
++	if rawLoad64(address + uint(48), -8) != value { exit(11) }
++	bits = uint64(0xFEDCBA9876543210)
++	rawStorePtr(address, 64, bits)
++	if rawLoadPtr(address, 64) != bits or rawLoadU64(address, 64) != bits { exit(12) }
++	// A calling value expression retains the address across the call and
++	// still evaluates it before the value, exactly once each.
++	rawStore64(countedAddress(address), 80, countedValue())
++	if VolatileCalls != 10 or rawLoad64(address, 80) != volatileValue() { exit(14) }
++}
++
+ @unsafe
+ fn main()
+ {
+-	address = rawAlloc(32)
++	address = rawAlloc(65536)
+ 	unsafe {
+ 		rawStore64(address, 0, 0)
+ 		rawStore64(address, 8, 0)
+@@ -80,6 +129,7 @@ fn main()
+ 		{
+ 			exit(6)
+ 		}
++		constantOffsets(address, volatileValue())
+ 	}
+ 	rawFree(address)
+ 	println("raw volatile widths ok")

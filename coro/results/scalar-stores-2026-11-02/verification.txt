@@ -1,0 +1,18 @@
+All completed before performance measurement:
+- Native and LLVM-produced complete typed machine corpus: passed independent
+  assembler/reference comparison and C execution, including seven new dead-store
+  execution cases, layout/source invariants and conservative policy fallbacks.
+- Three frozen native compiler generations: passed matching normalised second/
+  third hash and matching source manifests before/after generation.
+- Candidate native arena stress, stack migration, frame roots, direct select,
+  scoped owner cancellation, close broadcast and state transitions: passed.
+- Existing combined native/LLVM coroutine argument harness: 69 argument/FP/
+  cancellation/reuse/stack/trace runs passed with zero leaks, plus lowering and
+  cache assertions.
+- Existing coroutine scalar-inline harness: native pipelines and LLVM execution,
+  protected modes and diagnostic guards passed.
+- Context ABI, morestack migration and native relocation boundary/signed-delta
+  checks: passed.
+
+Only a wording correction in a test comment followed the machine-corpus run.
+Production sources match the frozen three-generation source snapshot.

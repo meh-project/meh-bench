@@ -1,0 +1,60 @@
+mut MethodDeaths:int64
+class CoroutineMethodBox
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { MethodDeaths += 1 }
+	fn run(text:string, values:[]int64, other:CoroutineMethodBox, out:chan[int64])
+	{
+		if text != "work" { exit(1) }
+		out <- self.code + values[0] + other.code
+	}
+	fn floats(a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64, j:float64, out:chan[int64])
+	{
+		if a + b + c + d + e + f + g + h + i + j != 55.0 { exit(2) }
+		out <- self.code
+	}
+}
+class CoroutineMethodHolder { box:CoroutineMethodBox }
+fn replaceMethodReceiver(holder:CoroutineMethodHolder) string
+{
+	holder.box = new CoroutineMethodBox(7)
+	ret "work"
+}
+fn methodNumber(value:int64) int64 { ret value }
+fn methodRound()
+{
+	out = new(chan[int64], 1)
+	receiver = new CoroutineMethodBox(1)
+	other = new CoroutineMethodBox(2)
+	values = [10]
+	text = "work"
+	handle = co receiver.run(text, values, other, out)
+	receiver = nil
+	other = nil
+	values = nil
+	text = ""
+	if out.recv() != 13 { exit(3) }
+	wait(handle)
+	handle = co (new CoroutineMethodBox(3)).run("work", [10], new CoroutineMethodBox(4), out)
+	if out.recv() != 17 { exit(4) }
+	wait(handle)
+	holder = new CoroutineMethodHolder
+	holder.box = new CoroutineMethodBox(5)
+	other = new CoroutineMethodBox(6)
+	handle = co holder.box.run(replaceMethodReceiver(holder), [10], other, out)
+	other = nil
+	if out.recv() != 21 { exit(5) }
+	wait(handle)
+	handle = co holder.box.floats(methodNumber(1), 2, 3, 4, 5, 6, 7, 8, 9, 10, out)
+	if out.recv() != 7 { exit(6) }
+	wait(handle)
+	free(out)
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { methodRound() }
+	if MethodDeaths != 70000 { println(MethodDeaths); exit(7) }
+	println("coroutine methods ok")
+	eprintln("coroutine methods stderr ok")
+}

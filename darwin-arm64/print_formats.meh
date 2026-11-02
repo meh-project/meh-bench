@@ -1,0 +1,43 @@
+mut Calls:int64
+
+fn integer(value:int64) int64 { Calls += 1; ret value }
+fn fraction(value:float64) float64 { Calls += 10; ret value }
+fn text(value:string) string { Calls += 100; ret value }
+fn template(value:string) string { Calls += 1000; ret value }
+fn more() bool { Calls += 1; ret Calls < 3 }
+
+@unsafe
+fn main()
+{
+	print("{bold}A{@}")
+	print("{:04d}", 42)
+	println("{:.2f}", 1.25)
+	println("{red}red{@}|{{}}|{}|%%", "word")
+	println("{:x} {:08d} {:+d} {:-5s}|{:5s}", 255, 42, 7, "a", "b")
+	fs = "{green}{}:{:.2f}:{}{@}"
+	println(template(fs), integer(-7), fraction(1.25), text("word"))
+	if Calls != 1111 { exit(1) }
+	Calls = 0
+	println("{:5s}|{:04d}", format("{:.2f}", fraction(1.25)), integer(7))
+	if Calls != 11 { exit(2) }
+	nilString:string = nil
+	nilError:error = nil
+	println("{dim}{}:{}:{}{@}", nilString, nilError, error("boom"))
+	values = [1, -2, 3]
+	lookup = new(map[string]int64)
+	lookup["b"] = 2
+	lookup["a"] = 1
+	println("{} {} {}", values, [true, false], lookup)
+	owned = "owned " + integer(7).str()
+	refs = rawLoad32(rawAddr(owned), 0)
+	println("{:10s}|{:.3s}", owned, owned)
+	if rawLoad32(rawAddr(owned), 0) != refs { exit(3) }
+	fs = "{blue}dynamic{@}"
+	println(fs)
+	Calls = 0
+	for more() { println("{cyan}loop {:d}{@}", Calls) }
+	if Calls != 3 { exit(4) }
+	eprint("{red}err{@}")
+	eprintln(" {:04d}", 7)
+	eprintln("{{}} {bg:17}{}{@}", format("{}", 9))
+}

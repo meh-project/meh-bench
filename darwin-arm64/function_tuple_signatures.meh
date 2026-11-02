@@ -1,0 +1,35 @@
+fn apply[T](value:T, callback:fn (T, int64) T) T
+{
+	ret callback(value, 7)
+}
+
+fn roundTrip[T](value:T) T
+{
+	expected = int64(7)
+	callback = fn (item:T, marker:int64) T
+	{
+		if marker != expected { println("bad callback marker") }
+		ret item
+	}
+	ret apply(value, callback)
+}
+
+fn main() int64
+{
+	offset = int64(1)
+	unary = fn (value:int64) int64 { ret value + offset }
+	value = ((unary, int64(41)), int64(7))
+	result = roundTrip(value)
+	pair, marker = result
+	kept, number = pair
+	if kept(number) != 42 or marker != 7 { ret 1 }
+
+	binary = fn (left:int64, right:int64) int64 { ret left + right + offset }
+	wide = ((binary, int64(40)), int64(9))
+	wideResult = roundTrip(wide)
+	widePair, wideMarker = wideResult
+	keptBinary, left = widePair
+	if keptBinary(left, 1) != 42 or wideMarker != 9 { ret 2 }
+	println("function tuple signatures ok")
+	ret 0
+}

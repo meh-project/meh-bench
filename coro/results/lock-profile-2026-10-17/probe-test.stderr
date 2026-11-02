@@ -1,0 +1,6 @@
+MEHLOCKPROFILE 1
+rate 1
+untracked_hook_calls 0
+clock_errors 0
+lock 100ba8000 kind=state acquisitions=40000 failures=0 polls=0 wait_samples=40000 wait_ns=26173000 wait_max_ns=164000 hold_samples=40000 hold_ns=1178000 hold_max_ns=2000
+end 1

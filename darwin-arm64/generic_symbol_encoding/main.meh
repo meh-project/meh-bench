@@ -1,0 +1,28 @@
+@mod main
+@inc ./support
+interface GenericSymbolNamed { fn name() string }
+class GenericSymbolData { fn name() string { ret "data" } }
+class iface_GenericSymbolNamed { value:int64 }
+fn identity[T](value:T) T { ret value }
+fn addValues(left:int64, right:int64) int64 { ret left + right }
+fn main()
+{
+	source:GenericSymbolNamed = new GenericSymbolData
+	explicit = identity[GenericSymbolNamed](source)
+	inferred = identity(source)
+	importedInferred = support.Identity(source)
+	if importedInferred.name() != "data" { exit(5) }
+	if explicit.name() != "data" or inferred.name() != "data" { exit(1) }
+	control = new iface_GenericSymbolNamed
+	control.value = 37
+	copy = identity(control)
+	if copy.value != 37 { exit(2) }
+	items = [4, 8]
+	itemCopy = identity(items)
+	if itemCopy[1] != 8 { exit(3) }
+	callback:fn(int64, int64) int64 = addValues
+	callbackCopy = identity(callback)
+	if callbackCopy(6, 5) != 11 { exit(4) }
+	println("generic symbol encoding ok")
+	eprintln("generic symbol encoding stderr ok")
+}

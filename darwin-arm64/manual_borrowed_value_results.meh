@@ -1,0 +1,83 @@
+@mod manualborrowedvalueresults
+
+mut Destroyed:int64
+class Probe
+{
+	number:int64
+	fn init(number:int64) { self.number = number }
+	fn deinit() { Destroyed += 1 }
+}
+struct Record { probe:Probe; label:string }
+fn fresh(number:int64) Record
+{
+	value = new(Record)
+	value.probe = new Probe(number)
+	value.label = "record-" + number.str()
+	ret value
+}
+@manual
+fn aroundClass(value:borrow[Probe]) int64, borrow(value) Probe { ret 7, value }
+@manual
+fn aroundRecord(value:borrow[Record]) int64, borrow(value) Record { ret 8, value }
+@manual
+fn wide(value:borrow[Record]) int64, int64, int64, int64, int64, int64, int64, int64, borrow(value) Record
+{
+	ret 11, 12, 13, 14, 15, 16, 17, 18, value
+}
+
+fn classes()
+{
+	source = new Probe(1)
+	marker, view = aroundClass(source)
+	source = new Probe(2)
+	if Destroyed != 0 { eprintln("class early destruction: " + Destroyed.str()); exit(1) }
+	if marker != 7 or view.number != 1 { exit(2) }
+	_, temporary = aroundClass(new Probe(3))
+	if Destroyed != 0 or temporary.number != 3 { exit(3) }
+	_, _ = aroundClass(new Probe(4))
+	if Destroyed != 1 { exit(4) }
+}
+
+@manual
+fn manualCaller()
+{
+	source = new Probe(10)
+	if true
+	{
+		marker, view = aroundClass(source)
+		if marker != 7 or view.number != 10 { exit(14) }
+	}
+	free(source)
+}
+
+fn records()
+{
+	source = fresh(5)
+	marker, view = aroundRecord(source)
+	source = fresh(6)
+	if Destroyed != 5 { eprintln("record early destruction: " + Destroyed.str()); exit(5) }
+	if marker != 8 or view.probe.number != 5 or view.label != "record-5" { exit(6) }
+	_, temporary = aroundRecord(fresh(7))
+	if Destroyed != 5 or temporary.probe.number != 7 or temporary.label != "record-7" { exit(7) }
+	_, _ = aroundRecord(fresh(8))
+	if Destroyed != 6 { exit(8) }
+	_, first = aroundRecord(source)
+	_, second = aroundRecord(source)
+	first.label = "private"
+	if second.label != "record-6" { exit(9) }
+	a, b, c, d, e, f, g, h, returned = wide(source)
+	source = fresh(9)
+	if Destroyed != 6 { exit(10) }
+	if a != 11 or b != 12 or c != 13 or d != 14 or e != 15 or f != 16 or g != 17 or h != 18 or returned.probe.number != 6 or returned.label != "record-6" { exit(11) }
+}
+
+fn main()
+{
+	classes()
+	if Destroyed != 4 { eprintln("class destructions: " + Destroyed.str()); exit(12) }
+	manualCaller()
+	if Destroyed != 5 { eprintln("manual caller destructions: " + Destroyed.str()); exit(15) }
+	records()
+	if Destroyed != 10 { eprintln("total destructions: " + Destroyed.str()); exit(13) }
+	println("manual borrowed value results ok: " + Destroyed.str())
+}

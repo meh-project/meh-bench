@@ -1,0 +1,57 @@
+mut ExplicitScalarCellTrace: string = ""
+mut ExplicitScalarCellCallbacks: int64 = 0
+
+fn explicitScalarCells()
+{
+	flag: bool = true
+	s8: int8 = -7
+	s16: int16 = -300
+	s32: int32 = -70000
+	s64: int64 = -7000000000
+	u8: uint8 = 250
+	u16: uint16 = 60000
+	u32: uint32 = 4000000000
+	u64: uint64 = 18446744073709551615
+	f32: float32 = 1.25
+	f64: float64 = -2.5
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if !flag or s8 != 8 or s16 != 1600 or s32 != 32000 or s64 != 64000 or u8 != 8 or u16 != 1600 or u32 != 32000 or u64 != 64000 or f32 != 2.5 or f64 != 5.5 { exit(80) }
+			ExplicitScalarCellTrace += "late;"
+			ExplicitScalarCellCallbacks += 1
+		}
+	}
+	movedFlag: bool = take(flag)
+	movedS8: int8 = move(s8)
+	movedS16: int16 = take(s16)
+	movedS32: int32 = move(s32)
+	movedS64: int64 = take(s64)
+	movedU8: uint8 = move(u8)
+	movedU16: uint16 = take(u16)
+	movedU32: uint32 = move(u32)
+	movedU64: uint64 = take(u64)
+	movedF32: float32 = move(f32)
+	movedF64: float64 = take(f64)
+	if !movedFlag or movedS8 != -7 or movedS16 != -300 or movedS32 != -70000 or movedS64 != -7000000000 or movedU8 != 250 or movedU16 != 60000 or movedU32 != 4000000000 or movedU64 != 18446744073709551615 or movedF32 != 1.25 or movedF64 != -2.5 { exit(81) }
+	flag = true
+	s8 = 8
+	s16 = 1600
+	s32 = 32000
+	s64 = 64000
+	u8 = 8
+	u16 = 1600
+	u32 = 32000
+	u64 = 64000
+	f32 = 2.5
+	f64 = 5.5
+}
+
+fn main()
+{
+	explicitScalarCells()
+	if ExplicitScalarCellTrace != "late;late;" or ExplicitScalarCellCallbacks != 2 { exit(1) }
+	ExplicitScalarCellTrace = ""
+	println("explicit scalar cells ok")
+	eprintln("explicit scalar cells stderr ok")
+}

@@ -1,0 +1,2 @@
+@mod provider
+mut Callback:fn (string) int64

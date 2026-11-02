@@ -1,0 +1,34 @@
+package main
+
+import (
+	"coro/benchutil"
+	"fmt"
+	"runtime"
+	"sync"
+	"time"
+)
+
+func main() {
+	n := benchutil.TaskCount(100000)
+	benchutil.WarmWorkers(runtime.GOMAXPROCS(0))
+	startGate := make(chan struct{})
+	arrived := make(chan struct{}, n)
+	var returned sync.WaitGroup
+	returned.Add(n)
+	start := time.Now()
+	for i := 0; i < n; i++ {
+		go func() {
+			defer returned.Done()
+			arrived <- struct{}{}
+			<-startGate
+		}()
+	}
+	for i := 0; i < n; i++ {
+		<-arrived
+	}
+	close(startGate)
+	returned.Wait()
+	fmt.Printf("spawnwarm %d -> %d\n", n, n)
+	fmt.Printf("bench_time_ns %d\n", time.Since(start).Nanoseconds())
+	fmt.Printf("bench_peak_rss_bytes %d\n", benchutil.PeakRSSBytes())
+}

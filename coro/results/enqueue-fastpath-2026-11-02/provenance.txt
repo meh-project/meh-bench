@@ -1,0 +1,13 @@
+Control commit: b62c84dc (includes established-resume fast path 34e2bfdd).
+One runtime-only trial: remove ordinary enqueue wrapper and seed-only branch;
+keep initial seed publication in coroEnqueueSpawn. Compiler unchanged.
+Compiler: verified cfg-all-fixpoint/third, identical to previous experiment.
+Control stdlib matches previous candidate stdlib byte for byte; that baseline
+passed all seven native/LLVM correctness suites in resume-fastpath-2026-11-02.
+Control/candidate/LLVM benchmarks freshly rebuilt, balanced optimisation,
+static runtime/stdlib, default arenas and dynamic workers; installation untouched.
+LLVM controls use current control runtime sources.
+Keep only if both eleven-pair sets improve one-worker pingpong at least 5%,
+and investigate any latency or peak-RSS regression above 5% before retention.
+Initial timing follows benchmark builds and candidate native state checks;
+broader candidate correctness validation follows only if timing clears the gate.

@@ -1,0 +1,46 @@
+
+/var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T//meh-darwin-arm64-bench.p2F2An/local-immediate-compound.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <_step>:
+       0: d10083ff     	sub	sp, sp, #0x20
+       4: f9000bfd     	str	x29, [sp, #0x10]
+       8: f9000ffe     	str	x30, [sp, #0x18]
+       c: 910003fd     	mov	x29, sp
+      10: 910043bd     	add	x29, x29, #0x10
+      14: f90003f3     	str	x19, [sp]
+      18: aa0003eb     	mov	x11, x0
+      1c: aa0103ec     	mov	x12, x1
+      20: aa0b03e9     	mov	x9, x11
+      24: d28003e0     	mov	x0, #0x1f               ; =31
+      28: aa0003ea     	mov	x10, x0
+      2c: aa0c03e0     	mov	x0, x12
+      30: 9b0a0120     	madd	x0, x9, x10, x0
+      34: aa0003f3     	mov	x19, x0
+      38: aa0c03e0     	mov	x0, x12
+      3c: 370000a0     	tbnz	w0, #0x0, 0x50 <ltmp0+0x50>
+      40: aa1303e9     	mov	x9, x19
+      44: 91004520     	add	x0, x9, #0x11
+      48: aa0003f3     	mov	x19, x0
+      4c: 14000004     	b	0x5c <ltmp0+0x5c>
+      50: aa1303e9     	mov	x9, x19
+      54: 91002520     	add	x0, x9, #0x9
+      58: aa0003f3     	mov	x19, x0
+      5c: aa1303e0     	mov	x0, x19
+      60: aa0003e9     	mov	x9, x0
+      64: d29ffe20     	mov	x0, #0xfff1             ; =65521
+      68: d29c5cea     	mov	x10, #0xe2e7            ; =58087
+      6c: f2b0d2ea     	movk	x10, #0x8697, lsl #16
+      70: f2d00e0a     	movk	x10, #0x8070, lsl #32
+      74: f2f000ea     	movk	x10, #0x8007, lsl #48
+      78: 9b4a7d2a     	smulh	x10, x9, x10
+      7c: 8b09014a     	add	x10, x10, x9
+      80: 934ffd4a     	asr	x10, x10, #15
+      84: 8b4afd4a     	add	x10, x10, x10, lsr #63
+      88: 9b00a540     	msub	x0, x10, x0, x9
+      8c: f94003f3     	ldr	x19, [sp]
+      90: f9400bfd     	ldr	x29, [sp, #0x10]
+      94: f9400ffe     	ldr	x30, [sp, #0x18]
+      98: 910083ff     	add	sp, sp, #0x20
+      9c: d65f03c0     	ret

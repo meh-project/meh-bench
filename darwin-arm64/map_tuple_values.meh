@@ -1,0 +1,50 @@
+fn makeMapTupleValues[T](value:T) map[string]T
+{
+	ret map[string]T{ "first":value, "second":(30, 40) }
+}
+
+fn makeWideMapTupleValues[T](value:T) map[string]T
+{
+	ret map[string]T{ "wide":value }
+}
+
+fn identityMapTupleValue[T](value:T) T
+{
+	ret value
+}
+
+fn mapTupleValues() int64
+{
+	source = (10, 20)
+	values = makeMapTupleValues(source)
+	pair = values["first"]
+	first, second = pair
+	if first != 10 or second != 20 { ret 1 }
+	values["first"] = (50, 60)
+	pair = values["first"]
+	first, second = pair
+	if first != 50 or second != 60 { ret 2 }
+	values["third"] = values["second"]
+	pair = values["third"]
+	first, second = pair
+	if first != 30 or second != 40 { ret 3 }
+	wideValues = makeWideMapTupleValues(identityMapTupleValue((70, 80, 90, 95)))
+	triple, present = wideValues["wide"]
+	if !present { ret 5 }
+	first, second, third, fourth = triple
+	if first != 70 or second != 80 or third != 90 or fourth != 95 { ret 6 }
+	wideValues["wide"] = identityMapTupleValue((100, 110, 120, 125))
+	triple, present = wideValues["wide"]
+	if !present { ret 7 }
+	first, second, third, fourth = triple
+	if first != 100 or second != 110 or third != 120 or fourth != 125 { ret 8 }
+	delete(values, "second")
+	if len(values) != 2 or len(wideValues) != 1 { ret 4 }
+	ret 0
+}
+
+fn main()
+{
+	if mapTupleValues() != 0 { exit(1) }
+	println("map tuple values ok")
+}

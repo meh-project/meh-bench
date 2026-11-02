@@ -1,0 +1,27 @@
+@mod defer_explicit_buffer_type_arguments
+
+fn identityExplicitBuffer[T](value: T) T { ret value }
+
+@manual
+fn captureExplicitBufferResults()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		values = new(buffer)
+		for byteIndex:int64 = 0; byteIndex <= index; byteIndex += 1 { values.appendByte(65) }
+		captured = identityExplicitBuffer[buffer](move(values))
+		defer {
+			if captured.len() == 1 { println("A") }
+			else if captured.len() == 2 { println("B") }
+			else { exit(1) }
+			free(captured)
+		}
+	}
+}
+
+fn main()
+{
+	captureExplicitBufferResults()
+	println("defer explicit buffer type arguments ok")
+	eprintln("defer explicit buffer type arguments stderr ok")
+}

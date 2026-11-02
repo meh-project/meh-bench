@@ -1,0 +1,227 @@
+diff --git a/stdlib/gzip/incremental.meh b/stdlib/gzip/incremental.meh
+index 8c101983..2def9d75 100644
+--- a/stdlib/gzip/incremental.meh
++++ b/stdlib/gzip/incremental.meh
+@@ -60,44 +60,67 @@ class GzipInflateState
+ 		windowItems = rawLoadPtr(rawAddr(self.window), 24)
+ 		dst = rawLoadPtr(rawAddr(buf), 24)
+ 		distance = self.matchDistance
+-		sourcePos = (self.windowPos - distance + 32768) & 32767
++		windowPos = self.windowPos
++		sourcePos = (windowPos - distance + 32768) & 32767
+ 		done:int64 = 0
+ 		if distance >= 64
+ 		{
+-			for done + 64 <= amount and sourcePos <= 32704 and self.windowPos <= 32704
++			for done + 64 <= amount and sourcePos <= 32704 and windowPos <= 32704
+ 			{
+-				for i = 0; i < 64; i += 8
+-				{
+-					value = rawLoad64(windowItems, sourcePos + i)
+-					rawStore64(dst, at + done + i, value)
+-					rawStore64(windowItems, self.windowPos + i, value)
+-				}
++				readBase = windowItems + uint(sourcePos)
++				writeBase = dst + uint(at + done)
++				windowBase = windowItems + uint(windowPos)
++				value0 = rawLoad64(readBase, 0)
++				rawStore64(writeBase, 0, value0)
++				rawStore64(windowBase, 0, value0)
++				value1 = rawLoad64(readBase, 8)
++				rawStore64(writeBase, 8, value1)
++				rawStore64(windowBase, 8, value1)
++				value2 = rawLoad64(readBase, 16)
++				rawStore64(writeBase, 16, value2)
++				rawStore64(windowBase, 16, value2)
++				value3 = rawLoad64(readBase, 24)
++				rawStore64(writeBase, 24, value3)
++				rawStore64(windowBase, 24, value3)
++				value4 = rawLoad64(readBase, 32)
++				rawStore64(writeBase, 32, value4)
++				rawStore64(windowBase, 32, value4)
++				value5 = rawLoad64(readBase, 40)
++				rawStore64(writeBase, 40, value5)
++				rawStore64(windowBase, 40, value5)
++				value6 = rawLoad64(readBase, 48)
++				rawStore64(writeBase, 48, value6)
++				rawStore64(windowBase, 48, value6)
++				value7 = rawLoad64(readBase, 56)
++				rawStore64(writeBase, 56, value7)
++				rawStore64(windowBase, 56, value7)
+ 				done += 64
+ 				sourcePos = (sourcePos + 64) & 32767
+-				self.windowPos = (self.windowPos + 64) & 32767
++				windowPos = (windowPos + 64) & 32767
+ 			}
+ 		}
+ 		if distance >= 8
+ 		{
+-			for done + 8 <= amount and sourcePos <= 32760 and self.windowPos <= 32760
++			for done + 8 <= amount and sourcePos <= 32760 and windowPos <= 32760
+ 			{
+ 				value = rawLoad64(windowItems, sourcePos)
+ 				rawStore64(dst, at + done, value)
+-				rawStore64(windowItems, self.windowPos, value)
++				rawStore64(windowItems, windowPos, value)
+ 				done += 8
+ 				sourcePos = (sourcePos + 8) & 32767
+-				self.windowPos = (self.windowPos + 8) & 32767
++				windowPos = (windowPos + 8) & 32767
+ 			}
+ 		}
+ 		for done < amount
+ 		{
+ 			value = rawLoad8(windowItems, sourcePos)
+ 			rawStore8(dst, at + done, value)
+-			rawStore8(windowItems, self.windowPos, value)
++			rawStore8(windowItems, windowPos, value)
+ 			done += 1
+ 			sourcePos = (sourcePos + 1) & 32767
+-			self.windowPos = (self.windowPos + 1) & 32767
++			windowPos = (windowPos + 1) & 32767
+ 		}
++		self.windowPos = windowPos
+ 		if self.windowCount < 32768
+ 		{
+ 			self.windowCount = self.windowCount + amount
+@@ -119,6 +142,37 @@ class GzipInflateState
+ 			toWrap = 32768 - self.windowPos
+ 			if span > toWrap { span = toWrap }
+ 			i:int64 = 0
++			for i + 64 <= span
++			{
++				readBase = src + uint(sourceAt + done + i)
++				writeBase = dst + uint(at + done + i)
++				windowBase = windowItems + uint(self.windowPos + i)
++				value0 = rawLoad64(readBase, 0)
++				rawStore64(writeBase, 0, value0)
++				rawStore64(windowBase, 0, value0)
++				value1 = rawLoad64(readBase, 8)
++				rawStore64(writeBase, 8, value1)
++				rawStore64(windowBase, 8, value1)
++				value2 = rawLoad64(readBase, 16)
++				rawStore64(writeBase, 16, value2)
++				rawStore64(windowBase, 16, value2)
++				value3 = rawLoad64(readBase, 24)
++				rawStore64(writeBase, 24, value3)
++				rawStore64(windowBase, 24, value3)
++				value4 = rawLoad64(readBase, 32)
++				rawStore64(writeBase, 32, value4)
++				rawStore64(windowBase, 32, value4)
++				value5 = rawLoad64(readBase, 40)
++				rawStore64(writeBase, 40, value5)
++				rawStore64(windowBase, 40, value5)
++				value6 = rawLoad64(readBase, 48)
++				rawStore64(writeBase, 48, value6)
++				rawStore64(windowBase, 48, value6)
++				value7 = rawLoad64(readBase, 56)
++				rawStore64(writeBase, 56, value7)
++				rawStore64(windowBase, 56, value7)
++				i += 64
++			}
+ 			for i + 8 <= span
+ 			{
+ 				value = rawLoad64(src, sourceAt + done + i)
+diff --git a/tests/gzip/codec_regressions.meh b/tests/gzip/codec_regressions.meh
+index e623037a..e0f5afdd 100644
+--- a/tests/gzip/codec_regressions.meh
++++ b/tests/gzip/codec_regressions.meh
+@@ -131,6 +131,89 @@ fn huffmanLookups()
+ 	if e == nil { exit(33) }
+ }
+ 
++fn streamingMatchCopies()
++{
++	// Compare bulk copies with a byte-at-a-time history model, including
++	// overlap, both ring boundaries, short output buffers and clipped matches.
++	seed = strbytes("abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!?")
++	for distance = [1, 2, 7, 8, 9, 63, 64, 65, 255, 32767, 32768]
++	{
++		for start = [0, 1, 63, 32703, 32704, 32705, 32760, 32767]
++		{
++			for amount = [0, 1, 7, 8, 63, 64, 65, 127, 128, 257, 258, 259]
++			{
++				state = new gzip.GzipInflateState(bytes(0), 0)
++				model = bytes(32768)
++				for i = 0; i < 32768; i += 1
++				{
++					value = seed[(i ^ (i >> 7)) % len(seed)]
++					state.window[i] = value
++					model[i] = value
++				}
++				state.windowPos = start
++				state.windowCount = 32768
++				state.matchDistance = distance
++				state.matchRemaining = 258
++				state.size = 17
++				out = bytes(262)
++				out[0] = 123; out[1] = 234; out[260] = 123; out[261] = 234
++				take = amount
++				if take > 258 { take = 258 }
++				n = state.emitMatch(out, 2, amount)
++				if n != take or state.matchRemaining != 258 - take or state.size != 17 + take
++				{
++					eprintln("streaming match count: distance {} start {} amount {}", distance, start, amount)
++					exit(39)
++				}
++				// Resume the remaining match in the same destination.
++				n = state.emitMatch(out, 2 + take, 258 - take)
++				if n != 258 - take or state.matchRemaining != 0 or state.size != 275 or
++					state.windowPos != ((start + 258) & 32767) or state.windowCount != 32768 { exit(40) }
++				for i = 0; i < 258; i += 1
++				{
++					value = model[(start + i - distance + 32768) & 32767]
++					model[(start + i) & 32767] = value
++					if out[2 + i] != value { eprintln("streaming match byte: distance {} start {} amount {} byte {}", distance, start, amount, i); exit(41) }
++				}
++				equalBytes(state.window, model)
++				if out[0] != 123 or out[1] != 234 or out[260] != 123 or out[261] != 234 { exit(42) }
++			}
++		}
++	}
++}
++
++fn streamingStoredCopies()
++{
++	seed = strbytes("abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!?")
++	for start = [0, 1, 32703, 32704, 32705, 32760, 32767]
++	{
++		for amount = [0, 1, 7, 8, 63, 64, 65, 127, 128, 258, 32767, 32768, 32769, 65535]
++		{
++			state = new gzip.GzipInflateState(bytes(0), 0)
++			state.windowPos = start
++			state.windowCount = 17
++			state.size = 17
++			model = bytes(32768)
++			source = bytes(amount + 6)
++			out = bytes(amount + 4)
++			out[0] = 123; out[1] = 234; out[amount + 2] = 123; out[amount + 3] = 234
++			for i = 0; i < amount; i += 1
++			{
++				value = seed[(i ^ (i >> 7)) % len(seed)]
++				source[3 + i] = value
++				model[(start + i) & 32767] = value
++			}
++			state.emitStored(out, 2, source, 3, amount)
++			equalBytes(out[2:amount + 2], source[3:amount + 3])
++			equalBytes(state.window, model)
++			count = 17 + amount
++			if count > 32768 { count = 32768 }
++			if state.windowPos != ((start + amount) & 32767) or state.windowCount != count or state.size != 17 + amount { exit(43) }
++			if out[0] != 123 or out[1] != 234 or out[amount + 2] != 123 or out[amount + 3] != 234 { exit(44) }
++		}
++	}
++}
++
+ fn main()
+ {
+ 	if len(argv) > 0 and argv[0] == "bounds"
+@@ -148,6 +231,8 @@ fn main()
+ 	equalBytes(raw, want)
+ 	huffmanLookups()
+ 	backwardMatchLimit()
++	streamingMatchCopies()
++	streamingStoredCopies()
+ 	rejectTruncated(deflate.Deflate(strbytes("abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789")))
+ 	for size = 225; size <= 262; size += 1
+ 	{

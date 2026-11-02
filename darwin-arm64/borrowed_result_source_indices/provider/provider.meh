@@ -1,0 +1,38 @@
+@mod provider
+mut Deaths:int64 = 0
+
+class TakeProbe
+{
+    Code:int64
+    fn init(code:int64) { self.Code = code }
+    fn Read() int64 { ret self.Code }
+    fn BorrowSelf() borrow(self) TakeProbe { ret self }
+    fn deinit() { Deaths += 1 }
+}
+
+fn ConsumeProbe(value:take TakeProbe)
+{
+    if value.Code <= 0 { exit(13) }
+}
+
+fn TakeFirstBorrowSecond(first:take TakeProbe, second:borrow[TakeProbe]) borrow(second) TakeProbe
+{
+    if first.Code != 10 { exit(10) }
+    ret second
+}
+
+fn BorrowSecondWithMarker[T](marker:T, value:borrow[TakeProbe]) borrow(value) TakeProbe, T
+{
+    ret value, marker
+}
+
+fn BorrowSecondOwners(first:borrow[TakeProbe], second:borrow[TakeProbe]) borrow(second) TakeProbe
+{
+    if first.Code <= 0 { exit(12) }
+    ret second
+}
+
+fn BorrowTwo(left:borrow[TakeProbe], right:borrow[TakeProbe]) borrow(left) TakeProbe, borrow(right) TakeProbe
+{
+    ret left, right
+}

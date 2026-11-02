@@ -1,0 +1,3 @@
+input	pairs	candidate_faster	median_pair_change_pct	bootstrap_low_pct	bootstrap_high_pct
+/tmp/meh-compression-corpora/inputs/canterbury/plrabn12.txt	255	130	-0.035	-0.0949	0.0655
+/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input	255	133	-0.0466	-0.1268	0.0434

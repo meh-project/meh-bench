@@ -1,0 +1,68 @@
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/debug: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-debug/runtime-static/15485c8b/meh_runtime_static.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-debug/runtime-static/15485c8b/libmeh_runtime.a: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-debug/runtime-static/15485c8b/libmeh_runtime.a: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-debug/runtime-static/15485c8b/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/opt0: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt0/runtime-static/b6e41723/meh_runtime_static.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt0/runtime-static/b6e41723/libmeh_runtime.a: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt0/runtime-static/b6e41723/libmeh_runtime.a: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt0/runtime-static/b6e41723/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/opt3: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt3/runtime-static/77c81b0e/meh_runtime_static.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt3/runtime-static/77c81b0e/libmeh_runtime.a: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt3/runtime-static/77c81b0e/libmeh_runtime.a: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.s8Zj1Xx0Rx/cache-opt3/runtime-static/77c81b0e/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+stack migration: ok
+BUILD /Users/orb/src/meh/tests/concurrency/scoped_owner_cancel.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/scoped_owner_cancel.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-darwin-arm64: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cache-darwin-arm64/runtime-static/33af23c5/meh_runtime_static.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cache-darwin-arm64/runtime-static/33af23c5/libmeh_runtime.a: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cache-darwin-arm64/runtime-static/33af23c5/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cache-darwin-arm64/runtime-static/33af23c5/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/scoped_owner_cancel.meh
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: optimising LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: generating native object
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: preparing runtime
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: compiling native sources
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: linking
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/debug: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: optimising LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: repairing coroutine stack checks
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: generating native object
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: preparing runtime
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: compiling native sources
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: linking
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt0: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/stack_migration.meh -> /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: compiling
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: generating LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: optimising LLVM IR
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: generating native object
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: preparing runtime
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: compiling native sources
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: linking
+BUILD /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T/tmp.l2VWFnpO78/opt3: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/stack_migration.meh
+stack migration: ok
+BUILD /Users/orb/src/meh/tests/concurrency/scoped_owner_cancel.meh: starting
+BUILD /Users/orb/src/meh/tests/concurrency/scoped_owner_cancel.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: optimising LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: generating native object
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: preparing runtime
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: compiling native sources
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: linking
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/coroutines/cancel-llvm: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/concurrency/scoped_owner_cancel.meh
+stack migration and scoped owner cancellation passed on direct and LLVM backends

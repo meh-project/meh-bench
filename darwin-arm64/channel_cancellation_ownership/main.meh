@@ -1,0 +1,173 @@
+mut CancellationPayloadDeaths:uint64
+
+// Independent cancellation cleanup tasks share this diagnostic counter.
+// Scheduler placement is not a synchronisation edge between their destructors.
+@unsafe fn cancellationPayloadDeaths() int64
+{
+	ret rawAtomicLoad64(CancellationPayloadDeaths)
+}
+
+@unsafe fn cancellationPayloadDied()
+{
+	_ = rawAtomicAdd64(CancellationPayloadDeaths, 1)
+}
+
+class CancellationPayload
+{
+	value:int64
+	fn init() { self.value = 37 }
+	fn deinit() { cancellationPayloadDied() }
+}
+
+fn cancellationChannel[T](sample:T) chan[T] { ret new(chan[T]) }
+
+fn parkedPairSend[T](channel:chan[T], ready:chan[int64])
+{
+	ready.send(1)
+	channel.send((new CancellationPayload(), "pair"))
+}
+
+fn parkedWideSend[T](channel:chan[T], ready:chan[int64])
+{
+	ready.send(1)
+	channel.send((new CancellationPayload(), "wide", int64(7)))
+}
+
+fn parkedReceive[T](channel:chan[T], ready:chan[int64])
+{
+	ready.send(1)
+	channel.recv()
+}
+
+fn parkedPairSelect[T](a:chan[T], b:chan[T], ready:chan[int64])
+{
+	ready.send(1)
+	select
+	{
+		case a <- (new CancellationPayload(), "first"): nil
+		case b <- (new CancellationPayload(), "second"): nil
+	}
+}
+
+fn parkedWideSelect[T](a:chan[T], b:chan[T], c:chan[T], ready:chan[int64])
+{
+	ready.send(1)
+	select { case <-a: nil; case <-b: nil; case <-c: nil }
+}
+
+fn nestedChannel[T](channel:chan[T], gate:chan[int64], ready:chan[int64]) chan[T]
+{
+	ready.send(1)
+	gate.recv()
+	ret channel
+}
+
+fn parkedNestedOperand[T](a:chan[T], b:chan[T], gate:chan[int64], ready:chan[int64])
+{
+	select
+	{
+		case a <- (new CancellationPayload(), "outer"): nil
+		case nestedChannel(b, gate, ready) <- (new CancellationPayload(), "inner"): nil
+	}
+}
+
+fn cancelParked(handle:int64, ready:chan[int64])
+{
+	if ready.recv() != 1 { exit(1) }
+	sleep(1)
+	if !cancel(handle, 1000) { exit(2) }
+	wait(handle)
+}
+
+// With one scheduler worker, the peer completes the handoff while this
+// coroutine can still be cancelled before it resumes its suspended frame.
+fn finishDeliveredPair[T](handle:int64, pair:chan[T], ready:chan[int64], useSelect:bool)
+{
+	before = cancellationPayloadDeaths()
+	ready.recv()
+	sleep(1)
+	received = pair.recv()
+	if !cancel(handle, 1000) { exit(5) }
+	wait(handle)
+	item, label = received
+	if item.value != 37 { exit(6) }
+	if useSelect and cancellationPayloadDeaths() != before + 1 { exit(7) }
+	if !useSelect and cancellationPayloadDeaths() != before { exit(8) }
+}
+
+fn cancelDeliveredPair[T](pair:chan[T], ready:chan[int64])
+{
+	handle = co parkedPairSend(pair, ready)
+	finishDeliveredPair(handle, pair, ready, false)
+}
+
+fn cancelDeliveredSelectPair[T](pair:chan[T], ready:chan[int64])
+{
+	handle = co parkedPairSelect(pair, pair, ready)
+	finishDeliveredPair(handle, pair, ready, true)
+}
+
+fn finishDeliveredReceive[T](handle:int64, wide:chan[T], ready:chan[int64])
+{
+	before = cancellationPayloadDeaths()
+	ready.recv()
+	sleep(1)
+	wide.send((new CancellationPayload(), "delivered", int64(7)))
+	if !cancel(handle, 1000) { exit(9) }
+	wait(handle)
+	if cancellationPayloadDeaths() != before + 1 { exit(10) }
+}
+
+fn cancelDeliveredReceive[T](wide:chan[T], ready:chan[int64])
+{
+	handle = co parkedReceive(wide, ready)
+	finishDeliveredReceive(handle, wide, ready)
+}
+
+fn cancelDeliveredSelectReceive[T](wide:chan[T], ready:chan[int64])
+{
+	handle = co parkedWideSelect(wide, wide, wide, ready)
+	finishDeliveredReceive(handle, wide, ready)
+}
+
+fn cancellationBatch[T,U,V](pair:chan[T], wide:chan[U], scalar:chan[V], gate:chan[int64], ready:chan[int64], repeat:int64)
+{
+	for round = 0; round < repeat; round += 1
+	{
+		before = cancellationPayloadDeaths()
+		cancelParked(co parkedPairSend(pair, ready), ready)
+		cancelParked(co parkedWideSend(wide, ready), ready)
+		cancelParked(co parkedReceive(wide, ready), ready)
+		cancelParked(co parkedPairSelect(pair, pair, ready), ready)
+		cancelParked(co parkedWideSelect(scalar, scalar, scalar, ready), ready)
+		cancelParked(co parkedNestedOperand(pair, pair, gate, ready), ready)
+		if cancellationPayloadDeaths() != before + 5 { exit(3) }
+		cancelDeliveredPair(pair, ready)
+		cancelDeliveredSelectPair(pair, ready)
+		cancelDeliveredReceive(wide, ready)
+		cancelDeliveredSelectReceive(wide, ready)
+		if cancellationPayloadDeaths() != before + 10 { exit(11) }
+	}
+}
+
+@unsafe fn main()
+{
+	CancellationPayloadDeaths = rawAlloc(8)
+	rawStore64(CancellationPayloadDeaths, 0, 0)
+	repeat = int64(32)
+	requested, present = envGet("MEH_CHANNEL_CANCELLATION_REPEAT")
+	if present and requested == "128" { repeat = 128 }
+	pair = cancellationChannel((new CancellationPayload(), "seed"))
+	wide = cancellationChannel((new CancellationPayload(), "seed", int64(0)))
+	scalar = cancellationChannel((int64(1), int64(2), int64(3), int64(4), int64(5), int64(6), int64(7)))
+	gate = new(chan[int64])
+	ready = new(chan[int64], 1)
+	cancellationBatch(pair, wide, scalar, gate, ready, repeat)
+	free(pair)
+	free(wide)
+	free(scalar)
+	free(gate)
+	free(ready)
+	rawFree(CancellationPayloadDeaths)
+	println("channel cancellation ownership ok")
+}

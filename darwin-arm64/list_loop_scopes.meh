@@ -1,0 +1,53 @@
+interface LoopReader { fn read() int64 }
+
+class LoopNumber { fn read() int64 { ret 7 } }
+class LoopText { fn read() string { ret "text" } }
+
+fn stringLength(value:string) int64 { ret len(value) }
+fn byteLength(value:[]byte) int64 { ret len(value) }
+
+fn main() int64
+{
+	strings = ["a", "bc"]
+	bytes = new([]byte)
+	append(bytes, byte(4))
+	byteLists = [bytes]
+	total = 0
+	for excluded = strings { total += stringLength(excluded) }
+	for excluded = byteLists { total += byteLength(excluded) }
+	if total != 4 { ret 1 }
+	value = 99
+	for value = strings
+	{
+		if stringLength(value) < 1 { ret 2 }
+		for value = bytes { if value != 4 { ret 3 } }
+		if stringLength(value) < 1 { ret 4 }
+	}
+	if value != 99 { ret 5 }
+	for strings = strings { if stringLength(strings) < 1 { ret 6 } }
+	if len(strings) != 2 { ret 7 }
+	numbers = [1, 2, 3]
+	for value = numbers
+	{
+		if value == 1 { continue }
+		total += value
+		if value == 2 { break }
+	}
+	if total != 6 or value != 99 { ret 8 }
+	empty = new([]string)
+	for value = empty { ret 9 }
+	if value != 99 { ret 10 }
+	texts = [new LoopText]
+	for receiver = texts { if receiver.read() != "text" { ret 11 } }
+	readers = [new LoopNumber]
+	for receiver = readers
+	{
+		reader:LoopReader = receiver
+		if reader.read() != 7 { ret 12 }
+	}
+	println("list loop scopes ok")
+	eprintln("list loop scopes stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

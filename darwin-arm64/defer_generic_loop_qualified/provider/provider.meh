@@ -1,0 +1,8 @@
+@mod provider
+mut ArgumentCalls:int64 = 0
+mut IdentityCalls:int64 = 0
+mut NoteCalls:int64 = 0
+mut LastNote:int64 = 0
+fn Argument(value:int64) int64 { ArgumentCalls += 1; ret value }
+fn Identity[T](value:T) T { IdentityCalls += 1; ret value }
+fn Note[T](value:T) { NoteCalls += 1; LastNote = value }

@@ -1,0 +1,9 @@
+workload	input_id	comparison	pairs	median_time_ratio
+compress	8	meh_over_go	78	12.477907671638587
+compress	8	meh_over_zlib	78	7.948511902924992
+compress	9	meh_over_go	78	17.560219660482836
+compress	9	meh_over_zlib	78	12.954390060214017
+compress	14	meh_over_go	78	6.247772233539154
+compress	14	meh_over_zlib	78	2.0972093596747294
+compress	15	meh_over_go	78	10.482282189899273
+compress	15	meh_over_zlib	78	3.3654329566965684

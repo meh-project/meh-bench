@@ -1,0 +1,125 @@
+class Counter
+{
+	callback:fn (int64) int64
+}
+
+interface CaptureReader { fn Value() int64 }
+class Payload
+{
+	value:int64
+	fn Value() int64 { ret self.value }
+}
+
+fn outcome(value:int64) int64, error { ret value, nil }
+
+fn counter(start:int64) Counter
+{
+	count = start
+	box = new Counter
+	box.callback = fn (amount:int64) int64
+	{
+		count += amount
+		count = count + 1
+		ret count
+	}
+	count = 99
+	ret box
+}
+
+fn stringLength(message:string) Counter
+{
+	box = new Counter
+	box.callback = fn (amount:int64) int64 { ret len(message) + amount }
+	ret box
+}
+
+fn main() int64
+{
+	first = counter(10)
+	second = counter(20)
+	if first.callback(2) != 13 or first.callback(3) != 17 or second.callback(2) != 23 { ret 1 }
+	alias = first.callback
+	if alias(0) != 18 or first.callback(0) != 19 { ret 2 }
+	text = stringLength("captured " + "string")
+	if text.callback(1) != 16 { ret 3 }
+	callback = first.callback
+	wrapper = fn (amount:int64) int64 { ret callback(amount) + 100 }
+	if wrapper(1) != 121 { ret 4 }
+	tiny:int8 = int8(-3)
+	small:int16 = int16(-1234)
+	flag:bool = true
+	fraction = 1.25
+	packed = fn (amount:int64) float64
+	{
+		if !flag { ret 0.0 }
+		ret fraction + float64(int64(tiny) + int64(small) + amount)
+	}
+	if packed(1237) != 1.25 { ret 5 }
+	values = [2, 3]
+	lookup = new(map[string]int64)
+	lookup["key"] = 7
+	collection = fn (amount:int64) int64
+	{
+		values[0] += amount
+		ret values[0] + values[1] + lookup["key"]
+	}
+	if collection(1) != 13 or values[0] != 3 { ret 6 }
+	count = 5
+	shadow = fn (amount:int64) int64
+	{
+		if amount == 0 { count:int64 = 7; ret count }
+		for count = [1, 2] { if count < 1 { ret -1 } }
+		ret count + amount
+	}
+	if shadow(0) != 7 or shadow(1) != 6 { ret 7 }
+	a = 2
+	b = 7
+	swap = fn (amount:int64) int64
+	{
+		a, b = b + amount, a
+		ret a * 10 + b
+	}
+	if swap(1) != 82 or swap(2) != 48 { ret 8 }
+	nested = fn (amount:int64) int64
+	{
+		child = new Counter
+		child.callback = fn (extra:int64) int64 { ret count + amount + extra }
+		ret child.callback(3)
+	}
+	if nested(2) != 10 or nested(4) != 12 { ret 9 }
+	message = "captured error"
+	pair = fn (amount:int64) int64, error { ret count + amount, error(message) }
+	value, err = pair(3)
+	if value != 8 or err == nil or err.str() != message { ret 10 }
+	key = "outer"
+	bindings = fn (amount:int64) int64
+	{
+		for key, count = lookup { if key != "key" or count != 7 { ret -1 } }
+		match outcome(amount)
+		{
+			OK(count): { if count != amount { ret -2 } }
+			Err(_): { ret -3 }
+		}
+		if key != "outer" { ret -4 }
+		ret count
+	}
+	if bindings(3) != 5 { ret 11 }
+	deferredCount = 4
+	deferred = fn (amount:int64) int64
+	{
+		defer { deferredCount += amount }
+		ret deferredCount
+	}
+	if deferred(2) != 4 or deferred(3) != 6 { ret 12 }
+	payload = new Payload
+	payload.value = 7
+	view:CaptureReader = payload
+	read = fn (amount:int64) int64 { ret view.Value() + payload.value + amount }
+	payload.value = 9
+	if read(2) != 20 { ret 13 }
+	println("captured closures ok")
+	eprintln("captured closures stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

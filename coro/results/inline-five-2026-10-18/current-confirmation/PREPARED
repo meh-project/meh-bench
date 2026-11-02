@@ -1,0 +1,1 @@
+original runtime baseline and LLVM reference plus inline-five built; all24 benchmark checks passed; fanout caller objects identical

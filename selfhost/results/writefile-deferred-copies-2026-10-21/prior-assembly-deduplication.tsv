@@ -1,0 +1,3 @@
+removed_relative_path	sha256	bytes
+./assembler-check/baseline/main.s	7887f4fbfeae4035c69988578044dc6dccb0fe36ccfb046e2b660dd9999c8fa8	47301846
+./assembler-check/candidate/main.s	7887f4fbfeae4035c69988578044dc6dccb0fe36ccfb046e2b660dd9999c8fa8	47301846

@@ -1,0 +1,2 @@
+fixture	samples	baseline_median_s	candidate_median_s	llvm_median_s	paired_median_change_pct	paired_p025_pct	paired_p975_pct	baseline_min_s	baseline_max_s	candidate_min_s	candidate_max_s	baseline_median_rss_bytes	candidate_median_rss_bytes
+numeric_arrays	15	0.092009000	0.092086000	unavailable	0.073971738	-0.072785738	0.140263129	0.091819000	0.092136000	0.091984000	0.092358000	2310144.000000000	2359296.000000000

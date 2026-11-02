@@ -1,0 +1,43 @@
+@inc os
+
+class ArgHolder { values:[]string }
+
+fn localArgument(argv:[]string) string { ret argv[0] }
+fn firstArgument() string { ret argv[0] }
+
+fn main() int64
+{
+	environment, present = os.Getenv("MEH_ARGV_TEST")
+	if !present or environment != "env value" { ret 9 }
+	if len(Progname()) == 0 { ret 10 }
+	if localArgument(["local"]) != "local" { ret 1 }
+	if true
+	{
+		argv = ["scope"]
+		if argv[0] != "scope" { ret 2 }
+	}
+	args = argv
+	if len(args) == 0
+	{
+		if len(argv) != 0 { ret 3 }
+	}
+	else
+	{
+		if len(args) != 4 or args[0] != "alpha" or args[1] != "" or args[2] != "two words" or args[3] != "snow-☃" { ret 4 }
+		if firstArgument() != "alpha" { ret 5 }
+		holder = new ArgHolder
+		holder.values = args
+		args[0] = "changed"
+		if holder.values[0] != "changed" { ret 6 }
+		fresh = argv
+		if fresh[0] != "alpha" or firstArgument() != "alpha" or len(fresh) != 4 { ret 7 }
+		count = 0
+		for value = fresh { count += 1 }
+		if count != 4 { ret 8 }
+	}
+	println("argv ok")
+	eprintln("argv stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

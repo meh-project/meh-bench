@@ -1,0 +1,85 @@
+mut ResultRecordDeaths:int64
+class ResultRecordProbe { fn deinit() { ResultRecordDeaths += 1 } }
+struct ResultRecordLeaf { text:string; probe:ResultRecordProbe }
+struct ResultRecord { leaf:ResultRecordLeaf; code:int64; values:[]int64 }
+fn resultRecordMake(code:int64) ResultRecord
+{
+	ret new ResultRecord{leaf:new ResultRecordLeaf{text:format("record {}", code), probe:new ResultRecordProbe}, code:code, values:[1, 2]}
+}
+fn resultRecordOutcome(code:int64, fail:bool) ResultRecord, error
+{
+	value = resultRecordMake(code)
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+fn resultRecordBorrow(value:borrow[ResultRecord]) borrow(value) ResultRecord, error { ret value, nil }
+interface ResultRecordReader { fn read(code:int64, fail:bool) ResultRecord, error }
+class ResultRecordReaderImpl
+{
+	fn read(code:int64, fail:bool) ResultRecord, error { ret resultRecordOutcome(code, fail) }
+}
+fn resultRecordStatementReturn() ResultRecord
+{
+	match resultRecordOutcome(7, false) { OK(value): ret value; Err(_): ret new ResultRecord }
+	ret new ResultRecord
+}
+fn resultRecordExpressionReturn() ResultRecord
+{
+	ret match resultRecordOutcome(8, false) { OK(value): value; Err(_): new ResultRecord }
+}
+fn resultRecordRound(reader:ResultRecordReader, method:ResultRecordReaderImpl)
+{
+	match resultRecordOutcome(1, false)
+	{
+		OK(value): { if value.code != 1 or value.leaf.text != "record 1" { exit(1) }; value = new ResultRecord }
+		Err(_): exit(2)
+	}
+	match resultRecordOutcome(2, true) { OK(_): exit(3); Err(_): nil }
+	match resultRecordOutcome(3, false) { OK(_): nil; Err(_): exit(4) }
+	statement = resultRecordStatementReturn()
+	expression = resultRecordExpressionReturn()
+	if statement.code != 7 or expression.code != 8 { exit(5) }
+	selected = match resultRecordOutcome(9, false) { OK(value): value; Err(_): new ResultRecord }
+	if selected.code != 9 or selected.leaf.text != "record 9" { exit(6) }
+	failed = match resultRecordOutcome(10, true) { OK(_): 1; Err(_): 2 }
+	if failed != 2 { exit(7) }
+	nested = match resultRecordOutcome(11, false)
+	{
+		OK(value): match resultRecordOutcome(12, false) { OK(inner): value.code + inner.code; Err(_): -1 }
+		Err(_): -2
+	}
+	if nested != 23 { exit(8) }
+	source = resultRecordMake(13)
+	match resultRecordBorrow(source)
+	{
+		OK(value): { value.code = 14; value.leaf.text = "changed"; value.values[0] = 9 }
+		Err(_): exit(9)
+	}
+	if source.code != 13 or source.leaf.text != "record 13" or source.values[0] != 9 { exit(10) }
+	copy = match resultRecordBorrow(source) { OK(value): value; Err(_): new ResultRecord }
+	copy.leaf.text = "expression copy"
+	if source.leaf.text != "record 13" or copy.leaf.text != "expression copy" { exit(11) }
+	temporary = match resultRecordBorrow(resultRecordMake(15)) { OK(value): value; Err(_): new ResultRecord }
+	if temporary.code != 15 or temporary.leaf.text != "record 15" { exit(12) }
+	match method.read(16, false) { OK(value): { if value.code != 16 { exit(13) } }; Err(_): exit(14) }
+	dispatched = match reader.read(17, false) { OK(value): value; Err(_): new ResultRecord }
+	if dispatched.code != 17 { exit(15) }
+	match reader.read(18, true) { OK(_): exit(16); Err(_): nil }
+	for index = 0; index < 3; index += 1
+	{
+		match resultRecordOutcome(index, false) { OK(_): { if index == 0 { continue }; break }; Err(_): exit(17) }
+		exit(18)
+	}
+	for index = 0; (match resultRecordOutcome(index, index == 2) { OK(value): value.code < 2; Err(_): false }); index += 1
+	{
+		if index == 0 { continue }
+	}
+}
+fn main()
+{
+	method = new ResultRecordReaderImpl
+	reader:ResultRecordReader = method
+	for index = 0; index < 10000; index += 1 { resultRecordRound(reader, method) }
+	if ResultRecordDeaths != 190000 { println(ResultRecordDeaths); exit(19) }
+	println("result match records ok")
+}

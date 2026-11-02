@@ -1,0 +1,22 @@
+@mod defer_generic_match_expression
+
+mut GenericMatchDeferTrace: int64 = 0
+
+fn identityGenericMatch[T](value: T) T { ret value }
+
+fn captureGenericMatchDeferredInitializers()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = identityGenericMatch(match index { 0: int64(1); ?: int64(2) })
+		defer { GenericMatchDeferTrace = GenericMatchDeferTrace * 10 + value }
+	}
+}
+
+fn main()
+{
+	captureGenericMatchDeferredInitializers()
+	if GenericMatchDeferTrace != 21 { exit(1) }
+	println("generic match defer initializers ok")
+	eprintln("generic match defer initializers stderr ok")
+}

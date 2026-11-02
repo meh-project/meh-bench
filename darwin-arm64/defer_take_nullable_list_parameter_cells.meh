@@ -1,0 +1,50 @@
+@mod defer_take_nullable_list_parameter_cells
+
+mut TakeNullableListDeferDeaths: int64 = 0
+mut TakeNullableListDeferTrace: int64 = 0
+
+class TakeNullableListDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { TakeNullableListDeferDeaths += 1 }
+}
+
+fn makeTakeNullableListDeferProbe(value: int64) []TakeNullableListDeferProbe
+{
+	ret [new TakeNullableListDeferProbe(value)]
+}
+
+fn recordTakeNullableListDefer(values: []TakeNullableListDeferProbe?)
+{
+	if values == nil { TakeNullableListDeferTrace = TakeNullableListDeferTrace * 100 + 1 }
+	else if values[0].value == 11 { TakeNullableListDeferTrace = TakeNullableListDeferTrace * 100 + 11 }
+	else { exit(1) }
+}
+
+@manual
+fn captureTakeNullableListDefer(values: take[[]TakeNullableListDeferProbe]?, returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			recordTakeNullableListDefer(values)
+			values = nil
+		}
+		values = makeTakeNullableListDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeNullableListDeferDeaths = 0
+	TakeNullableListDeferTrace = 0
+	captureTakeNullableListDefer(nil, false)
+	if TakeNullableListDeferTrace != 1101 or TakeNullableListDeferDeaths != 2 { exit(2) }
+	TakeNullableListDeferTrace = 0
+	captureTakeNullableListDefer(makeTakeNullableListDeferProbe(1), true)
+	if TakeNullableListDeferTrace != 1101 or TakeNullableListDeferDeaths != 5 { exit(3) }
+	println("defer take nullable list parameter cells ok")
+	eprintln("defer take nullable list parameter cells stderr ok")
+}

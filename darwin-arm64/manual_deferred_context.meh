@@ -1,0 +1,33 @@
+@manual
+@mod manual_defer_context
+
+mut ManualDeferredMade:int64
+mut ManualDeferredDeaths:int64
+
+class ManualDeferredItem
+{
+	value:int64
+	fn init() { ManualDeferredMade += 1; self.value = ManualDeferredMade }
+	fn deinit() { ManualDeferredDeaths += 1 }
+}
+
+@auto
+fn automaticDeferredLoop()
+{
+	for i = 0; i < 3; i += 1
+	{
+		defer {
+			item = new ManualDeferredItem
+			if item.value != ManualDeferredMade { exit(1) }
+		}
+	}
+}
+
+fn main() int64
+{
+	automaticDeferredLoop()
+	if ManualDeferredMade != 3 or ManualDeferredDeaths != 3 { ret 3 }
+	println("manual deferred context ok")
+	eprintln("manual deferred context stderr ok")
+	ret 0
+}

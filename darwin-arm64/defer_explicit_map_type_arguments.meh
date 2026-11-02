@@ -1,0 +1,33 @@
+@mod defer_explicit_map_type_arguments
+
+mut ExplicitMapCalls:int64 = 0
+mut ExplicitMapTrace:string = ""
+
+fn explicitMapIdentity[T](value:T) T
+{
+	ExplicitMapCalls += 1
+	ret value
+}
+
+fn captureExplicitMaps()
+{
+	for index:int64 = 0; index < 3; index += 1
+	{
+		source = new(map[string]int64)
+		source["value"] = index
+		values = explicitMapIdentity[map[string]int64](source)
+		defer {
+			ExplicitMapTrace += values["value"].str() + ","
+		}
+		values["value"] = index + 10
+	}
+}
+
+fn main()
+{
+	captureExplicitMaps()
+	if ExplicitMapCalls != 3 or ExplicitMapTrace != "12,11,10," { exit(1) }
+	println("defer explicit map type arguments ok")
+	eprintln("defer explicit map type arguments stderr ok")
+	ExplicitMapTrace = ""
+}

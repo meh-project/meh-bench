@@ -1,0 +1,54 @@
+@impl c gzipGuardAlloc "guard.c"
+@impl c gzipGuardFree "guard.c"
+extern fn gzipGuardAlloc(count:uint64) uint64
+extern fn gzipGuardFree(address:uint64)
+
+@unsafe
+fn check(items:uint64, pos:int64, off:int64, limit:int64, expected:int64)
+{
+ a = sampler0(items, pos, off, limit)
+ b = sampler1(items, pos, off, limit)
+ if a != expected or b != expected
+ {
+  eprintln("match length: distance {} limit {} expected {} got {} {}", pos - off, limit, expected, a, b)
+  exit(1)
+ }
+}
+
+@unsafe
+fn exercise(items:uint64, distance:int64, offset:int64, limit:int64)
+{
+ for i = 0; i < offset + distance + limit; i += 1 { rawStore8(items, i, i % distance) }
+ check(items, offset + distance, offset, limit, limit)
+ if limit == 258
+ {
+  for mismatch = 0; mismatch < limit; mismatch += 1
+  {
+   pos = offset + distance + mismatch
+   old = rawLoad8(items, pos)
+   rawStore8(items, pos, old ^ 255)
+   check(items, offset + distance, offset, limit, mismatch)
+   rawStore8(items, pos, old)
+  }
+ }
+}
+
+@unsafe
+fn main()
+{
+ for distance = [1, 2, 3, 4, 7, 8, 9, 15, 16, 31, 32, 63, 64, 65, 127, 128, 255, 256, 257]
+ {
+  offset = distance % 7
+  for limit = 0; limit <= 258; limit += 1
+  {
+   items = gzipGuardAlloc(uint64(offset + distance + limit))
+   if items == 0 { exit(2) }
+   exercise(items, distance, offset, limit)
+   gzipGuardFree(items)
+  }
+ }
+ data = bytes(33040)
+ items = rawLoadPtr(rawAddr(data), 24)
+ for distance = [32767, 32768] { exercise(items, distance, 7, 258) }
+ println("match length: 10341 cases passed, both implementations")
+}

@@ -1,0 +1,13 @@
+@manual
+@mod manual_defer_group_unrelated_leak
+class GroupLeakOwner { fn Read() int64 { ret 1 } }
+fn runGroupUnrelatedLeak()
+{
+	owner:GroupLeakOwner = new GroupLeakOwner
+	other:GroupLeakOwner = new GroupLeakOwner
+	defer {
+		free(owner)
+	}
+	if other.Read() != 1 { exit(1) }
+}
+fn main() { runGroupUnrelatedLeak() }

@@ -1,0 +1,460 @@
+mut DynamicDeferTrace:string = ""
+mut DynamicDeferSequence:int64
+
+fn recordDynamicDefer(label:string)
+{
+	DynamicDeferTrace += label + DynamicDeferSequence.str() + ";"
+	DynamicDeferSequence -= 1
+}
+
+fn countedConditionalSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 3; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("A")
+		if i != 1
+		{
+			DynamicDeferSequence += 1
+			defer recordDynamicDefer("B")
+		}
+	}
+}
+
+fn nestedBreakContinueSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 3; i += 1
+	{
+		for j = 0; j < 3; j += 1
+		{
+			DynamicDeferSequence += 1
+			defer recordDynamicDefer("N")
+			if j == 1 { continue }
+			if i == 1 { break }
+		}
+	}
+}
+
+fn earlyReturnSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 3; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("E")
+		if i == 1 { ret }
+	}
+}
+
+fn mixedOutsideAndLoopSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	DynamicDeferSequence += 1
+	defer recordDynamicDefer("X")
+	for i = 0; i < 2; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("L")
+	}
+}
+
+fn listLoopSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for value = [4, 5, 6]
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("P")
+		if value == 5 { continue }
+	}
+}
+
+fn mapLoopSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	values = map[string]int64{"left": 1, "right": 2}
+	for _, value = values
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("M")
+		if value == 1 { continue }
+	}
+}
+
+fn main() int64
+{
+	countedConditionalSites()
+	if DynamicDeferTrace != "B5;A4;A3;B2;A1;" or DynamicDeferSequence != 0 { ret 1 }
+	nestedBreakContinueSites()
+	if DynamicDeferTrace != "N7;N6;N5;N4;N3;N2;N1;" or DynamicDeferSequence != 0 { ret 2 }
+	earlyReturnSites()
+	if DynamicDeferTrace != "E2;E1;" or DynamicDeferSequence != 0 { ret 3 }
+	mixedOutsideAndLoopSites()
+	if DynamicDeferTrace != "L3;L2;X1;" or DynamicDeferSequence != 0 { ret 4 }
+	listLoopSites()
+	if DynamicDeferTrace != "P3;P2;P1;" or DynamicDeferSequence != 0 { ret 5 }
+	mapLoopSites()
+	if DynamicDeferTrace != "M2;M1;" or DynamicDeferSequence != 0 { ret 6 }
+	method = new DynamicLoopDeferMethod
+	method.run()
+	if DynamicDeferTrace != "V2;V1;" or DynamicDeferSequence != 0 { ret 7 }
+	emptyLoopSites()
+	if DynamicDeferTrace != "" or DynamicDeferSequence != 0 { ret 8 }
+	outsideAfterLoopSites()
+	if DynamicDeferTrace != "Z3;L2;L1;" or DynamicDeferSequence != 0 { ret 9 }
+	conditionLoopSites(0)
+	if DynamicDeferTrace != "" or DynamicDeferSequence != 0 { ret 10 }
+	conditionLoopSites(4)
+	if DynamicDeferTrace != "C3;C2;C1;" or DynamicDeferSequence != 0 { ret 11 }
+	matchLoopSites()
+	if DynamicDeferTrace != "C3;C2;C1;" or DynamicDeferSequence != 0 { ret 15 }
+	booleanMatchLoopSites()
+	if DynamicDeferTrace != "TT" { ret 16 }
+	stringMatchLoopSites()
+	if DynamicDeferTrace != "RR" { ret 17 }
+	resultBindingMatchLoopSites()
+	if DynamicResultMatchFinal != 21299 { eprintln("result binding capture mismatch: " + DynamicResultMatchFinal.str() + " trace=" + DynamicDeferTrace); ret 18 }
+	if DynamicDeferTrace != "Efailed;O7;" { eprintln("result binding trace mismatch: " + DynamicDeferTrace); ret 19 }
+	if typeBindingMatchLoopSites() != 99 or DynamicDeferTrace != "31;99;31;99;" { ret 20 }
+	if typeMatchArmLoopSites() != 99 or DynamicTypeArmTrace != "2;1;0;" { ret 22 }
+	variantMatchArmLoopSites()
+	if DynamicVariantArmTrace != "2v2;1v1;0v0;" { ret 24 }
+	resultMatchArmLoopSites()
+	if DynamicResultArmTrace != "E;O1;E;" { eprintln("result match arm trace: " + DynamicResultArmTrace); ret 23 }
+	expressionMatchLoopSites()
+	if DynamicExpressionMatchFinal != 2 { ret 21 }
+	if scalarReturnAfterLoopCallbacks() != 123 or DynamicDeferTrace != "R3;R2;R1;" or DynamicDeferSequence != 0 { ret 12 }
+	deferredBlockLocalBinding()
+	if DynamicDeferTrace != "D3;D2;D1;" or DynamicDeferSequence != 0 { ret 13 }
+	interleavedEachAndOrdinary()
+	if DynamicEventTrace != "E1;E2;O3;O4;" { ret 14 }
+	DynamicDeferTrace = ""
+	DynamicEventTrace = ""
+	DynamicTypeArmTrace = ""
+	DynamicVariantArmTrace = ""
+	DynamicResultArmTrace = ""
+	println("dynamic loop defers ok")
+	eprintln("dynamic loop defers stderr ok")
+	ret 0
+}
+
+class DynamicLoopDeferMethod
+{
+	fn run()
+	{
+		DynamicDeferTrace = ""
+		DynamicDeferSequence = 0
+		for i = 0; i < 2; i += 1
+		{
+			DynamicDeferSequence += 1
+			defer recordDynamicDefer("V")
+		}
+	}
+}
+
+interface DynamicLoopDeferNamed { fn read() int64 }
+
+variant DynamicLoopDeferVariant
+{
+	Pair(number:int64, label:string)
+	Empty
+}
+
+class DynamicLoopDeferArmValue
+{
+	value:int64
+	fn read() int64 { ret self.value }
+}
+
+class DynamicLoopDeferValue
+{
+	fn read() int64 { ret 31 }
+}
+
+fn emptyLoopSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 0; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("Q")
+	}
+}
+
+fn outsideAfterLoopSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 2; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("L")
+	}
+	DynamicDeferSequence += 1
+	defer recordDynamicDefer("Z")
+}
+
+mut DynamicEventTrace:string = ""
+mut DynamicEventSequence:int64
+mut DynamicResultMatchFinal:int64
+mut DynamicExpressionMatchFinal:int64
+mut DynamicTypeArmTrace:string = ""
+mut DynamicVariantArmTrace:string = ""
+mut DynamicResultArmTrace:string = ""
+
+fn dynamicResultMatchOutcome(fail:bool) int64, error
+{
+	if fail { ret 0, error("failed") }
+	ret 7, nil
+}
+
+fn resultBindingMatchLoopSites()
+{
+	DynamicDeferTrace = ""
+	value:int64 = 99
+	captured:int64 = 0
+	for i = 0; i < 2; i += 1
+	{
+		captured += 1
+		if i == 0
+		{
+			defer
+			{
+				match dynamicResultMatchOutcome(false)
+				{
+					OK(value): { DynamicDeferTrace += "O" + value.str() + ";" }
+					Err(_): { exit(20) }
+				}
+				captured += 100
+				DynamicResultMatchFinal = captured * 100 + value
+			}
+		}
+		else
+		{
+			defer
+			{
+				match dynamicResultMatchOutcome(true)
+				{
+					OK(_): { exit(21) }
+					Err(_, problem): { DynamicDeferTrace += "E" + problem.str() + ";"; captured += 10; problem = nil }
+				}
+				captured += 100
+				DynamicResultMatchFinal = captured * 100 + value
+			}
+		}
+	}
+}
+
+fn typeBindingMatchLoopSites() int64
+{
+	DynamicDeferTrace = ""
+	value:int64 = 99
+	named:DynamicLoopDeferNamed = new DynamicLoopDeferValue
+	for i = 0; i < 2; i += 1
+	{
+		defer
+		{
+			match named
+			{
+				DynamicLoopDeferValue(value): { DynamicDeferTrace += value.read().str() + ";" }
+			?: { DynamicDeferTrace += "?;" }
+			}
+			DynamicDeferTrace += value.str() + ";"
+		}
+	}
+	ret value
+}
+
+fn typeMatchArmLoopSites() int64
+{
+	DynamicTypeArmTrace = ""
+	value:int64 = 99
+	for i = 0; i < 3; i += 1
+	{
+		armValue = new DynamicLoopDeferArmValue
+		armValue.value = i
+		named:DynamicLoopDeferNamed = armValue
+		match named
+		{
+			DynamicLoopDeferArmValue(binding): { defer { DynamicTypeArmTrace += binding.read().str() + ";" } }
+			?: {}
+		}
+	}
+	ret value
+}
+
+fn variantMatchArmLoopSites()
+{
+	DynamicVariantArmTrace = ""
+	choice:DynamicLoopDeferVariant = DynamicLoopDeferVariant.Empty()
+	for i = 0; i < 3; i += 1
+	{
+		choice = DynamicLoopDeferVariant.Pair(i, "v" + i.str())
+		match choice
+		{
+			Pair(number, label): { defer { DynamicVariantArmTrace += number.str() + label + ";" } }
+			Empty(): {}
+		}
+	}
+}
+
+fn dynamicArmResultOutcome(value:int64) int64, error
+{
+	if value % 2 == 0 { ret value, error("failed") }
+	ret value, nil
+}
+
+fn resultMatchArmLoopSites()
+{
+	DynamicResultArmTrace = ""
+	i:int64 = 0
+	for i < 3
+	{
+		match dynamicArmResultOutcome(i)
+		{
+			OK(binding): { defer { DynamicResultArmTrace += "O" + binding.str() + ";" } }
+			Err(_, problem): { defer { DynamicResultArmTrace += "E;" } }
+		}
+		i += 1
+	}
+}
+
+fn expressionMatchLoopSites()
+{
+	DynamicExpressionMatchFinal = 0
+	choice:int64 = 0
+	expected:int64 = 0
+	for i = 0; i < 2; i += 1
+	{
+		defer { DynamicExpressionMatchFinal += match choice { expected: 1; default: 2 } }
+		choice = 1
+		expected = 1
+	}
+}
+
+fn recordDynamicEvent(label:string)
+{
+	DynamicEventSequence += 1
+	DynamicEventTrace += label + DynamicEventSequence.str() + ";"
+}
+
+fn conditionLoopSites(limit:int64)
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	i = 0
+	for i < limit
+	{
+		i += 1
+		if i != 2
+		{
+			DynamicDeferSequence += 1
+			defer recordDynamicDefer("C")
+		}
+	}
+}
+
+fn matchLoopSites()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 3; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer
+		{
+			match i
+			{
+				case 0: recordDynamicDefer("A")
+				case 1: recordDynamicDefer("B")
+				default: recordDynamicDefer("C")
+			}
+		}
+	}
+	// An unrelated match in the enclosing function must not force the loop
+	// defer back to its single-registration fallback.
+	match 0 { case 0: DynamicDeferSequence += 0 }
+}
+
+fn booleanMatchLoopSites()
+{
+	DynamicDeferTrace = ""
+	value = false
+	for i = 0; i < 2; i += 1
+	{
+		defer
+		{
+			match value
+			{
+				case true: DynamicDeferTrace += "T"
+				case false: DynamicDeferTrace += "F"
+			}
+		}
+		value = true
+	}
+}
+
+fn stringMatchLoopSites()
+{
+	DynamicDeferTrace = ""
+	value = "pending"
+	for i = 0; i < 2; i += 1
+	{
+		defer
+		{
+			match value
+			{
+				case "ready": DynamicDeferTrace += "R"
+				case "pending": DynamicDeferTrace += "P"
+			}
+		}
+		value = "ready"
+	}
+}
+
+fn scalarReturnAfterLoopCallbacks() int64
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 3; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer recordDynamicDefer("R")
+	}
+	ret 123
+}
+
+fn deferredBlockLocalBinding()
+{
+	DynamicDeferTrace = ""
+	DynamicDeferSequence = 0
+	for i = 0; i < 3; i += 1
+	{
+		DynamicDeferSequence += 1
+		defer {
+			observed:int64 = DynamicDeferSequence
+			DynamicDeferTrace += "D" + observed.str() + ";"
+			DynamicDeferSequence -= 1
+		}
+	}
+}
+
+fn interleavedEachAndOrdinary()
+{
+	DynamicEventTrace = ""
+	DynamicEventSequence = 0
+	for i = 0; i < 2; i += 1
+	{
+		defer recordDynamicEvent("O")
+		defer each recordDynamicEvent("E")
+	}
+}

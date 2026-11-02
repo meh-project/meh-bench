@@ -1,0 +1,76 @@
+mut PlainStructDestroyed:int64
+class PlainStructProbe
+{
+	fn deinit() { PlainStructDestroyed += 1 }
+}
+struct Tagged
+{
+	label:string
+	code:int64
+	flag:bool
+	small:int16
+	wide:uint32
+	ratio:float64
+	values:[]int64
+	probe:PlainStructProbe
+}
+
+fn plainStructWork() int64
+{
+	original:Tagged = new Tagged
+	if original.label != "" or original.code != 0 or original.flag { ret 1 }
+	original.label = "original" + 7.str()
+	original.code = 7
+	original.probe = new PlainStructProbe
+	original.small = int16(-123)
+	original.wide = uint32(4294967295)
+	original.ratio = 1.25
+	original.values = [3, 4]
+	copy = original
+	copy.label = "copy" + 8.str()
+	copy.code = 8
+	copy.flag = true
+	copy.values[0] = 9
+	if original.label != "original7" or original.code != 7 or original.flag { ret 2 }
+	if copy.label != "copy8" or copy.code != 8 or !copy.flag or copy.small != -123 { ret 3 }
+	if original.values[0] != 9 or copy.wide != uint32(4294967295) or copy.ratio != 1.25 { ret 4 }
+	left, right = original, copy
+	left, right = right, left
+	if left.label != "copy8" or right.label != "original7" { ret 7 }
+	_ = (new Tagged)
+	original = original
+	if original.label != "original7" or original.small != -123 { ret 5 }
+	for i = 0; i < 10000; i += 1
+	{
+		t = new Tagged
+		t.label = "iteration" + i.str()
+		other = t
+		other.label = "replaced" + i.str()
+		if i % 2 == 0 { continue }
+		if i == 9999 { break }
+	}
+	if true
+	{
+		branch = copy
+		branch.label = "branch" + 9.str()
+	}
+
+	ret 0
+}
+
+fn main() int64
+{
+	status = plainStructWork()
+	if status != 0 { ret status }
+	if PlainStructDestroyed != 1 { ret 6 }
+	println("plain struct locals ok")
+	eprintln("plain struct locals stderr ok")
+	ret 0
+}
+
+struct PlainStructNested { value:Tagged }
+fn unusedPlainStructNested() int64
+{
+	nested = new PlainStructNested
+	ret 0
+}

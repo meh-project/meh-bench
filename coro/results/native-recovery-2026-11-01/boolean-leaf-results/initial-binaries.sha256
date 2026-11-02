@@ -1,0 +1,8 @@
+a99ae4c5bbce50c03453b707c177438ba9a6ee0002db2036d4a8727717f1d281  ${EVIDENCE}/simple-condition-fanout
+d575493a9fec0a80ea1685e6120ab8c3740fc7239d9692f4c4f5ae3e7a3e091f  ${EVIDENCE}/bool-leaf-fanout
+74e1308697e1cbd159ade3392f9bbf16a040c7e4bb969c69d3d472c5be8ff47b  ${EVIDENCE}/simple-condition-spawnlocal
+b416afd0bdfa50533564c98f5e21207e41c4e4e9817b8094c33919adb8a2698a  ${EVIDENCE}/bool-leaf-spawnlocal
+1da1319783cf48e30200f75443898b3a348c5e5c4e28a1f6f52bb77f5e5c26d6  ${EVIDENCE}/simple-condition-pingpong
+bf460c0f682df55bdf06a1b4750be6adb85c1371c53924d1ab8f5a99060d535a  ${EVIDENCE}/bool-leaf-pingpong
+933a33050f202171e6718b92f0f90ba20492534bc61535e5d00f707b62beb021  ${EVIDENCE}/simple-condition-select
+d9f8e2de5a6a7fd78cd9ab9f831114c8d5cd4c887fcf87117a18978f8c462b76  ${EVIDENCE}/bool-leaf-select

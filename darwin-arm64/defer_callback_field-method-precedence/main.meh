@@ -1,0 +1,15 @@
+@mod defer_field_method_precedence
+class FieldMethodReceiver
+{
+	callback:fn (int64) int64
+	fn callback(seed:int64) string { ret seed.str() }
+}
+fn integerCallback(seed:int64) int64 { ret seed }
+fn main()
+{
+	receiver = new FieldMethodReceiver
+	receiver.callback = integerCallback
+	result:int64 = receiver.callback(4)
+	value = result
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

@@ -1,0 +1,23 @@
+@mod defer_generic_builtin_argument
+
+mut GenericBuiltinTrace: int64 = 0
+
+fn identity[T](value: T) T { ret value }
+
+fn captureGenericBuiltinArgument()
+{
+	items: []int64 = [10, 20, 30]
+	for index: int64 = 0; index < 2; index += 1
+	{
+		length = identity(len(items))
+		defer { GenericBuiltinTrace = GenericBuiltinTrace * 10 + length }
+	}
+}
+
+fn main()
+{
+	captureGenericBuiltinArgument()
+	if GenericBuiltinTrace != 33 { exit(1) }
+	println("defer generic builtin argument ok")
+	eprintln("defer generic builtin argument stderr ok")
+}

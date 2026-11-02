@@ -1,0 +1,3 @@
+input	variant	median_ns	change_pct	p95_ns	median_rss_bytes	max_rss_bytes
+/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input	baseline	90928000	0.0	93071000	11337728	11337728
+/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input	overlap	90014000	-1.01	92537000	11354112	11354112

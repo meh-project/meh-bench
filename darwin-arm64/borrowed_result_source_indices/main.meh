@@ -1,0 +1,80 @@
+@mod main
+@inc ./provider
+fn borrowSecondLocal(marker:int64, value:borrow[provider.TakeProbe]) borrow(value) provider.TakeProbe
+{
+    if marker != 44 { exit(11) }
+    ret value
+}
+
+fn borrowSecondOwnersLocal(first:borrow[provider.TakeProbe], second:borrow[provider.TakeProbe]) borrow(second) provider.TakeProbe
+{
+    if first.Code <= 0 { exit(12) }
+    ret second
+}
+
+fn main()
+{
+    defer {
+        if provider.Deaths != 11 { exit(20) }
+        println("borrowed result source indices ok")
+        eprintln("borrowed result source indices stderr ok")
+    }
+
+    first:provider.TakeProbe = new provider.TakeProbe(10)
+    second:provider.TakeProbe = new provider.TakeProbe(20)
+    secondAlias:provider.TakeProbe = provider.TakeFirstBorrowSecond(first, second)
+    if secondAlias.Code != 20 or second.Code != 20 { exit(1) }
+    if provider.Deaths != 1 { exit(2) }
+    secondAlias = nil
+    free(second)
+
+    localOwner:provider.TakeProbe = new provider.TakeProbe(30)
+    localAlias:provider.TakeProbe = borrowSecondLocal(44, localOwner)
+    if localAlias.Code != 30 or localOwner.Code != 30 { exit(3) }
+    localAlias = nil
+    free(localOwner)
+
+    methodOwner:provider.TakeProbe = new provider.TakeProbe(40)
+    methodAlias:provider.TakeProbe = methodOwner.BorrowSelf()
+    if methodAlias.Code != 40 or methodOwner.Code != 40 { exit(4) }
+    methodAlias = nil
+    free(methodOwner)
+
+    genericOwner:provider.TakeProbe = new provider.TakeProbe(50)
+    genericAlias:provider.TakeProbe = nil
+    marker:int64 = 0
+    genericAlias, marker = provider.BorrowSecondWithMarker(55, genericOwner)
+    if marker != 55 or genericAlias.Code != 50 or genericOwner.Code != 50 { exit(5) }
+    genericAlias = nil
+    free(genericOwner)
+
+    leftOwner:provider.TakeProbe = new provider.TakeProbe(60)
+    rightOwner:provider.TakeProbe = new provider.TakeProbe(70)
+    leftAlias:provider.TakeProbe = nil
+    rightAlias:provider.TakeProbe = nil
+    leftAlias, rightAlias = provider.BorrowTwo(leftOwner, rightOwner)
+    if leftAlias.Code != 60 or rightAlias.Code != 70 { exit(6) }
+    if leftOwner.Code != 60 or rightOwner.Code != 70 { exit(7) }
+    leftAlias = nil
+    rightAlias = nil
+    free(leftOwner)
+    free(rightOwner)
+
+    localFirstOwner:provider.TakeProbe = new provider.TakeProbe(80)
+    localSecondOwner:provider.TakeProbe = new provider.TakeProbe(90)
+    localSecondAlias:provider.TakeProbe = borrowSecondOwnersLocal(localFirstOwner, localSecondOwner)
+    provider.ConsumeProbe(localFirstOwner)
+    if provider.Deaths != 8 or localSecondAlias.Code != 90 or localSecondOwner.Code != 90 { exit(8) }
+    localSecondAlias = nil
+    free(localSecondOwner)
+    if provider.Deaths != 9 { exit(9) }
+
+    moduleFirstOwner:provider.TakeProbe = new provider.TakeProbe(100)
+    moduleSecondOwner:provider.TakeProbe = new provider.TakeProbe(110)
+    moduleSecondAlias:provider.TakeProbe = provider.BorrowSecondOwners(moduleFirstOwner, moduleSecondOwner)
+    provider.ConsumeProbe(moduleFirstOwner)
+    if provider.Deaths != 10 or moduleSecondAlias.Code != 110 or moduleSecondOwner.Code != 110 { exit(13) }
+    moduleSecondAlias = nil
+    free(moduleSecondOwner)
+    if provider.Deaths != 11 { exit(14) }
+}

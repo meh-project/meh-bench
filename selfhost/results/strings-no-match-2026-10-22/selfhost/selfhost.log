@@ -1,0 +1,8 @@
+==> self-host first build (log: /Users/orb/src/meh/.bench-work/evidence/strings-no-match/selfhost/stages/first.log)
+timing: self-host first 42s
+==> self-host second build (log: /Users/orb/src/meh/.bench-work/evidence/strings-no-match/selfhost/stages/second.log)
+timing: self-host second 43s
+==> self-host third build (log: /Users/orb/src/meh/.bench-work/evidence/strings-no-match/selfhost/stages/third.log)
+timing: self-host third 43s
+ok: second and third builds have identical content (fixpoint)
+timing: self-host gate 128s

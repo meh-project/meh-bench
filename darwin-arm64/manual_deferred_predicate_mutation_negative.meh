@@ -1,0 +1,46 @@
+@mod manual_deferred_predicate_mutation_negative
+
+class MutatedPredicateOwner
+{
+	fn init() {}
+}
+
+@auto fn consumeMutatedPredicateOwner(value: take MutatedPredicateOwner)
+{
+	free(value)
+}
+
+@manual fn invalidPredicateMutation(initial: bool)
+{
+	flag: bool = initial
+	owner: MutatedPredicateOwner = new MutatedPredicateOwner
+	if flag
+	{
+		defer consumeMutatedPredicateOwner(owner)
+	}
+	flag = !flag
+	if !flag
+	{
+		free(owner)
+	}
+}
+
+@manual fn invalidPredicateShadow(flag: bool)
+{
+	owner: MutatedPredicateOwner = new MutatedPredicateOwner
+	if flag
+	{
+		defer consumeMutatedPredicateOwner(owner)
+	}
+	flag = !flag
+	if !flag
+	{
+		free(owner)
+	}
+}
+
+fn main()
+{
+	invalidPredicateMutation(true)
+	invalidPredicateShadow(true)
+}

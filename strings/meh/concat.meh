@@ -1,0 +1,13 @@
+// concat: builds a large string by repeated append, exercising the in-place
+// append path (amortised O(n) rather than quadratic).
+@inc strings
+
+fn main()
+{
+	s = ""
+	for i = 0; i < 2000000; i += 1
+	{
+		s = s + "x"
+	}
+	println("concat len {} first {}", len(s), strings.ByteAt(s, 0))
+}

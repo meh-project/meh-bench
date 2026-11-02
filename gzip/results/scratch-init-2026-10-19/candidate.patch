@@ -1,0 +1,36 @@
+diff --git a/stdlib/deflate/deflate.meh b/stdlib/deflate/deflate.meh
+index 9ac50a84..e22ff748 100644
+--- a/stdlib/deflate/deflate.meh
++++ b/stdlib/deflate/deflate.meh
+@@ -29,7 +29,6 @@ fn dfdeflateBlocks(data:[]byte, w:dfdeflateBitWriter)
+ 	dfdeflateResetHashTable(head)
+ 	dfdeflateResetLongHashTable(prev)
+ 	scratch = new dfdeflateDeflateScratch
+-	scratch.init()
+ 	blockSize = 65535
+ 	pos = 0
+ 	first = true
+diff --git a/stdlib/gzip/compress.meh b/stdlib/gzip/compress.meh
+index b3c77088..be768177 100644
+--- a/stdlib/gzip/compress.meh
++++ b/stdlib/gzip/compress.meh
+@@ -29,7 +29,6 @@ fn deflateBlocks(data:[]byte, w:BitWriter)
+ 	resetHashTable(head)
+ 	resetLongHashTable(prev)
+ 	scratch = new DeflateScratch
+-	scratch.init()
+ 	blockSize = 65535
+ 	pos = 0
+ 	first = true
+diff --git a/stdlib/gzip/stream.meh b/stdlib/gzip/stream.meh
+index a2c02a66..254d3461 100644
+--- a/stdlib/gzip/stream.meh
++++ b/stdlib/gzip/stream.meh
+@@ -200,7 +200,6 @@ class GzipWriter
+ 		self.head = bytes(65536 * 4)
+ 		self.prev = bytes(65536 * 8)
+ 		self.scratch = new DeflateScratch
+-		self.scratch.init()
+ 		self.lbase = lengthBase()
+ 		self.lextra = lengthExtra()
+ 		self.dbase = distBase()

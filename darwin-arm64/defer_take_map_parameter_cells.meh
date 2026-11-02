@@ -1,0 +1,51 @@
+@mod defer_take_map_parameter_cells
+
+mut TakeMapDeferDeaths: int64 = 0
+mut TakeMapDeferTrace: string = ""
+
+class TakeMapDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { TakeMapDeferDeaths += 1 }
+}
+
+fn makeTakeMapDeferProbe(value: int64) map[string]TakeMapDeferProbe
+{
+	ret map[string]TakeMapDeferProbe{"key": new TakeMapDeferProbe(value)}
+}
+
+fn recordTakeMapDefer(values: map[string]TakeMapDeferProbe)
+{
+	if len(values) == 0 { TakeMapDeferTrace += "nil;" }
+	else if values["key"].value == 11 { TakeMapDeferTrace += "latest;" }
+	else { exit(1) }
+}
+
+@manual
+fn captureTakeMapDefer(values: take[map[string]TakeMapDeferProbe], returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			recordTakeMapDefer(values)
+			values = new(map[string]TakeMapDeferProbe)
+		}
+		values = makeTakeMapDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeMapDeferDeaths = 0
+	TakeMapDeferTrace = ""
+	captureTakeMapDefer(makeTakeMapDeferProbe(1), false)
+	if TakeMapDeferTrace != "latest;nil;" or TakeMapDeferDeaths != 3 { exit(2) }
+	TakeMapDeferTrace = ""
+	captureTakeMapDefer(makeTakeMapDeferProbe(1), true)
+	if TakeMapDeferTrace != "latest;nil;" or TakeMapDeferDeaths != 6 { exit(3) }
+	TakeMapDeferTrace = ""
+	println("defer take map parameter cells ok")
+	eprintln("defer take map parameter cells stderr ok")
+}

@@ -1,0 +1,83 @@
+mut TypedShadowMemoryDestroyed:int64
+mut TypedShadowMemoryDeferredTrace:int64
+
+class TypedShadowMemoryOwner
+{
+	value:int64
+	payload:[]byte
+	fn init(value:int64)
+	{
+		self.value = value
+		self.payload = bytes(32)
+	}
+	fn deinit() { TypedShadowMemoryDestroyed += 1 }
+}
+
+fn typedShadowRecord(value:int64) { TypedShadowMemoryDeferredTrace = TypedShadowMemoryDeferredTrace * 100 + value }
+
+fn typedShadowDeferredValues() int64
+{
+	owner = new TypedShadowMemoryOwner(10)
+	root = owner
+	for i = 0; i < 1; i += 1
+	{
+		defer each typedShadowRecord(owner.value)
+		owner:TypedShadowMemoryOwner = new TypedShadowMemoryOwner(owner.value + 1)
+		defer each typedShadowRecord(owner.value)
+		root.value = 20
+		owner.value = 12
+	}
+	ret 0
+}
+
+fn typedShadowEarlyReturn() int64
+{
+	owner = new TypedShadowMemoryOwner(40)
+	if true
+	{
+		owner:TypedShadowMemoryOwner = new TypedShadowMemoryOwner(owner.value + 1)
+		if owner.value != 41 { ret 1 }
+		ret 0
+	}
+	ret 2
+}
+
+fn main() int64
+{
+	owner = new TypedShadowMemoryOwner(10)
+	if true
+	{
+		owner:TypedShadowMemoryOwner = new TypedShadowMemoryOwner(owner.value + 1)
+		if owner.value != 11 or TypedShadowMemoryDestroyed != 0 { ret 1 }
+		if true
+		{
+			owner:TypedShadowMemoryOwner = new TypedShadowMemoryOwner(owner.value + 1)
+			if owner.value != 12 or TypedShadowMemoryDestroyed != 0 { ret 2 }
+		}
+		if owner.value != 11 or TypedShadowMemoryDestroyed != 1 { ret 3 }
+	}
+	if owner.value != 10 or TypedShadowMemoryDestroyed != 2 { ret 4 }
+
+	for i = 0; i < 3; i += 1
+	{
+		owner:TypedShadowMemoryOwner = new TypedShadowMemoryOwner(owner.value + i + 1)
+		if owner.value != 11 + i { ret 5 }
+		if i == 0 { continue }
+		break
+	}
+	if owner.value != 10 or TypedShadowMemoryDestroyed != 4 { ret 6 }
+
+	before = TypedShadowMemoryDestroyed
+	TypedShadowMemoryDeferredTrace = 0
+	if typedShadowDeferredValues() != 0 or TypedShadowMemoryDeferredTrace != 1220 or TypedShadowMemoryDestroyed != before + 2 { ret 10 }
+	if owner.value != 10 { ret 11 }
+
+	before = TypedShadowMemoryDestroyed
+	if typedShadowEarlyReturn() != 0 or TypedShadowMemoryDestroyed != before + 2 { ret 7 }
+	if owner.value != 10 { ret 8 }
+	owner = nil
+	if TypedShadowMemoryDestroyed != 9 { ret 9 }
+	println("typed local shadowing memory ok")
+	eprintln("typed local shadowing memory stderr ok")
+	ret 0
+}

@@ -1,0 +1,10 @@
+@manual
+@mod manual_deferred_duplicate_free_negative_module
+class ManualDuplicateFreeOwner { fn Read() int64 { ret 41 } }
+fn runManualDuplicateFree()
+{
+	owner:ManualDuplicateFreeOwner = new ManualDuplicateFreeOwner
+	defer { free(owner) }
+	defer { free(owner) }
+}
+fn main() { runManualDuplicateFree() }

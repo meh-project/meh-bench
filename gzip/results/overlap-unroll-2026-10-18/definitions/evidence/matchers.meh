@@ -1,0 +1,159 @@
+@unsafe
+fn baselineMatchLength(items:uint64, pos:int64, off:int64, limit:int64) int64
+{
+	dist = pos - off
+	l = 0
+	if dist >= 8 and limit >= 64
+	{
+		for l + 64 <= limit
+		{
+			diff = rawLoad64(items, pos + l) ^ rawLoad64(items, off + l)
+			if diff != 0
+			{
+				ret l + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 8) ^ rawLoad64(items, off + l + 8)
+			if diff != 0
+			{
+				ret l + 8 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 16) ^ rawLoad64(items, off + l + 16)
+			if diff != 0
+			{
+				ret l + 16 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 24) ^ rawLoad64(items, off + l + 24)
+			if diff != 0
+			{
+				ret l + 24 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 32) ^ rawLoad64(items, off + l + 32)
+			if diff != 0
+			{
+				ret l + 32 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 40) ^ rawLoad64(items, off + l + 40)
+			if diff != 0
+			{
+				ret l + 40 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 48) ^ rawLoad64(items, off + l + 48)
+			if diff != 0
+			{
+				ret l + 48 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 56) ^ rawLoad64(items, off + l + 56)
+			if diff != 0
+			{
+				ret l + 56 + rawCtz64(diff) / 8
+			}
+			l = l + 64
+		}
+	}
+	// Input is immutable, so word comparisons also allow overlapping ranges.
+	for l + 8 <= limit
+	{
+		diff = rawLoad64(items, pos + l) ^ rawLoad64(items, off + l)
+		if diff != 0 { ret l + rawCtz64(diff) / 8 }
+		l = l + 8
+	}
+	for l < limit
+	{
+		if l < dist
+		{
+			if rawLoad8(items, pos + l) != rawLoad8(items, off + l)
+			{
+				break
+			}
+		}
+		else if rawLoad8(items, pos + l) != rawLoad8(items, pos + l - dist)
+		{
+			break
+		}
+		l = l + 1
+	}
+	ret l
+}
+@unsafe
+fn overlapMatchLength(items:uint64, pos:int64, off:int64, limit:int64) int64
+{
+	dist = pos - off
+	l = 0
+	if limit >= 64
+	{
+		for l + 64 <= limit
+		{
+			diff = rawLoad64(items, pos + l) ^ rawLoad64(items, off + l)
+			if diff != 0
+			{
+				ret l + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 8) ^ rawLoad64(items, off + l + 8)
+			if diff != 0
+			{
+				ret l + 8 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 16) ^ rawLoad64(items, off + l + 16)
+			if diff != 0
+			{
+				ret l + 16 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 24) ^ rawLoad64(items, off + l + 24)
+			if diff != 0
+			{
+				ret l + 24 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 32) ^ rawLoad64(items, off + l + 32)
+			if diff != 0
+			{
+				ret l + 32 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 40) ^ rawLoad64(items, off + l + 40)
+			if diff != 0
+			{
+				ret l + 40 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 48) ^ rawLoad64(items, off + l + 48)
+			if diff != 0
+			{
+				ret l + 48 + rawCtz64(diff) / 8
+			}
+			diff = rawLoad64(items, pos + l + 56) ^ rawLoad64(items, off + l + 56)
+			if diff != 0
+			{
+				ret l + 56 + rawCtz64(diff) / 8
+			}
+			l = l + 64
+		}
+	}
+	// Input is immutable, so word comparisons also allow overlapping ranges.
+	for l + 8 <= limit
+	{
+		diff = rawLoad64(items, pos + l) ^ rawLoad64(items, off + l)
+		if diff != 0 { ret l + rawCtz64(diff) / 8 }
+		l = l + 8
+	}
+	for l < limit
+	{
+		if l < dist
+		{
+			if rawLoad8(items, pos + l) != rawLoad8(items, off + l)
+			{
+				break
+			}
+		}
+		else if rawLoad8(items, pos + l) != rawLoad8(items, pos + l - dist)
+		{
+			break
+		}
+		l = l + 1
+	}
+	ret l
+}
+@unsafe
+fn main()
+{
+	data = bytes(520)
+	items = rawLoadPtr(rawAddr(data), 24)
+	println("{} {}", baselineMatchLength(items, 8, 0, 258), overlapMatchLength(items, 8, 0, 258))
+}

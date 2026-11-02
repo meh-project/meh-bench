@@ -1,0 +1,14 @@
+fn main() int64
+{
+	state:int64 = 7
+	checksum:int64 = 0
+	for i = 0; i < 20000000; i += 1
+	{
+		state = (state * 31 + i + 17) % 65521
+		if state < 1000 { checksum += state + i }
+		else { checksum += state - i }
+	}
+	println(state)
+	println(checksum)
+	ret 0
+}

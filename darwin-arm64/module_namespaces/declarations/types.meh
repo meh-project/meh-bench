@@ -1,0 +1,5 @@
+@mod records
+struct Record { code:int64 }
+mut Global:Record
+const Label:string = "namespace"
+enum Status { Empty; Ready = 7 }

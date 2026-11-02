@@ -1,0 +1,14 @@
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision_uint.meh: starting
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision_uint.meh -> /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision_uint: compiling
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision_uint: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision_uint: optimising LLVM IR
+
+----------------------------------------
+/opt/homebrew/opt/llvm/bin/opt: /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T//mehc-build-90494-1792303811646072000/mehc-1792303811646293000.ll:853:1: error: redefinition of global '@g1859'
+@g1859 = internal global i64 0
+^
+
+----------------------------------------
+BUILD FAILED: /tmp/meh-codegen-overhaul/arena-commit-batch/research/runtime_global_collision_uint.meh
+error: LLVM IR verification failed
+1 errors, 0 warnings

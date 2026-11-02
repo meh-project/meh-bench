@@ -1,0 +1,8 @@
+@mod inferred_invalid_unary
+fn invalidUnary()
+{
+	source:int64 = 3
+	value = source
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = !value } }
+}
+fn main() { invalidUnary() }

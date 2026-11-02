@@ -1,0 +1,122 @@
+mut Trace:int64
+fn record(value:int64) { Trace = Trace * 10 + value }
+
+fn ifSites(flag:bool) int64
+{
+	value = 1
+	if flag { defer record(value) }
+	value = 6
+	ret value
+}
+
+variant Choice { Run; Skip }
+fn matchSites(choice:Choice) int64
+{
+	value = 2
+	match choice
+	{
+		case Run: { defer record(value); value = 3; ret value }
+		case Skip: { ret 4 }
+	}
+	ret 0
+}
+
+fn earlyBeforeLaterSite(flag:bool) int64
+{
+	if flag { defer record(1); ret 0 }
+	defer record(2)
+	ret 0
+}
+
+fn twoConditionalSites(first:bool, second:bool) int64
+{
+	if first { defer record(1) }
+	if second { defer record(2) }
+	ret 0
+}
+
+fn reversedSites() int64
+{
+	defer record(8)
+	defer record(9)
+	ret 0
+}
+
+fn lexicalShadows() int64
+{
+	value = 1
+	if true
+	{
+		value:int64 = 2
+		defer record(int64(value))
+		value = 6
+		if true
+		{
+			value:int8 = 3
+			defer record(int64(value))
+			value = 5
+		}
+	}
+	ret value
+}
+
+class DeferMethods
+{
+	value:int64
+	fn returned() int64
+	{
+		defer record(self.value)
+		self.value = 7
+		ret self.value
+	}
+	fn fallsThrough()
+	{
+		defer record(self.value)
+		self.value = 8
+	}
+	fn conditional(flag:bool)
+	{
+		if flag { defer record(self.value) }
+		self.value = 6
+	}
+}
+
+fn main() int64
+{
+	Trace = 0
+	if ifSites(false) != 6 or Trace != 0 { ret 1 }
+	if ifSites(true) != 6 or Trace != 6 { ret 2 }
+	Trace = 0
+	if matchSites(Choice.Skip()) != 4 or Trace != 0 { ret 3 }
+	Trace = 0
+	if matchSites(Choice.Run()) != 3 or Trace != 3 { ret 4 }
+	Trace = 0
+	if earlyBeforeLaterSite(true) != 0 or Trace != 1 { ret 9 }
+	Trace = 0
+	if earlyBeforeLaterSite(false) != 0 or Trace != 2 { ret 10 }
+	Trace = 0
+	if twoConditionalSites(true, true) != 0 or Trace != 21 { ret 11 }
+	Trace = 0
+	if reversedSites() != 0 or Trace != 98 { ret 5 }
+	Trace = 0
+	if lexicalShadows() != 1 or Trace != 56 { ret 6 }
+	Trace = 0
+	method = new DeferMethods
+	method.value = 4
+	if method.returned() != 7 or Trace != 7 { ret 7 }
+	Trace = 0
+	method.value = 9
+	method.fallsThrough()
+	if Trace != 8 { ret 8 }
+	Trace = 0
+	method.value = 5
+	method.conditional(false)
+	if Trace != 0 { ret 12 }
+	method.value = 5
+	method.conditional(true)
+	if Trace != 6 { ret 13 }
+	method = nil
+	println("conditional defer registration ok")
+	eprintln("conditional defer registration stderr ok")
+	ret 0
+}

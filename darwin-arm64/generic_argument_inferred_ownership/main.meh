@@ -1,0 +1,25 @@
+@mod main
+mut Deaths:int64 = 0
+class GenericOwned
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn Value() int64 { ret self.value }
+	fn deinit() { Deaths += 1 }
+}
+fn Take[T](value:take T) T { ret value }
+fn Observe[T](value:borrow T) int64 { ret 1 }
+fn main()
+{
+	defer {
+		if Deaths != 2 { exit(3) }
+		println("inferred ownership generic arguments ok")
+		eprintln("inferred ownership generic arguments stderr ok")
+	}
+	moved:GenericOwned = Take(new GenericOwned(11))
+	if moved.Value() != 11 { exit(4) }
+	free(moved)
+	borrowed:GenericOwned = new GenericOwned(22)
+	if Observe(borrowed) != 1 or borrowed.Value() != 22 { exit(5) }
+	free(borrowed)
+}

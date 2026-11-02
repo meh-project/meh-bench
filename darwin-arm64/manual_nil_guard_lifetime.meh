@@ -1,0 +1,39 @@
+@manual
+@mod manual_nil_guard_lifetime
+
+mut NilGuardDeaths:int64 = 0
+mut NilGuardReads:int64 = 0
+
+class NilGuardProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { NilGuardDeaths += 1 }
+}
+
+fn inspectNilGuard(value:borrow[NilGuardProbe]) int64
+{
+	NilGuardReads += 1
+	ret value.value
+}
+
+fn checkNilGuard() int64
+{
+	value:NilGuardProbe = new NilGuardProbe(42)
+	if ((value)) == nil { free(value); ret 1 }
+	if inspectNilGuard(value) != 42 { free(value); ret 2 }
+	free(value)
+	ret 0
+}
+
+fn main() int64
+{
+	for index:int64 = 0; index < 32; index += 1
+	{
+		if checkNilGuard() != 0 { ret 1 }
+	}
+	if NilGuardDeaths != 32 or NilGuardReads != 32 { ret 2 }
+	println("manual nil guard lifetime ok")
+	eprintln("manual nil guard lifetime stderr ok")
+	ret 0
+}

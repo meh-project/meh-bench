@@ -1,0 +1,82 @@
+mut SubjectCalls:int64 = 0
+mut CaseCalls:int64 = 0
+
+fn subject(value:int64) int64 { SubjectCalls += 1; ret value }
+fn caseValue(value:int64) int64 { CaseCalls += 1; ret value }
+
+class ArmText { fn read() string { ret "arm" } }
+class ArmNumber { fn read() int64 { ret 19 } }
+interface ArmReader { fn read() int64 }
+
+enum MatchCode { First; Second; Third }
+
+fn choose(value:string) int64
+{
+	match value
+	{
+		case ".git", ".cache", "build", "cache", "dist", "node_modules": ret 1
+		default: ret 0
+	}
+}
+
+fn scoped(value:int64) int64
+{
+	result = 0
+	match value
+	{
+		default: { result = 99 }
+		case 1:
+		{
+			local:ArmText = new ArmText
+			if local.read() != "arm" { ret -1 }
+			result = 11
+		}
+		case 2:
+		{
+			local:ArmNumber = new ArmNumber
+			reader:ArmReader = local
+			result = reader.read()
+		}
+	}
+	ret result
+}
+
+fn main() int64
+{
+	if choose(".git") != 1 or choose("dist") != 1 or choose("ordinary") != 0 { ret 1 }
+	result = 0
+	match subject(2)
+	{
+		case caseValue(1), caseValue(2): { result = 7 }
+		case caseValue(3): { ret 2 }
+		default: { ret 3 }
+	}
+	if result != 7 or SubjectCalls != 1 or CaseCalls != 2 { ret 4 }
+	if scoped(1) != 11 or scoped(2) != 19 or scoped(3) != 99 { ret 5 }
+	match int16(-7) { case -7: { result += 1 }; default: { ret 6 } }
+	match uint64(18446744073709551615)
+	{
+		case uint64(0): { ret 7 }
+		case uint64(18446744073709551615): { result += 1 }
+		default: { ret 8 }
+	}
+	match MatchCode.Second { case MatchCode.Second: { result += 1 }; default: { ret 9 } }
+	match true { case false: { ret 10 }; case true: { result += 1 } }
+	match 1.25 { case 2.0: { ret 11 }; case 1.25: { result += 1 }; default: { ret 12 } }
+	match 100 { case 1: { ret 13 } }
+	for i = 0; i < 3; i += 1
+	{
+		match i
+		{
+			case 0: { continue }
+			case 1: { match "nested" { case "nested": { result += 1 }; default: { ret 14 } } }
+			default: { break }
+		}
+	}
+	if result != 13 { ret 15 }
+	println("value match ok")
+	eprintln("value match stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

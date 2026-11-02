@@ -1,0 +1,76 @@
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index 2f97ef93..74a81138 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -22,7 +22,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+ 	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v22") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+-	else { s += cacheField("llvm-instructions-v1") }
++	else { s += cacheField("llvm-instructions-v2") }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)
+ 	s = s + cacheField(o.macosVersion)
+diff --git a/mehc/compiler/irgen_decl.meh b/mehc/compiler/irgen_decl.meh
+index 13382571..d0c88e91 100644
+--- a/mehc/compiler/irgen_decl.meh
++++ b/mehc/compiler/irgen_decl.meh
+@@ -1321,7 +1321,7 @@ extend class IrGen
+ 				// Match the seed compiler: an omitted string initialiser uses the
+ 				// immortal empty string, so it is safe to read immediately.
+ 				empty = self.stringLiteral("")
+-				append(self.globals, "@var." + n.text + " = global i64 ptrtoint (ptr " + empty + " to i64), align 8")
++				append(self.globals, "@var." + n.text + " = " + self.mutableGlobalStorage() + "i64 ptrtoint (ptr " + empty + " to i64), align 8")
+ 			}
+ 			else if t.kind == TK.List
+ 			{
+@@ -1336,13 +1336,21 @@ extend class IrGen
+ 			else
+ 			{
+ 				// No foldable initialiser: zero-init the global.
+-				append(self.globals, "@var." + n.text + " = global " + self.llvmType(t) + " zeroinitializer")
++				append(self.globals, "@var." + n.text + " = " + self.mutableGlobalStorage() + self.llvmType(t) + " zeroinitializer")
+ 			}
+ 			self.varGlobals[n.text] = "@var." + n.text
+ 			self.varTypes[n.text] = t
+ 		}
+ 	}
+ 
++	// A freestanding image has no dynamic symbol interposition. LLVM must use
++	// direct references rather than a GOT that the image writer cannot resolve.
++	fn mutableGlobalStorage() string
++	{
++		if self.freestanding { ret "dso_local global " }
++		ret "global "
++	}
++
+ 	// foldGlobal emits the mutable global(s) for a constant expression of the
+ 	// given type under the given name, mirroring foldConst.
+ 	fn foldGlobal(n:Node, t:SType, name:string, lines:[]string) bool
+@@ -1355,7 +1363,7 @@ extend class IrGen
+ 			{
+ 				ret false
+ 			}
+-			append(lines, "@" + name + " = global " + self.llvmType(t) + " " + v)
++			append(lines, "@" + name + " = " + self.mutableGlobalStorage() + self.llvmType(t) + " " + v)
+ 			ret true
+ 		}
+ 		if t.kind == TK.Str
+@@ -1367,7 +1375,7 @@ extend class IrGen
+ 			l = strbytes(value).len()
+ 			append(lines, "@" + name + ".data = private unnamed_addr constant [" + (l + 1).str() + " x i8] c\"" + self.escapeIR(value) + "\\00\", align 1")
+ 			append(lines, "@" + name + ".init = private constant %meh.str { i32 2147483647, ptr @" + name + ".data, i64 0, i64 " + l.str() + " }")
+-			append(lines, "@" + name + " = global ptr @" + name + ".init")
++			append(lines, "@" + name + " = " + self.mutableGlobalStorage() + "ptr @" + name + ".init")
+ 			ret true
+ 		}
+ 		ret false
+@@ -1382,7 +1390,7 @@ extend class IrGen
+ 			append(lines, "@" + name + ".init = private global { %meh.list, ptr, i64 } { " + header + ", ptr null, i64 0 }")
+ 		}
+ 		else { append(lines, "@" + name + ".init = private global " + header) }
+-		append(lines, "@" + name + " = global ptr @" + name + ".init")
++		append(lines, "@" + name + " = " + self.mutableGlobalStorage() + "ptr @" + name + ".init")
+ 	}
+ 
+ 	// emitConsts emits every module const as an immutable global. The resolved

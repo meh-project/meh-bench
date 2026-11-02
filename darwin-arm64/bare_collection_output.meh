@@ -1,0 +1,48 @@
+mut BareCollectionCalls:int64
+
+fn bareCollectionList() []string
+{
+	BareCollectionCalls += 1
+	ret [format("{}", "temporary"), "list"]
+}
+
+fn bareCollectionMap() map[string]string
+{
+	BareCollectionCalls += 1
+	values = new(map[string]string)
+	values["b"] = "two"
+	values["a"] = format("{}", "one")
+	ret values
+}
+
+fn bareCollectionGeneric[T](value:T) { println(value) }
+
+fn main() int64
+{
+	values = [int64(1), int64(-2)]
+	words = ["left", "right"]
+	table = new(map[string]int64)
+	table["b"] = 2
+	table["a"] = 1
+	println(values)
+	print(words)
+	println("!")
+	println(table)
+	eprintln(values)
+	eprint(table)
+	eprintln("!")
+	println([[int64(3)], [int64(4), int64(5)]])
+	println(values[:1])
+	println(bareCollectionList())
+	eprintln(bareCollectionMap())
+	bareCollectionGeneric(words)
+	bareCollectionGeneric(table)
+	emptyList:[]int64 = nil
+	emptyMap = new(map[string]int64)
+	println(emptyList)
+	eprintln(emptyMap)
+	if BareCollectionCalls != 2 or len(values) != 2 or values[1] != -2 or len(words) != 2 or table["a"] != 1 { ret 1 }
+	println("bare collection output ok")
+	eprintln("bare collection output stderr ok")
+	ret 0
+}

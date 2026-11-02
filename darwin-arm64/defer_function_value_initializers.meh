@@ -1,0 +1,119 @@
+@auto
+@mod defer_function_value_initializer_probe
+
+mut FunctionRefCalls: int64 = 0
+mut FunctionRefArgs: int64 = 0
+mut FunctionRefTrace: int64 = 0
+mut FunctionParamCalls: int64 = 0
+mut FunctionParamArgs: int64 = 0
+mut FunctionParamTrace: int64 = 0
+
+fn nextFunctionRefArgument(index: int64) int64 { FunctionRefArgs += 1; ret index }
+fn nextFunctionParamArgument(index: int64) int64 { FunctionParamArgs += 1; ret index }
+
+fn functionValueBool(index: int64) bool { FunctionRefCalls += 1; FunctionParamCalls += 1; ret index == 0 }
+fn functionValueNarrow(index: int64) int8 { FunctionRefCalls += 1; FunctionParamCalls += 1; ret int8(120) + int8(index) }
+fn functionValueHigh(index: int64) uint64 { FunctionRefCalls += 1; FunctionParamCalls += 1; ret uint64(0x8000000000000000) + uint64(index) }
+fn functionValueFloat(index: int64) float32 { FunctionRefCalls += 1; FunctionParamCalls += 1; ret float32(1.5) + float32(index) }
+
+fn captureFunctionReferenceResults()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		boolFunction = functionValueBool
+		narrowFunction = functionValueNarrow
+		highFunction = functionValueHigh
+		floatFunction = functionValueFloat
+		capturedBool = boolFunction(nextFunctionRefArgument(index))
+		initialBool = capturedBool
+		capturedNarrow = narrowFunction(nextFunctionRefArgument(index))
+		initialNarrow = capturedNarrow
+		capturedHigh = highFunction(nextFunctionRefArgument(index))
+		initialHigh = capturedHigh
+		capturedFloat = floatFunction(nextFunctionRefArgument(index))
+		initialFloat = capturedFloat
+		defer {
+			if FunctionRefCalls != 8 or FunctionRefArgs != 8 { exit(11) }
+			if label == 0
+			{
+				if !initialBool or initialNarrow != int8(120) or initialHigh != uint64(0x8000000000000000) or initialFloat != float32(1.5) or !capturedBool or capturedNarrow != int8(41) or capturedHigh != uint64(0x8000000000000101) or capturedFloat != float32(11.0) { exit(12) }
+			}
+			else
+			{
+				if initialBool or initialNarrow != int8(121) or initialHigh != uint64(0x8000000000000001) or initialFloat != float32(2.5) or capturedBool or capturedNarrow != int8(42) or capturedHigh != uint64(0x8000000000000102) or capturedFloat != float32(12.0) { exit(13) }
+			}
+			FunctionRefTrace = FunctionRefTrace * 10 + label + 1
+		}
+		defer {
+			if FunctionRefCalls != 8 or FunctionRefArgs != 8 { exit(14) }
+			capturedBool = !capturedBool
+			capturedNarrow += int8(1)
+			capturedHigh += uint64(1)
+			capturedFloat += float32(0.5)
+		}
+		capturedBool = !initialBool
+		capturedNarrow = int8(40) + int8(label)
+		capturedHigh = uint64(0x8000000000000100) + uint64(label)
+		capturedFloat = float32(10.5) + float32(label)
+	}
+}
+
+fn captureTypedFunctionParameterResults(boolFunction: fn (int64) bool, narrowFunction: fn (int64) int8, highFunction: fn (int64) uint64, floatFunction: fn (int64) float32)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		capturedBool = boolFunction(nextFunctionParamArgument(index))
+		initialBool = capturedBool
+		capturedNarrow = narrowFunction(nextFunctionParamArgument(index))
+		initialNarrow = capturedNarrow
+		capturedHigh = highFunction(nextFunctionParamArgument(index))
+		initialHigh = capturedHigh
+		capturedFloat = floatFunction(nextFunctionParamArgument(index))
+		initialFloat = capturedFloat
+		defer {
+			if FunctionParamCalls != 8 or FunctionParamArgs != 8 { exit(21) }
+			if label == 0
+			{
+				if !initialBool or initialNarrow != int8(120) or initialHigh != uint64(0x8000000000000000) or initialFloat != float32(1.5) or !capturedBool or capturedNarrow != int8(41) or capturedHigh != uint64(0x8000000000000101) or capturedFloat != float32(11.0) { exit(22) }
+			}
+			else
+			{
+				if initialBool or initialNarrow != int8(121) or initialHigh != uint64(0x8000000000000001) or initialFloat != float32(2.5) or capturedBool or capturedNarrow != int8(42) or capturedHigh != uint64(0x8000000000000102) or capturedFloat != float32(12.0) { exit(23) }
+			}
+			FunctionParamTrace = FunctionParamTrace * 10 + label + 1
+		}
+		defer {
+			if FunctionParamCalls != 8 or FunctionParamArgs != 8 { exit(24) }
+			capturedBool = !capturedBool
+			capturedNarrow += int8(1)
+			capturedHigh += uint64(1)
+			capturedFloat += float32(0.5)
+		}
+		capturedBool = !initialBool
+		capturedNarrow = int8(40) + int8(label)
+		capturedHigh = uint64(0x8000000000000100) + uint64(label)
+		capturedFloat = float32(10.5) + float32(label)
+	}
+}
+
+fn main()
+{
+	FunctionRefCalls = 0
+	FunctionRefArgs = 0
+	FunctionRefTrace = 0
+	captureFunctionReferenceResults()
+	if FunctionRefCalls != 8 or FunctionRefArgs != 8 or FunctionRefTrace != 21 { exit(1) }
+
+	FunctionParamCalls = 0
+	FunctionParamArgs = 0
+	FunctionParamTrace = 0
+	captureTypedFunctionParameterResults(functionValueBool, functionValueNarrow, functionValueHigh, functionValueFloat)
+	if FunctionParamCalls != 8 or FunctionParamArgs != 8 or FunctionParamTrace != 21 { exit(2) }
+
+	FunctionRefTrace = 0
+	FunctionParamTrace = 0
+	println("defer function value initializers ok")
+	eprintln("defer function value initializers stderr ok")
+}

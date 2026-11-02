@@ -1,0 +1,13 @@
+fn complete()
+{
+	println("void main args ok")
+	eprintln("void main args stderr ok")
+}
+
+fn main()
+{
+	defer complete()
+	if len(argv) != 1 or argv[0] != "startup" { exit(7) }
+	println("void main args body")
+	ret
+}

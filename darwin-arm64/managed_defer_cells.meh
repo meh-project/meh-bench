@@ -1,0 +1,78 @@
+mut ManagedCellDeaths: int64 = 0
+mut ManagedCellTrace: string = ""
+
+interface ManagedCellReader { fn Read() int64 }
+class ManagedCellProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { ManagedCellDeaths += 1 }
+}
+struct ManagedCellRecord { number: int64; text: string; probe: ManagedCellProbe }
+
+fn managedEarlyReturnCells() int64
+{
+	ManagedCellTrace = ""
+	ManagedCellDeaths = 0
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		shared: int64 = label * 10
+		owner: ManagedCellProbe = new ManagedCellProbe(label)
+		reader: ManagedCellReader = owner
+		items: []ManagedCellProbe = [owner]
+		table: map[string]ManagedCellProbe = new(map[string]ManagedCellProbe)
+		table["value"] = owner
+		tags: set[string] = new(set[string])
+		tags.add("early")
+		text: string = "early-" + label.str()
+		record: ManagedCellRecord = new ManagedCellRecord{number: label, text: "old-" + label.str(), probe: owner}
+		defer {
+			shared += 1
+			owner.value += 1
+			ManagedCellTrace += "A" + label.str() + ":" + shared.str() + "/" + owner.Read().str() + "/" + reader.Read().str() + "/" + items[0].Read().str() + "/" + table["value"].Read().str() + "/" + text + "/"
+			if tags.contains("late") { ManagedCellTrace += "1/" } else { ManagedCellTrace += "0/" }
+			ManagedCellTrace += record.number.str() + "/" + record.text + ";"
+		}
+		defer {
+			shared += 10
+			owner.value += 10
+			ManagedCellTrace += "B" + label.str() + ":" + shared.str() + "/" + owner.Read().str() + "/" + reader.Read().str() + "/" + items[0].Read().str() + "/" + table["value"].Read().str() + "/" + text + "/"
+			if tags.contains("late") { ManagedCellTrace += "1/" } else { ManagedCellTrace += "0/" }
+			ManagedCellTrace += record.number.str() + "/" + record.text + ";"
+		}
+		owner = new ManagedCellProbe(50 + label)
+		reader = owner
+		items = [owner]
+		table = new(map[string]ManagedCellProbe)
+		table["value"] = owner
+		tags = new(set[string])
+		tags.add("middle")
+		record = new ManagedCellRecord{number: 50 + label, text: "replaced-" + label.str(), probe: owner}
+		owner = new ManagedCellProbe(100 + label)
+		reader = owner
+		items = [owner]
+		table = new(map[string]ManagedCellProbe)
+		table["value"] = owner
+		tags = new(set[string])
+		tags.add("late")
+		shared = 10 + label
+		text = "late-" + label.str()
+		record = new ManagedCellRecord{number: 200 + label, text: "record-" + label.str(), probe: owner}
+		if ManagedCellDeaths != (label + 1) * 2 { ret 90 }
+		if index == 1 { ret 77 }
+	}
+	ret -1
+}
+
+fn main()
+{
+	result: int64 = managedEarlyReturnCells()
+	if result != 77 { exit(1) }
+	if ManagedCellTrace != "B1:21/111/111/111/111/late-1/1/201/record-1;A1:22/112/112/112/112/late-1/1/201/record-1;B0:20/110/110/110/110/late-0/1/200/record-0;A0:21/111/111/111/111/late-0/1/200/record-0;" { exit(2) }
+	if ManagedCellDeaths != 6 { exit(3) }
+	ManagedCellTrace = ""
+	println("managed defer cells ok")
+	eprintln("managed defer cells stderr ok")
+}

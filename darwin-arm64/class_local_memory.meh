@@ -1,0 +1,33 @@
+mut ClassLocalMemoryDestroyed:int64
+class ClassLocalMemoryItem
+{
+	text:string
+	data:[]byte
+	fn init(payload:string) { self.text = "item" + payload; self.data = bytes(4096) }
+	fn deinit() { ClassLocalMemoryDestroyed += 1 }
+}
+fn classLocalMemoryForward(item:ClassLocalMemoryItem) ClassLocalMemoryItem { ret item }
+fn classLocalMemoryWork(payload:string) int64
+{
+	root = new ClassLocalMemoryItem(payload)
+	alias = root
+	root = new ClassLocalMemoryItem(payload)
+	forwarded = classLocalMemoryForward(root)
+	items = [alias, forwarded]
+	values = new(map[string]ClassLocalMemoryItem)
+	values["item"] = root
+	fromMap, found = values["item"]
+	values.delete("item")
+	if !found or len(fromMap.text) != 4100 or len(items[0].data) != 4096 { ret 1 }
+	ret 0
+}
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 20000; i += 1 { if classLocalMemoryWork(payload) != 0 { ret 1 } }
+	if ClassLocalMemoryDestroyed != 40000 { ret 2 }
+	println("class local memory ok")
+	eprintln("class local memory stderr ok")
+	ret 0
+}

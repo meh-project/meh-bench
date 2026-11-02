@@ -1,0 +1,58 @@
+mut ShareOwnershipDeaths:int64
+
+class ShareOwnershipProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ShareOwnershipDeaths += 1 }
+}
+
+struct ShareOwnershipRecord
+{
+	label:string
+	child:ShareOwnershipProbe
+}
+
+fn shareOwnershipRecordProbe() int64
+{
+	original = new ShareOwnershipRecord{label:"original", child:new ShareOwnershipProbe(3)}
+	copy = share(original)
+	original.label = "changed"
+	original.child = new ShareOwnershipProbe(4)
+	if copy.label != "original" or copy.child.value != 3 { ret 1 }
+	if ShareOwnershipDeaths != 2 { ret 2 }
+	ret 0
+}
+
+fn shareOwnershipFunction() int64 { ret 7 }
+
+fn main()
+{
+	freshClass = share(new ShareOwnershipProbe(1))
+	freshClass = nil
+	if ShareOwnershipDeaths != 1 { exit(1) }
+
+	originalClass = new ShareOwnershipProbe(2)
+	sharedClass = share(originalClass)
+	originalClass = nil
+	if ShareOwnershipDeaths != 1 or sharedClass.value != 2 { exit(2) }
+	sharedClass = nil
+	if ShareOwnershipDeaths != 2 { exit(3) }
+
+	if shareOwnershipRecordProbe() != 0 or ShareOwnershipDeaths != 4 { exit(4) }
+
+	originalText = "shared " + "text"
+	sharedText = share(originalText)
+	originalText = "replaced"
+	if sharedText != "shared text" { exit(5) }
+
+	sharedList = share(["shared " + "item"])
+	if sharedList[0] != "shared item" { exit(6) }
+	sharedList = new([]string)
+
+	sharedFunction = share(shareOwnershipFunction)
+	if sharedFunction() != 7 { exit(7) }
+	sharedFunction = nil
+
+	println("share ownership ok")
+}

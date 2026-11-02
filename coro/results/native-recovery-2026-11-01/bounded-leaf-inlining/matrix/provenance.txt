@@ -1,0 +1,14 @@
+2026-11-02T05:25:01Z
+Darwin 25.6.0 arm64
+e1efe22809ee30f89bf68e88aa622dbf6355df00
+ M mehc/arm64_backend.meh
+ M mehc/arm64_machine_locals.meh
+ M mehc/arm64_machine_rewrite.meh
+?? mehc/arm64_leaf_inline_code.meh
+baseline compiler: ${EVIDENCE}/baseline
+baseline version: mehc (v0.74.0-dirty)
+candidate compiler: ${EVIDENCE}/inline-fixpoint/third
+candidate version: mehc (v0.74.0-dirty)
+1587834e96734821e159be8f25331f25b2198a780deb731c04d8fa4136fcf323  ${EVIDENCE}/baseline
+c33f5b6893ce71bbd0b6a168e98e5a2dc4d27405451bbad251f1633f76b85ae3  ${EVIDENCE}/inline-fixpoint/third
+optimisation=balanced linkage=embedded workers=dynamic repeats=11 workers=1 2 4 10 tasks=workload default

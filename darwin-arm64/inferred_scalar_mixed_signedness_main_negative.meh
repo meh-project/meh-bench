@@ -1,0 +1,11 @@
+@mod main
+fn main()
+{
+	source:int64 = 3
+	value = source
+	unsigned:uint8 = 4
+	for index:int64 = 0; index < 1; index += 1
+	{
+		defer { _ = value + unsigned }
+	}
+}

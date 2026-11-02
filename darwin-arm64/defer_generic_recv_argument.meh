@@ -1,0 +1,36 @@
+@mod defer_generic_recv_argument
+
+mut GenericReceiveCalls: int64 = 0
+mut GenericReceiveTrace: int64 = 0
+
+fn identity[T](value: T) T
+{
+	GenericReceiveCalls += 1
+	ret value
+}
+
+fn captureGenericReceiveArgument()
+{
+	channel: chan[int64] = new(chan[int64], 2)
+	channel <- 41
+	channel <- 42
+	for index: int64 = 0; index < 2; index += 1
+	{
+		captured = identity(<-channel)
+		initial = captured
+		defer {
+			if GenericReceiveCalls != 2 { exit(1) }
+			GenericReceiveTrace = GenericReceiveTrace * 1000 + initial * 10 + captured
+		}
+		captured = 7 + index
+	}
+	free(channel)
+}
+
+fn main()
+{
+	captureGenericReceiveArgument()
+	if GenericReceiveCalls != 2 or GenericReceiveTrace != 428417 { exit(2) }
+	println("defer generic receive argument ok")
+	eprintln("defer generic receive argument stderr ok")
+}

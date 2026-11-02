@@ -1,0 +1,15 @@
+fixture	backend	sample	batch_count	status	wall_s_per_run	user_s_per_run	system_s_per_run	maxrss_bytes
+compiler	baseline	1	1	0	106.31	100.77	5.28	919633920
+compiler	candidate	1	1	0	106.86	101.44	5.43	919683072
+compiler	candidate	2	1	0	108.49	102.56	5.76	919683072
+compiler	baseline	2	1	0	108.07	102.12	5.85	919650304
+compiler	baseline	3	1	0	108.17	102.29	5.74	919650304
+compiler	candidate	3	1	0	108.31	102.32	5.91	919666688
+compiler	candidate	4	1	0	108.40	102.48	5.80	919666688
+compiler	baseline	4	1	0	107.97	102.05	5.85	919666688
+compiler	baseline	5	1	0	107.95	102.16	5.68	919650304
+compiler	candidate	5	1	0	112.20	105.18	6.21	919666688
+compiler	candidate	6	1	0	111.00	103.83	6.37	919683072
+compiler	baseline	6	1	0	108.91	102.78	5.83	919666688
+compiler	baseline	7	1	0	109.72	102.92	6.26	919666688
+compiler	candidate	7	1	0	113.14	105.58	6.29	919683072

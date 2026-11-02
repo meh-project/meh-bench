@@ -1,0 +1,12 @@
+@impl c cStringPair "c_string_temporaries/native.c"
+extern fn cStringPair(value:string, fail:int64) string, error
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 20000; i += 1 { _, _ = cStringPair("s" + payload, 1) }
+	println("c string tuple memory ok")
+	eprintln("c string tuple memory stderr ok")
+	ret 0
+}

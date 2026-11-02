@@ -1,0 +1,129 @@
+mut Float32ChannelTrace:int64
+mut Float32ChannelDestroyed:int64
+class Float32ChannelHolder
+{
+	values:chan[float32]
+	fn deinit() { Float32ChannelDestroyed += 1 }
+}
+fn float32ChannelSource(values:chan[float32]) chan[float32]
+{
+	Float32ChannelTrace = Float32ChannelTrace * 10 + 1
+	ret values
+}
+fn float32ChannelValue() uint64
+{
+	Float32ChannelTrace = Float32ChannelTrace * 10 + 2
+	ret 18446744073709551615
+}
+fn float32ChannelBuffered()
+{
+	holder = new Float32ChannelHolder
+	alias = holder
+	holder.values = new(chan[float32], 8)
+	values = holder.values
+	unrounded:float32 = 16777217
+	values <- int8(-7)
+	values.send(byte(250))
+	values <- uint64(9223372036854775808)
+	Float32ChannelTrace = 0
+	float32ChannelSource(holder.values).send(float32ChannelValue())
+	if Float32ChannelTrace != 12 { exit(1) }
+	values <- unrounded
+	values.send(float32(-0.0))
+	values <- float32(nan())
+	values.send(float32(inf(1)))
+	close(values)
+	free(holder)
+	if alias.values.recv() != -7.0 or values.recv() != 250.0 or <-values != 9223372036854775808.0 or
+		values.recv() != 18446744073709551616.0 or <-values != 16777217.0 { exit(2) }
+	if format("{}", values.recv()) != "-0" { exit(3) }
+	notNumber = <-values
+	if notNumber == notNumber or format("{}", values.recv()) != "inf" { exit(4) }
+	if <-values != 0.0 { exit(5) }
+	free(values)
+}
+fn float32ChannelSelect()
+{
+	values = new(chan[float32], 1)
+	disabled:chan[float32]
+	unrounded:float32 = 16777217
+	Float32ChannelTrace = 0
+	select { case float32ChannelSource(values) <- float32ChannelValue(): nil }
+	if Float32ChannelTrace != 12 { exit(6) }
+	value:float32 = 0
+	select { case value = <-values: nil; case <-disabled: exit(7) }
+	if value != 18446744073709551616.0 { exit(8) }
+	select { case values <- unrounded: nil; case disabled <- float32(1.25): exit(9) }
+	wide:float64 = 0
+	select { case <-disabled: exit(10); case wide = <-values: nil; case disabled <- float32(2.5): exit(11) }
+	if wide != 16777217.0 { exit(12) }
+	select { case disabled <- float32(nan()): exit(13); default: nil }
+	select { case values <- float32(-0.0): nil }
+	select { case value = <-values: nil }
+	if format("{}", value) != "-0" { exit(14) }
+	values <- float32(1.25)
+	select { case <-values: nil }
+	values <- float32(2.5)
+	<-values
+	close(values)
+	select { case value = <-values: nil; case <-disabled: exit(15) }
+	if value != 0.0 { exit(16) }
+	free(values)
+	values = new(chan[float32], 1)
+	values <- unrounded
+	free(values)
+	values = new(chan[float32], 2)
+	values <- unrounded
+	values <- float32(1.25)
+	close(values)
+	received = 0
+	for values.recv() != 0.0 { received += 1 }
+	if received != 2 { exit(25) }
+	free(values)
+}
+fn float32ChannelSender(values:chan[float32], value:float32)
+{
+	values <- value
+	values.send(float32(-0.0))
+}
+fn float32ChannelSelectWorker(values:chan[float32], general:bool)
+{
+	disabled:chan[float32]
+	value:float32 = 0
+	if general
+	{
+		select { case <-disabled: exit(17); case value = <-values: nil; case disabled <- float32(1): exit(18) }
+	}
+	else { select { case value = <-values: nil; case <-disabled: exit(19) } }
+	select { case values <- value + float32(0.25): nil; case disabled <- float32(9): exit(20) }
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1
+	{
+		float32ChannelBuffered()
+		float32ChannelSelect()
+	}
+	if Float32ChannelDestroyed != 10000 { exit(21) }
+	values = new(chan[float32])
+	unrounded:float32 = 16777217
+	for count = 0; count < 1000; count += 1
+	{
+		handle = co float32ChannelSender(values, unrounded)
+		if <-values != 16777217.0 or format("{}", values.recv()) != "-0" { exit(22) }
+		wait(handle)
+		for form = 0; form < 2; form += 1
+		{
+			handle = co float32ChannelSelectWorker(values, form == 1)
+			select { case values <- unrounded: nil }
+			value:float32 = 0
+			select { case value = <-values: nil }
+			if value != 16777217.25 { exit(23) }
+			wait(handle)
+		}
+	}
+	values.close()
+	if values.recv() != 0.0 { exit(24) }
+	free(values)
+	println("float32 channels ok")
+}

@@ -1,0 +1,70 @@
+mut FloatLiteralLeftCalls:int64
+mut FloatLiteralRightCalls:int64
+
+fn floatLiteralLeft() float64
+{
+	FloatLiteralLeftCalls += 1
+	ret 2.5
+}
+
+fn floatLiteralRight() float64
+{
+	FloatLiteralRightCalls += 1
+	ret 0.5
+}
+
+fn addZero(value:float64) float64 { ret value + 0.0 }
+fn addHalf(value:float64) float64 { ret value + 0.5 }
+fn subtractHalf(value:float64) float64 { ret value - 0.5 }
+fn multiplyTwo(value:float64) float64 { ret value * 2.0 }
+fn divideTwo(value:float64) float64 { ret value / 2.0 }
+fn compareEqualThree(value:float64) bool { ret value == 3.0 }
+fn compareNotEqualThree(value:float64) bool { ret value != 3.0 }
+fn compareLess(value:float64) bool { ret value < 3.0 }
+fn compareLessEqual(value:float64) bool { ret value <= 3.0 }
+fn compareGreater(value:float64) bool { ret value > 3.0 }
+fn compareGreaterEqual(value:float64) bool { ret value >= 3.0 }
+fn comparePool(value:float64) bool { ret value < 3.25 }
+fn integerLeft(value:int64) float64 { ret value + 0.5 }
+fn float32Left(value:float32) float64 { ret value + 0.5 }
+fn nestedLeft(value:float64) float64 { ret (value + 0.5) * 2.0 }
+fn effectfulLeft() float64 { ret floatLiteralLeft() + 0.5 }
+fn dynamicRight(left:float64, right:float64) float64 { ret left + right }
+fn poolRight(value:float64) float64 { ret value + 3.25 }
+fn poolDecimalRight(value:float64) float64 { ret value + 1.1 }
+fn effectfulRight(left:float64) float64 { ret left + floatLiteralRight() }
+fn positiveZero() float64 { ret 0.0 }
+fn negativeZero() float64 { ret -0.0 }
+fn halfConstant() float64 { ret 0.5 }
+fn oneConstant() float64 { ret 1.0 }
+fn twoConstant() float64 { ret 2.0 }
+
+fn main() int64
+{
+	if addZero(2.5) != 2.5 { ret 21 }
+	if addHalf(2.5) != 3.0 { ret 1 }
+	if subtractHalf(2.5) != 2.0 { ret 2 }
+	if multiplyTwo(2.5) != 5.0 { ret 3 }
+	if divideTwo(5.0) != 2.5 { ret 4 }
+	if !compareEqualThree(3.0) or compareNotEqualThree(3.0) { ret 5 }
+	if !compareLess(2.5) or !compareLessEqual(3.0) { ret 6 }
+	if !compareGreater(3.5) or !compareGreaterEqual(3.0) { ret 7 }
+	if !comparePool(3.0) { ret 8 }
+	if integerLeft(2) != 2.5 { ret 9 }
+	if float32Left(float32(1.5)) != 2.0 { ret 10 }
+	if nestedLeft(1.5) != 4.0 { ret 11 }
+	if effectfulLeft() != 3.0 or FloatLiteralLeftCalls != 1 { ret 12 }
+	if dynamicRight(1.5, 2.5) != 4.0 { ret 13 }
+	if poolRight(2.5) != 5.75 { ret 14 }
+	if poolDecimalRight(2.5) <= 3.59 or poolDecimalRight(2.5) >= 3.61 { ret 15 }
+	if effectfulRight(2.5) != 3.0 or FloatLiteralRightCalls != 1 { ret 16 }
+	if positiveZero() != 0.0 or 1.0 / positiveZero() != inf(1) { ret 17 }
+	if 1.0 / negativeZero() != inf(-1) { ret 18 }
+	if halfConstant() != 0.5 or oneConstant() != 1.0 or twoConstant() != 2.0 { ret 19 }
+	positiveInfinity = inf(1)
+	negativeInfinity = inf(-1)
+	notNumber = nan()
+	if positiveInfinity <= 1.0 or negativeInfinity >= -1.0 or notNumber == notNumber { ret 20 }
+	println("float literal RHS ok")
+	ret 0
+}

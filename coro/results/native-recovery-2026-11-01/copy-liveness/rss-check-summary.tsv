@@ -1,0 +1,3 @@
+workload	workers	variant	median_ns	p95_ns	peak_rss_bytes
+fanout	10	bool-leaf	110266000	129644000	19611648
+fanout	10	cfg-all	107618000	121373000	19644416

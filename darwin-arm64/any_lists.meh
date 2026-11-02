@@ -1,0 +1,89 @@
+mut AnyListDeaths:int64
+mut GlobalAnyList:[]any
+class AnyListProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { AnyListDeaths += 1 }
+}
+class AnyListHolder { items:[]any }
+fn anyListInt(value:any) int64
+{
+	values = map[string]any{ "value":value }
+	result, found = values["value":int64]
+	if !found { exit(1) }
+	ret result
+}
+fn anyListCode(value:any, extra:int64) int64
+{
+	values = map[string]any{ "value":value }
+	probe, found = values["value":AnyListProbe]
+	if !found { exit(2) }
+	ret probe.code + extra
+}
+fn replaceAnyList(holder:AnyListHolder) int64 { holder.items = [nil]; ret 0 }
+fn clearGlobalAnyList() int64 { GlobalAnyList = nil; ret 1 }
+fn makeAnyList() []any { ret [new AnyListProbe(6)] }
+fn anyListRound()
+{
+	items:[]any = [int64(-7), true, float64(1.5), "text", new AnyListProbe(1), nil]
+	if anyListInt(items[0]) != -7 or anyListCode(items[4], 0) != 1 or items[5] != nil { exit(3) }
+	values = map[string]any{ "bool":items[1], "float":items[2], "string":items[3] }
+	flag, flagFound = values["bool":bool]
+	number, numberFound = values["float":float64]
+	text, textFound = values["string":string]
+	if !flagFound or !numberFound or !textFound or !flag or number != 1.5 or text != "text" { exit(4) }
+	kept = items[4]
+	items = nil
+	if anyListCode(kept, 0) != 1 { exit(5) }
+	kept = nil
+	boxed:any = new AnyListProbe(2)
+	append(items, boxed)
+	boxed = nil
+	items[0] = items[0]
+	part = items[0:1]
+	items[0] = nil
+	if anyListCode(part[0], 0) != 2 or items[0] != nil { exit(6) }
+	part = nil
+	holder = new AnyListHolder
+	holder.items = [new AnyListProbe(3)]
+	kept = holder.items[replaceAnyList(holder)]
+	if anyListCode(kept, 0) != 3 or holder.items[0] != nil { exit(7) }
+	kept = nil
+	items = [new AnyListProbe(4)]
+	for index, value = items
+	{
+		items = nil
+		if index != 0 or anyListCode(value, 0) != 4 { exit(8) }
+		continue
+	}
+	GlobalAnyList = [new AnyListProbe(5)]
+	if anyListCode(GlobalAnyList[0], clearGlobalAnyList()) != 6 { exit(9) }
+	kept = makeAnyList()[0]
+	if anyListCode(kept, 0) != 6 { exit(10) }
+	kept = nil
+	nested:[]any = [new([]any)]
+	inner:[]any = [new AnyListProbe(7)]
+	nested[0] = inner
+	inner = nil
+	values["nested"] = nested[0]
+	inner, found = values["nested":[]any]
+	delete(values, "nested")
+	nested = nil
+	if !found or anyListCode(inner[0], 0) != 7 { exit(11) }
+	inner = nil
+	empty:[]any
+	for value = empty { exit(12) }
+	for index, value = empty { exit(14) }
+	integers:[]int64
+	for value = integers { exit(15) }
+	bytes:[]uint8
+	for value = bytes { exit(16) }
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { anyListRound() }
+	if AnyListDeaths != 70000 { println(AnyListDeaths); exit(13) }
+	println("any lists ok")
+	eprintln("any lists stderr ok")
+}

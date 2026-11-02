@@ -1,0 +1,92 @@
+mut FunctionDeaths:int64
+mut GlobalCoroutineFunction:fn (int64, chan[int64])
+class CoroutineFunctionBox
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { FunctionDeaths += 1 }
+}
+class CoroutineFunctionHolder
+{
+	callback:fn (string, []int64, int64, chan[int64])
+}
+fn makeCoroutineFunction(box:CoroutineFunctionBox) fn (string, []int64, int64, chan[int64])
+{
+	ret fn (text:string, values:[]int64, value:int64, out:chan[int64]) {
+		if text != "work" { exit(1) }
+		out <- box.code + values[0] + value
+	}
+}
+fn replaceCoroutineFunction(holder:CoroutineFunctionHolder) string
+{
+	holder.callback = makeCoroutineFunction(new CoroutineFunctionBox(3))
+	ret "work"
+}
+fn coroutineFunctionNumber(value:int64) int64 { ret value }
+fn coroutineFunctionPlain(value:int64, out:chan[int64]) { out <- value }
+fn functionRound()
+{
+	out = new(chan[int64], 1)
+	callback = makeCoroutineFunction(new CoroutineFunctionBox(1))
+	values = [10]
+	text = "work"
+	handle = co callback(text, values, coroutineFunctionNumber(20), out)
+	callback = nil
+	values = nil
+	text = ""
+	if out.recv() != 31 { exit(2) }
+	wait(handle)
+	holder = new CoroutineFunctionHolder
+	holder.callback = makeCoroutineFunction(new CoroutineFunctionBox(2))
+	handle = co holder.callback(replaceCoroutineFunction(holder), [10], 20, out)
+	if out.recv() != 32 { exit(3) }
+	wait(handle)
+	handle = co (holder.callback)("work", [10], 20, out)
+	if out.recv() != 33 { exit(4) }
+	wait(handle)
+	callbacks = [makeCoroutineFunction(new CoroutineFunctionBox(4))]
+	handle = co callbacks[0]("work", [10], 20, out)
+	callbacks = nil
+	if out.recv() != 34 { exit(5) }
+	wait(handle)
+	handle = co makeCoroutineFunction(new CoroutineFunctionBox(5))("work", [10], 20, out)
+	if out.recv() != 35 { exit(6) }
+	wait(handle)
+	box = new CoroutineFunctionBox(6)
+	GlobalCoroutineFunction = fn (value:int64, out:chan[int64]) { out <- box.code + value }
+	handle = co GlobalCoroutineFunction(20, out)
+	GlobalCoroutineFunction = nil
+	box = nil
+	if out.recv() != 26 { exit(8) }
+	wait(handle)
+	box = new CoroutineFunctionBox(7)
+	floats = fn (a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64, j:float64, out:chan[int64]) {
+		if a + b + c + d + e + f + g + h + i + j != 55.0 { exit(9) }
+		out <- box.code
+	}
+	handle = co floats(coroutineFunctionNumber(1), 2, 3, 4, 5, 6, 7, 8, 9, 10, out)
+	floats = nil
+	box = nil
+	if out.recv() != 7 { exit(10) }
+	wait(handle)
+	other = new CoroutineFunctionBox(8)
+	borrowed = fn (box:CoroutineFunctionBox, out:chan[int64]) { out <- box.code }
+	handle = co borrowed(other, out)
+	borrowed = nil
+	other = nil
+	if out.recv() != 8 { exit(11) }
+	wait(handle)
+	plain = coroutineFunctionPlain
+	handle = co plain(9, out)
+	plain = nil
+	if out.recv() != 9 { exit(12) }
+	wait(handle)
+	free(out)
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { functionRound() }
+	if FunctionDeaths != 80000 { println(FunctionDeaths); exit(7) }
+	println("coroutine functions ok")
+	eprintln("coroutine functions stderr ok")
+}

@@ -1,0 +1,21 @@
+@mod records
+
+mut Deaths:int64
+class Probe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { Deaths += 1 }
+}
+struct Value { items:[]Probe; witness:Probe }
+mut Global:Value
+fn Make() Value { ret new Value{items:[new Probe(1)], witness:new Probe(-1)} }
+fn Clear() Probe { Global = new Value; ret new Probe(3) }
+fn NewProbe(code:int64) Probe { ret new Probe(code) }
+fn Count() int64 { ret Deaths }
+fn CheckGlobal() bool
+{
+	Global = Make()
+	Global.items.append(Clear())
+	ret len(Global.items) == 0
+}

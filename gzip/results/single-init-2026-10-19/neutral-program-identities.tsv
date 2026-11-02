@@ -1,0 +1,9 @@
+mode	variant	program	bytes	sha256
+memory	baseline	/tmp/meh-single-init-neutral-20261019/programs/memory/baseline	246112	b4de874b3074084189cc556437f2bca8b58e0745c90c6a60406d1f9a482808e6
+compress	baseline	/tmp/meh-single-init-neutral-20261019/programs/compress/baseline	340016	681e59d3831b6ce9b1ac34e5e2bd693f92a804b9c7e999d6efb169d2339cbd10
+memory	candidate	/tmp/meh-single-init-neutral-20261019/programs/memory/candidate	246112	b4de874b3074084189cc556437f2bca8b58e0745c90c6a60406d1f9a482808e6
+compress	candidate	/tmp/meh-single-init-neutral-20261019/programs/compress/candidate	340016	681e59d3831b6ce9b1ac34e5e2bd693f92a804b9c7e999d6efb169d2339cbd10
+stream	baseline	/tmp/meh-single-init-neutral-20261019/programs/stream/baseline	320288	3b142d3560ac8f4538557effa34fe70ced31a4b82db7e47581e8c6ff2bace8fb
+coroutine	baseline	/tmp/meh-single-init-neutral-20261019/programs/coroutine/baseline	623136	54f77f01d76dda1ec169935e1e0f85d57b6caf9e7e8a42721a5f9d49c758014a
+stream	candidate	/tmp/meh-single-init-neutral-20261019/programs/stream/candidate	320288	c88a7d88b5a637e7168a6eb1ed6e8e6581cfa332fbf233ed1c0b1d70079a5423
+coroutine	candidate	/tmp/meh-single-init-neutral-20261019/programs/coroutine/candidate	623136	8924c10f749da3a239793eb07ccfee63b30a211c6a134048dcfab16a0a5bf59c

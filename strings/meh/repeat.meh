@@ -1,0 +1,9 @@
+// repeat: duplicates a multi-byte input enough times to exercise exact-size
+// string allocation and copying.
+@inc strings
+
+fn main()
+{
+	out = strings.Repeat("abcdefgh", 1000000)
+	println("repeat len {} first {}", len(out), strings.ByteAt(out, 0))
+}

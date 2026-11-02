@@ -1,0 +1,73 @@
+class SlotProbe
+{
+	s8:int8
+	s16:int16
+	s32:int32
+	u8:uint8
+	u16:uint16
+	u32:uint32
+	first:bool
+	second:bool
+	sentinel:int64
+	reserved0:int64
+	reserved1:int64
+	reserved2:int64
+	reserved3:int64
+	reserved4:int64
+	reserved5:int64
+	reserved6:int64
+	reserved7:int64
+	reserved8:int64
+	reserved9:int64
+	reserved10:int64
+	reserved11:int64
+	reserved12:int64
+	reserved13:int64
+	reserved14:int64
+	reserved15:int64
+	managed:[]byte
+	tail0:int64
+	tail1:int64
+	tail2:int64
+	tail3:int64
+	tail4:int64
+	tail5:int64
+	tail6:int64
+	tail7:int64
+	tail8:int64
+	tail9:int64
+	tail10:int64
+	tail11:int64
+	tail12:int64
+	tail13:int64
+	tail14:int64
+	tail15:int64
+}
+
+extern fn poisonClassSlots(value:SlotProbe) int64
+extern fn checkClassSlots(value:SlotProbe, expected:[]byte) int64
+@impl c poisonClassSlots "oracle.c"
+@impl c checkClassSlots "oracle.c"
+
+fn main()
+{
+	value = new SlotProbe
+	if poisonClassSlots(value) != 0 { exit(1) }
+	value.s8 = -2
+	value.s8 += 1
+	value.s16 = -32768
+	value.s32 = -2147483648
+	value.u8 = uint8(0x80)
+	value.u16 = uint16(0x8000)
+	value.u32 = uint32(0x80000000)
+	value.first = true
+	value.second = false
+	value.sentinel = int64(0x1122334455667788)
+	value.managed = bytes(3)
+	if checkClassSlots(value, value.managed) != 0
+	{
+		eprintln("canonical class slots differ from the C shadow layout")
+		exit(2)
+	}
+	println("canonical class slots ok")
+}

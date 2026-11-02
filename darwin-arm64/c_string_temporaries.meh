@@ -1,0 +1,39 @@
+@impl c cStringPair "c_string_temporaries/native.c"
+extern fn cStringPair(value:string, fail:int64) string, error
+extern fn cStringMeasure(value:string) float64
+extern fn cStringNine(a:string, b:string, c:string, d:string, e:string, f:string, g:string, h:string, i:string) int64
+extern fn cStringTouch(value:string)
+extern fn strstr(value:string, fragment:string) string
+extern fn strcspn(value:string, rejected:string) uint64
+fn cStringFresh(value:string) string { ret value }
+
+fn main() int64
+{
+	root = "borrowed" + " source"
+	alias = root
+	if strcspn(root, "!") != uint64(15) { ret 1 }
+	text = strstr(cStringFresh("prefix " + "suffix"), cStringFresh("suf" + "fix"))
+	if text != "suffix" { ret 2 }
+	if len(strstr("fresh" + " source", "missing")) != 0 { ret 3 }
+	if cStringMeasure(cStringFresh("floating" + " result")) != 15.25 { ret 4 }
+	if cStringNine("a" + "b", "c" + "d", "e" + "f", "g" + "h", "i" + "j", "k" + "l", "m" + "n", "o" + "p", "q" + "r") != 18 { ret 5 }
+	part, failure = cStringPair(cStringFresh("prefix" + " value"), 0)
+	if part != "refix value" or failure != nil { ret 6 }
+	part, failure = cStringPair("error" + " value", 1)
+	if part != "rror value" or failure == nil or failure.str() != "ror value" { ret 7 }
+	cStringTouch("void" + " argument")
+	strstr("discarded" + " source", "source")
+	_, failure = cStringPair("ignored" + " result", 1)
+	if failure == nil or failure.str() != "nored result" { ret 8 }
+	mutable = cStringFresh("replacement" + " source")
+	mutable, failure = cStringPair(mutable, 1)
+	if mutable != "eplacement source" or failure == nil or failure.str() != "placement source" { ret 10 }
+	for i = 0; i < 1000; i += 1
+	{
+		cStringTouch("reused" + " allocation")
+		if text != "suffix" or root != alias or alias != "borrowed source" { ret 9 }
+	}
+	println("c string temporaries ok")
+	eprintln("c string temporaries stderr ok")
+	ret 0
+}

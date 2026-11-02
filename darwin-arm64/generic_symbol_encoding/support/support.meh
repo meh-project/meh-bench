@@ -1,0 +1,2 @@
+@mod support
+fn Identity[T](value:T) T { ret value }

@@ -1,0 +1,67 @@
+BUILD /Users/orb/src/meh/tests/meh-test: starting
+BUILD /Users/orb/src/meh/tests/meh-test/./fixtures.meh -> /tmp/meh-gzip-differential.KXt62X/meh-test: compiling
+BUILD /tmp/meh-gzip-differential.KXt62X/meh-test: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/meh-test: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/meh-test: generating native object
+BUILD /tmp/meh-gzip-differential.KXt62X/meh-test: preparing runtime
+BUILD /tmp/meh-gzip-differential.KXt62X/meh-test: compiling native sources
+BUILD /tmp/meh-gzip-differential.KXt62X/meh-test: linking
+BUILD /tmp/meh-gzip-differential.KXt62X/meh-test: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/meh-test
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh -> /tmp/meh-gzip-differential.KXt62X/test: compiling
+BUILD /tmp/meh-gzip-differential.KXt62X/test: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/test: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/test: generating native object
+BUILD /tmp/meh-gzip-differential.KXt62X/test: preparing runtime
+BUILD /tmp/meh-gzip-differential.KXt62X/test: compiling native sources
+BUILD /tmp/meh-gzip-differential.KXt62X/test: linking
+BUILD /tmp/meh-gzip-differential.KXt62X/test: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/differential.meh
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh -> /tmp/meh-gzip-differential.KXt62X/codec-regressions: compiling
+BUILD /tmp/meh-gzip-differential.KXt62X/codec-regressions: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/codec-regressions: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/codec-regressions: generating native object
+BUILD /tmp/meh-gzip-differential.KXt62X/codec-regressions: preparing runtime
+BUILD /tmp/meh-gzip-differential.KXt62X/codec-regressions: compiling native sources
+BUILD /tmp/meh-gzip-differential.KXt62X/codec-regressions: linking
+BUILD /tmp/meh-gzip-differential.KXt62X/codec-regressions: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/codec_regressions.meh
+gzip length codes ok
+gzip match bounds ok
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh -> /tmp/meh-gzip-differential.KXt62X/huffman-secondary: compiling
+BUILD /tmp/meh-gzip-differential.KXt62X/huffman-secondary: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/huffman-secondary: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/huffman-secondary: generating native object
+BUILD /tmp/meh-gzip-differential.KXt62X/huffman-secondary: preparing runtime
+BUILD /tmp/meh-gzip-differential.KXt62X/huffman-secondary: compiling native sources
+BUILD /tmp/meh-gzip-differential.KXt62X/huffman-secondary: linking
+BUILD /tmp/meh-gzip-differential.KXt62X/huffman-secondary: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/huffman_secondary.meh
+secondary Huffman tables ok
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh -> /tmp/meh-gzip-differential.KXt62X/stream-tables: compiling
+BUILD /tmp/meh-gzip-differential.KXt62X/stream-tables: generating LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/stream-tables: optimising LLVM IR
+BUILD /tmp/meh-gzip-differential.KXt62X/stream-tables: generating native object
+BUILD /tmp/meh-gzip-differential.KXt62X/stream-tables: preparing runtime
+BUILD /tmp/meh-gzip-differential.KXt62X/stream-tables: compiling native sources
+BUILD /tmp/meh-gzip-differential.KXt62X/stream-tables: linking
+BUILD /tmp/meh-gzip-differential.KXt62X/stream-tables: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/stream_tables.meh
+stream tables: 1740 endpoint cases and 4 reserved codes passed
+quick match: 4436 cases, both samplers and complete tables passed
+quick match: 4436 cases, both samplers and complete tables passed
+match length: 10341 cases passed, both implementations
+match length: 10341 cases passed, both implementations
+match insert: 3072 guarded ranges and complete tables passed
+match insert: 3072 guarded ranges and complete tables passed
+inflate copy: 17949 guarded and full-window cases passed
+inflate copy: 17949 guarded and full-window cases passed
+inflate copy: 17949 guarded and full-window cases passed
+short stream copy: 14504 guarded output and history cases passed
+short stream copy: 14504 guarded output and history cases passed
+short stream copy: 14504 guarded output and history cases passed
+gzip differential tests ok

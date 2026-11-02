@@ -1,0 +1,38 @@
+mut MatchExpressionChannelDeaths:int64
+
+class MatchExpressionChannelProbe
+{
+	fn deinit() { MatchExpressionChannelDeaths += 1 }
+}
+
+struct MatchExpressionChannelRecord
+{
+	channel:chan[int64]
+	probe:MatchExpressionChannelProbe
+}
+
+fn matchExpressionChannelResult(success:bool) MatchExpressionChannelRecord, error
+{
+	if !success { ret new MatchExpressionChannelRecord, error("channel record failure") }
+	ret new MatchExpressionChannelRecord{channel:new(chan[int64], 1), probe:new MatchExpressionChannelProbe}, nil
+}
+
+fn matchExpressionChannelHasError(problem:error) int64
+{
+	if problem != nil { ret 1 }
+	ret 0
+}
+
+fn main()
+{
+	value = match matchExpressionChannelResult(true) { OK(record): record; Err(_): new MatchExpressionChannelRecord }
+	value.channel.send(79)
+	if value.channel.recv() != 79 { exit(1) }
+	free(value.channel)
+	value = new MatchExpressionChannelRecord
+	if MatchExpressionChannelDeaths != 1 { exit(2) }
+
+	errorSeen = match matchExpressionChannelResult(false) { OK(_): 0; Err(problem): matchExpressionChannelHasError(problem) }
+	if errorSeen != 1 { exit(3) }
+	println("match expression channel records ok")
+}

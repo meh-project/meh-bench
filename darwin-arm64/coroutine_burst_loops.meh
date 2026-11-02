@@ -1,0 +1,26 @@
+fn Worker(c:chan[int64]) { c <- 1 }
+
+fn main()
+{
+	c = new(chan[int64], 8)
+	sent = 0
+	for outer=1:3
+	{
+		if outer == 2 { continue }
+		for inner=1:4
+		{
+			if inner > 10 { ret }
+			if inner == 3 { break }
+			handle = co Worker(c)
+			detach(handle)
+			sent += 1
+		}
+	}
+	sum = 0
+	for i=0; i < 4; i += 1 { sum += i }
+	received = 0
+	for i=1:sent { received += <-c }
+	close(c)
+	free(c)
+	println("coroutine burst loops {} {} {}", sent, received, sum)
+}

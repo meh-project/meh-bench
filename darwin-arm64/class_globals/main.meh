@@ -1,0 +1,75 @@
+@mod class_globals_main
+@inc ./objects
+
+class Box
+{
+	value:int64
+	name:string
+	fn add(delta:int64) int64 { self.value += delta; ret self.value }
+	fn read(fail:bool) int64, error
+	{
+		if fail { ret self.value, error("box error") }
+		ret self.value, nil
+	}
+}
+
+mut SharedBox:Box = nil
+mut Calls:int64
+mut IdentityCalls:int64
+
+fn make(value:int64) Box
+{
+	Calls += 1
+	box = new Box
+	box.value = value
+	box.name = "shared"
+	ret box
+}
+fn shadow(SharedBox:Box) int64 { ret SharedBox.add(3) }
+fn identity(box:Box) Box { IdentityCalls += 1; ret box }
+fn cached() Box, error
+{
+	if SharedBox != nil { ret SharedBox, nil }
+	SharedBox = make(40)
+	ret SharedBox, nil
+}
+fn main() int64
+{
+	if SharedBox != nil { ret 1 }
+	first, e = cached()
+	if e != nil or first.value != 40 or Calls != 1 { ret 2 }
+	second, e = cached()
+	if e != nil or second != first or Calls != 1 { ret 3 }
+	SharedBox.value = 41
+	if first.value != 41 or SharedBox.name != "shared" { ret 4 }
+	if SharedBox.add(1) != 42 or second.value != 42 { ret 5 }
+	value, e = SharedBox.read(true)
+	if value != 42 or e == nil or e.str() != "box error" { ret 6 }
+	e = nil
+	local = make(10)
+	if shadow(local) != 13 or SharedBox.value != 42 { ret 7 }
+	if local == first or !(second == first) { ret 15 }
+	if identity(first) != identity(second) or IdentityCalls != 2 { ret 16 }
+	local = first
+	if local != first or local.value != 42 { ret 17 }
+	SharedBox = make(20)
+	if first.value != 42 or SharedBox.value != 20 { ret 8 }
+	SharedBox = nil
+	if SharedBox != nil or first.value != 42 { ret 9 }
+	for i = 0; i < 3; i += 1
+	{
+		loop, err = cached()
+		if err != nil or loop.value != 40 or Calls != 4 { ret 10 }
+	}
+	if !objects.Empty() { ret 11 }
+	objects.Set(100)
+	imported = objects.Get()
+	if imported.value != 100 or objects.Add(2) != 102 or imported.value != 102 { ret 12 }
+	objects.Set(200)
+	if imported.value != 102 or objects.Get().value != 200 { ret 13 }
+	objects.Clear()
+	if !objects.Empty() or imported.value != 102 { ret 14 }
+	println("class globals ok")
+	eprintln("class globals stderr ok")
+	ret 0
+}

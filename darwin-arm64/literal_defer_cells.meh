@@ -1,0 +1,17 @@
+@mod literal_late_defer
+fn runLiteralLate() int64
+{
+	value = 3
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { value += 10; println("deferred=" + value.str()) }
+	}
+	value = 40
+	ret value
+}
+fn main()
+{
+	if runLiteralLate() != 40 { exit(1) }
+	println("literal defer ok")
+	eprintln("literal defer stderr ok")
+}

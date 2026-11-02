@@ -1,0 +1,81 @@
+@manual
+@mod root_defer_free_call
+
+mut RootCallDeaths: int64 = 0
+mut RootCallTrace: int64 = 0
+
+class RootCallProbe
+{
+	id: int64
+	fn init(id: int64) { self.id = id }
+	fn deinit() { RootCallDeaths += 1; RootCallTrace = RootCallTrace * 10 + self.id }
+}
+
+fn rootCallPostRead() int64
+{
+	owner: RootCallProbe = new RootCallProbe(1)
+	defer free(owner)
+	if owner.id != 1 { ret 1 }
+	ret 0
+}
+
+fn rootCallReplaceAfterFree() int64
+{
+	owner: RootCallProbe = new RootCallProbe(2)
+	defer free(owner)
+	free(owner)
+	owner = new RootCallProbe(3)
+	if owner.id != 3 { ret 2 }
+	ret 0
+}
+
+fn rootCallReturn(early: bool) int64
+{
+	owner: RootCallProbe = new RootCallProbe(4)
+	defer free(owner)
+	if early { ret 1 }
+	if owner.id != 4 { ret 3 }
+	ret 0
+}
+
+fn rootCallShadowReturn() int64
+{
+	owner: RootCallProbe = new RootCallProbe(5)
+	defer free(owner)
+	if true
+	{
+		owner: RootCallProbe = new RootCallProbe(6)
+		if owner.id != 6
+		{
+			free(owner)
+			ret 4
+		}
+		free(owner)
+		ret 2
+	}
+	ret 0
+}
+
+fn rootCallOrder() int64
+{
+	first: RootCallProbe = new RootCallProbe(7)
+	second: RootCallProbe = new RootCallProbe(8)
+	defer free(first)
+	defer free(second)
+	ret 0
+}
+
+fn main()
+{
+	RootCallDeaths = 0
+	RootCallTrace = 0
+	if rootCallPostRead() != 0 or RootCallDeaths != 1 { exit(1) }
+	if rootCallReplaceAfterFree() != 0 or RootCallDeaths != 3 { exit(2) }
+	if rootCallReturn(true) != 1 or RootCallDeaths != 4 { exit(3) }
+	if rootCallReturn(false) != 0 or RootCallDeaths != 5 { exit(4) }
+	if rootCallShadowReturn() != 2 or RootCallDeaths != 7 { exit(5) }
+	RootCallTrace = 0
+	if rootCallOrder() != 0 or RootCallDeaths != 9 or RootCallTrace != 87 { exit(6) }
+	println("root defer free call ok")
+	eprintln("root defer free call stderr ok")
+}

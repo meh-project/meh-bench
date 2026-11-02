@@ -1,0 +1,6 @@
+call_address	operation	weight_ns	percentage
+0x100066fe0	allocation epilogue to marker	728000000	2.5610356715682827
+0x1000677b8	allocated marker to final epilogue	215000000	0.7563498205867868
+0x1000679cc	compaction analysis epilogue removal	504000000	1.7730246957011186
+0x100067c90	compacted final epilogue	193000000	0.678955885456976
+0x1000680e0	leaf final epilogue	1000000	0.0035179061422641244

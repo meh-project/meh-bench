@@ -1,0 +1,38 @@
+mut destroyed:int64
+
+class FourBytes
+{
+	a:uint8
+	b:uint8
+	c:uint8
+	d:uint8
+	fn init(index:int64)
+	{
+		self.a = uint8(index % 251)
+		self.b = uint8((index + 1) % 251)
+		self.c = uint8((index + 2) % 251)
+		self.d = uint8((index + 3) % 251)
+	}
+	fn deinit() { destroyed += 1 }
+}
+
+fn checksum() int64
+{
+	entries = new([]FourBytes)
+	for i = 0; i < 500000; i += 1 { append(entries, new FourBytes(i)) }
+	total:int64 = 0
+	for entry = entries
+	{
+		total += int64(entry.a) + int64(entry.b) + int64(entry.c) + int64(entry.d)
+	}
+	if len(entries) != 500000 { ret -1 }
+	ret total
+}
+
+fn main() int64
+{
+	total = checksum()
+	if total != 249996160 or destroyed != 500000 { ret 1 }
+	println(total)
+	ret 0
+}

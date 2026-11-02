@@ -1,0 +1,42 @@
+fn signed8(left:int8, right:int8) int8 { ret left + right }
+fn signed16(left:int16, right:int16) int16 { ret left + right }
+fn signed32(left:int32, right:int32) int32 { ret left + right }
+fn unsigned8(left:uint8, right:uint8) uint8 { ret left + right }
+fn unsigned16(left:uint16, right:uint16) uint16 { ret left + right }
+fn unsigned32(left:uint32, right:uint32) uint32 { ret left + right }
+
+fn pair(left:int8, right:uint8) int8, uint8
+{
+	ret left + int8(1), right + uint8(1)
+}
+fn forward(left:int8, right:uint8) int8, uint8 { ret (pair(left, right)) }
+fn widen(left:int8, right:uint8) int64, uint64 { ret forward(left, right) }
+
+interface Source { fn next() int8 }
+class Box
+{
+	value:int8
+	fn next() int8 { ret self.value + int8(1) }
+}
+
+fn main() int64
+{
+	if signed8(int8(127), int8(1)) != int8(-128) { eprintln("signed8 return failed"); ret 1 }
+	if signed16(int16(32767), int16(1)) != int16(-32768) { eprintln("signed16 return failed"); ret 2 }
+	if signed32(int32(2147483647), int32(1)) != int32(-2147483648) { eprintln("signed32 return failed"); ret 3 }
+	if unsigned8(uint8(255), uint8(1)) != uint8(0) { eprintln("unsigned8 return failed"); ret 4 }
+	if unsigned16(uint16(65535), uint16(1)) != uint16(0) { eprintln("unsigned16 return failed"); ret 5 }
+	if unsigned32(uint32(4294967295), uint32(1)) != uint32(0) { eprintln("unsigned32 return failed"); ret 6 }
+	a, b = forward(int8(127), uint8(255))
+	if a != int8(-128) or b != uint8(0) { eprintln("forwarded tuple return failed"); ret 7 }
+	x, y = widen(int8(127), uint8(255))
+	if x != -128 or y != uint64(0) { eprintln("widened tuple return failed"); ret 8 }
+	callback:fn (int8, int8) int8 = signed8
+	if callback(int8(127), int8(1)) != int8(-128) { eprintln("callback return failed"); ret 9 }
+	box = new Box
+	box.value = int8(127)
+	source:Source = box
+	if box.next() != int8(-128) or source.next() != int8(-128) { eprintln("method return failed"); ret 10 }
+	println("narrow returns ok")
+	ret 0
+}

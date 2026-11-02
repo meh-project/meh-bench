@@ -1,0 +1,8 @@
+@mod scalar_parameter_cell_redeclaration
+mut ParameterCellSink:int64
+fn invalidScalarParameterRedeclaration(value:int64)
+{
+	for index:int64 = 0; index < 1; index += 1 { defer { ParameterCellSink += value } }
+	value:int64 = 9
+}
+fn main() { invalidScalarParameterRedeclaration(7) }

@@ -1,0 +1,4 @@
+1 baseline: meh memory stats: raw_allocs=25439 raw_frees=24268 reuse_hits=15337 chunk_maps=5 direct_maps=16 direct_unmaps=7 lock_acquires=49876 lock_retries=0 retains=0 releases=1 destroys=1
+1 candidate: meh memory stats: raw_allocs=15440 raw_frees=14269 reuse_hits=5338 chunk_maps=5 direct_maps=16 direct_unmaps=7 lock_acquires=29868 lock_retries=0 retains=0 releases=1 destroys=1
+4 baseline: meh memory stats: raw_allocs=25630 raw_frees=24246 reuse_hits=15510 chunk_maps=5 direct_maps=16 direct_unmaps=7 lock_acquires=50045 lock_retries=669 retains=0 releases=1 destroys=1
+4 candidate: meh memory stats: raw_allocs=15606 raw_frees=14222 reuse_hits=5486 chunk_maps=5 direct_maps=16 direct_unmaps=7 lock_acquires=29987 lock_retries=283 retains=0 releases=1 destroys=1

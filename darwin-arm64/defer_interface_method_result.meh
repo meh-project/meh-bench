@@ -1,0 +1,53 @@
+@auto
+@mod defer_interface_method_probe
+
+mut InterfaceMethodCalls: int64 = 0
+mut InterfaceMethodArguments: int64 = 0
+mut InterfaceMethodTrace: int64 = 0
+
+interface MethodFlagSource
+{
+	fn Flag(index: int64) bool
+}
+
+class MethodFlagImpl
+{
+	fn Flag(index: int64) bool { InterfaceMethodCalls += 1; ret index == 0 }
+}
+
+fn nextInterfaceMethodArgument(index: int64) int64
+{
+	InterfaceMethodArguments += 1
+	ret index
+}
+
+fn captureInterfaceMethodResult(source: MethodFlagSource)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		captured = source.Flag(nextInterfaceMethodArgument(index))
+		initial = captured
+		defer {
+			if InterfaceMethodCalls != 2 or InterfaceMethodArguments != 2 { exit(41) }
+			if captured == initial { exit(42) }
+			InterfaceMethodTrace = InterfaceMethodTrace * 10 + label + 1
+		}
+		defer { captured = !initial }
+		captured = initial
+	}
+}
+
+fn main()
+{
+	concrete: MethodFlagImpl = new MethodFlagImpl
+	source: MethodFlagSource = concrete
+	InterfaceMethodCalls = 0
+	InterfaceMethodArguments = 0
+	InterfaceMethodTrace = 0
+	captureInterfaceMethodResult(source)
+	if InterfaceMethodCalls != 2 or InterfaceMethodArguments != 2 or InterfaceMethodTrace != 21 { exit(1) }
+	InterfaceMethodTrace = 0
+	println("defer interface method result ok")
+	eprintln("defer interface method result stderr ok")
+}

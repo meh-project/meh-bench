@@ -1,0 +1,51 @@
+@mod defer_take_list_parameter_cells
+
+mut TakeListDeferDeaths: int64 = 0
+mut TakeListDeferTrace: string = ""
+
+class TakeListDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { TakeListDeferDeaths += 1 }
+}
+
+fn makeTakeListDeferProbe(value: int64) []TakeListDeferProbe
+{
+	ret [new TakeListDeferProbe(value)]
+}
+
+fn recordTakeListDefer(values: []TakeListDeferProbe)
+{
+	if values == nil { TakeListDeferTrace += "nil;" }
+	else if values[0].value == 11 { TakeListDeferTrace += "latest;" }
+	else { exit(1) }
+}
+
+@manual
+fn captureTakeListDefer(values: take[[]TakeListDeferProbe], returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			recordTakeListDefer(values)
+			values = nil
+		}
+		values = makeTakeListDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeListDeferDeaths = 0
+	TakeListDeferTrace = ""
+	captureTakeListDefer(makeTakeListDeferProbe(1), false)
+	if TakeListDeferTrace != "latest;nil;" or TakeListDeferDeaths != 3 { exit(2) }
+	TakeListDeferTrace = ""
+	captureTakeListDefer(makeTakeListDeferProbe(1), true)
+	if TakeListDeferTrace != "latest;nil;" or TakeListDeferDeaths != 6 { exit(3) }
+	TakeListDeferTrace = ""
+	println("defer take list parameter cells ok")
+	eprintln("defer take list parameter cells stderr ok")
+}

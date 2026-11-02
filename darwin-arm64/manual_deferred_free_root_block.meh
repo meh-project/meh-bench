@@ -1,0 +1,81 @@
+@manual
+@mod root_defer_free_block
+
+mut RootBlockDeaths: int64 = 0
+mut RootBlockTrace: int64 = 0
+
+class RootBlockProbe
+{
+	id: int64
+	fn init(id: int64) { self.id = id }
+	fn deinit() { RootBlockDeaths += 1; RootBlockTrace = RootBlockTrace * 10 + self.id }
+}
+
+fn rootBlockPostRead() int64
+{
+	owner: RootBlockProbe = new RootBlockProbe(1)
+	defer { free(owner) }
+	if owner.id != 1 { ret 1 }
+	ret 0
+}
+
+fn rootBlockReplaceAfterFree() int64
+{
+	owner: RootBlockProbe = new RootBlockProbe(2)
+	defer { free(owner) }
+	free(owner)
+	owner = new RootBlockProbe(3)
+	if owner.id != 3 { ret 2 }
+	ret 0
+}
+
+fn rootBlockReturn(early: bool) int64
+{
+	owner: RootBlockProbe = new RootBlockProbe(4)
+	defer { free(owner) }
+	if early { ret 1 }
+	if owner.id != 4 { ret 3 }
+	ret 0
+}
+
+fn rootBlockShadowReturn() int64
+{
+	owner: RootBlockProbe = new RootBlockProbe(5)
+	defer { free(owner) }
+	if true
+	{
+		owner: RootBlockProbe = new RootBlockProbe(6)
+		if owner.id != 6
+		{
+			free(owner)
+			ret 4
+		}
+		free(owner)
+		ret 2
+	}
+	ret 0
+}
+
+fn rootBlockOrder() int64
+{
+	first: RootBlockProbe = new RootBlockProbe(7)
+	second: RootBlockProbe = new RootBlockProbe(8)
+	defer { free(first) }
+	defer { free(second) }
+	ret 0
+}
+
+fn main()
+{
+	RootBlockDeaths = 0
+	RootBlockTrace = 0
+	if rootBlockPostRead() != 0 or RootBlockDeaths != 1 { exit(1) }
+	if rootBlockReplaceAfterFree() != 0 or RootBlockDeaths != 3 { exit(2) }
+	if rootBlockReturn(true) != 1 or RootBlockDeaths != 4 { exit(3) }
+	if rootBlockReturn(false) != 0 or RootBlockDeaths != 5 { exit(4) }
+	if rootBlockShadowReturn() != 2 or RootBlockDeaths != 7 { exit(5) }
+	RootBlockTrace = 0
+	if rootBlockOrder() != 0 or RootBlockDeaths != 9 or RootBlockTrace != 87 { exit(6) }
+	println("root defer free block ok")
+	eprintln("root defer free block stderr ok")
+}

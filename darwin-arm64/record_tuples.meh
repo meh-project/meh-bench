@@ -1,0 +1,65 @@
+struct TupleRecordLeaf { text:string; value:int64 }
+struct TupleRecordOuter { leaf:TupleRecordLeaf; label:string; value:int64 }
+
+fn freshTupleRecord() TupleRecordOuter
+{
+	leaf = new(TupleRecordLeaf)
+	leaf.text = "fresh leaf"
+	leaf.value = 41
+	record = new(TupleRecordOuter)
+	record.leaf = leaf
+	record.label = "fresh outer"
+	record.value = 43
+	ret record
+}
+
+fn exerciseRecordTuple() int64
+{
+	leaf = new(TupleRecordLeaf)
+	leaf.text = "leaf-" + int64(17).str()
+	leaf.value = 17
+	record = new(TupleRecordOuter)
+	record.leaf = leaf
+	record.label = "outer-" + int64(23).str()
+	record.value = 23
+	recordCopy = record
+	recordCopy.label = "independent record copy"
+	recordCopy.leaf.text = "independent nested copy"
+	if record.label != "outer-23" or record.leaf.text != "leaf-17" { ret 1 }
+	pair = (record, "tuple-" + int64(31).str())
+	record.label = "source changed"
+	record.leaf.text = "source nested changed"
+	record.leaf.value = 101
+
+	// Copy and destructure the tuple, then validate both managed record fields.
+	copy = pair
+	first, text = copy
+	if first.label != "outer-23" or first.leaf.text != "leaf-17" or first.leaf.value != 17 or text != "tuple-31" { eprintln("record tuple construction or copy mismatch"); ret 2 }
+
+	// A destructured record is a value copy, independent of both tuples.
+	first.label = "destructured changed"
+	first.leaf.text = "destructured nested changed"
+	first.leaf.value = 202
+	second, secondText = pair
+	if second.label != "outer-23" or second.leaf.text != "leaf-17" or second.leaf.value != 17 or secondText != "tuple-31" { eprintln("record tuple destructuring aliases its source"); ret 3 }
+
+	// Destructuring a fresh-owned tuple must also produce an independent value.
+	freshPair = (freshTupleRecord(), "fresh tuple")
+	fresh, freshText = freshPair
+	fresh.label = "fresh destructured changed"
+	fresh.leaf.text = "fresh nested changed"
+	freshAgain, freshAgainText = freshPair
+	if freshAgain.label != "fresh outer" or freshAgain.leaf.text != "fresh leaf" or freshText != "fresh tuple" or freshAgainText != "fresh tuple" { eprintln("fresh tuple destructuring aliases its source"); ret 4 }
+	_, _ = freshPair
+
+	// Discarding a copied tuple must release its record and string lanes.
+	_, _ = copy
+	ret 0
+}
+
+fn main()
+{
+	if exerciseRecordTuple() != 0 { exit(1) }
+	println("record tuple ownership ok")
+	eprintln("record tuple ownership stderr ok")
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "exact",
+    "hay": "abcdefgh",
+    "from": 0,
+    "needle": "abcdefgh",
+    "want": 0,
+    "repeats": 50000
+  },
+  {
+    "name": "head",
+    "hay": "abcdefghaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "from": 0,
+    "needle": "abcdefgh",
+    "want": 0,
+    "repeats": 50000
+  },
+  {
+    "name": "tail",
+    "hay": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabcdefgh",
+    "from": 0,
+    "needle": "abcdefgh",
+    "want": 248,
+    "repeats": 50000
+  },
+  {
+    "name": "miss",
+    "hay": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "from": 0,
+    "needle": "abcdefgh",
+    "want": -1,
+    "repeats": 50000
+  },
+  {
+    "name": "short-control-long",
+    "hay": "abcdefgh",
+    "from": 0,
+    "needle": "a",
+    "want": 0,
+    "repeats": 5000000
+  }
+]

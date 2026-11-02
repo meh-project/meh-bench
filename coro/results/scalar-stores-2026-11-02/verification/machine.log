@@ -1,0 +1,15 @@
+ARM64 typed machine effects: 163857 items match the assembly reference at two frame sizes
+ARM64 typed loop cache guards: 163857 items match the assembly reference
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 typed machine effects: 163857 items match the assembly reference at two frame sizes
+ARM64 typed loop cache guards: 163857 items match the assembly reference
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 code fragments passed
+ARM64 code: scalar FP, literals/data, raw memory, condition/Boolean/unary/cast edges, local reads, expression hooks and assembler controls passed

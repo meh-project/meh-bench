@@ -1,0 +1,13 @@
+@mod defer_noncallable_field_method
+class NoncallableFieldMethodReceiver
+{
+	callback:int64
+	fn callback(seed:int64) string { ret seed.str() }
+}
+fn main()
+{
+	receiver = new NoncallableFieldMethodReceiver
+	result:string = receiver.callback(4)
+	value = result.len()
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

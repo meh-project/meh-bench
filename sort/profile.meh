@@ -1,0 +1,151 @@
+// bench/sort: compare Meh's practical in-place sorting algorithms on the
+// same deterministic integer input. Copying, input generation and validation
+// are deliberately outside the timed region.
+@inc os
+@inc sort
+
+fn main()
+{
+	size = os.Envint("MEH_SORT_SIZE", 20000)
+	iterations = os.Envint("MEH_SORT_ITERS", 3)
+	pattern = os.Envstr("MEH_SORT_PATTERN", "random")
+	if size < 2 or iterations < 1
+	{
+		eprintln("MEH_SORT_SIZE must be at least 2 and MEH_SORT_ITERS must be positive")
+		exit(2)
+	}
+	source = makeInput(size, pattern)
+	println("sort-profile pattern={} size={} iterations={}", pattern, size, iterations)
+	methods = ["Sort", "QuickSort", "IntroSort", "MergeSort", "HeapSort", "TimSort", "RadixSort", "CountingSort"]
+	if size <= 4096
+	{
+		append(methods, "InsertionSort")
+	}
+	for method = methods
+	{
+		elapsed = measure(method, source, iterations)
+		println("method={} elapsed_ns={}", method, elapsed)
+	}
+}
+
+fn makeInput(size:int64, pattern:string) []int64
+{
+	xs = new([]int64)
+	if pattern == "reversed"
+	{
+		for i = size - 1; i >= 0; i -= 1
+		{
+			append(xs, i)
+		}
+		ret xs
+	}
+	if pattern == "runs"
+	{
+		for i = 0; i < size; i += 1
+		{
+			block = i / 64
+			offset = i % 64
+			if block % 2 == 0
+			{
+				append(xs, block * 64 + offset)
+			}
+			else
+			{
+				append(xs, block * 64 + 63 - offset)
+			}
+		}
+		ret xs
+	}
+	if pattern != "random"
+	{
+		eprintln("MEH_SORT_PATTERN must be random, runs or reversed")
+		exit(2)
+	}
+	state:int64 = 1
+	for i = 0; i < size; i += 1
+	{
+		state = (state * 1103515245 + 12345) & 2147483647
+		append(xs, state % 65536 - 32768)
+	}
+	ret xs
+}
+
+fn copyInts(xs:[]int64) []int64
+{
+	out = new([]int64)
+	for x = xs
+	{
+		append(out, x)
+	}
+	ret out
+}
+
+fn lessInt(a:int64, b:int64) bool
+{
+	ret a < b
+}
+
+fn measure(method:string, source:[]int64, iterations:int64) int64
+{
+	elapsed = 0
+	for i = 0; i < iterations; i += 1
+	{
+		xs = copyInts(source)
+		started = nano()
+		if method == "Sort"
+		{
+			sort.Sort(xs)
+		}
+		else if method == "QuickSort"
+		{
+			sort.QuickSort(xs, lessInt)
+		}
+		else if method == "IntroSort"
+		{
+			sort.IntroSort(xs, lessInt)
+		}
+		else if method == "MergeSort"
+		{
+			sort.MergeSort(xs, lessInt)
+		}
+		else if method == "HeapSort"
+		{
+			sort.HeapSort(xs, lessInt)
+		}
+		else if method == "TimSort"
+		{
+			sort.TimSort(xs, lessInt)
+		}
+		else if method == "RadixSort"
+		{
+			sort.RadixSort(xs)
+		}
+		else if method == "CountingSort"
+		{
+			sort.CountingSort(xs)
+		}
+		else
+		{
+			sort.InsertionSort(xs, lessInt)
+		}
+		elapsed += nano() - started
+		if !isSorted(xs)
+		{
+			eprintln("sort failed: " + method)
+			exit(1)
+		}
+	}
+	ret elapsed
+}
+
+fn isSorted(xs:[]int64) bool
+{
+	for i = 1; i < len(xs); i += 1
+	{
+		if xs[i] < xs[i - 1]
+		{
+			ret false
+		}
+	}
+	ret true
+}

@@ -1,0 +1,4 @@
+timing: self-host first 44s
+timing: self-host second 43s
+timing: self-host third 43s
+timing: self-host gate 131s

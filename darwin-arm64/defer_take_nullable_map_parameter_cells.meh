@@ -1,0 +1,46 @@
+@mod defer_take_nullable_map_parameter_cells
+
+mut TakeNullableMapDeferDeaths: int64 = 0
+mut TakeNullableMapDeferTrace: string = ""
+
+class TakeNullableMapDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { TakeNullableMapDeferDeaths += 1 }
+}
+
+fn makeTakeNullableMapDeferProbe(value: int64) map[string]TakeNullableMapDeferProbe
+{
+	ret map[string]TakeNullableMapDeferProbe{"key": new TakeNullableMapDeferProbe(value)}
+}
+
+@manual
+fn captureTakeNullableMapDefer(values: take[map[string]TakeNullableMapDeferProbe]?, returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if values == nil { TakeNullableMapDeferTrace += "nil;" }
+			else if len(values) == 1 { TakeNullableMapDeferTrace += "latest;" }
+			else { exit(1) }
+			values = nil
+		}
+		values = makeTakeNullableMapDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeNullableMapDeferDeaths = 0
+	TakeNullableMapDeferTrace = ""
+	captureTakeNullableMapDefer(nil, false)
+	if TakeNullableMapDeferTrace != "latest;nil;" or TakeNullableMapDeferDeaths != 2 { exit(2) }
+	TakeNullableMapDeferTrace = ""
+	captureTakeNullableMapDefer(makeTakeNullableMapDeferProbe(1), true)
+	if TakeNullableMapDeferTrace != "latest;nil;" or TakeNullableMapDeferDeaths != 5 { exit(3) }
+	TakeNullableMapDeferTrace = ""
+	println("defer take nullable map parameter cells ok")
+	eprintln("defer take nullable map parameter cells stderr ok")
+}

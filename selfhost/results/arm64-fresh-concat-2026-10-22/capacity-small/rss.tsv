@@ -1,0 +1,15 @@
+sample	role	peak_rss_bytes
+1	baseline	3358720
+1	candidate	4423680
+2	candidate	4423680
+2	baseline	3358720
+3	baseline	3358720
+3	candidate	4423680
+4	candidate	4423680
+4	baseline	3358720
+5	baseline	3358720
+5	candidate	4423680
+6	candidate	4423680
+6	baseline	3358720
+7	baseline	3358720
+7	candidate	4423680

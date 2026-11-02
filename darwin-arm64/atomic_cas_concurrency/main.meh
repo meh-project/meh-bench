@@ -1,0 +1,15 @@
+extern fn casStorage() uint64
+extern fn runContendedCAS() int64
+
+@unsafe
+fn atomicCASForThreads(storage:uint64, expected:int64, replacement:int64) int64
+{
+	ret rawAtomicCAS32(storage, expected, replacement)
+}
+
+@unsafe
+fn main() int64
+{
+	if atomicCASForThreads(casStorage(), 0, 0) != 0 { ret 1 }
+	ret runContendedCAS()
+}

@@ -1,0 +1,107 @@
+@mod float_globals_main
+@inc values
+mut FloatGlobalDestroyed:int64
+mut FloatGlobalWatchCalls:int64
+mut FloatGlobalDefault:float64
+mut FloatGlobalLiteral:float64 = 1.25
+mut FloatGlobalInteger:float64 = 7
+mut FloatGlobalNegative:float64 = -2.5
+mut FloatGlobalNegativeZero:float64 = -0.0
+mut FloatGlobalGrouped:float64 = (0.5)
+mut FloatGlobalDoubleNegative:float64 = -(-1.5)
+const FloatGlobalConstant:float64 = 3
+mut FloatGlobalFromConstant:float64 = FloatGlobalConstant
+mut FloatGlobalBefore:float64
+mut FloatGlobalAfter:float64
+mut FloatGlobalFirstWatch:any = new FloatGlobalWatch(false)
+const FloatGlobalUnsigned:uint64 = 9223372036854775808
+mut FloatGlobalUnsignedLiteral:float64 = FloatGlobalUnsigned
+mut FloatGlobalLaterLiteral:float64 = 9.25
+mut FloatGlobalLaterGrouped:float64 = (0.75)
+mut FloatGlobalExpression:float64 = 1.25 + 2.5
+mut FloatGlobalRatio:float64 = FloatGlobalConstant / 2
+mut FloatGlobalNestedExpression:float64 = (FloatGlobalConstant + 0.25) * 2
+mut FloatGlobalFractionalRatio:float64 = (FloatGlobalConstant + 0.5) / 2.0
+mut FloatGlobalPositiveInfinity:float64 = 1.0 / 0.0
+mut FloatGlobalNaN:float64 = 0.0 / 0.0
+mut FloatGlobalIntegerExpression:float64 = (7 + 5) / 2
+mut FloatGlobalSecondWatch:any = new FloatGlobalWatch(true)
+class FloatGlobalWatch
+{
+	fn init(after:bool)
+	{
+		FloatGlobalWatchCalls += 1
+		if FloatGlobalUnsignedLiteral != float64(FloatGlobalUnsigned) { exit(21) }
+		if after
+		{
+			if FloatGlobalPositiveInfinity <= 0.0 or 1.0 / FloatGlobalPositiveInfinity != 0.0 or FloatGlobalNaN == FloatGlobalNaN { exit(22) }
+			FloatGlobalAfter = FloatGlobalExpression + FloatGlobalRatio + FloatGlobalIntegerExpression
+		}
+		else { FloatGlobalBefore = FloatGlobalLaterLiteral + FloatGlobalLaterGrouped + FloatGlobalGrouped + FloatGlobalFromConstant }
+	}
+}
+class FloatGlobalValue
+{
+	value:float64
+	fn init(i:int64) { self.value = float64(i) }
+	fn Read() float64 { ret self.value }
+	fn deinit() { FloatGlobalDestroyed += 1 }
+}
+fn floatGlobalReplace() float64 { FloatGlobalLiteral = 99.0; ret 2.5 }
+fn floatGlobalInteger() int16 { ret int16(-123) }
+fn floatGlobalShadow(FloatGlobalLiteral:float64) float64
+{
+	FloatGlobalLiteral += 1.5
+	ret FloatGlobalLiteral
+}
+fn floatGlobalWork(i:int64)
+{
+	FloatGlobalDefault = new FloatGlobalValue(i).Read()
+	FloatGlobalLiteral = FloatGlobalDefault + 1.25
+	FloatGlobalNegative = -FloatGlobalLiteral
+	FloatGlobalLiteral += floatGlobalReplace()
+	if FloatGlobalLiteral != float64(i) + 3.75 { exit(10) }
+	values.Stored = FloatGlobalLiteral
+	values.Stored += values.Replace()
+	if values.Read() != float64(i) + 4.0 { exit(11) }
+	FloatGlobalLiteral, FloatGlobalNegative = FloatGlobalNegative, FloatGlobalLiteral
+	if FloatGlobalLiteral != -(float64(i) + 1.25) or FloatGlobalNegative != float64(i) + 3.75 { exit(12) }
+	FloatGlobalDefault = floatGlobalInteger()
+	if FloatGlobalDefault != -123.0 { exit(13) }
+	large = uint64(9223372036854775808) + uint64(2048)
+	FloatGlobalDefault = large
+	if FloatGlobalDefault != float64(large) { exit(14) }
+	FloatGlobalDefault = int8(-7)
+	if FloatGlobalDefault != -7.0 { exit(15) }
+	values.Stored = i
+	if values.Stored != float64(i) { exit(16) }
+	FloatGlobalDefault = values.Constant
+	if FloatGlobalDefault != 3.0 or floatGlobalShadow(20.0) != 21.5 { exit(17) }
+	FloatGlobalDefault *= 1.5
+	FloatGlobalDefault /= 3.0
+	FloatGlobalDefault -= 0.5
+	if FloatGlobalDefault != 1.0 { exit(18) }
+	FloatGlobalDefault = 0.0
+	for FloatGlobalDefault < 3.0
+	{
+		seen = FloatGlobalDefault
+		FloatGlobalDefault += 1.0
+		if FloatGlobalDefault != seen + 1.0 { exit(19) }
+	}
+	captured = FloatGlobalNegative
+	callback = fn (n:float64) float64 { ret captured + n }
+	FloatGlobalDefault = callback(0.5)
+	if FloatGlobalDefault != float64(i) + 4.25 { exit(20) }
+}
+fn main()
+{
+	if FloatGlobalDefault != 0.0 or FloatGlobalLiteral != 1.25 or FloatGlobalInteger != 7.0 { exit(1) }
+	if FloatGlobalNegative != -2.5 or FloatGlobalGrouped != 0.5 or FloatGlobalDoubleNegative != 1.5 { exit(2) }
+	if FloatGlobalFromConstant != 3.0 or FloatGlobalExpression != 3.75 or FloatGlobalRatio != 1.5 or FloatGlobalNestedExpression != 6.5 or FloatGlobalFractionalRatio != 1.75 or FloatGlobalPositiveInfinity <= 0.0 or 1.0 / FloatGlobalPositiveInfinity != 0.0 or FloatGlobalNaN == FloatGlobalNaN or FloatGlobalIntegerExpression != 6.0 { exit(3) }
+	if FloatGlobalWatchCalls != 2 or FloatGlobalBefore != 13.5 or FloatGlobalAfter != 11.25 { exit(4) }
+	if values.Stored != 4.25 or values.Expression != 1.75 { exit(5) }
+	if 1.0 / FloatGlobalNegativeZero >= 0.0 { exit(6) }
+	for i = 0; i < 100000; i += 1 { floatGlobalWork(i) }
+	if FloatGlobalDestroyed != 100000 { exit(7) }
+	println("float globals ok")
+}

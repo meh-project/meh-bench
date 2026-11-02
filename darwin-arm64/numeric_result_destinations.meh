@@ -1,0 +1,70 @@
+interface NumericResultSource { fn pair() int64, uint64 }
+class NumericResultFactory
+{
+	fn pair() int64, uint64 { ret numericResultPair() }
+}
+class NumericResultHolder { callback:fn () int64, uint64 }
+fn numericResultPair() int64, uint64 { ret -7, uint64(1) << 63 }
+fn numericResultWide() int64, int64, int64, int64, int64, int64, int64, int64, int64, bool
+{
+	ret -9, 1, 2, 3, 4, 5, 6, 7, 8, true
+}
+fn numericResultWork()
+{
+	floats = map[string]float64{ "seed": 0.0 }
+	a, found = floats["seed"]
+	b = 0.0
+	a, b = numericResultPair()
+	if a != -7.0 or b != 9223372036854775808.0 { exit(1) }
+	factory = new NumericResultFactory
+	a, b = factory.pair()
+	if a != -7.0 or b != 9223372036854775808.0 { exit(2) }
+	source:NumericResultSource = factory
+	a, b = source.pair()
+	if a != -7.0 or b != 9223372036854775808.0 { exit(3) }
+	callback = numericResultPair
+	a, b = callback()
+	if a != -7.0 or b != 9223372036854775808.0 { exit(4) }
+	holder = new NumericResultHolder
+	holder.callback = numericResultPair
+	a, b = (holder.callback)()
+	if a != -7.0 or b != 9223372036854775808.0 { exit(5) }
+	a, one, two, three, four, five, six, seven, eight, flag = numericResultWide()
+	if a != -9.0 or one != 1 or eight != 8 or !flag { exit(6) }
+	signed = map[string]int64{ "value": -17 }
+	a, found = signed["value"]
+	if !found or a != -17.0 { exit(7) }
+	a, found = signed["absent"]
+	if found or a != 0.0 { exit(8) }
+	unsigned = map[string]uint64{ "value": uint64(1) << 63 }
+	a, found = unsigned["value"]
+	if !found or a != 9223372036854775808.0 { exit(9) }
+	narrow = map[string]int8{ "value": int8(-7) }
+	a, found = narrow["value"]
+	if !found or a != -7.0 { exit(10) }
+	boxed = map[string]any{ "signed": int8(-7), "unsigned": uint64(1) << 63 }
+	a, found = boxed["signed":int8]
+	if !found or a != -7.0 { exit(11) }
+	a, found = boxed["unsigned":uint64]
+	if !found or a != 9223372036854775808.0 { exit(12) }
+	a, found = boxed["unsigned":int64]
+	if found or a != 0.0 { exit(13) }
+	a, found = signed["value"]
+	for found
+	{
+		if a != -17.0 { exit(14) }
+		a, found = signed["absent"]
+	}
+	_, b = numericResultPair()
+	if b != 9223372036854775808.0 { exit(15) }
+	bias = -7
+	high = uint64(1) << 63
+	captured = fn () int64, uint64 { ret bias, high }
+	a, b = captured()
+	if a != -7.0 or b != 9223372036854775808.0 { exit(16) }
+}
+fn main()
+{
+	for i = 0; i < 10000; i += 1 { numericResultWork() }
+	println("numeric result destinations ok")
+}

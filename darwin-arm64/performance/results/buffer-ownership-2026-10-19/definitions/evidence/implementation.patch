@@ -1,0 +1,53 @@
+diff --git a/mehc/arm64_buffers.meh b/mehc/arm64_buffers.meh
+index 77c01e20..a3792c37 100644
+--- a/mehc/arm64_buffers.meh
++++ b/mehc/arm64_buffers.meh
+@@ -58,11 +58,21 @@ fn arm64BufferCall(n:Node, s:Arm64State, depth:int64) string
+ 		}
+ 	}
+ 	assembly = arm64Expr(n.parts[0], s, depth + 1)
++	cleanup = ""
+ 	if arguments == 1
+ 	{
+ 		base = (s.scratchBase + depth * s.scratchStride) * 8
+ 		assembly = assembly + "  str x0, [sp, #" + base.str() + "]\n" + arm64Expr(n.extra[0], s, depth + 1)
++		if n.text == "append"
++		{
++			cleanup = arm64ReleaseCollectionTemporary(n.extra[0], s)
++			if len(cleanup) > 0
++			{
++				assembly += "  str x0, [sp, #" + (base + 8).str() + "]\n"
++				cleanup = "  ldr x0, [sp, #" + (base + 8).str() + "]\n" + cleanup
++			}
++		}
+ 		assembly = assembly + "  mov x1, x0\n  ldr x0, [sp, #" + base.str() + "]\n"
+ 	}
+-	ret assembly + "  bl _mehfn." + symbol + "\n"
++	ret assembly + "  bl _mehfn." + symbol + "\n" + cleanup
+ }
+diff --git a/mehc/arm64_collection_lifetimes.meh b/mehc/arm64_collection_lifetimes.meh
+index c4359bde..df108887 100644
+--- a/mehc/arm64_collection_lifetimes.meh
++++ b/mehc/arm64_collection_lifetimes.meh
+@@ -21,6 +21,8 @@ fn arm64OwnedCollection(n:Node, s:Arm64State) bool
+ 	if n.kind == N.New or n.kind == N.List or n.kind == N.Slice { ret true }
+ 	if n.kind == N.Call and n.text == "set" { ret true }
+ 	if n.kind == N.Call and (n.text == "bytes" or n.text == "strbytes") { ret true }
++	// Freezing a buffer transfers its bytes into a fresh managed list.
++	if n.kind == N.MemberCall and n.text == "freeze" and len(n.parts) == 1 and len(n.extra) == 0 and arm64ExprType(n.parts[0], s).kind == TK.Buffer { ret true }
+ 	if n.kind == N.Call or n.kind == N.MemberCall or n.kind == N.CallIndirect
+ 	{
+ 		sig = arm64CallSignature(n, s)
+diff --git a/tests/memory/run.sh b/tests/memory/run.sh
+index 19984818..523a2db5 100755
+--- a/tests/memory/run.sh
++++ b/tests/memory/run.sh
+@@ -55,6 +55,8 @@ run_fixture leakmatrix "$root/tests/memory/leakmatrix.meh" 0
+ run_fixture scoped-coroutine "$root/tests/memory/scoped_coroutine.meh"
+ run_fixture lifetime-edges "$root/tests/memory/lifetime_edges.meh"
+ run_fixture deinit-methods "$root/tests/memory/deinit_methods.meh"
++run_fixture buffer "$root/tests/memory/buffer_test.meh"
++run_fixture buffer-freeze "$root/tests/memory/buffer_freeze_ownership.meh"
+ run_fixture ownership-transfers "$root/tests/memory/ownership_transfers.meh"
+ run_fixture detached-task "$root/tests/memory/detach.meh"
+ run_fixture early-return "$root/tests/memory/early_return.meh"

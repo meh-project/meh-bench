@@ -1,0 +1,17 @@
+@mod nestedmanagedtuplecall
+
+fn inspect[T](value:T)
+{
+	inner, tail = value
+	label, number = inner
+	println(label + ":" + number.str() + ":" + tail.str())
+}
+
+fn main()
+{
+	value = (("managed-" + int64(2).str(), int64(2)), int64(3))
+	inspect(value)
+	inner, tail = value
+	label, number = inner
+	println(label + ":" + number.str() + ":" + tail.str())
+}

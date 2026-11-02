@@ -1,0 +1,102 @@
+mut ScalarCellTrace: string = ""
+
+fn scalarCellMatches(label: int64, delta: int64, expectedFlag: bool, i8: int8, i16: int16, i32: int32, i64: int64, u8: uint8, u16: uint16, u32: uint32, u64: uint64, f32: float32, f64: float64, flag: bool, nativeInt: int, nativeUint: uint, octet: byte, codepoint: rune) bool
+{
+	ret i8 == int8(5 + label + delta) and i16 == int16(15 + label + delta) and i32 == int32(25 + label + delta) and i64 == 35 + label + delta and u8 == uint8(45 + label + delta) and u16 == uint16(55 + label + delta) and u32 == uint32(65 + label + delta) and u64 == uint64(75 + label + delta) and f32 == float32(1.5) + float32(label) + float32(delta) and f64 == 2.5 + float64(label) + float64(delta) and flag == expectedFlag and nativeInt == int(85 + label + delta) and nativeUint == uint(95 + label + delta) and octet == byte(105 + label + delta) and codepoint == rune(115 + label + delta)
+}
+
+fn scalarDeferCells()
+{
+	ScalarCellTrace = ""
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		i8: int8 = int8(1)
+		i16: int16 = int16(2)
+		i32: int32 = int32(3)
+		i64: int64 = 4
+		u8: uint8 = uint8(5)
+		u16: uint16 = uint16(6)
+		u32: uint32 = uint32(7)
+		u64: uint64 = uint64(8)
+		f32: float32 = float32(0.5)
+		f64: float64 = 0.75
+		flag: bool = false
+		nativeInt: int = int(-1)
+		nativeUint: uint = uint(1)
+		octet: byte = byte(2)
+		codepoint: rune = rune(3)
+		outer: int64 = label
+		defer { outer += 1; ScalarCellTrace += "O" + outer.str() + ";" }
+		if true
+		{
+			outer: int64 = outer + 20
+			defer { outer += 2; ScalarCellTrace += "S" + outer.str() + ";" }
+			outer += 3
+		}
+		defer {
+			if !scalarCellMatches(label, 10, label == 0, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, flag, nativeInt, nativeUint, octet, codepoint) { exit(31) }
+			i8 += int8(1)
+			i16 += int16(1)
+			i32 += int32(1)
+			i64 += 1
+			u8 += uint8(1)
+			u16 += uint16(1)
+			u32 += uint32(1)
+			u64 += uint64(1)
+			f32 += float32(1.0)
+			f64 += 1.0
+			flag = !flag
+			nativeInt += int(1)
+			nativeUint += uint(1)
+			octet += byte(1)
+			codepoint += rune(1)
+			if !scalarCellMatches(label, 11, label == 1, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, flag, nativeInt, nativeUint, octet, codepoint) { exit(32) }
+			ScalarCellTrace += "A" + label.str() + ";"
+		}
+		defer {
+			i8 += int8(10)
+			i16 += int16(10)
+			i32 += int32(10)
+			i64 += 10
+			u8 += uint8(10)
+			u16 += uint16(10)
+			u32 += uint32(10)
+			u64 += uint64(10)
+			f32 += float32(10.0)
+			f64 += 10.0
+			flag = !flag
+			nativeInt += int(10)
+			nativeUint += uint(10)
+			octet += byte(10)
+			codepoint += rune(10)
+			if !scalarCellMatches(label, 10, label == 0, i8, i16, i32, i64, u8, u16, u32, u64, f32, f64, flag, nativeInt, nativeUint, octet, codepoint) { exit(33) }
+			ScalarCellTrace += "B" + label.str() + ";"
+		}
+		i8 = int8(5 + label)
+		i16 = int16(15 + label)
+		i32 = int32(25 + label)
+		i64 = 35 + label
+		u8 = uint8(45 + label)
+		u16 = uint16(55 + label)
+		u32 = uint32(65 + label)
+		u64 = uint64(75 + label)
+		f32 = float32(1.5) + float32(label)
+		f64 = 2.5 + float64(label)
+		flag = label == 1
+		nativeInt = int(85 + label)
+		nativeUint = uint(95 + label)
+		octet = byte(105 + label)
+		codepoint = rune(115 + label)
+		if index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	scalarDeferCells()
+	if ScalarCellTrace != "B1;A1;S26;O2;B0;A0;S25;O1;" { exit(1) }
+	ScalarCellTrace = ""
+	println("scalar defer cells ok")
+	eprintln("scalar defer cells stderr ok")
+}

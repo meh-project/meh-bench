@@ -1,0 +1,20 @@
+struct Single { value:uint8 }
+struct SingleParent { child:Single }
+union SingleOverlay { record:SingleParent; bits:uint64 }
+struct Five { a:uint8; b:uint8; c:uint8; d:uint8; e:uint8 }
+struct FiveParent { child:Five }
+union FiveOverlay { record:FiveParent; bits:uint64 }
+
+fn main() int64
+{
+	single = new SingleOverlay{bits:uint64(0xaabbccddeeff0011)}
+	single.record.child = new Single{value:uint8(0x22)}
+	if single.bits != uint64(0xaabbccddeeff0022) { ret 1 }
+	five = new FiveOverlay{bits:uint64(0xaabbcc0000000000)}
+	five.record.child = new Five{a:uint8(1), b:uint8(2), c:uint8(3), d:uint8(4), e:uint8(5)}
+	if five.bits != uint64(0xaabbcc0504030201) { ret 2 }
+	five.record.child = five.record.child
+	if five.bits != uint64(0xaabbcc0504030201) { ret 3 }
+	println("inline child writes ok")
+	ret 0
+}

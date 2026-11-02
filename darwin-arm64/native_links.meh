@@ -1,0 +1,15 @@
+@link darwin z m framework CoreFoundation
+@link darwin z framework CoreFoundation
+@link linux DoesNotExistLibrary framework DoesNotExistFramework
+@link freebsd DoesNotExistLibrary framework DoesNotExistFramework
+
+extern fn CFAbsoluteTimeGetCurrent() float64
+extern fn compressBound(sourceLength:uint64) uint64
+
+fn main()
+{
+	if CFAbsoluteTimeGetCurrent() <= 0.0 { exit(1) }
+	if compressBound(uint64(100)) < uint64(100) { exit(2) }
+	println("native links ok")
+	eprintln("native links stderr ok")
+}

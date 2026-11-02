@@ -1,0 +1,17 @@
+// Use the same self-hosting gate and timing runner as local releases.
+@inc benchmark
+@inc os
+
+fn benchSelfhost(b:benchmark.Bench)
+{
+	root = os.Envstr("MEH_BENCH_ROOT", "../meh-bench")
+	b.step("self-host verification and timing")
+	result = b.timeCommand(["bash", root + "/selfhost/run.sh"])
+	b.stop()
+	if result[2] != 0
+	{
+		eprintln("error: self-host verification or timing failed")
+		exit(1)
+	}
+	b.report("selfhost")
+}

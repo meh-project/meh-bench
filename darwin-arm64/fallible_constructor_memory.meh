@@ -1,0 +1,21 @@
+class MemoryConstructor
+{
+	label:string
+	fn init(label:string, fail:bool) error
+	{
+		self.label = label
+		if fail { ret error("failure " + len(label).str()) }
+		ret nil
+	}
+}
+fn main() int64
+{
+	for i = 0; i < 400000; i += 1
+	{
+		box,problem = new MemoryConstructor("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str(), i % 2 == 1)
+		if len(box.label) < 513 or (problem != nil) != (i % 2 == 1) { ret 1 }
+	}
+	println("fallible constructor memory ok")
+	eprintln("fallible constructor memory stderr ok")
+	ret 0
+}

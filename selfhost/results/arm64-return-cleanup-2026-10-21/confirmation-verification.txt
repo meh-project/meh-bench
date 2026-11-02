@@ -1,0 +1,2 @@
+Verified 1102 runtime confirmation payload files after independent extraction. Caches and Mach-O/archive binaries omitted; recorded identities retained.
+confirmation-evidence.tgz 134926 bytes SHA256 04cdd5110b0af3e94356c5a389515b1132c46a5e80298f994c84947044616fc6

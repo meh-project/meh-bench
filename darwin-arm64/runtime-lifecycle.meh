@@ -1,0 +1,85 @@
+@inc os
+
+mut PayloadDeaths:int64
+mut PayloadTotal:int64
+
+class RuntimePayload
+{
+	value:int64
+	text:string
+	items:[]string
+	fn init(value:int64)
+	{
+		self.value = value
+		self.text = "payload" + value.str()
+		self.items = [self.text, "managed"]
+	}
+	fn deinit()
+	{
+		if self.items[0] != self.text { exit(2) }
+		PayloadDeaths += 1
+		PayloadTotal += self.value
+	}
+}
+
+fn lifecycleTask(payload:RuntimePayload, out:chan[int64])
+{
+	out <- payload.value + len(payload.text) + len(payload.items)
+}
+
+fn lifecycleArgumentFirst(values:[]string) string { ret values[0] }
+fn lifecycleArgumentReturn(values:[]string) []string { ret values }
+fn lifecycleArgumentSlice(values:[]string) []string { ret values[0:len(values)] }
+
+fn lifecycleConversionCheck(value:int64) int64
+{
+	middle = value.str()
+	original = "prefix:" + middle + ":suffix"
+	raw = strbytes(original)
+	first = raw[0]
+	last = raw[len(raw) - 1]
+	if str(raw) != original { ret 1 }
+	if str(raw, 7, len(raw) - 14) != middle { ret 2 }
+	slice = raw[7:len(raw) - 7]
+	if str(slice) != middle { ret 3 }
+	if str(strbytes(original), 0, len(strbytes(original))) != original { ret 4 }
+	if raw[0] != first or raw[len(raw) - 1] != last { ret 5 }
+	if str(strbytes("prefix:" + middle + ":suffix")) != original { ret 6 }
+	ret 0
+}
+
+fn lifecycleScope()
+{
+	payload = new RuntimePayload(7)
+	out = new(chan[int64], 1)
+	handle = co lifecycleTask(payload, out)
+	payload = nil
+	if out.recv() != 17 { exit(3) }
+	wait(handle)
+	free(out)
+	if PayloadDeaths != 1 or PayloadTotal != 7 { exit(4) }
+
+	text = "temporary runtime string"
+	values = [text, "collection"]
+	lookup = map[string]string{"key": values[0]}
+	if lookup["key"] != text { exit(5) }
+	for i = 0; i < 20; i += 1
+	{
+		if lifecycleConversionCheck(i) != 0 { exit(11) }
+	}
+}
+
+fn main()
+{
+	if len(argv) != 2 or argv[0] != "alpha" or argv[1] != "beta" { exit(6) }
+	args = argv
+	if lifecycleArgumentFirst(args) != "alpha" { exit(9) }
+	returned = lifecycleArgumentReturn(args)
+	sliced = lifecycleArgumentSlice(returned)
+	if len(sliced) != 2 or sliced[0] != "alpha" or sliced[1] != "beta" { exit(10) }
+	mode, present = os.Getenv("MEH_LIFECYCLE")
+	if !present or mode != "available" { exit(7) }
+	lifecycleScope()
+	if PayloadDeaths != 1 or PayloadTotal != 7 { exit(8) }
+	println("runtime lifecycle ok")
+}

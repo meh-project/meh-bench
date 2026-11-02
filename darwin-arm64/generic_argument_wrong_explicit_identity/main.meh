@@ -1,0 +1,7 @@
+@mod main
+fn Identity[T](value:T) T { ret value }
+fn main()
+{
+	value = Identity[int64]("bad")
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

@@ -1,0 +1,18 @@
+@inc syntax
+
+// Run the formatter's complete parse/format/reparse path, as a whole tool
+// workload with deterministic input and an independently specified result.
+fn main() int64
+{
+	source = "fn square(x:int64) int64 { ret x*x }\n"
+	expected = "fn square(x:int64) int64\n{\n\tret x * x\n}\n"
+	for repeat = 0; repeat < 1000; repeat += 1
+	{
+		formatted, err = syntax.Shape(source)
+		if err != nil or formatted != expected { ret 1 }
+		again, secondErr = syntax.Shape(formatted)
+		if secondErr != nil or again != expected { ret 2 }
+	}
+	println("1000 format round trips")
+	ret 0
+}

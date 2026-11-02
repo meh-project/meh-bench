@@ -1,0 +1,27 @@
+class PoolMemoryItem
+{
+	label:string
+	fn init(i:int64) { self.label = "value" + i.str() }
+}
+fn main()
+{
+	for i = 0; i < 40000; i += 1
+	{
+		pool
+		{
+			item = new PoolMemoryItem(i)
+			items = [item]
+			appended:[]PoolMemoryItem
+			append(appended, item)
+			labels = ["label" + i.str()]
+			values = new(map[string]string)
+			values["key"] = labels[0]
+			keys = set(i, i + 1)
+			data = bytes(8)
+			part = data[1:7]
+			if len(items[0].label) == 0 or appended[0] != item or values["key"] != labels[0] or len(keys) != 2 or len(part) != 6 { ret }
+		}
+	}
+	println("pool memory ok")
+	eprintln("pool memory stderr ok")
+}

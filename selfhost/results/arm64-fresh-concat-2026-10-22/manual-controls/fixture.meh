@@ -1,0 +1,72 @@
+mut OperatorGlobal:string = ""
+mut OperatorOrder:int64
+class OperatorBox { text:string }
+
+fn operatorPart(index:int64, value:string) string
+{
+	OperatorOrder = OperatorOrder * 10 + index
+	ret value
+}
+
+@manual
+fn operatorChain(row:int64) string
+{
+	if row == 0 { ret operatorPart(1, "a") + operatorPart(2, "b") + operatorPart(3, "c") + operatorPart(4, "d") }
+	if row == 1 { ret (operatorPart(1, "a") + operatorPart(2, "b")) + (operatorPart(3, "c") + operatorPart(4, "d")) }
+	if row == 2 { ret operatorPart(1, "a") + (operatorPart(2, "b") + (operatorPart(3, "c") + operatorPart(4, "d"))) }
+	ret (operatorPart(1, "") + operatorPart(2, "a")) + operatorPart(3, "") + operatorPart(4, "b")
+}
+
+fn operatorFresh(value:string) string { ret value }
+fn operatorBorrowed(value:string) borrow(value) string { ret value }
+fn operatorAccumulator(value:string) string
+{
+	result = ""
+	result += operatorFresh(value)
+	result = result + operatorBorrowed("!" + "!")
+	ret result
+}
+
+fn main() int64
+{
+	for row, expected = ["abcd", "abcd", "abcd", "ab"]
+	{
+		OperatorOrder = 0
+		if operatorChain(row) != expected or OperatorOrder != 1234 { eprintln("operator chain row " + row.str()); ret 16 }
+	}
+	root = "borrowed" + " source"
+	alias = root
+	joined = (operatorFresh("left" + " side") + ":") + (":" + operatorBorrowed("right" + " side"))
+	if joined != "left side::right side" { ret 1 }
+	if operatorFresh("same" + " value") != operatorFresh("same" + " value") { ret 2 }
+	if operatorFresh("a" + "a") == operatorFresh("b" + "b") { ret 3 }
+	if !(operatorFresh("a" + "a") < operatorFresh("b" + "b")) { ret 4 }
+	if !(operatorFresh("a" + "a") <= operatorFresh("a" + "a")) { ret 5 }
+	if !(operatorFresh("b" + "b") > operatorFresh("a" + "a")) { ret 6 }
+	if !(operatorFresh("b" + "b") >= operatorFresh("b" + "b")) { ret 7 }
+	if operatorBorrowed(root) != alias or alias != operatorBorrowed(root) { ret 8 }
+	value = root
+	value += operatorFresh("!" + "!")
+	if value != "borrowed source!!" or root != alias { ret 9 }
+	if operatorAccumulator(operatorFresh("accumulated" + " value")) != "accumulated value!!" { ret 10 }
+	if len(operatorFresh("" + "") + operatorFresh("empty" + " result")) != 12 { ret 11 }
+	box = new OperatorBox
+	box.text = root
+	box.text += operatorFresh("!" + "!")
+	fieldAlias = box.text
+	free(box)
+	if fieldAlias != "borrowed source!!" or root != alias { ret 14 }
+	OperatorGlobal += operatorFresh("global" + " value")
+	globalAlias = OperatorGlobal
+	OperatorGlobal += operatorFresh("!" + "!")
+	if globalAlias != "global value" or OperatorGlobal != "global value!!" { ret 15 }
+	for i = 0; i < 1000; i += 1
+	{
+		if (operatorFresh("reused" + " left") + operatorFresh(" reused" + " right")) != "reused left reused right" { ret 12 }
+		if root != "borrowed source" or alias != root or joined != "left side::right side" { ret 13 }
+	}
+	OperatorGlobal = ""
+	println("string operator lifetimes ok")
+	eprintln("string operator lifetimes stderr ok")
+	ret 0
+}

@@ -1,0 +1,42 @@
+@inc gzip
+@inc io
+@inc os
+
+class CheckedWriter
+{
+	expected:[]byte
+	pos:int64
+	fn init(expected:[]byte) { self.expected = expected; self.pos = 0 }
+	fn write(buf:[]byte) int64, error
+	{
+		if len(buf) > len(self.expected) - self.pos { ret 0, error("excess output") }
+		for i = 0; i < len(buf); i += 1
+		{
+			if buf[i] != self.expected[self.pos + i] { ret 0, error("output mismatch") }
+		}
+		self.pos += len(buf)
+		ret len(buf), nil
+	}
+}
+
+fn RunCheck()
+{
+	args = argv
+	if len(args) != 2 { exit(1) }
+	expected, e = os.ReadfileBytes(args[1])
+	if e != nil { eprintln("expected: {}", e.str()); exit(2) }
+	source, e = os.Open(args[0], "r")
+	if e != nil { eprintln("source: {}", e.str()); exit(3) }
+	reader = gzip.NewReader(source)
+	writer = new CheckedWriter(expected)
+	n, e = io.Copy(writer, reader)
+	if e != nil { eprintln("decode: {}", e.str()); exit(4) }
+	if n != len(expected) or writer.pos != len(expected) { exit(5) }
+	e = reader.close()
+	if e != nil { eprintln("reader close: {}", e.str()); exit(6) }
+	e = source.close()
+	if e != nil { eprintln("source close: {}", e.str()); exit(7) }
+	println("{} bytes identical", n)
+}
+
+fn main() { task = co RunCheck(); wait(task) }

@@ -1,0 +1,31 @@
+@mod manual_deferred_two_borrow_roots
+
+class Left { value: int64 }
+class Right { value: int64 }
+
+fn worker(left: borrow[Left], right: borrow[Right])
+{
+	left.value += 1
+	right.value += 1
+}
+
+@manual
+fn run(left: borrow[Left], right: borrow[Right])
+{
+	for index: int64 = 0; index < 1; index += 1
+	{
+		handle = co worker(left, right)
+		defer { wait(handle) }
+	}
+}
+
+fn main()
+{
+	left = new Left
+	right = new Right
+	run(left, right)
+	println((left.value + right.value).str())
+	eprintln("manual two-root deferred coroutine stderr ok")
+	free(left)
+	free(right)
+}

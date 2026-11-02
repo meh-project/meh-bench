@@ -1,0 +1,397 @@
+
+.bench-work/coro-enqueue-fastpath/bin/candidate-pingpong:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+000000010000b368 <_mehfn.coroFlushPendingWakes>:
+10000b368: b40005dc    	cbz	x28, 0x10000b420 <_mehfn.coroFlushPendingWakes+0xb8>
+10000b36c: f10c43e9    	subs	x9, sp, #0x310
+10000b370: 54000063    	b.lo	0x10000b37c <_mehfn.coroFlushPendingWakes+0x14>
+10000b374: eb1c013f    	cmp	x9, x28
+10000b378: 54000542    	b.hs	0x10000b420 <_mehfn.coroFlushPendingWakes+0xb8>
+10000b37c: d10283ff    	sub	sp, sp, #0xa0
+10000b380: a9097bfd    	stp	x29, x30, [sp, #0x90]
+10000b384: 910243fd    	add	x29, sp, #0x90
+10000b388: f90043e8    	str	x8, [sp, #0x80]
+10000b38c: f90003e0    	str	x0, [sp]
+10000b390: fd0023e0    	str	d0, [sp, #0x40]
+10000b394: f90007e1    	str	x1, [sp, #0x8]
+10000b398: fd0027e1    	str	d1, [sp, #0x48]
+10000b39c: f9000be2    	str	x2, [sp, #0x10]
+10000b3a0: fd002be2    	str	d2, [sp, #0x50]
+10000b3a4: f9000fe3    	str	x3, [sp, #0x18]
+10000b3a8: fd002fe3    	str	d3, [sp, #0x58]
+10000b3ac: f90013e4    	str	x4, [sp, #0x20]
+10000b3b0: fd0033e4    	str	d4, [sp, #0x60]
+10000b3b4: f90017e5    	str	x5, [sp, #0x28]
+10000b3b8: fd0037e5    	str	d5, [sp, #0x68]
+10000b3bc: f9001be6    	str	x6, [sp, #0x30]
+10000b3c0: fd003be6    	str	d6, [sp, #0x70]
+10000b3c4: f9001fe7    	str	x7, [sp, #0x38]
+10000b3c8: fd003fe7    	str	d7, [sp, #0x78]
+10000b3cc: d2806200    	mov	x0, #0x310              ; =784
+10000b3d0: 9400f669    	bl	0x100048d74 <_meh_morestack>
+10000b3d4: f94003e0    	ldr	x0, [sp]
+10000b3d8: fd4023e0    	ldr	d0, [sp, #0x40]
+10000b3dc: f94007e1    	ldr	x1, [sp, #0x8]
+10000b3e0: fd4027e1    	ldr	d1, [sp, #0x48]
+10000b3e4: f9400be2    	ldr	x2, [sp, #0x10]
+10000b3e8: fd402be2    	ldr	d2, [sp, #0x50]
+10000b3ec: f9400fe3    	ldr	x3, [sp, #0x18]
+10000b3f0: fd402fe3    	ldr	d3, [sp, #0x58]
+10000b3f4: f94013e4    	ldr	x4, [sp, #0x20]
+10000b3f8: fd4033e4    	ldr	d4, [sp, #0x60]
+10000b3fc: f94017e5    	ldr	x5, [sp, #0x28]
+10000b400: fd4037e5    	ldr	d5, [sp, #0x68]
+10000b404: f9401be6    	ldr	x6, [sp, #0x30]
+10000b408: fd403be6    	ldr	d6, [sp, #0x70]
+10000b40c: f9401fe7    	ldr	x7, [sp, #0x38]
+10000b410: fd403fe7    	ldr	d7, [sp, #0x78]
+10000b414: f94043e8    	ldr	x8, [sp, #0x80]
+10000b418: a9497bfd    	ldp	x29, x30, [sp, #0x90]
+10000b41c: 910283ff    	add	sp, sp, #0xa0
+10000b420: d10043ff    	sub	sp, sp, #0x10
+10000b424: f90003fd    	str	x29, [sp]
+10000b428: f90007fe    	str	x30, [sp, #0x8]
+10000b42c: 910003fd    	mov	x29, sp
+10000b430: b0000229    	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+10000b434: 9100c129    	add	x9, x9, #0x30
+10000b438: f9400120    	ldr	x0, [x9]
+10000b43c: aa0003e1    	mov	x1, x0
+10000b440: b5000080    	cbnz	x0, 0x10000b450 <_mehfn.coroFlushPendingWakes+0xe8>
+10000b444: d2800000    	mov	x0, #0x0                ; =0
+10000b448: 14000008    	b	0x10000b468 <_mehfn.coroFlushPendingWakes+0x100>
+10000b44c: 14000001    	b	0x10000b450 <_mehfn.coroFlushPendingWakes+0xe8>
+10000b450: f9401420    	ldr	x0, [x1, #0x28]
+10000b454: b0000229    	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+10000b458: 9100c129    	add	x9, x9, #0x30
+10000b45c: f9000120    	str	x0, [x9]
+10000b460: aa0103e0    	mov	x0, x1
+10000b464: f900143f    	str	xzr, [x1, #0x28]
+10000b468: aa0003eb    	mov	x11, x0
+10000b46c: b50000c0    	cbnz	x0, 0x10000b484 <_mehfn.coroFlushPendingWakes+0x11c>
+10000b470: f94003fd    	ldr	x29, [sp]
+10000b474: f94007fe    	ldr	x30, [sp, #0x8]
+10000b478: 910043ff    	add	sp, sp, #0x10
+10000b47c: d65f03c0    	ret
+10000b480: 14000001    	b	0x10000b484 <_mehfn.coroFlushPendingWakes+0x11c>
+10000b484: b9404160    	ldr	w0, [x11, #0x40]
+10000b488: b5000160    	cbnz	x0, 0x10000b4b4 <_mehfn.coroFlushPendingWakes+0x14c>
+10000b48c: d2800020    	mov	x0, #0x1                ; =1
+10000b490: f100001f    	cmp	x0, #0x0
+10000b494: 9a9f07e0    	cset	x0, ne
+10000b498: aa0003ec    	mov	x12, x0
+10000b49c: aa0b03e0    	mov	x0, x11
+10000b4a0: aa0c03e1    	mov	x1, x12
+10000b4a4: 9400efc1    	bl	0x1000473a8 <_mehfn.coroEnqueue>
+10000b4a8: f100001f    	cmp	x0, #0x0
+10000b4ac: 9a9f07e0    	cset	x0, ne
+10000b4b0: 14000001    	b	0x10000b4b4 <_mehfn.coroFlushPendingWakes+0x14c>
+10000b4b4: 17ffffdf    	b	0x10000b430 <_mehfn.coroFlushPendingWakes+0xc8>
+10000b4b8: f94003fd    	ldr	x29, [sp]
+10000b4bc: f94007fe    	ldr	x30, [sp, #0x8]
+10000b4c0: 910043ff    	add	sp, sp, #0x10
+10000b4c4: d65f03c0    	ret
+
+0000000100025714 <_mehfn.coroEnqueueSpawn>:
+100025714: b40005dc    	cbz	x28, 0x1000257cc <_mehfn.coroEnqueueSpawn+0xb8>
+100025718: f10d03e9    	subs	x9, sp, #0x340
+10002571c: 54000063    	b.lo	0x100025728 <_mehfn.coroEnqueueSpawn+0x14>
+100025720: eb1c013f    	cmp	x9, x28
+100025724: 54000542    	b.hs	0x1000257cc <_mehfn.coroEnqueueSpawn+0xb8>
+100025728: d10283ff    	sub	sp, sp, #0xa0
+10002572c: a9097bfd    	stp	x29, x30, [sp, #0x90]
+100025730: 910243fd    	add	x29, sp, #0x90
+100025734: f90043e8    	str	x8, [sp, #0x80]
+100025738: f90003e0    	str	x0, [sp]
+10002573c: fd0023e0    	str	d0, [sp, #0x40]
+100025740: f90007e1    	str	x1, [sp, #0x8]
+100025744: fd0027e1    	str	d1, [sp, #0x48]
+100025748: f9000be2    	str	x2, [sp, #0x10]
+10002574c: fd002be2    	str	d2, [sp, #0x50]
+100025750: f9000fe3    	str	x3, [sp, #0x18]
+100025754: fd002fe3    	str	d3, [sp, #0x58]
+100025758: f90013e4    	str	x4, [sp, #0x20]
+10002575c: fd0033e4    	str	d4, [sp, #0x60]
+100025760: f90017e5    	str	x5, [sp, #0x28]
+100025764: fd0037e5    	str	d5, [sp, #0x68]
+100025768: f9001be6    	str	x6, [sp, #0x30]
+10002576c: fd003be6    	str	d6, [sp, #0x70]
+100025770: f9001fe7    	str	x7, [sp, #0x38]
+100025774: fd003fe7    	str	d7, [sp, #0x78]
+100025778: d2806800    	mov	x0, #0x340              ; =832
+10002577c: 94008d7e    	bl	0x100048d74 <_meh_morestack>
+100025780: f94003e0    	ldr	x0, [sp]
+100025784: fd4023e0    	ldr	d0, [sp, #0x40]
+100025788: f94007e1    	ldr	x1, [sp, #0x8]
+10002578c: fd4027e1    	ldr	d1, [sp, #0x48]
+100025790: f9400be2    	ldr	x2, [sp, #0x10]
+100025794: fd402be2    	ldr	d2, [sp, #0x50]
+100025798: f9400fe3    	ldr	x3, [sp, #0x18]
+10002579c: fd402fe3    	ldr	d3, [sp, #0x58]
+1000257a0: f94013e4    	ldr	x4, [sp, #0x20]
+1000257a4: fd4033e4    	ldr	d4, [sp, #0x60]
+1000257a8: f94017e5    	ldr	x5, [sp, #0x28]
+1000257ac: fd4037e5    	ldr	d5, [sp, #0x68]
+1000257b0: f9401be6    	ldr	x6, [sp, #0x30]
+1000257b4: fd403be6    	ldr	d6, [sp, #0x70]
+1000257b8: f9401fe7    	ldr	x7, [sp, #0x38]
+1000257bc: fd403fe7    	ldr	d7, [sp, #0x78]
+1000257c0: f94043e8    	ldr	x8, [sp, #0x80]
+1000257c4: a9497bfd    	ldp	x29, x30, [sp, #0x90]
+1000257c8: 910283ff    	add	sp, sp, #0xa0
+1000257cc: d10103ff    	sub	sp, sp, #0x40
+1000257d0: f9001bfd    	str	x29, [sp, #0x30]
+1000257d4: f9001ffe    	str	x30, [sp, #0x38]
+1000257d8: 910003fd    	mov	x29, sp
+1000257dc: 9100c3bd    	add	x29, x29, #0x30
+1000257e0: f90003e0    	str	x0, [sp]
+1000257e4: f0000149    	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+1000257e8: 9109a129    	add	x9, x9, #0x268
+1000257ec: f9400120    	ldr	x0, [x9]
+1000257f0: aa0003e9    	mov	x9, x0
+1000257f4: d2800020    	mov	x0, #0x1                ; =1
+1000257f8: eb00013f    	cmp	x9, x0
+1000257fc: 9a9fd7e0    	cset	x0, gt
+100025800: b4000120    	cbz	x0, 0x100025824 <_mehfn.coroEnqueueSpawn+0x110>
+100025804: f0000149    	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100025808: 910a2129    	add	x9, x9, #0x288
+10002580c: f9400120    	ldr	x0, [x9]
+100025810: aa0003eb    	mov	x11, x0
+100025814: d2800000    	mov	x0, #0x0                ; =0
+100025818: aa0b03e9    	mov	x9, x11
+10002581c: eb00013f    	cmp	x9, x0
+100025820: 9a9f17e0    	cset	x0, eq
+100025824: f100001f    	cmp	x0, #0x0
+100025828: 9a9f07e0    	cset	x0, ne
+10002582c: f90017e0    	str	x0, [sp, #0x28]
+100025830: b5000260    	cbnz	x0, 0x10002587c <_mehfn.coroEnqueueSpawn+0x168>
+100025834: f94003e0    	ldr	x0, [sp]
+100025838: aa0003eb    	mov	x11, x0
+10002583c: d2800000    	mov	x0, #0x0                ; =0
+100025840: f100001f    	cmp	x0, #0x0
+100025844: 9a9f07e0    	cset	x0, ne
+100025848: aa0003ec    	mov	x12, x0
+10002584c: aa0b03e0    	mov	x0, x11
+100025850: aa0c03e1    	mov	x1, x12
+100025854: 940086d5    	bl	0x1000473a8 <_mehfn.coroEnqueue>
+100025858: f100001f    	cmp	x0, #0x0
+10002585c: 9a9f07e0    	cset	x0, ne
+100025860: f100001f    	cmp	x0, #0x0
+100025864: 9a9f07e0    	cset	x0, ne
+100025868: f9401bfd    	ldr	x29, [sp, #0x30]
+10002586c: f9401ffe    	ldr	x30, [sp, #0x38]
+100025870: 910103ff    	add	sp, sp, #0x40
+100025874: d65f03c0    	ret
+100025878: 14000001    	b	0x10002587c <_mehfn.coroEnqueueSpawn+0x168>
+10002587c: 94008b49    	bl	0x1000485a0 <_meh_tls_worker_get>
+100025880: aa0003eb    	mov	x11, x0
+100025884: b4000080    	cbz	x0, 0x100025894 <_mehfn.coroEnqueueSpawn+0x180>
+100025888: f9400160    	ldr	x0, [x11]
+10002588c: aa0003eb    	mov	x11, x0
+100025890: 14000001    	b	0x100025894 <_mehfn.coroEnqueueSpawn+0x180>
+100025894: aa0b03e0    	mov	x0, x11
+100025898: f94003e1    	ldr	x1, [sp]
+10002589c: aa0103e2    	mov	x2, x1
+1000258a0: d2800023    	mov	x3, #0x1                ; =1
+1000258a4: d2800004    	mov	x4, #0x0                ; =0
+1000258a8: 97ffd8c1    	bl	0x10001bbac <_mehfn.meh_sched_publish_global>
+1000258ac: d2800020    	mov	x0, #0x1                ; =1
+1000258b0: f100001f    	cmp	x0, #0x0
+1000258b4: 9a9f07e0    	cset	x0, ne
+1000258b8: f9401bfd    	ldr	x29, [sp, #0x30]
+1000258bc: f9401ffe    	ldr	x30, [sp, #0x38]
+1000258c0: 910103ff    	add	sp, sp, #0x40
+1000258c4: d65f03c0    	ret
+
+00000001000473a8 <_mehfn.coroEnqueue>:
+1000473a8: b40005dc    	cbz	x28, 0x100047460 <_mehfn.coroEnqueue+0xb8>
+1000473ac: f10dc3e9    	subs	x9, sp, #0x370
+1000473b0: 54000063    	b.lo	0x1000473bc <_mehfn.coroEnqueue+0x14>
+1000473b4: eb1c013f    	cmp	x9, x28
+1000473b8: 54000542    	b.hs	0x100047460 <_mehfn.coroEnqueue+0xb8>
+1000473bc: d10283ff    	sub	sp, sp, #0xa0
+1000473c0: a9097bfd    	stp	x29, x30, [sp, #0x90]
+1000473c4: 910243fd    	add	x29, sp, #0x90
+1000473c8: f90043e8    	str	x8, [sp, #0x80]
+1000473cc: f90003e0    	str	x0, [sp]
+1000473d0: fd0023e0    	str	d0, [sp, #0x40]
+1000473d4: f90007e1    	str	x1, [sp, #0x8]
+1000473d8: fd0027e1    	str	d1, [sp, #0x48]
+1000473dc: f9000be2    	str	x2, [sp, #0x10]
+1000473e0: fd002be2    	str	d2, [sp, #0x50]
+1000473e4: f9000fe3    	str	x3, [sp, #0x18]
+1000473e8: fd002fe3    	str	d3, [sp, #0x58]
+1000473ec: f90013e4    	str	x4, [sp, #0x20]
+1000473f0: fd0033e4    	str	d4, [sp, #0x60]
+1000473f4: f90017e5    	str	x5, [sp, #0x28]
+1000473f8: fd0037e5    	str	d5, [sp, #0x68]
+1000473fc: f9001be6    	str	x6, [sp, #0x30]
+100047400: fd003be6    	str	d6, [sp, #0x70]
+100047404: f9001fe7    	str	x7, [sp, #0x38]
+100047408: fd003fe7    	str	d7, [sp, #0x78]
+10004740c: d2806e00    	mov	x0, #0x370              ; =880
+100047410: 94000659    	bl	0x100048d74 <_meh_morestack>
+100047414: f94003e0    	ldr	x0, [sp]
+100047418: fd4023e0    	ldr	d0, [sp, #0x40]
+10004741c: f94007e1    	ldr	x1, [sp, #0x8]
+100047420: fd4027e1    	ldr	d1, [sp, #0x48]
+100047424: f9400be2    	ldr	x2, [sp, #0x10]
+100047428: fd402be2    	ldr	d2, [sp, #0x50]
+10004742c: f9400fe3    	ldr	x3, [sp, #0x18]
+100047430: fd402fe3    	ldr	d3, [sp, #0x58]
+100047434: f94013e4    	ldr	x4, [sp, #0x20]
+100047438: fd4033e4    	ldr	d4, [sp, #0x60]
+10004743c: f94017e5    	ldr	x5, [sp, #0x28]
+100047440: fd4037e5    	ldr	d5, [sp, #0x68]
+100047444: f9401be6    	ldr	x6, [sp, #0x30]
+100047448: fd403be6    	ldr	d6, [sp, #0x70]
+10004744c: f9401fe7    	ldr	x7, [sp, #0x38]
+100047450: fd403fe7    	ldr	d7, [sp, #0x78]
+100047454: f94043e8    	ldr	x8, [sp, #0x80]
+100047458: a9497bfd    	ldp	x29, x30, [sp, #0x90]
+10004745c: 910283ff    	add	sp, sp, #0xa0
+100047460: d101c3ff    	sub	sp, sp, #0x70
+100047464: f90033fd    	str	x29, [sp, #0x60]
+100047468: f90037fe    	str	x30, [sp, #0x68]
+10004746c: 910003fd    	mov	x29, sp
+100047470: 910183bd    	add	x29, x29, #0x60
+100047474: f90003e0    	str	x0, [sp]
+100047478: aa0103e0    	mov	x0, x1
+10004747c: 92400000    	and	x0, x0, #0x1
+100047480: f90017e0    	str	x0, [sp, #0x28]
+100047484: 94000447    	bl	0x1000485a0 <_meh_tls_worker_get>
+100047488: aa0003eb    	mov	x11, x0
+10004748c: f90007eb    	str	x11, [sp, #0x8]
+100047490: b40000a0    	cbz	x0, 0x1000474a4 <_mehfn.coroEnqueue+0xfc>
+100047494: f94007e0    	ldr	x0, [sp, #0x8]
+100047498: f9400000    	ldr	x0, [x0]
+10004749c: f90007e0    	str	x0, [sp, #0x8]
+1000474a0: 14000001    	b	0x1000474a4 <_mehfn.coroEnqueue+0xfc>
+1000474a4: f94007e0    	ldr	x0, [sp, #0x8]
+1000474a8: b5000260    	cbnz	x0, 0x1000474f4 <_mehfn.coroEnqueue+0x14c>
+1000474ac: f94007e0    	ldr	x0, [sp, #0x8]
+1000474b0: f94003e1    	ldr	x1, [sp]
+1000474b4: aa0103e2    	mov	x2, x1
+1000474b8: d2800023    	mov	x3, #0x1                ; =1
+1000474bc: d2800004    	mov	x4, #0x0                ; =0
+1000474c0: 97ff51bb    	bl	0x10001bbac <_mehfn.meh_sched_publish_global>
+1000474c4: f94017e0    	ldr	x0, [sp, #0x28]
+1000474c8: b4000060    	cbz	x0, 0x1000474d4 <_mehfn.coroEnqueue+0x12c>
+1000474cc: 97ff52ac    	bl	0x10001bf7c <_mehfn.coroSchedulerWake>
+1000474d0: 14000001    	b	0x1000474d4 <_mehfn.coroEnqueue+0x12c>
+1000474d4: d2800020    	mov	x0, #0x1                ; =1
+1000474d8: f100001f    	cmp	x0, #0x0
+1000474dc: 9a9f07e0    	cset	x0, ne
+1000474e0: f94033fd    	ldr	x29, [sp, #0x60]
+1000474e4: f94037fe    	ldr	x30, [sp, #0x68]
+1000474e8: 9101c3ff    	add	sp, sp, #0x70
+1000474ec: d65f03c0    	ret
+1000474f0: 14000001    	b	0x1000474f4 <_mehfn.coroEnqueue+0x14c>
+1000474f4: f94007e0    	ldr	x0, [sp, #0x8]
+1000474f8: 91004000    	add	x0, x0, #0x10
+1000474fc: f9000be0    	str	x0, [sp, #0x10]
+100047500: b0000049    	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100047504: 91000129    	add	x9, x9, #0x0
+100047508: f9400120    	ldr	x0, [x9]
+10004750c: f9000fe0    	str	x0, [sp, #0x18]
+100047510: f94003e0    	ldr	x0, [sp]
+100047514: aa0003e1    	mov	x1, x0
+100047518: aa0003e2    	mov	x2, x0
+10004751c: d2800000    	mov	x0, #0x0                ; =0
+100047520: aa0203e9    	mov	x9, x2
+100047524: eb00013f    	cmp	x9, x0
+100047528: 9a9f17e0    	cset	x0, eq
+10004752c: b4000060    	cbz	x0, 0x100047538 <_mehfn.coroEnqueue+0x190>
+100047530: d2800000    	mov	x0, #0x0                ; =0
+100047534: 14000007    	b	0x100047550 <_mehfn.coroEnqueue+0x1a8>
+100047538: f9404c20    	ldr	x0, [x1, #0x98]
+10004753c: aa0003e2    	mov	x2, x0
+100047540: d2800000    	mov	x0, #0x0                ; =0
+100047544: aa0203e9    	mov	x9, x2
+100047548: eb00013f    	cmp	x9, x0
+10004754c: 9a9f07e0    	cset	x0, ne
+100047550: b50000c0    	cbnz	x0, 0x100047568 <_mehfn.coroEnqueue+0x1c0>
+100047554: d2800000    	mov	x0, #0x0                ; =0
+100047558: f100001f    	cmp	x0, #0x0
+10004755c: 9a9f07e0    	cset	x0, ne
+100047560: 14000009    	b	0x100047584 <_mehfn.coroEnqueue+0x1dc>
+100047564: 14000001    	b	0x100047568 <_mehfn.coroEnqueue+0x1c0>
+100047568: f9401820    	ldr	x0, [x1, #0x30]
+10004756c: aa0003e9    	mov	x9, x0
+100047570: d2800000    	mov	x0, #0x0                ; =0
+100047574: eb00013f    	cmp	x9, x0
+100047578: 9a9fa7e0    	cset	x0, lt
+10004757c: f100001f    	cmp	x0, #0x0
+100047580: 9a9f07e0    	cset	x0, ne
+100047584: f100001f    	cmp	x0, #0x0
+100047588: 9a9f07e0    	cset	x0, ne
+10004758c: f100001f    	cmp	x0, #0x0
+100047590: 9a9f07e0    	cset	x0, ne
+100047594: f90027e0    	str	x0, [sp, #0x48]
+100047598: f94017e0    	ldr	x0, [sp, #0x28]
+10004759c: b4000120    	cbz	x0, 0x1000475c0 <_mehfn.coroEnqueue+0x218>
+1000475a0: f94003e0    	ldr	x0, [sp]
+1000475a4: f9400800    	ldr	x0, [x0, #0x10]
+1000475a8: b50000c0    	cbnz	x0, 0x1000475c0 <_mehfn.coroEnqueue+0x218>
+1000475ac: d2800000    	mov	x0, #0x0                ; =0
+1000475b0: f100001f    	cmp	x0, #0x0
+1000475b4: 9a9f07e0    	cset	x0, ne
+1000475b8: f90027e0    	str	x0, [sp, #0x48]
+1000475bc: 14000001    	b	0x1000475c0 <_mehfn.coroEnqueue+0x218>
+1000475c0: f94007e0    	ldr	x0, [sp, #0x8]
+1000475c4: aa0003eb    	mov	x11, x0
+1000475c8: f94003e0    	ldr	x0, [sp]
+1000475cc: aa0003ec    	mov	x12, x0
+1000475d0: f9400fe0    	ldr	x0, [sp, #0x18]
+1000475d4: aa0003ed    	mov	x13, x0
+1000475d8: f94027e0    	ldr	x0, [sp, #0x48]
+1000475dc: f100001f    	cmp	x0, #0x0
+1000475e0: 9a9f07e0    	cset	x0, ne
+1000475e4: aa0003ee    	mov	x14, x0
+1000475e8: f9400be0    	ldr	x0, [sp, #0x10]
+1000475ec: aa0003ef    	mov	x15, x0
+1000475f0: aa0b03e0    	mov	x0, x11
+1000475f4: aa0c03e1    	mov	x1, x12
+1000475f8: aa0d03e2    	mov	x2, x13
+1000475fc: aa0e03e3    	mov	x3, x14
+100047600: aa0f03e4    	mov	x4, x15
+100047604: 97ffbb13    	bl	0x100036250 <_mehfn.schedWorkerEnqueue>
+100047608: f100001f    	cmp	x0, #0x0
+10004760c: 9a9f07e0    	cset	x0, ne
+100047610: f100001f    	cmp	x0, #0x0
+100047614: 9a9f07e0    	cset	x0, ne
+100047618: f9002be0    	str	x0, [sp, #0x50]
+10004761c: b4000340    	cbz	x0, 0x100047684 <_mehfn.coroEnqueue+0x2dc>
+100047620: f94007e0    	ldr	x0, [sp, #0x8]
+100047624: aa0003eb    	mov	x11, x0
+100047628: f9400be0    	ldr	x0, [sp, #0x10]
+10004762c: f9400000    	ldr	x0, [x0]
+100047630: aa0003ec    	mov	x12, x0
+100047634: f9400be0    	ldr	x0, [sp, #0x10]
+100047638: f9400400    	ldr	x0, [x0, #0x8]
+10004763c: aa0003ed    	mov	x13, x0
+100047640: f9400be0    	ldr	x0, [sp, #0x10]
+100047644: f9400800    	ldr	x0, [x0, #0x10]
+100047648: aa0003ee    	mov	x14, x0
+10004764c: f9400be0    	ldr	x0, [sp, #0x10]
+100047650: f9400c00    	ldr	x0, [x0, #0x18]
+100047654: aa0003ef    	mov	x15, x0
+100047658: aa0b03e0    	mov	x0, x11
+10004765c: aa0c03e1    	mov	x1, x12
+100047660: aa0d03e2    	mov	x2, x13
+100047664: aa0e03e3    	mov	x3, x14
+100047668: aa0f03e4    	mov	x4, x15
+10004766c: 97ff5150    	bl	0x10001bbac <_mehfn.meh_sched_publish_global>
+100047670: f94017e0    	ldr	x0, [sp, #0x28]
+100047674: b4000060    	cbz	x0, 0x100047680 <_mehfn.coroEnqueue+0x2d8>
+100047678: 97ff5241    	bl	0x10001bf7c <_mehfn.coroSchedulerWake>
+10004767c: 14000001    	b	0x100047680 <_mehfn.coroEnqueue+0x2d8>
+100047680: 14000001    	b	0x100047684 <_mehfn.coroEnqueue+0x2dc>
+100047684: f9402be0    	ldr	x0, [sp, #0x50]
+100047688: f100001f    	cmp	x0, #0x0
+10004768c: 9a9f07e0    	cset	x0, ne
+100047690: f94033fd    	ldr	x29, [sp, #0x60]
+100047694: f94037fe    	ldr	x30, [sp, #0x68]
+100047698: 9101c3ff    	add	sp, sp, #0x70
+10004769c: d65f03c0    	ret

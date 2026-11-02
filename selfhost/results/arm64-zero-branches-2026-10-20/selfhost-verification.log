@@ -1,0 +1,8 @@
+==> self-host first build (log: /tmp/meh-arm64-resume-20261020/bloat-review/zero-branches/selfhost/stages/first.log)
+timing: self-host first 116s
+==> self-host second build (log: /tmp/meh-arm64-resume-20261020/bloat-review/zero-branches/selfhost/stages/second.log)
+timing: self-host second 118s
+==> self-host third build (log: /tmp/meh-arm64-resume-20261020/bloat-review/zero-branches/selfhost/stages/third.log)
+timing: self-host third 121s
+ok: second and third builds have identical content (fixpoint)
+timing: self-host gate 355s

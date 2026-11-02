@@ -1,0 +1,6 @@
+BUILD mehc: starting
+BUILD mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/coro-leaf/from-frozen: compiling
+BUILD /tmp/meh-codegen-overhaul/coro-leaf/frozen-cache/runtime-static/7f52c3fa/meh_runtime_static.meh -> /tmp/meh-codegen-overhaul/coro-leaf/frozen-cache/runtime-static/7f52c3fa/libmeh_runtime.a: compiling
+BUILD /tmp/meh-codegen-overhaul/coro-leaf/frozen-cache/runtime-static/7f52c3fa/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-codegen-overhaul/coro-leaf/frozen-cache/runtime-static/7f52c3fa/libmeh_runtime.a: linked
+BUILD SUCCEEDED: mehc

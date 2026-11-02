@@ -1,0 +1,8 @@
+@mod main
+@inc ./provider
+fn main()
+{
+	value:string = "must be consumed"
+	_ = provider.Consume(value)
+	_ = value
+}

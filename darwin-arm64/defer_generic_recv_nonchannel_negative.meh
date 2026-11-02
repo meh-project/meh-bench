@@ -1,0 +1,12 @@
+@mod defer_generic_recv_nonchannel_negative
+
+fn identity[T](value: T) T { ret value }
+
+fn main()
+{
+	for index: int64 = 0; index < 1; index += 1
+	{
+		captured = identity(<-42)
+		defer { println(captured) }
+	}
+}

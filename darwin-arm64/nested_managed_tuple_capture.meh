@@ -1,0 +1,30 @@
+mut NestedCaptureDestroyed:int64
+class NestedCaptureItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { NestedCaptureDestroyed += 1 }
+}
+
+fn capture[T](sample:T) fn () T
+{
+	ret fn () T { ret sample }
+}
+
+fn exercise() int64
+{
+	original = ((new NestedCaptureItem(1), "first"), int64(3))
+	callback = capture(original)
+	original = ((new NestedCaptureItem(2), "second"), int64(4))
+	copy = callback()
+	pair, tail = copy
+	item, label = pair
+	if item.value != 1 or label != "first" or tail != 3 { ret 1 }
+	ret 0
+}
+
+fn main()
+{
+	if exercise() != 0 or NestedCaptureDestroyed != 2 { exit(1) }
+	println("nested managed tuple capture ok: " + NestedCaptureDestroyed.str())
+}

@@ -1,0 +1,19 @@
+Native balanced, static runtime/stdlib; disassembled with llvm-objdump.
+Candidate coroWorkerRun:
+  0x100025b44 loads the sidecar; 0x100025b48 retains it in x12.
+  0x100025b4c branches to startup if absent.
+  0x100025b50 loads the stack; 0x100025b54 branches to startup if absent.
+  0x100025b58 loads Started; 0x100025b5c branches to 0x100025c34 if nonzero.
+  0x100025c34..0x100025c3c resets Roots at sidecar offset 0xe0.
+  0x100025c40..0x100025c48 calls meh_coro_context_run with coro/context.
+Startup argument staging (0x100025b60..0x100025c28), bootstrap lookup
+and coroPrepareRun are bypassed on established resumes. Stack-top calculation
+and coroPrepareStart remain inside the unchanged coroPrepareRun, which is
+not reached by that branch.
+The generated morestack prologue remains; x28=0 bypasses it on the native
+scheduler stack. No safety check is removed.
+The worker function grows from 113 to 125 instructions overall and its static
+frame from 144 to 160 bytes. The new branch removes executed work, not the
+reserved outgoing frame. Its growth reservation increases with that frame;
+general many-argument/frame optimisation is outside this runtime experiment.
+Short-circuit branches precede each dependent sidecar dereference.

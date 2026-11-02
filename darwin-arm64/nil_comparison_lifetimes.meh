@@ -1,0 +1,73 @@
+mut NilComparisonDeaths:int64
+class NilComparisonProbe
+{
+	fn read() int64 { ret 7 }
+	fn deinit() { NilComparisonDeaths += 1 }
+}
+interface NilComparisonReader { fn read() int64 }
+fn nilComparisonList() []NilComparisonProbe { ret [new NilComparisonProbe] }
+fn nilComparisonReader() NilComparisonReader { ret new NilComparisonProbe }
+fn nilComparisonAny() any { ret new NilComparisonProbe }
+fn nilComparisonCallback() fn () int64
+{
+	probe = new NilComparisonProbe
+	ret fn () int64 { ret probe.read() }
+}
+fn nilComparisonText(value:string) string { ret value }
+fn nilComparisonBorrow(value:borrow[[]NilComparisonProbe]) borrow(value) []NilComparisonProbe { ret value }
+fn nilComparisonEmpty() []NilComparisonProbe { ret nil }
+
+@manual
+fn nilComparisonManual()
+{
+	before = NilComparisonDeaths
+	value = new NilComparisonProbe
+	if (value) == nil or nil == (value) { exit(20) }
+	if NilComparisonDeaths != before { exit(21) }
+	free(value)
+	if NilComparisonDeaths != before + 1 { exit(22) }
+}
+
+@unsafe
+fn nilComparisonRound()
+{
+	before = NilComparisonDeaths
+	if nilComparisonList() == nil or nil == nilComparisonList() { exit(1) }
+	if NilComparisonDeaths != before + 2 { exit(2) }
+	if nilComparisonReader() == nil or nil == nilComparisonReader() { exit(5) }
+	if NilComparisonDeaths != before + 4 { exit(6) }
+	if nilComparisonAny() == nil or nil == nilComparisonAny() { exit(7) }
+	if NilComparisonDeaths != before + 6 { exit(8) }
+	if nilComparisonCallback() == nil or nil == nilComparisonCallback() { exit(9) }
+	if NilComparisonDeaths != before + 8 { exit(10) }
+	if (new NilComparisonProbe) == nil or nil == (new NilComparisonProbe) { exit(11) }
+	if NilComparisonDeaths != before + 10 { exit(12) }
+	for nil != nilComparisonReader() { break }
+	if NilComparisonDeaths != before + 11 { exit(26) }
+	borrowed = nilComparisonList()
+	if nilComparisonBorrow(borrowed) == nil or nil == nilComparisonBorrow(borrowed) { exit(13) }
+	if NilComparisonDeaths != before + 11 or borrowed[0].read() != 7 { exit(14) }
+	if nilComparisonEmpty() != nil or nil != nilComparisonEmpty() { exit(15) }
+	text = "owned " + int64(7).str()
+	refs = rawLoad32(rawAddr(text), 0)
+	if nilComparisonText(text) == nil or nil == nilComparisonText(text) { exit(16) }
+	if rawLoad32(rawAddr(text), 0) != refs { exit(17) }
+	if bytes(1024) == nil or nil == bytes(1024) { exit(18) }
+	if "" == nil or nil == "" or text == nil or nil == text { exit(19) }
+	if rawLoad32(rawAddr(text), 0) != refs { exit(23) }
+	reader:NilComparisonReader = nil
+	callback:fn () int64 = nil
+	values:[]int64 = nil
+	if nil != reader or nil != callback or nil != values { exit(24) }
+}
+fn main()
+{
+	nilComparisonManual()
+	for i = 0; i < 10000; i += 1
+	{
+		nilComparisonRound()
+		if NilComparisonDeaths != 1 + (i + 1) * 12 { println(NilComparisonDeaths); exit(25) }
+	}
+	println("nil comparison lifetimes ok")
+	eprintln("nil comparison lifetimes stderr ok")
+}

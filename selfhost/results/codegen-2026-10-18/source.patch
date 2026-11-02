@@ -1,0 +1,116 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 63ca3a8e..478b307f 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -6060,7 +6060,7 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 	s.profileSymbols = o.profileSymbols
+ 	s.optimiseMachine = arm64EnableMachinePipeline(o)
+ 	s.allocateLocals = arm64EnableLocalAllocation(o)
+-	s.vectorLoops = s.allocateLocals and arm64MachinePipeline() == "neon-v2"
++	s.vectorLoops = s.allocateLocals and arm64MachinePipeline() == "neon-v3"
+ 	s.debugPath = a.primaryPath
+ 	s.libraryMode = libraryMode
+ 	s.libraryName = libraryName
+diff --git a/mehc/arm64_machine.meh b/mehc/arm64_machine.meh
+index e92693db..8caac02b 100644
+--- a/mehc/arm64_machine.meh
++++ b/mehc/arm64_machine.meh
+@@ -100,6 +100,19 @@ class Arm64MachineValue
+ {
+ 	register:string
+ 	generation:int64
++	alternate:string
++	alternateGeneration:int64
++}
++
++// Extra carriers use the allocator's preserved scalar banks. A broader
++// scratch-source trial repeatedly regressed fanout in paired timings;
++// keep the original forwarding policy for those sources.
++fn arm64MachinePreservedScalar(register:string) bool
++{
++	if len(register) < 2 { ret false }
++	number, valid = parseInt(register[1:])
++	ret valid and ((register[:1] == "x" and number >= 19 and number <= 27) or
++		(register[:1] == "d" and number >= 8 and number <= 15))
+ }
+ 
+ // Forward full-word stack values within straight-line regions. Stores remain
+@@ -111,9 +124,12 @@ fn arm64ForwardStackValues(assembly:string, frameSize:int64) string
+ 	available = new(map[int64]Arm64MachineValue)
+ 	generations = new(map[string]int64)
+ 	pieces = new([]string)
++	previous:Arm64MachineInstruction = nil
+ 	for line = Split(assembly, "\n")
+ 	{
+ 		i = arm64DecodeMachineInstruction(line, frameSize)
++		prior = previous
++		previous = i
+ 		if i.kind == Arm64MachineKind.Boundary
+ 		{
+ 			available = new(map[int64]Arm64MachineValue)
+@@ -125,6 +141,14 @@ fn arm64ForwardStackValues(assembly:string, frameSize:int64) string
+ 			value = new Arm64MachineValue
+ 			value.register = i.use
+ 			value.generation = generations[arm64MachineRegisterIdentity(i.use)]
++			// Preserve the existing carrier and remember an adjacent copy's
++			// source as a fallback when the expression register is overwritten.
++			if prior != nil and prior.kind == Arm64MachineKind.Copy and prior.definition == i.use and
++				prior.use != i.use and arm64MachinePreservedScalar(prior.use)
++			{
++				value.alternate = prior.use
++				value.alternateGeneration = generations[arm64MachineRegisterIdentity(prior.use)]
++			}
+ 			available[i.stackOffset] = value
+ 			append(pieces, line)
+ 			continue
+@@ -133,15 +157,20 @@ fn arm64ForwardStackValues(assembly:string, frameSize:int64) string
+ 		if i.kind == Arm64MachineKind.Load
+ 		{
+ 			value = available[i.stackOffset]
+-			if value != nil and value.generation == generations[arm64MachineRegisterIdentity(value.register)] and
+-				value.register[:1] == i.definition[:1]
++			register = ""
++			if value != nil
++			{
++				if value.generation == generations[arm64MachineRegisterIdentity(value.register)] { register = value.register }
++				else if len(value.alternate) > 0 and value.alternateGeneration == generations[arm64MachineRegisterIdentity(value.alternate)] { register = value.alternate }
++			}
++			if len(register) > 0 and register[:1] == i.definition[:1]
+ 			{
+ 				// A scalar SIMD load also clears the upper vector lane. Preserve
+ 				// that write even when its low 64 bits are already available.
+-				if value.register == i.definition and i.definition[:1] == "x" { continue }
++				if register == i.definition and i.definition[:1] == "x" { continue }
+ 				op = "mov"
+ 				if i.definition[:1] == "d" { op = "fmov" }
+-				line = "  " + op + " " + i.definition + ", " + value.register
++				line = "  " + op + " " + i.definition + ", " + register
+ 			}
+ 		}
+ 		sourceGeneration = generations[arm64MachineRegisterIdentity(i.use)]
+diff --git a/mehc/arm64_machine_policy.meh b/mehc/arm64_machine_policy.meh
+index 6f49895b..bbcde04e 100644
+--- a/mehc/arm64_machine_policy.meh
++++ b/mehc/arm64_machine_policy.meh
+@@ -6,9 +6,9 @@
+ fn arm64MachinePipeline() string
+ {
+ 	mode, _ = Getenv("MEH_ARM64_PIPELINE")
+-	if len(mode) == 0 or mode == "neon" { ret "neon-v2" }
+-	if mode == "stack" { ret "stack-v5" }
+-	if mode == "locals" { ret "locals-v3" }
++	if len(mode) == 0 or mode == "neon" { ret "neon-v3" }
++	if mode == "stack" { ret "stack-v6" }
++	if mode == "locals" { ret "locals-v4" }
+ 	if mode == "legacy" { ret "legacy" }
+ 	diagnosticMessage("error: unknown MEH_ARM64_PIPELINE '" + mode + "'; choose legacy, stack, locals or neon")
+ 	diagnosticExit(1)
+@@ -28,7 +28,7 @@ fn arm64EnableLocalAllocation(o:BuildOptions) bool
+ 	mode = arm64MachinePipeline()
+ 	// Preserved-register saves can increase code size. Keep the size policy's
+ 	// existing scratch compaction until allocation has a code-size cost model.
+-	ret arm64EnableMachinePipeline(o) and policy.name != "size" and (mode == "locals-v3" or mode == "neon-v2")
++	ret arm64EnableMachinePipeline(o) and policy.name != "size" and (mode == "locals-v4" or mode == "neon-v3")
+ }
+ 
+ fn arm64MachineFramePrologue(size:int64) string

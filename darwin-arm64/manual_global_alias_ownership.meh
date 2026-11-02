@@ -1,0 +1,51 @@
+@manual
+@mod manual_string_alias_probe
+mut ManualAliasPrimary:string
+mut ManualAliasSecondary:string
+mut ManualAliasFailure:error
+mut ManualAliasFailureCopy:error
+
+@auto
+fn ownedManualAlias(number:int64) string { ret "alpha-" + number.str() }
+
+@auto
+fn ownedManualAliasError(number:int64) error { ret error("error-" + number.str()) }
+
+fn main()
+{
+	ManualAliasPrimary = ownedManualAlias(17)
+	ManualAliasSecondary = ManualAliasPrimary
+	ManualAliasPrimary = ManualAliasPrimary
+	if ManualAliasPrimary != "alpha-17" or ManualAliasSecondary != "alpha-17" { exit(1) }
+
+	ManualAliasPrimary += ManualAliasPrimary
+	ManualAliasPrimary += "-tail"
+	if ManualAliasPrimary != "alpha-17alpha-17-tail" or ManualAliasSecondary != "alpha-17" { exit(2) }
+
+	ManualAliasPrimary = ownedManualAlias(23)
+	if ManualAliasPrimary != "alpha-23" or ManualAliasSecondary != "alpha-17" { exit(3) }
+	ManualAliasPrimary = ""
+	if ManualAliasSecondary != "alpha-17" { exit(4) }
+
+	ManualAliasPrimary = ManualAliasSecondary
+	if ManualAliasPrimary != "alpha-17" { exit(5) }
+	ManualAliasSecondary = ""
+	if ManualAliasPrimary != "alpha-17" { exit(6) }
+	ManualAliasPrimary = ""
+
+	ManualAliasFailure = ownedManualAliasError(31)
+	ManualAliasFailureCopy = ManualAliasFailure
+	ManualAliasFailure = ManualAliasFailure
+	if ManualAliasFailure.str() != "error-31" or ManualAliasFailureCopy.str() != "error-31" { exit(7) }
+	ManualAliasFailure = nil
+	if ManualAliasFailureCopy == nil or ManualAliasFailureCopy.str() != "error-31" { exit(8) }
+	ManualAliasFailure = ownedManualAliasError(41)
+	if ManualAliasFailure.str() != "error-41" or ManualAliasFailureCopy.str() != "error-31" { exit(9) }
+	ManualAliasFailureCopy = ManualAliasFailure
+	ManualAliasFailure = nil
+	if ManualAliasFailureCopy.str() != "error-41" { exit(10) }
+	ManualAliasFailureCopy = nil
+
+	println("manual global alias ownership ok")
+	eprintln("manual global alias ownership stderr ok")
+}

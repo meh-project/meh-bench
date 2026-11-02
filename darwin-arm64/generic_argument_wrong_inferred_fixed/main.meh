@@ -1,0 +1,3 @@
+@mod main
+fn WithCode[T](value:T, code:int64) T { ret value }
+fn main() { _ = WithCode(1, "bad") }

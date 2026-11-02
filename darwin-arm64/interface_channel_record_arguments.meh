@@ -1,0 +1,23 @@
+struct InterfaceChannelArgument { channel:chan[int64]; code:int64 }
+interface InterfaceChannelRecordSource
+{
+	fn read(value:InterfaceChannelArgument) int64, int64
+}
+class InterfaceChannelRecordReader
+{
+	fn read(value:InterfaceChannelArgument) int64, int64 { ret value.code, value.code + 1 }
+}
+fn forward(source:InterfaceChannelRecordSource, value:InterfaceChannelArgument) int64, int64
+{
+	ret source.read(value)
+}
+fn main()
+{
+	source:InterfaceChannelRecordSource = new InterfaceChannelRecordReader
+	channel = new(chan[int64], 1)
+	first, second = forward(source, new InterfaceChannelArgument{channel:channel, code:52})
+	free(channel)
+	source = nil
+	if first != 52 or second != 53 { exit(1) }
+	println("interface channel record arguments ok")
+}

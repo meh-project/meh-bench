@@ -1,0 +1,39 @@
+diff --git a/mehc/ir_anonymise.meh b/mehc/ir_anonymise.meh
+index 7df31c50..53ecd571 100644
+--- a/mehc/ir_anonymise.meh
++++ b/mehc/ir_anonymise.meh
+@@ -129,26 +129,27 @@ fn rewriteLlvmIdentifiers(ir:string, names:map[string]string, progress:fn () boo
+ 		}
+ 		if bs[i] == 34
+ 		{
+-			start = i
+-			if start > plain { append(out, str(bs, plain, start - plain)) }
+ 			i += 1
+ 			for i < len(bs)
+ 			{
+ 				if bs[i] == 34 { i += 1; break }
+ 				if bs[i] == 92 and i + 1 < len(bs) { i += 2 } else { i += 1 }
+ 			}
+-			append(out, str(bs, start, i - start))
+-			plain = i
+ 			continue
+ 		}
+ 		if bs[i] == 64 or bs[i] == 37
+ 		{
+-			if i > plain { append(out, str(bs, plain, i - plain)) }
+ 			token, next = llvmIdentifierAt(bs, i)
+ 			replacement, present = names[token]
+-			if present { append(out, replacement) } else { append(out, token) }
++			if present
++			{
++				// Keep unchanged text together rather than collecting a string
++				// for every local identifier and quoted constant in the module.
++				if i > plain { append(out, str(bs, plain, i - plain)) }
++				append(out, replacement)
++				plain = next
++			}
+ 			i = next
+-			plain = i
+ 			continue
+ 		}
+ 		i += 1

@@ -1,0 +1,10 @@
+2026-11-01T22:11:54Z
+Darwin 25.6.0 arm64
+c50e026896d9d6465821dc64e5ddfe84bba5c9bb
+baseline compiler: $EVIDENCE/baseline
+baseline version: mehc (v0.74.0-dirty)
+candidate compiler: $EVIDENCE/dead-copy-candidate
+candidate version: mehc (v0.74.0-dirty)
+1587834e96734821e159be8f25331f25b2198a780deb731c04d8fa4136fcf323  $EVIDENCE/baseline
+9438270bd7773e5bafba21c53f9b160385dd0f5c34768c64c33b16f55c35335b  $EVIDENCE/dead-copy-candidate
+optimisation=balanced linkage=embedded workers=dynamic repeats=11 workers=1 2 4 10 tasks=workload default

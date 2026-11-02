@@ -1,0 +1,4 @@
+env MEH_CACHE_DIR=${EVIDENCE}/cfg-all-cache ${EVIDENCE}/cfg-all-candidate build ${SOURCE}/bench/coro/meh/fanout.meh --stdlib ${SOURCE}/stdlib --static-runtime --static-stdlib -Obalanced --strip never --force -v -o ${EVIDENCE}/cfg-all-fanout 
+env MEH_CACHE_DIR=${EVIDENCE}/cfg-all-cache ${EVIDENCE}/cfg-all-candidate build ${SOURCE}/bench/coro/meh/spawnlocal.meh --stdlib ${SOURCE}/stdlib --static-runtime --static-stdlib -Obalanced --strip never --force -v -o ${EVIDENCE}/cfg-all-spawnlocal 
+env MEH_CACHE_DIR=${EVIDENCE}/cfg-all-cache ${EVIDENCE}/cfg-all-candidate build ${SOURCE}/bench/coro/meh/pingpong.meh --stdlib ${SOURCE}/stdlib --static-runtime --static-stdlib -Obalanced --strip never --force -v -o ${EVIDENCE}/cfg-all-pingpong 
+env MEH_CACHE_DIR=${EVIDENCE}/cfg-all-cache ${EVIDENCE}/cfg-all-candidate build ${SOURCE}/bench/coro/meh/select.meh --stdlib ${SOURCE}/stdlib --static-runtime --static-stdlib -Obalanced --strip never --force -v -o ${EVIDENCE}/cfg-all-select 

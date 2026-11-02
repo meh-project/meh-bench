@@ -1,0 +1,88 @@
+mut PoolDestroyed:int64
+class PoolProbe
+{
+	v:int64
+	label:string
+	fn init(v:int64) { self.v = v; self.label = "pool" + v.str() }
+	fn deinit() { PoolDestroyed += 1 }
+}
+fn poolReturn() int64
+{
+	pool
+	{
+		item = new PoolProbe(1)
+		ret len(item.label) + item.v
+	}
+	ret 0
+}
+fn poolWorker(item:PoolProbe, out:chan[int64]) { out <- item.v }
+fn poolConditionalReturn(early:bool) int64
+{
+	pool
+	{
+		item = new PoolProbe(12)
+		if early { ret item.v + 0 }
+		later = new PoolProbe(13)
+		ret item.v + later.v
+	}
+	ret 0
+}
+fn main()
+{
+	if poolReturn() != 6 or PoolDestroyed != 1 { ret }
+	for i = 0; i < 4; i += 1
+	{
+		pool
+		{
+			item = new PoolProbe(i)
+			if i == 0 { continue }
+			if i == 2 { break }
+		}
+	}
+	if PoolDestroyed != 4 { ret }
+	pool outer
+	{
+		first = outer.new PoolProbe(5)
+		pool child
+		{
+			second = child.new PoolProbe(6)
+			parent = outer.new PoolProbe(7)
+		}
+		if PoolDestroyed != 5 { ret }
+		heapItem = heap.new PoolProbe(8)
+		free(heapItem)
+		if PoolDestroyed != 6 { ret }
+	}
+	if PoolDestroyed != 8 { ret }
+	pool
+	{
+		items = [new PoolProbe(9)]
+		labels = ["a" + int64(1).str()]
+		values = new(map[string]PoolProbe)
+		values["item"] = new PoolProbe(10)
+		keys = set(1, 2, 3)
+		data = bytes(4)
+		part = data[1:3]
+		if items[0].v != 9 or len(labels) != 1 or values["item"].v != 10 or len(keys) != 3 or len(part) != 2 { ret }
+	}
+	if PoolDestroyed != 10 { ret }
+	out = new(chan[int64], 1)
+	pool
+	{
+		item = new PoolProbe(11)
+		co poolWorker(item, out)
+	}
+	if PoolDestroyed != 11 or <-out != 11 { ret }
+	free(out)
+	if poolConditionalReturn(true) != 12 or PoolDestroyed != 12 { ret }
+	if poolConditionalReturn(false) != 25 or PoolDestroyed != 14 { ret }
+	pool
+	{
+		items:[]PoolProbe
+		append(items, new PoolProbe(14))
+		if items[0].v != 14 { ret }
+	}
+	if PoolDestroyed != 15 { ret }
+	println("pool blocks ok")
+	eprintln("pool blocks stderr ok")
+}

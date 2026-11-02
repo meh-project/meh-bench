@@ -1,0 +1,162 @@
+mut StorageDestroyed:int64
+mut StorageArgumentCalls:int64
+interface StorageFace { fn Read() int64 }
+class StorageProbe
+{
+	id:int64
+	fn init(id:int64) { self.id = id }
+	fn Read() int64 { ret self.id }
+	fn deinit() { StorageDestroyed += 1 }
+}
+variant StorageValue
+{
+	Combined(flag:bool, count:int16, ratio:float64, text:string, items:[]int64, table:map[string]int64, tags:set[string], probe:StorageProbe, face:StorageFace)
+	Empty
+}
+struct StorageRecord { value:StorageValue }
+class StorageOwner { value:StorageValue }
+
+fn nextStorageArgument() int64
+{
+	StorageArgumentCalls += 1
+	ret StorageArgumentCalls
+}
+fn storageFlag() bool { ret nextStorageArgument() == 1 }
+fn storageCount() int16 { nextStorageArgument(); ret int16(-300) }
+fn storageRatio() float64 { nextStorageArgument(); ret 3.5 }
+fn storageText() string { n = nextStorageArgument(); ret "payload-" + n.str() }
+fn storageItems() []int64 { n = nextStorageArgument(); ret [n, n * 10] }
+fn storageTable() map[string]int64
+{
+	n = nextStorageArgument()
+	values = new(map[string]int64)
+	values["key"] = n
+	ret values
+}
+fn storageTags() set[string]
+{
+	n = nextStorageArgument()
+	values = new(set[string])
+	values.add("tag-" + n.str())
+	ret values
+}
+fn storageProbe() StorageProbe { n = nextStorageArgument(); ret new StorageProbe(n) }
+fn storageFace() StorageFace { n = nextStorageArgument(); ret new StorageProbe(n) }
+fn makeStorageValue() StorageValue
+{
+	ret StorageValue.Combined(storageFlag(), storageCount(), storageRatio(), storageText(), storageItems(), storageTable(), storageTags(), storageProbe(), storageFace())
+}
+fn ownStorageValue(value:StorageValue) StorageValue { ret value }
+fn borrowStorageValue(value:borrow[StorageValue]) borrow(value) StorageValue { ret value }
+
+@unsafe
+fn rawStorageTag(value:StorageValue) int64
+{
+	if rawAddr(value) == 0 { ret -1 }
+	ret int64(rawLoad32(rawAddr(value), 0))
+}
+@unsafe
+fn rawStoragePayloadsAreZero(value:StorageValue) bool
+{
+	address = rawAddr(value)
+	if address == 0 { ret false }
+	flag = rawLoad8(address, 4)
+	count = rawLoad64(address, 5)
+	ratio:float64 = rawLoad(address, uint64(13))
+	text:string = rawLoad(address, uint64(21))
+	items:[]int64 = rawLoad(address, uint64(29))
+	tableNull = rawLoadPtr(address, 37) == 0
+	tagsNull = rawLoadPtr(address, 45) == 0
+	probe:StorageProbe = rawLoad(address, uint64(53))
+	face:StorageFace = rawLoad(address, uint64(61))
+	ret flag == 0 and count == 0 and ratio == 0.0 and len(text) == 0 and len(items) == 0 and tableNull and tagsNull and probe == nil and face == nil
+}
+@unsafe
+fn rawStorageText(value:StorageValue) string { text:string = rawLoad(rawAddr(value), uint64(21)); ret text }
+@unsafe
+fn rawStorageItems(value:StorageValue) []int64 { items:[]int64 = rawLoad(rawAddr(value), uint64(29)); ret items }
+@unsafe
+fn rawStorageTable(value:StorageValue) map[string]int64 { table:map[string]int64 = rawLoad(rawAddr(value), uint64(37)); ret table }
+@unsafe
+fn rawStorageTags(value:StorageValue) set[string] { tags:set[string] = rawLoad(rawAddr(value), uint64(45)); ret tags }
+@unsafe
+fn rawStorageProbe(value:StorageValue) StorageProbe { probe:StorageProbe = rawLoad(rawAddr(value), uint64(53)); ret probe }
+@unsafe
+fn rawStorageFace(value:StorageValue) StorageFace { face:StorageFace = rawLoad(rawAddr(value), uint64(61)); ret face }
+@unsafe
+fn rawStorageScalarPayloadsAreExpected(value:StorageValue) bool
+{
+	address = rawAddr(value)
+	ratio:float64 = rawLoad(address, uint64(13))
+	ret rawLoad8(address, 4) == 1 and rawLoad64(address, 5) == -300 and ratio == 3.5
+}
+@unsafe
+fn borrowedStorageValueIsOwned(value:StorageValue) bool
+{
+	borrowed = borrowStorageValue(value)
+	ret rawAddr(borrowed) != rawAddr(value) and rawStorageText(borrowed) == "payload-4"
+}
+
+@unsafe
+fn storageWork() int64
+{
+	defaultValue:StorageValue
+	if !rawStoragePayloadsAreZero(defaultValue) { ret 1 }
+	if rawStorageTag(StorageValue.Empty()) != 1 { ret 2 }
+
+	StorageArgumentCalls = 0
+	source = makeStorageValue()
+	if StorageArgumentCalls != 9 or !rawStorageScalarPayloadsAreExpected(source) { ret 3 }
+	owned = ownStorageValue(source)
+	if rawAddr(owned) == rawAddr(source) { ret 4 }
+	if !borrowedStorageValueIsOwned(source) { ret 5 }
+
+	record = new StorageRecord
+	record.value = source
+	owner = new StorageOwner
+	owner.value = owned
+	values = new(map[string]StorageValue)
+	values["held"] = owned
+	fromMap, found = values["held"]
+	if !found or rawStorageTag(fromMap) != 0 { ret 6 }
+
+	source = StorageValue.Empty()
+	owned = StorageValue.Empty()
+	if rawStorageText(record.value) != "payload-4" or rawStorageText(owner.value) != "payload-4" or rawStorageText(fromMap) != "payload-4" { ret 7 }
+
+	record.value = StorageValue.Empty()
+	owner.value = StorageValue.Empty()
+	values["held"] = StorageValue.Empty()
+	delete(values, "held")
+	if len(values) != 0 { ret 8 }
+	text = rawStorageText(fromMap)
+	items = rawStorageItems(fromMap)
+	table = rawStorageTable(fromMap)
+	tags = rawStorageTags(fromMap)
+	probe = rawStorageProbe(fromMap)
+	face = rawStorageFace(fromMap)
+	if text != "payload-4" or len(items) != 2 or items[0] != 5 or items[1] != 50 { ret 9 }
+	if table["key"] != 6 or !tags.contains("tag-7") or probe.id != 8 or face.Read() != 9 { ret 10 }
+	if StorageDestroyed != 0 { ret 11 }
+
+	fromMap = StorageValue.Empty()
+	if StorageDestroyed != 0 { ret 12 }
+	text = ""
+	items = nil
+	table = new(map[string]int64)
+	tags = new(set[string])
+	probe = nil
+	face = nil
+	if StorageDestroyed != 2 { ret 13 }
+	ret 0
+}
+
+@unsafe
+fn main() int64
+{
+	if storageWork() != 0 { eprintln("managed storage assertion failed"); ret 1 }
+	if StorageDestroyed != 2 { eprintln("managed storage deinit count " + StorageDestroyed.str()); ret 2 }
+	println("managed variant storage ok")
+	eprintln("managed variant storage stderr ok")
+	ret 0
+}

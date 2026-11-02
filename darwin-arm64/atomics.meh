@@ -1,0 +1,35 @@
+mut Calls:int64
+
+fn addressOf(address:uint64) uint64 { Calls += 1; ret address }
+fn delta(value:int64) int64 { Calls += 10; ret value }
+
+@unsafe
+fn main() int64
+{
+	address = rawAlloc(uint64(16))
+	rawStore64(address, 8, 2)
+	updated = rawAtomicAdd64(address + uint64(8), 3)
+	if updated != 5 or rawLoad64(address, 8) != 5 { ret 1 }
+	if rawAtomicAdd64(address + uint64(8), -6) != -1 { ret 2 }
+	if rawAtomicAdd64(address + uint64(8), 0) != -1 { ret 3 }
+	rawStore32(address, 0, 2)
+	rawStore32(address, 4, 123456789)
+	updated = rawAtomicAdd32(addressOf(address), delta(3))
+	if updated != 5 or rawLoad32(address, 0) != 5 or Calls != 11 { ret 4 }
+	if rawLoad32(address, 4) != 123456789 or rawLoad64(address, 8) != -1 { ret 5 }
+	if rawAtomicAdd32(address, -6) != -1 or rawLoad32(address, 0) != 4294967295 { ret 6 }
+	if rawAtomicAdd32(address, 0) != -1 { ret 7 }
+	if rawAtomicAdd32(address, 4294967297) != 0 or rawLoad32(address, 0) != 0 { ret 8 }
+	rawStore32(address, 0, 2147483647)
+	if rawAtomicAdd32(address, 1) != -2147483648 or rawLoad32(address, 0) != 2147483648 { ret 9 }
+	if rawAtomicAdd32(address, -1) != 2147483647 or rawLoad32(address, 0) != 2147483647 { ret 10 }
+	for rawAtomicAdd32(address, 0) > 2147483645
+	{
+		_ = rawAtomicAdd32(address, -1)
+	}
+	if rawLoad32(address, 0) != 2147483645 or rawLoad32(address, 4) != 123456789 { ret 11 }
+	rawFree(address)
+	println("atomic add ok")
+	eprintln("atomic add stderr ok")
+	ret 0
+}

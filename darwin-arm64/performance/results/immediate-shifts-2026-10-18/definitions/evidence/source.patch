@@ -1,0 +1,13 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index 578bc4ce..00aa876f 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -3937,6 +3937,8 @@ fn arm64ExprValue(n:Node, s:Arm64State, depth:int64) string
+ 	{
+ 		immediate = arm64IntegerImmediateAddSub(n, s, depth)
+ 		if len(immediate) > 0 { ret immediate }
++		immediate = arm64IntegerImmediateShift(n, s, depth)
++		if len(immediate) > 0 { ret immediate }
+ 	}
+ 	// Literal materialisation and scalar local loads leave the saved left value in x9 intact.
+ 	if arm64IntegerType(leftType) and arm64IntegerType(rightType) and

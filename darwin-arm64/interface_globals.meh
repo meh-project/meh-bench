@@ -1,0 +1,81 @@
+mut InterfaceGlobalConstructed:int64
+mut InterfaceGlobalDestroyed:int64
+mut InterfaceGlobalReader:InterfaceGlobalSource
+mut InterfaceGlobalBox:any
+mut InterfaceGlobalCallback:fn (int64) int64
+mut InterfaceGlobalPair:fn (int64) int64, error
+mut InterfaceGlobalNumber:any = 7
+mut InterfaceGlobalText:any = "initial"
+mut InterfaceGlobalBool:any = true
+mut InterfaceGlobalInitial:InterfaceGlobalSource = new InterfaceGlobalValue(11)
+mut InterfaceGlobalUnread:any = new InterfaceGlobalValue(99)
+interface InterfaceGlobalSource { fn read(delta:int64) int64 }
+class InterfaceGlobalValue
+{
+	value:int64
+	text:string
+	fn init(i:int64) { self.value = i; self.text = "value " + i.str(); InterfaceGlobalConstructed += 1 }
+	fn read(delta:int64) int64 { ret self.value + delta }
+	fn deinit() { InterfaceGlobalDestroyed += 1 }
+}
+fn interfaceGlobalIncrement(i:int64) int64 { ret i + 1 }
+fn interfaceGlobalPair(i:int64) int64, error { ret i + 2, nil }
+fn interfaceGlobalReplaceReader(i:int64) int64
+{
+	InterfaceGlobalReader = new InterfaceGlobalValue(i + 1)
+	ret 5
+}
+fn interfaceGlobalReplaceBox(i:int64) int64
+{
+	InterfaceGlobalBox = new InterfaceGlobalValue(i + 3)
+	ret 0
+}
+fn interfaceGlobalConsume(value:any, ignored:int64) any { ret value }
+fn interfaceGlobalReplaceCallback() int64
+{
+	InterfaceGlobalCallback = interfaceGlobalIncrement
+	ret 5
+}
+fn interfaceGlobalWork(i:int64)
+{
+	InterfaceGlobalReader = new InterfaceGlobalValue(i)
+	if InterfaceGlobalReader.read(interfaceGlobalReplaceReader(i)) != i + 5 { exit(1) }
+	copy = InterfaceGlobalReader
+	InterfaceGlobalReader = InterfaceGlobalReader
+	InterfaceGlobalReader = nil
+	if copy.read(2) != i + 3 { exit(2) }
+	InterfaceGlobalBox = new InterfaceGlobalValue(i + 2)
+	InterfaceGlobalBox = InterfaceGlobalBox
+	boxed = interfaceGlobalConsume(InterfaceGlobalBox, interfaceGlobalReplaceBox(i))
+	InterfaceGlobalBox = nil
+	values = map[string]any{ "class": boxed, "number": InterfaceGlobalNumber, "text": InterfaceGlobalText, "bool": InterfaceGlobalBool }
+	object, found = values["class":InterfaceGlobalValue]
+	if !found or object.value != i + 2 or object.text != "value " + (i + 2).str() { exit(3) }
+	number, found = values["number":int64]
+	if !found or number != 7 { exit(4) }
+	text, found = values["text":string]
+	if !found or text != "initial" { exit(5) }
+	truth, found = values["bool":bool]
+	if !found or !truth { exit(6) }
+	capture = new InterfaceGlobalValue(i + 4)
+	InterfaceGlobalCallback = fn (delta:int64) int64 { ret capture.value + delta }
+	capture = nil
+	if (InterfaceGlobalCallback)(interfaceGlobalReplaceCallback()) != i + 9 { exit(7) }
+	if (InterfaceGlobalCallback)(5) != 6 { exit(8) }
+	callback = InterfaceGlobalCallback
+	InterfaceGlobalCallback = nil
+	if callback(6) != 7 { exit(9) }
+	InterfaceGlobalPair = interfaceGlobalPair
+	first, err = (InterfaceGlobalPair)(i)
+	if first != i + 2 or err != nil { exit(10) }
+	InterfaceGlobalPair = nil
+}
+fn main()
+{
+	if InterfaceGlobalReader != nil or InterfaceGlobalBox != nil or InterfaceGlobalCallback != nil or InterfaceGlobalPair != nil { exit(11) }
+	if InterfaceGlobalConstructed != 2 or InterfaceGlobalInitial.read(1) != 12 { exit(12) }
+	InterfaceGlobalInitial = nil
+	for i = 0; i < 100000; i += 1 { interfaceGlobalWork(i) }
+	if InterfaceGlobalConstructed != 500002 or InterfaceGlobalDestroyed != 500001 { exit(13) }
+	println("interface globals ok")
+}

@@ -1,0 +1,25 @@
+diff --git a/stdlib/runtime/coro.meh b/stdlib/runtime/coro.meh
+index f9f1706c..91d72975 100644
+--- a/stdlib/runtime/coro.meh
++++ b/stdlib/runtime/coro.meh
+@@ -1605,5 +1605,15 @@ fn coroWorkerRun(worker:uint64, coro:uint64, schedulerContext:uint64)
+-	useArena = rawLoad32(coro, CoroDescriptorUseArenaOffset) != 0
+-	coroPrepareRun(coro, rawLoadPtr(worker, 24), rawLoadPtr(worker, 16),
+-		useArena, coroUseArena,
+-		coroArenaSize, coroStackReservation, coroInitialStack,
+-		meh_coro_bootstrap_address())
++	exec = rawLoadPtr(coro, 0)
++	if exec == uint(0) or rawLoadPtr(exec, CoroExecStackOffset) == uint(0) or
++		rawLoad32(exec, CoroExecStartedOffset) == 0
++	{
++		useArena = rawLoad32(coro, CoroDescriptorUseArenaOffset) != 0
++		coroPrepareRun(coro, rawLoadPtr(worker, 24), rawLoadPtr(worker, 16),
++			useArena, coroUseArena,
++			coroArenaSize, coroStackReservation, coroInitialStack,
++			meh_coro_bootstrap_address())
++	}
++	else
++	{
++		// Established resumes need only the existing per-run root reset.
++		rawStorePtr(exec, CoroExecRootsOffset, 0)
++	}

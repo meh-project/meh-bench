@@ -1,0 +1,82 @@
+mut RecordTaskDeaths:int64
+interface RecordTaskConsumer { fn run(value:RecordTaskValue, gate:chan[int64], out:chan[int64]) }
+class RecordTaskProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { RecordTaskDeaths += 1 }
+}
+struct RecordTaskLeaf { text:string; probe:RecordTaskProbe }
+struct RecordTaskValue { code:int64; leaf:RecordTaskLeaf; values:[]int64 }
+class RecordTaskHolder { value:RecordTaskValue }
+class RecordTaskCaller
+{
+	fn run(value:RecordTaskValue, gate:chan[int64], out:chan[int64]) { recordTaskRead(value, gate, out) }
+}
+fn recordTaskValue(code:int64) RecordTaskValue
+{
+	probe = new RecordTaskProbe(code)
+	ret new RecordTaskValue{code:code, leaf:new RecordTaskLeaf{text:"record", probe:probe}, values:[10]}
+}
+fn recordTaskRead(value:RecordTaskValue, gate:chan[int64], out:chan[int64])
+{
+	<-gate
+	if value.leaf.text != "record" or value.values[0] != 10 { exit(1) }
+	if value.leaf.probe.code != value.code { exit(2) }
+	out <- value.code
+}
+fn recordTaskBorrow(value:borrow[RecordTaskValue], gate:chan[int64], out:chan[int64])
+{
+	<-gate
+	out <- value.code
+}
+fn clearTaskRecord(holder:RecordTaskHolder, gate:chan[int64]) chan[int64] { holder.value = new RecordTaskValue; ret gate }
+fn recordTaskRound()
+{
+	gate = new(chan[int64], 1)
+	out = new(chan[int64], 1)
+	original = recordTaskValue(1)
+	handle = co recordTaskRead(original, gate, out)
+	original.code = 99
+	original.leaf.text = "changed"
+	original.leaf.probe = nil
+	original.values = [99]
+	original = new RecordTaskValue
+	gate <- 0
+	if out.recv() != 1 { exit(3) }
+	wait(handle)
+	handle = co recordTaskRead(recordTaskValue(2), gate, out)
+	gate <- 0
+	if out.recv() != 2 { exit(4) }
+	wait(handle)
+	holder = new RecordTaskHolder
+	holder.value = recordTaskValue(3)
+	caller = new RecordTaskCaller
+	handle = co caller.run(holder.value, clearTaskRecord(holder, gate), out)
+	gate <- 0
+	if out.recv() != 3 { exit(5) }
+	wait(handle)
+	consumer:RecordTaskConsumer = caller
+	handle = co consumer.run(recordTaskValue(4), gate, out)
+	gate <- 0
+	if out.recv() != 4 { exit(6) }
+	wait(handle)
+	callback = fn (value:RecordTaskValue, gate:chan[int64], out:chan[int64]) { recordTaskRead(value, gate, out) }
+	handle = co callback(recordTaskValue(5), gate, out)
+	gate <- 0
+	if out.recv() != 5 { exit(7) }
+	wait(handle)
+	handle = co recordTaskBorrow(recordTaskValue(6), gate, out)
+	gate <- 0
+	if out.recv() != 6 { exit(8) }
+	wait(handle)
+	free(gate)
+	free(out)
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { recordTaskRound() }
+	if RecordTaskDeaths != 60000 { println(RecordTaskDeaths); exit(9) }
+	println("coroutine records ok")
+	eprintln("coroutine records stderr ok")
+}

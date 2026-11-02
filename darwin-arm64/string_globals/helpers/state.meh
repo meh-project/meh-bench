@@ -1,0 +1,13 @@
+@mod helpers
+
+mut Greeting:string = "imported"
+mut Empty:string
+
+fn Update(value:string)
+{
+	Greeting = value
+	Empty = Greeting
+}
+
+fn Read() string { ret Greeting }
+fn Shadow(Greeting:string) string { ret Greeting }

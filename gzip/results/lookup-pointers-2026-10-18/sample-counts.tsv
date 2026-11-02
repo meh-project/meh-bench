@@ -1,0 +1,9 @@
+cohort	timed_executions
+compress-confirmed-samples.tsv	4950
+compress-period5-confirmed-samples.tsv	1125
+coroutine-confirmed-samples.tsv	4950
+coroutine-small-confirmed-samples.tsv	2250
+pointers-pilot-samples.tsv	990
+production-confirmed-samples.tsv	4950
+production-small-confirmed-samples.tsv	2250
+TOTAL	21465

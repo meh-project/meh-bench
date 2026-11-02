@@ -1,0 +1,191 @@
+[
+  {
+    "name": "memory-00",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "memory",
+    "rounds": 84,
+    "prefix": "literal84-memory-00",
+    "input": "/tmp/meh-compression-audit/mixed.input"
+  },
+  {
+    "name": "memory-01",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "memory",
+    "rounds": 84,
+    "prefix": "literal84-memory-01",
+    "input": "/tmp/meh-compression-audit/random.input"
+  },
+  {
+    "name": "memory-03",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "memory",
+    "rounds": 84,
+    "prefix": "literal84-memory-03",
+    "input": "/tmp/meh-compression-audit/text.input"
+  },
+  {
+    "name": "memory-21",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "memory",
+    "rounds": 84,
+    "prefix": "literal84-memory-21",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-7.input"
+  },
+  {
+    "name": "stream-00",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-00",
+    "input": "/tmp/meh-compression-audit/mixed.input"
+  },
+  {
+    "name": "stream-01",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-01",
+    "input": "/tmp/meh-compression-audit/random.input"
+  },
+  {
+    "name": "stream-05",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-05",
+    "input": "/tmp/meh-compression-corpora/inputs/aozora/tsuki-ni-hoeru.utf8.txt"
+  },
+  {
+    "name": "stream-11",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-11",
+    "input": "/tmp/meh-compression-corpora/inputs/canterbury/kennedy.xls"
+  },
+  {
+    "name": "stream-15",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-15",
+    "input": "/tmp/meh-compression-corpora/inputs/canterbury/sum"
+  },
+  {
+    "name": "stream-18",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-18",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input"
+  },
+  {
+    "name": "stream-20",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-20",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-5.input"
+  },
+  {
+    "name": "stream-21",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "stream",
+    "rounds": 84,
+    "prefix": "literal84-stream-21",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-7.input"
+  },
+  {
+    "name": "coroutine-00",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-00",
+    "input": "/tmp/meh-compression-audit/mixed.input"
+  },
+  {
+    "name": "coroutine-01",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-01",
+    "input": "/tmp/meh-compression-audit/random.input"
+  },
+  {
+    "name": "coroutine-03",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-03",
+    "input": "/tmp/meh-compression-audit/text.input"
+  },
+  {
+    "name": "coroutine-04",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-04",
+    "input": "/tmp/meh-compression-corpora/inputs/aozora/haru-to-shura.utf8.txt"
+  },
+  {
+    "name": "coroutine-11",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-11",
+    "input": "/tmp/meh-compression-corpora/inputs/canterbury/kennedy.xls"
+  },
+  {
+    "name": "coroutine-14",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-14",
+    "input": "/tmp/meh-compression-corpora/inputs/canterbury/ptt5"
+  },
+  {
+    "name": "coroutine-17",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-17",
+    "input": "/tmp/meh-compression-corpora/inputs/oracc/saa01.utf8.txt"
+  },
+  {
+    "name": "coroutine-20",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-20",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-5.input"
+  },
+  {
+    "name": "coroutine-21",
+    "root": "/tmp/meh-append-literal-20261019/performance",
+    "data_root": "/tmp/meh-append-literal-20261019/performance/timing/results",
+    "fixture": "coroutine",
+    "rounds": 84,
+    "prefix": "literal84-coroutine-21",
+    "input": "/tmp/meh-gzip-overlap-flush-20261018/periodic-7.input"
+  }
+]

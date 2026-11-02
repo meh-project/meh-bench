@@ -1,0 +1,12 @@
+wrote TMP
+BUILD SOURCE/tests/concurrency/frame_root_homes.meh: starting
+BUILD TMP -> TMP: compiling
+BUILD TMP: linked
+BUILD SOURCE/tests/concurrency/frame_root_homes.meh -> TMP: compiling
+BUILD SUCCEEDED: SOURCE/tests/concurrency/frame_root_homes.meh
+BUILD SOURCE/tests/concurrency/frame_root_homes.meh: starting
+BUILD TMP -> TMP: compiling
+BUILD TMP: linked
+BUILD SOURCE/tests/concurrency/frame_root_homes.meh -> TMP: compiling
+BUILD SUCCEEDED: SOURCE/tests/concurrency/frame_root_homes.meh
+frame-root homes: ok

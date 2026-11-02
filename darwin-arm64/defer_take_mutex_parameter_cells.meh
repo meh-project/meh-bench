@@ -1,0 +1,27 @@
+@mod defer_take_mutex_parameter_cells
+
+@manual
+fn registerMutexDefers(mutex:take mutex)
+{
+	defer { free(mutex) }
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration == 0
+		{
+			defer { mutex.lock(); println("A"); mutex.unlock() }
+		}
+		else
+		{
+			defer { mutex.lock(); println("B"); mutex.unlock() }
+		}
+	}
+}
+
+fn main() int64
+{
+	mutex = new(mutex)
+	registerMutexDefers(take(mutex))
+	println("take mutex loop defer ok")
+	eprintln("take mutex loop defer stderr ok")
+	ret 0
+}

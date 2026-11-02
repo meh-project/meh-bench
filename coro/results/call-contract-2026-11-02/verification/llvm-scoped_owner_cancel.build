@@ -1,0 +1,10 @@
+BUILD SOURCE/tests/concurrency/scoped_owner_cancel.meh: starting
+BUILD SOURCE/tests/concurrency/scoped_owner_cancel.meh -> EVIDENCE/bin/llvm-scoped_owner_cancel: compiling
+BUILD EVIDENCE/bin/llvm-scoped_owner_cancel: generating LLVM IR
+BUILD EVIDENCE/bin/llvm-scoped_owner_cancel: optimising LLVM IR
+BUILD EVIDENCE/bin/llvm-scoped_owner_cancel: generating native object
+BUILD EVIDENCE/bin/llvm-scoped_owner_cancel: preparing runtime
+BUILD EVIDENCE/bin/llvm-scoped_owner_cancel: compiling native sources
+BUILD EVIDENCE/bin/llvm-scoped_owner_cancel: linking
+BUILD EVIDENCE/bin/llvm-scoped_owner_cancel: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/scoped_owner_cancel.meh

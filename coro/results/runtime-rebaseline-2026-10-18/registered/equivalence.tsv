@@ -1,0 +1,3 @@
+fixture	caller_objects_equal	normalised_programs_equal
+fanout	yes	yes
+spawnwarm	yes	yes

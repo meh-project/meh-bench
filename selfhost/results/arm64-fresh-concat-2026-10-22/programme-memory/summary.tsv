@@ -1,0 +1,6 @@
+fixture	role	kernel_peak_rss_bytes	sampled_peak_rss_bytes	kernel_peak_footprint_bytes	samples
+syntax-runtime	baseline	1736704	1736704	1065248	8
+syntax-runtime	candidate	1736704	1736704	1081632	8
+syntax-runtime	llvm	2244608	2244608	1179960	14
+capacity	baseline	38895616	37830656	38420816	3
+capacity	candidate	38912000	37847040	38453608	3

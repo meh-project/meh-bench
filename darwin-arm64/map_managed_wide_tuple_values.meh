@@ -1,0 +1,69 @@
+@mod map_managed_wide_tuple_values
+
+mut Destroyed:int64
+
+class ManagedWideMapProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+fn makeMap[T](value:T) map[string]T
+{
+	ret map[string]T{"seed":value}
+}
+
+fn exerciseMap()
+{
+	values = makeMap((new ManagedWideMapProbe(1), "old", new ManagedWideMapProbe(2)))
+	if true
+	{
+		held = values["seed"]
+		values["copy"] = values["seed"]
+		values["seed"] = (new ManagedWideMapProbe(3), "replacement", new ManagedWideMapProbe(4))
+		if Destroyed != 0 { exit(1) }
+		first, label, second = held
+		if first.value != 1 or label != "old" or second.value != 2 { exit(2) }
+
+		observed, found = values["seed"]
+		if !found { exit(3) }
+		first, label, second = observed
+		if first.value != 3 or label != "replacement" or second.value != 4 { exit(4) }
+
+		values["free"] = (new ManagedWideMapProbe(5), "free", new ManagedWideMapProbe(6))
+		count = 0
+		for key, row = values
+		{
+			first, label, second = row
+			if key == "seed"
+			{
+				if first.value != 3 or label != "replacement" or second.value != 4 { exit(5) }
+			}
+			else if key == "copy"
+			{
+				if first.value != 1 or label != "old" or second.value != 2 { exit(11) }
+			}
+			else if key == "free"
+			{
+				if first.value != 5 or label != "free" or second.value != 6 { exit(6) }
+			}
+			else { exit(7) }
+			count += 1
+		}
+		if count != 3 or Destroyed != 0 { exit(8) }
+
+		delete(values, "seed")
+		delete(values, "copy")
+		if Destroyed != 0 { exit(9) }
+		free(take(values))
+		if Destroyed != 2 { eprintln("map-free destructions: " + Destroyed.str()); exit(12) }
+	}
+	if Destroyed != 6 { eprintln("managed tuple map destructions: " + Destroyed.str()); exit(10) }
+}
+
+fn main()
+{
+	exerciseMap()
+	println("managed three-word tuple map values ok: " + Destroyed.str())
+}

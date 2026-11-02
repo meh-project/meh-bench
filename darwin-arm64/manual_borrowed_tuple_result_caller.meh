@@ -1,0 +1,46 @@
+@mod manualborrowedtupleresultcaller
+
+mut Destroyed:int64
+class Probe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+@manual
+fn around[T](pair:borrow[T]) int64, borrow(pair) T { ret 7, pair }
+
+@manual
+fn temporarySource()
+{
+	tag, view = around((new Probe(9), int64(11)))
+	if Destroyed != 0 { eprintln("temporary source destroyed before result use"); exit(1) }
+	probe, marker = view
+	if tag != 7 or probe.value != 9 or marker != 11 { exit(2) }
+	free(take(probe))
+}
+
+@manual
+fn borrowedSource[T](pair:borrow[T])
+{
+	tag, view = around(pair)
+	probe, marker = view
+	if tag != 7 or probe.value != 13 or marker != 17 or Destroyed != 1 { exit(3) }
+}
+
+fn callerSource()
+{
+	pair = (new Probe(13), int64(17))
+	borrowedSource(pair)
+	if Destroyed != 1 { exit(4) }
+}
+
+fn main()
+{
+	temporarySource()
+	if Destroyed != 1 { exit(5) }
+	callerSource()
+	if Destroyed != 2 { exit(6) }
+	println("manual borrowed tuple result caller ok")
+}

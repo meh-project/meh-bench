@@ -1,0 +1,1 @@
+Verified complete sequential extraction, PAX metadata, sizes/SHA, hardlinks, inventory, gzip trailer and closing originals before relocating only completed checkout archive bundles into this retained archive. Original compressed bundles, manifests and metadata remain byte-for-byte recoverable; no compiler producer or active source is retired.

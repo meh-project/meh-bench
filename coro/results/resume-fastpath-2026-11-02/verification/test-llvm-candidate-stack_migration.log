@@ -1,0 +1,32 @@
+BUILD SOURCE/tests/concurrency/stack_migration.meh: starting
+BUILD SOURCE/tests/concurrency/stack_migration.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/stack_migration.meh
+BUILD SOURCE/tests/concurrency/stack_migration.meh: starting
+BUILD SOURCE/tests/concurrency/stack_migration.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: repairing coroutine stack checks
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/stack_migration.meh
+BUILD SOURCE/tests/concurrency/stack_migration.meh: starting
+BUILD SOURCE/tests/concurrency/stack_migration.meh -> TMP: compiling
+BUILD TMP: generating LLVM IR
+BUILD TMP: optimising LLVM IR
+BUILD TMP: generating native object
+BUILD TMP: preparing runtime
+BUILD TMP: compiling native sources
+BUILD TMP: linking
+BUILD TMP: linked
+BUILD SUCCEEDED: SOURCE/tests/concurrency/stack_migration.meh
+stack migration: ok

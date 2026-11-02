@@ -1,0 +1,65 @@
+// workload: a representative program exercising structs, classes, generics,
+// lists, string building and control flow, so compiler benchmarks measure a
+// realistic parse/sema/codegen job rather than a trivial one.
+struct Point
+{
+	x:int64
+	y:int64
+}
+
+class Counter
+{
+	n:int64
+	fn init()
+	{
+	}
+	fn bump()
+	{
+		self.n = self.n + 1
+	}
+}
+
+fn identity[T](v:T) T
+{
+	ret v
+}
+
+fn totalOf(xs:[]int64) int64
+{
+	total = 0
+	for x = xs
+	{
+		total = total + x
+	}
+	ret total
+}
+
+fn main()
+{
+	pts = new([]Point)
+	for i = 0; i < 100; i += 1
+	{
+		p = new Point
+		p.x = i
+		p.y = i * 2
+		append(pts, p)
+	}
+	c = new Counter
+	for i = 0; i < 1000; i += 1
+	{
+		c.bump()
+	}
+	ns = new([]int64)
+	for i = 0; i < 100; i += 1
+	{
+		append(ns, i)
+	}
+	total = totalOf(ns)
+	got = identity(42)
+	s = ""
+	for i = 0; i < 1000; i += 1
+	{
+		s = s + "x"
+	}
+	println("pts {} counter {} total {} identity {} len {}", len(pts), c.n, total, got, len(s))
+}

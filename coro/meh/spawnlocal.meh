@@ -1,0 +1,51 @@
+@inc os
+@inc benchmark
+
+fn Worker(start:chan[int64], arrived:waitgroup, returned:waitgroup, done:chan[int64], identities:chan[int64])
+{
+	arrived.done()
+	_ = <-start
+	identities <- benchmark.CoroWorkerIdentity()
+	done <- 1
+	returned.done()
+}
+
+fn main()
+{
+	n = benchmark.CoroTaskCount(100000)
+	benchmark.CoroDisableNativeWorkers()
+	start = new(chan[int64], 1)
+	arrived = new waitgroup
+	returned = new waitgroup
+	arrived.add(n)
+	returned.add(n)
+	done = new(chan[int64], n)
+	identities = new(chan[int64], n)
+	t0 = nano()
+	for i=1:n
+	{
+		handle = co Worker(start, arrived, returned, done, identities)
+		detach(handle)
+	}
+	arrived.join()
+	close(start)
+	total = 0
+	invalidIdentities = 0
+	for i=1:n
+	{
+		total += <-done
+		if <-identities != 0 { invalidIdentities += 1 }
+	}
+	returned.join()
+	elapsed = nano() - t0
+	if total != n or invalidIdentities != 0
+	{
+		eprintln("spawnlocal: completed {}, invalid worker identities {}", total, invalidIdentities)
+		exit(1)
+	}
+	println("spawnlocal {} -> {}", n, total)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+	free(arrived)
+	free(returned)
+}

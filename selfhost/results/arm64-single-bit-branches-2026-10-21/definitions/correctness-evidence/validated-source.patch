@@ -1,0 +1,218 @@
+diff --git a/bench/darwin-arm64/local_scalar_local_cache.meh b/bench/darwin-arm64/local_scalar_local_cache.meh
+index ac7fe420..b3e7cf78 100644
+--- a/bench/darwin-arm64/local_scalar_local_cache.meh
++++ b/bench/darwin-arm64/local_scalar_local_cache.meh
+@@ -136,6 +136,69 @@ fn zeroNonzeroFallback(value:int64) int64
+ 	ret 2
+ }
+ 
++// The same two-bit truth-table encoding, now testing masks in either order.
++fn maskWidths(v0:int8, v1:uint8, v2:int16, v3:uint16, v4:int32, v5:uint32, v6:int64, v7:uint64) int64
++{
++	result:int64 = 0
++	if (v0 & 128) == 0 { result += 1 }
++	if 0 != (128 & v0) { result += 2 }
++	if (v1 & 128) == 0 { result += 4 }
++	if 0 != (128 & v1) { result += 8 }
++	if (v2 & 32768) == 0 { result += 16 }
++	if 0 != (32768 & v2) { result += 32 }
++	if (v3 & 32768) == 0 { result += 64 }
++	if 0 != (32768 & v3) { result += 128 }
++	if (v4 & 2147483648) == 0 { result += 256 }
++	if 0 != (2147483648 & v4) { result += 512 }
++	if (v5 & 2147483648) == 0 { result += 1024 }
++	if 0 != (2147483648 & v5) { result += 2048 }
++	if (v6 & 4294967296) == 0 { result += 4096 }
++	if 0 != (4294967296 & v6) { result += 8192 }
++	if (v7 & 0x8000000000000000) == 0 { result += 16384 }
++	if 0 != (0x8000000000000000 & v7) { result += 32768 }
++	ret result
++}
++
++fn maskHighSigned(value:int64) int64
++{
++	if (value & (-9223372036854775808)) == 0 { ret 1 }
++	ret 2
++}
++
++fn maskEffects(value:int64) int64
++{
++	result:int64 = 0
++	if ((zeroEffectValue(value) & (8))) == 0 { result += 1 }
++	if (0) != (((4) & zeroEffectValue(value))) { result += 2 }
++	ret result
++}
++
++fn maskExpression(value:int64) int64
++{
++	if ((value + 1) & 16) == 0 { ret 1 }
++	ret 2
++}
++
++fn maskDynamicFallback(value:int64, mask:int64) int64
++{
++	if (value & mask) == 0 { ret 1 }
++	ret 2
++}
++
++fn maskMultipleFallback(value:int64) int64
++{
++	result:int64 = 0
++	if (value & 3) == 0 { result += 1 }
++	if (value & (-4)) == 0 { result += 2 }
++	ret result
++}
++
++fn maskZeroFallback(value:int64) int64
++{
++	if (zeroEffectValue(value) & 0) == 0 { ret 1 }
++	ret 2
++}
++
+ fn main() int64
+ {
+ 	if defaultZero(4) != 0 or localInit(6) != 7 or localReassign(4) != 9 { ret 1 }
+@@ -144,16 +207,24 @@ fn main() int64
+ 	if capacity(1, 2) != 15 or compoundCachedRHS(4, 5) != 9 { ret 4 }
+ 	if nestedCompoundTarget(0, 7) != 7 or nestedCompoundTarget(1, 7) != 8 { ret 5 }
+ 	if callFallback(3) != 3 or narrowFallback(4) != 5 or loopFallback(4) != 6 { ret 6 }
+-	values:[]int64 = [0, 1, -1, 256, 65536, 4294967296, -9223372036854775808, 9223372036854775807]
+-	expected:[]int64 = [0x5555, 0xAAAA, 0xAAAA, 0xAAA5, 0xAA55, 0xA555, 0xA555, 0xAAAA]
++	values:[]int64 = [0, 1, -1, 128, 256, 32768, 65536, 2147483648, 4294967296, -9223372036854775808, 9223372036854775807]
++	expected:[]int64 = [0x5555, 0xAAAA, 0xAAAA, 0xAAAA, 0xAAA5, 0xAAA5, 0xAA55, 0xAA55, 0xA555, 0xA555, 0xAAAA]
++	maskExpected:[]int64 = [0x5555, 0x5555, 0xAAAA, 0x555A, 0x5555, 0x55A5, 0x5555, 0x5A55, 0x6555, 0x9555, 0x6AAA]
+ 	for i = 0; i < len(values); i += 1
+ 	{
+ 		if zeroWidths(int8(values[i]), uint8(values[i]), int16(values[i]), uint16(values[i]), int32(values[i]), uint32(values[i]), int64(values[i]), uint64(values[i])) != expected[i] { println("zero width row " + i.str()); ret 7 }
++		if maskWidths(int8(values[i]), uint8(values[i]), int16(values[i]), uint16(values[i]), int32(values[i]), uint32(values[i]), int64(values[i]), uint64(values[i])) != maskExpected[i] { println("mask width row " + i.str()); ret 12 }
+ 	}
+ 	if zeroEffectBranches(0) != 1 or zeroEffectBranches(1) != 2 or zeroEffectBranches(-1) != 2 or zeroEffectCount != 6 { ret 8 }
+ 	if zeroExpression(0) != 2 or zeroExpression(1) != 1 or zeroExpression(2) != 2 { ret 9 }
+ 	if zeroFloatFallback(0.0) != 1 or zeroFloatFallback(-0.0) != 1 or zeroFloatFallback(1.0) != 2 { ret 10 }
+ 	if zeroNonzeroFallback(0) != 2 or zeroNonzeroFallback(1) != 1 or zeroNonzeroFallback(-1) != 2 { ret 11 }
++	if maskHighSigned(0) != 1 or maskHighSigned(-9223372036854775808) != 2 or maskHighSigned(-1) != 2 or maskHighSigned(9223372036854775807) != 1 { println("signed high mask"); ret 13 }
++	if maskEffects(0) != 1 or maskEffects(4) != 3 or maskEffects(8) != 0 or maskEffects(12) != 2 or zeroEffectCount != 14 { println("mask effects"); ret 14 }
++	if maskExpression(-1) != 1 or maskExpression(0) != 1 or maskExpression(15) != 2 or maskExpression(16) != 2 { println("mask expression"); ret 15 }
++	if maskDynamicFallback(0, 1) != 1 or maskDynamicFallback(1, 1) != 2 or maskDynamicFallback(8, 3) != 1 or maskDynamicFallback(3, 3) != 2 { println("dynamic mask fallback"); ret 16 }
++	if maskMultipleFallback(0) != 3 or maskMultipleFallback(1) != 2 or maskMultipleFallback(2) != 2 or maskMultipleFallback(4) != 1 or maskMultipleFallback(8) != 1 or maskMultipleFallback(-1) != 0 { println("multiple mask fallback"); ret 17 }
++	if maskZeroFallback(-1) != 1 or maskZeroFallback(1) != 1 or zeroEffectCount != 16 { println("zero mask effects"); ret 18 }
+ 	println("scalar local cache ok")
+ 	ret 0
+ }
+diff --git a/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh b/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
+index 9dda3823..0c42375b 100644
+--- a/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
++++ b/bench/darwin-arm64/runner/checks/08_numeric_codegen.sh
+@@ -195,7 +195,7 @@ check_scalar_local_cache() {
+ 	"$nm" -n -g --defined-only "$object" > "$TMP/local-scalar-local-cache-object.symbols"
+ 	"$OBJDUMP" -dr "$object" > "$TMP/local-scalar-local-cache-object.disassembly-all"
+ 	symbols="$TMP/local-scalar-local-cache-object.symbols"
+-	for name in defaultZero localInit localReassign branchAssign branchDeclarationFallback capacity compoundCachedRHS nestedCompoundTarget callFallback narrowFallback loopFallback zeroWidths zeroEffectBranches zeroExpression zeroFloatFallback zeroNonzeroFallback; do
++	for name in defaultZero localInit localReassign branchAssign branchDeclarationFallback capacity compoundCachedRHS nestedCompoundTarget callFallback narrowFallback loopFallback zeroWidths zeroEffectBranches zeroExpression zeroFloatFallback zeroNonzeroFallback maskWidths maskHighSigned maskEffects maskExpression maskDynamicFallback maskMultipleFallback maskZeroFallback; do
+ 		disassembly="$TMP/local-scalar-local-cache-$name.disassembly"
+ 		slice_object_symbol "$symbols" "$name" "$TMP/local-scalar-local-cache-object.disassembly-all" "$disassembly" || return 1
+ 	done
+@@ -278,7 +278,27 @@ check_scalar_local_cache() {
+ 			printf 'error: %s incorrectly selected an integer zero branch\n' "$name" >&2; return 1;
+ 		fi
+ 	done
+-	printf 'scalar local cache check: assigned locals use remaining registers; compound targets and excess locals stay stack-backed; integer zero branches retain truth tables\n'
++	for name in maskWidths maskHighSigned maskEffects maskExpression; do
++		disassembly="$TMP/local-scalar-local-cache-$name.disassembly"
++		grep -Eq '[[:space:]]tbn?z[[:space:]]+[wx][0-9]+,' "$disassembly" || {
++			printf 'error: %s did not select a single-bit branch\n' "$name" >&2; return 1;
++		}
++		grep -Eq '[[:space:]]b[[:space:]]' "$disassembly" || {
++			printf 'error: %s omitted the long-range false branch\n' "$name" >&2; return 1;
++		}
++	done
++	for spec in 7:7 15:f 31:1f 32:20 63:3f; do
++		IFS=: read -r offset decimal <<< "$spec"
++		grep -Eiq "[[:space:]]tbn?z[[:space:]]+[wx][0-9]+, #($offset|0x$decimal)," "$TMP/local-scalar-local-cache-maskWidths.disassembly" || {
++			printf 'error: maskWidths did not test bit %s\n' "$offset" >&2; return 1;
++		}
++	done
++	for name in maskDynamicFallback maskMultipleFallback maskZeroFallback; do
++		if grep -Eq '[[:space:]]tbn?z[[:space:]]' "$TMP/local-scalar-local-cache-$name.disassembly"; then
++			printf 'error: %s incorrectly selected a literal single-bit branch\n' "$name" >&2; return 1;
++		fi
++	done
++	printf 'scalar local cache check: cached homes, zero comparisons and literal single-bit branches retain semantics and conservative fallbacks\n'
+ }
+ 
+ check_typed_local_shadowing() {
+diff --git a/mehc/arm64_constant_branches.meh b/mehc/arm64_constant_branches.meh
+index ad30e51c..06bac912 100644
+--- a/mehc/arm64_constant_branches.meh
++++ b/mehc/arm64_constant_branches.meh
+@@ -1,6 +1,45 @@
+ @mod mehc
+ @dot compiler
+ 
++// A single signed minimum literal is a valid bit-63 mask. Other negative
++// literal expressions retain their normal arithmetic and checked fallbacks.
++fn arm64MaskLiteralBit(n:Node) int64
++{
++	for n != nil and n.kind == N.Group and len(n.parts) == 1 { n = n.parts[0] }
++	if n == nil { ret -1 }
++	negative = false
++	if n.kind == N.Unary and n.text == "-" and len(n.parts) == 1
++	{
++		negative = true
++		n = n.parts[0]
++		for n != nil and n.kind == N.Group and len(n.parts) == 1 { n = n.parts[0] }
++	}
++	if n == nil or n.kind != N.IntLit { ret -1 }
++	value = n.value
++	if value == -9223372036854775808 { ret 63 }
++	if negative or value <= 0 or (value & (value - 1)) != 0 { ret -1 }
++	bit = int64(0)
++	for value > 1 { value = value >> 1; bit += 1 }
++	ret bit
++}
++
++// Integer AND uses full-width, already normalised operand values. A pure
++// literal mask needs no evaluation; retain the other operand exactly once.
++// TBZ/TBNZ reach only the adjacent label; B preserves the old B.cond/CBZ reach.
++fn arm64SingleBitMaskBranchFalse(n:Node, op:string, label:string, s:Arm64State) string
++{
++	left = n.parts[0]
++	right = n.parts[1]
++	bit = arm64MaskLiteralBit(right)
++	operand = left
++	if bit < 0 { bit = arm64MaskLiteralBit(left); operand = right }
++	if bit < 0 or !arm64IntegerType(arm64ExprType(operand, s)) { ret "" }
++	near = arm64Label(s)
++	instruction = "tbz"
++	if op == "!=" { instruction = "tbnz" }
++	ret arm64Expr(operand, s, 1) + "  " + instruction + " x0, #" + bit.str() + ", " + near + "\n  b " + label + "\n" + near + ":\n"
++}
++
+ // Zero has no effects, so either operand order can evaluate the integer once.
+ // Keep its normal width conversion and checks; CBZ has B.cond's branch reach.
+ fn arm64IntegerZeroBranchFalse(n:Node, label:string, s:Arm64State) string
+@@ -14,6 +53,11 @@ fn arm64IntegerZeroBranchFalse(n:Node, label:string, s:Arm64State) string
+ 	if right.kind == N.IntLit and right.value == 0 { value = left }
+ 	else if left.kind == N.IntLit and left.value == 0 { value = right }
+ 	if value == nil or !arm64IntegerType(arm64ExprType(value, s)) { ret "" }
++	if value.kind == N.Binary and value.text == "&" and len(value.parts) == 2
++	{
++		maskBranch = arm64SingleBitMaskBranchFalse(value, n.text, label, s)
++		if len(maskBranch) > 0 { ret maskBranch }
++	}
+ 	instruction = "cbz"
+ 	if n.text == "==" { instruction = "cbnz" }
+ 	ret arm64Expr(value, s, 1) + "  " + instruction + " x0, " + label + "\n"
+diff --git a/mehc/build_cache.meh b/mehc/build_cache.meh
+index 9e30a3ce..10bdad4c 100644
+--- a/mehc/build_cache.meh
++++ b/mehc/build_cache.meh
+@@ -21,7 +21,7 @@ fn buildFlags(o:BuildOptions) string
+ 	s = cacheField(resolvedBackend(o)) + cacheField(llvmBuildIdentity(o)) + cacheField(selectedTarget(o)) + cacheField(sysroot)
+ 	s = s + cacheField(o.optimisation)
+ 	s += cacheField(o.cpu) + cacheField(targetAbiPolicy(o))
+-	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v15") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
++	if isDarwinArm64Backend(o) { s += cacheField("arm64-instructions-v16") + cacheField(arm64MachinePipeline()) + cacheField(arm64CoroutineArgumentPipeline()) }
+ 	s = s + cacheField(o.profile)
+ 	s = s + cacheField(o.stripMode)
+ 	s = s + cacheField(o.macosVersion)

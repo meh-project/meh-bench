@@ -1,0 +1,95 @@
+mut Deaths:int64
+interface BareProbeReader { fn read() int64 }
+class Probe
+{
+ value:int64
+ fn init(value:int64) { self.value = value }
+ fn deinit() { Deaths += 1 }
+ fn read() int64 { ret self.value }
+}
+struct BareLargeRecord { text:string; left:int64; right:int64 }
+extern fn cInterfaceCheck(value:BareProbeReader) int64
+extern fn cInterfaceCheckMany(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, value:BareProbeReader) int64
+extern fn cInterfaceMixed(first:float64, value:BareProbeReader, last:float64, count:int64) float64
+extern fn cInterfaceEcho(value:BareProbeReader) BareProbeReader
+extern fn cInterfacePair(value:BareProbeReader) BareProbeReader, int64
+extern fn cInterfaceAfterString(text:string, value:BareProbeReader) BareProbeReader
+extern fn cInterfaceAfterLarge(record:BareLargeRecord, value:BareProbeReader) BareProbeReader
+extern fn cAnyEcho(value:any) any
+
+@manual
+fn cInterfaceManualCheck(value:Probe) int64 { ret cInterfaceCheck(value) }
+
+@manual
+fn cManualAnyEcho(value:int64) any { ret cAnyEcho(value) }
+
+@manual
+fn cManualAnyClassEcho(value:Probe) any { ret cAnyEcho(value) }
+
+fn main()
+{
+	if cInterfaceCheck(nil) != 0 { exit(1) }
+	nilEcho = cInterfaceEcho(nil)
+	if nilEcho != nil { exit(2) }
+	if cInterfaceCheck(new Probe(35)) != 37 or Deaths != 1 { exit(3) }
+	manualOwner = new Probe(36)
+	if cInterfaceManualCheck(manualOwner) != 37 or Deaths != 1 { exit(4) }
+	free(manualOwner)
+	if Deaths != 2 { exit(5) }
+	first = new Probe(37)
+	if cInterfaceCheck(first) != 37 { exit(6) }
+	reader:BareProbeReader = first
+	if cInterfaceCheckMany(1, 2, 3, 4, 5, 6, 7, reader) != 65 { exit(7) }
+	if cInterfaceMixed(1.5, reader, 2.25, 4) != 10.75 { exit(8) }
+	echoed = cInterfaceEcho(reader)
+	if echoed.read() != 37 { exit(9) }
+	paired, tag = cInterfacePair(reader)
+	if paired.read() != 37 or tag != 77 { exit(10) }
+	fromString = cInterfaceAfterString("borrowed temporary " + int64(18).str(), reader)
+	if fromString.read() != 37 { exit(11) }
+	fromLarge = cInterfaceAfterLarge(new BareLargeRecord{text:"record temporary " + int64(19).str(), left:11, right:13}, reader)
+	if fromLarge.read() != 37 { exit(12) }
+	first = nil
+	reader = nil
+	if Deaths != 2 { exit(13) }
+	echoed = nil
+	paired = nil
+	fromString = nil
+	fromLarge = nil
+	if Deaths != 3 { exit(14) }
+
+	scalarBox = cAnyEcho(41)
+	manualScalarBox = cManualAnyEcho(42)
+	values = map[string]any{"scalar":scalarBox, "manual scalar":manualScalarBox}
+	number, found = values["scalar":int64]
+	manualNumber, manualFound = values["manual scalar":int64]
+	if !found or !manualFound or number != 41 or manualNumber != 42 { exit(15) }
+	scalarBox = nil
+	manualScalarBox = nil
+	values = new(map[string]any)
+
+	anyObject = new Probe(51)
+	boxedObject = cAnyEcho(anyObject)
+	anyObject = nil
+	values = map[string]any{"object":boxedObject}
+	restored, found = values["object":Probe]
+	if !found or restored.value != 51 or Deaths != 3 { exit(16) }
+	boxedObject = nil
+	values = new(map[string]any)
+	if Deaths != 3 { exit(17) }
+	restored = nil
+	if Deaths != 4 { exit(18) }
+
+	manualAnyObject = new Probe(61)
+	manualBoxedObject = cManualAnyClassEcho(manualAnyObject)
+	free(manualAnyObject)
+	values = map[string]any{"manual object":manualBoxedObject}
+	manualRestored, found = values["manual object":Probe]
+	if !found or manualRestored.value != 61 or Deaths != 4 { exit(19) }
+	manualBoxedObject = nil
+	values = new(map[string]any)
+	if Deaths != 4 { exit(20) }
+	manualRestored = nil
+	if Deaths != 5 { exit(21) }
+	println("bare interface C extern ok")
+}

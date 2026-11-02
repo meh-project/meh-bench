@@ -1,0 +1,79 @@
+mut Cleanup:int64 = 0
+
+fn stringPair() string, bool { ret "branch", true }
+fn numberPair() int64, bool { ret 42, true }
+
+class TextBranch
+{
+	fn read() string { ret "text" }
+}
+
+class NumberBranch
+{
+	fn read() int64 { ret 9 }
+}
+
+interface BranchReader { fn read() int64 }
+
+fn choose(first:bool) int64
+{
+	result = 0
+	defer { Cleanup = result }
+	if first
+	{
+		v, ok = stringPair()
+		if !ok or v != "branch" { ret -1 }
+		receiver:TextBranch = new TextBranch
+		if receiver.read() != "text" { ret -2 }
+		if true
+		{
+			nested, valid = numberPair()
+			if !valid { ret -3 }
+			result = nested
+		}
+	}
+	else
+	{
+		v, ok = numberPair()
+		if !ok or v != 42 { ret -4 }
+		receiver:NumberBranch = new NumberBranch
+		reader:BranchReader = receiver
+		result = v + reader.read()
+	}
+	v, ok = numberPair()
+	if !ok { ret -5 }
+	ret result + v
+}
+
+fn shared(first:bool) int64
+{
+	if first { value = 3 }
+	else { value = 7 }
+	ret value
+}
+
+fn main() int64
+{
+	if choose(true) != 84 or Cleanup != 42 { ret 1 }
+	if choose(false) != 93 or Cleanup != 51 { ret 2 }
+	if shared(true) != 3 or shared(false) != 7 { ret 3 }
+	for i = 0; i < 2; i += 1
+	{
+		if i == 0
+		{
+			v, ok = stringPair()
+			if !ok or v != "branch" { ret 4 }
+			continue
+		}
+		v, ok = numberPair()
+		if !ok or v != 42 { ret 5 }
+	}
+	plain = 0
+	unsafe { plain = 11 }
+	if plain != 11 { ret 6 }
+	println("branch scopes ok")
+	eprintln("branch scopes stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

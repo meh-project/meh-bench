@@ -1,0 +1,1 @@
+darwin_arm64_coroutine_arguments_test: 69 argument/FP/cancellation/reuse/stack/trace runs pass with zero leaks; raw5 lowering, managed fallback and selector cache verified

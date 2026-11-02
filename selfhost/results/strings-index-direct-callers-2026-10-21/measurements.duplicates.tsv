@@ -1,0 +1,7 @@
+removed_relative_path	bytes	sha256	canonical
+compiler-triples/builders/baseline	8904944	87c3b696a43cfab01d94441998ecbe33972dca04aa84335e2cad33a3ccbe430f	.bench-work/evidence/strings-prefix-no-copy/selfhost/stages/third
+compiler-triples/builders/reference	8905136	ca65ced69ddacef0249460fd0d866f27ecc11400471f2eb8e564c63e8b7ccb37	.bench-work/evidence/strings-index-no-copy/selfhost/stages/third
+compiler-triples/builders/candidate	8905056	d986f4168f6474a880e310be5398cd406d02d0e683c58f491b966dc528ca1007	.bench-work/evidence/strings-index-direct-callers/selfhost/stages/third
+compiler-triples/outputs/baseline	8922416	324cb745947ed512947cbbd2469a0f1703162857a33c28e128beee1e10953d6d	compiler-triples/mehc
+compiler-triples/outputs/candidate	8922416	324cb745947ed512947cbbd2469a0f1703162857a33c28e128beee1e10953d6d	compiler-triples/mehc
+compiler-triples/outputs/reference	8922416	324cb745947ed512947cbbd2469a0f1703162857a33c28e128beee1e10953d6d	compiler-triples/mehc

@@ -1,0 +1,48 @@
+@dot ./callbacks
+
+fn named(input:Input) error
+{
+	input.count += 1
+	if input.count == 4 { ret error("callback failed") }
+	ret nil
+}
+
+fn main() int64
+{
+	input = new Input
+	handler = new Handler
+	handler.Set(fn (item:Input, values:[]string) error
+	{
+		item.count += len(values)
+		ret nil
+	})
+	if handler.Run(input, ["one", "two"]) != nil or input.count != 2 { ret 1 }
+	single = new Single
+	single.Set(named)
+	if single.Run(input) != nil or input.count != 3 { ret 2 }
+	problem = single.Run(input)
+	if problem == nil or problem.str() != "callback failed" or input.count != 4 { ret 3 }
+	callback = named
+	if callbacks.Invoke(callback, input) != nil or input.count != 5 { ret 4 }
+	if callbacks.Invoke(fn (item:Input) error
+	{
+		item.count += 1
+		ret nil
+	}, input) != nil or input.count != 6 { ret 5 }
+	input.narrow = uint8(250)
+	input.marker = uint8(99)
+	input.short = uint16(42)
+	input.narrow += uint8(10)
+	input.short += uint16(65535)
+	if input.narrow != 4 or input.marker != 99 or input.short != 41 { ret 6 }
+	input.real = 2.5
+	input.real += 1.25
+	if input.real != 3.75 { ret 7 }
+	input.text = "start"
+	input.text += "/end"
+	input.count *= 2
+	if input.text != "start/end" or input.count != 12 { ret 8 }
+	println("imported function values ok")
+	eprintln("imported function values stderr ok")
+	ret 0
+}

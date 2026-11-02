@@ -1,0 +1,15 @@
+@manual
+@mod manual_defer_group_branch_partial
+mut GroupPartialEnabled:bool = true
+class GroupPartialOwner { fn Read() int64 { ret 1 } }
+fn runGroupPartialFree()
+{
+	owner:GroupPartialOwner = new GroupPartialOwner
+	other:GroupPartialOwner = new GroupPartialOwner
+	if GroupPartialEnabled { free(owner) }
+	defer {
+		free(owner)
+		free(other)
+	}
+}
+fn main() { runGroupPartialFree() }

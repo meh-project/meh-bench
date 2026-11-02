@@ -1,0 +1,30 @@
+@mod callbacks
+
+class Input
+{
+	count:int64
+	narrow:uint8
+	marker:uint8
+	short:uint16
+	real:float64
+	text:string
+}
+
+class Handler
+{
+	action:fn (Input, []string) error
+	fn Set(value:fn (Input, []string) error) { self.action = value }
+	fn Run(input:Input, values:[]string) error { ret self.action(input, values) }
+}
+
+class Single
+{
+	action:fn (Input) error
+	fn Set(value:fn (Input) error) { self.action = value }
+	fn Run(input:Input) error { ret self.action(input) }
+}
+
+fn Invoke(action:fn (Input) error, input:Input) error
+{
+	ret action(input)
+}

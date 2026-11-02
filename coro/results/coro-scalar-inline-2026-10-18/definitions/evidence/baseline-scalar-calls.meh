@@ -1,0 +1,106 @@
+@mod mehc
+@dot compiler
+
+fn arm64InlineScalarNodeCount(n:Node, limit:int64) int64
+{
+	if n == nil { ret 0 }
+	if limit <= 0 { ret 1 }
+	count = int64(1)
+	for child = n.parts { count += arm64InlineScalarNodeCount(child, limit - count); if count > limit { ret count } }
+	for child = n.extra { count += arm64InlineScalarNodeCount(child, limit - count); if count > limit { ret count } }
+	for child = n.more { count += arm64InlineScalarNodeCount(child, limit - count); if count > limit { ret count } }
+	for child = n.tail { count += arm64InlineScalarNodeCount(child, limit - count); if count > limit { ret count } }
+	ret count
+}
+
+fn arm64InlineScalarAtom(n:Node, parameters:map[string]bool) bool
+{
+	if n == nil or len(n.extra) != 0 or len(n.more) != 0 or len(n.tail) != 0 { ret false }
+	if n.kind == N.IntLit { ret len(n.parts) == 0 }
+	if n.kind == N.Name { ret parameters[n.text] and len(n.parts) == 0 }
+	ret false
+}
+
+// Keep this expression subset scratch-free: every binary RHS is a literal or
+// a parameter, so inlining cannot exceed the caller's planned scratch frame.
+fn arm64InlineScalarExpression(n:Node, parameters:map[string]bool) bool
+{
+	if n == nil or len(n.extra) != 0 or len(n.more) != 0 or len(n.tail) != 0 { ret false }
+	if n.kind == N.IntLit { ret len(n.parts) == 0 }
+	if n.kind == N.Name { ret parameters[n.text] and len(n.parts) == 0 }
+	if n.kind == N.Group { ret len(n.parts) == 1 and arm64InlineScalarExpression(n.parts[0], parameters) }
+	if n.kind == N.Unary
+	{
+		if (n.text != "-" and n.text != "~") or len(n.parts) != 1 { ret false }
+		ret arm64InlineScalarExpression(n.parts[0], parameters)
+	}
+	if n.kind != N.Binary or len(n.parts) != 2 or !arm64SupportedOperator(n.text, false) { ret false }
+	if !arm64InlineScalarAtom(n.parts[1], parameters) { ret false }
+	ret arm64InlineScalarExpression(n.parts[0], parameters)
+}
+
+fn arm64InlineScalarSubstitute(n:Node, bindings:map[string]Node) Node
+{
+	if n.kind == N.Name
+	{
+		argument, exists = bindings[n.text]
+		if exists { ret argument }
+	}
+	copy = new Node(n.kind)
+	copy.text = n.text
+	copy.value = n.value
+	copy.line = n.line
+	copy.source = n.source
+	for child = n.parts { append(copy.parts, arm64InlineScalarSubstitute(child, bindings)) }
+	ret copy
+}
+
+fn arm64TryInlineScalarCall(n:Node, sig:FnSig, s:Arm64State, depth:int64) string, bool
+{
+	if s.currentFunction == nil or s.debugInfo or s.profileSymbols or s.tsan or s.ubsan or s.usesCoroutines or sig == nil or
+		n.kind != N.Call or n.text == "" or len(n.parts) == 0 or len(n.parts) > 8 or
+		len(n.extra) != 0 or len(n.more) != 0 or len(n.tail) != 0 or
+		arm64CExtern(sig) or arm64MehABIExtern(sig) or sig.isExtern or len(sig.typeParams) != 0 or
+		len(sig.results) != 1 or sig.results[0].kind != TK.Int or sig.results[0].width != 64 or sig.naked or
+		len(n.parts) != len(sig.params) or s.functions[n.text] == nil { ret "", false }
+	target = s.functions[n.text]
+	if target.kind != N.Function or target.naked or target.source != s.currentFunction.source or len(target.tail) != 1 or
+		len(target.extra) != len(sig.params) or target.tail[0].kind != N.Return or len(target.tail[0].parts) != 1 or
+		len(target.tail[0].extra) != 0 or len(target.tail[0].more) != 0 or len(target.tail[0].tail) != 0
+	{
+		ret "", false
+	}
+	if arm64InlineScalarNodeCount(target.tail[0], 16) > 16 { ret "", false }
+	parameters = new(map[string]bool)
+	bindings = new(map[string]Node)
+	for i = 0; i < len(sig.params); i += 1
+	{
+		parameter = sig.params[i]
+		if parameter.kind != TK.Int or parameter.width != 64 { ret "", false }
+		name = target.extra[i].text
+		if parameters[name] { ret "", false }
+		argument = n.parts[i]
+		if !arm64CanPassArgument(parameter, argument, s) { ret "", false }
+		if argument.kind == N.Name
+		{
+			argumentType = s.localTypes[argument.text]
+			if argumentType == nil or argumentType.kind != TK.Int or argumentType.width != 64 { ret "", false }
+		}
+		else if argument.kind != N.IntLit { ret "", false }
+		parameters[name] = true
+		bindings[name] = argument
+	}
+	if !arm64InlineScalarExpression(target.tail[0].parts[0], parameters) { ret "", false }
+	expression = arm64InlineScalarSubstitute(target.tail[0].parts[0], bindings)
+	checkedDivision = s.checkedDivision
+	sourcePath = s.sourcePath
+	sourceLine = s.sourceLine
+	s.checkedDivision = !sig.unchecked
+	s.sourcePath = target.source
+	s.sourceLine = target.tail[0].line
+	assembly = arm64Expr(expression, s, depth + 1)
+	s.checkedDivision = checkedDivision
+	s.sourcePath = sourcePath
+	s.sourceLine = sourceLine
+	ret assembly, true
+}

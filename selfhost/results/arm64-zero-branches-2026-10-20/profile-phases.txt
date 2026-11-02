@@ -1,0 +1,30 @@
+baseline
+phase span: 99489ms (timestamp extent, not wall-clock build time)
+successful exclusive phases: 91437ms; phase-span remainder: 8052ms (unattributed gaps, failed phases, or overlap)
+paired failed phases: 0 (excluded from successful phase totals)
+target event span: 99489ms (path-group diagnostic; groups can overlap, not additive)
+target dependency/source prep (exclusive): 2374ms
+target analysis: inclusive=4194ms exclusive=1820ms (immediate nested children subtracted)
+target IR: inclusive=0ms exclusive=0ms
+runtime-static event span: 6626ms (path-group diagnostic; groups can overlap, not additive)
+runtime-static dependency/source prep (exclusive): 417ms
+runtime-static analysis: inclusive=655ms exclusive=239ms (immediate nested children subtracted)
+runtime-static IR: inclusive=5889ms exclusive=6ms
+target reachability=18141ms validation=2860ms direct emission=51552ms assembler=7622ms
+target LLVM opt/partition=0ms llc=0ms; native sources=411ms link=112ms finalise=0ms
+runtime-static opt/partition=0ms llc=0ms native sources=0ms link=0ms finalise=0ms
+candidate
+phase span: 99459ms (timestamp extent, not wall-clock build time)
+successful exclusive phases: 91494ms; phase-span remainder: 7965ms (unattributed gaps, failed phases, or overlap)
+paired failed phases: 0 (excluded from successful phase totals)
+target event span: 99459ms (path-group diagnostic; groups can overlap, not additive)
+target dependency/source prep (exclusive): 2342ms
+target analysis: inclusive=4157ms exclusive=1815ms (immediate nested children subtracted)
+target IR: inclusive=0ms exclusive=0ms
+runtime-static event span: 6604ms (path-group diagnostic; groups can overlap, not additive)
+runtime-static dependency/source prep (exclusive): 410ms
+runtime-static analysis: inclusive=648ms exclusive=238ms (immediate nested children subtracted)
+runtime-static IR: inclusive=5888ms exclusive=5ms
+target reachability=18152ms validation=3005ms direct emission=51498ms assembler=7664ms
+target LLVM opt/partition=0ms llc=0ms; native sources=364ms link=118ms finalise=0ms
+runtime-static opt/partition=0ms llc=0ms native sources=0ms link=0ms finalise=0ms

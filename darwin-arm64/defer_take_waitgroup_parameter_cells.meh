@@ -1,0 +1,20 @@
+@mod defer_take_waitgroup_parameter_cells
+
+@manual
+fn registerWaitgroupDefers(group:take waitgroup)
+{
+	defer { free(group) }
+	group.add(2)
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer { println(group.count().str()); group.done() }
+	}
+}
+
+fn main()
+{
+	group = new waitgroup
+	registerWaitgroupDefers(take(group))
+	println("take waitgroup loop defer ok")
+	eprintln("take waitgroup loop defer stderr ok")
+}

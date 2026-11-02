@@ -1,0 +1,22 @@
+fn formatCollectionMap() map[string]string
+{
+	values = new(map[string]string)
+	values["key"] = format("{}", "value")
+	ret values
+}
+fn formatCollectionRound(values:[]float32, words:[]string)
+{
+	if format("{}", values[:1]) != "[1.25]" { exit(1) }
+	if format("{}", [1, 2]) != "[1, 2]" { exit(2) }
+	if format("{}", [[format("{}", "word")]]) != "[[\"word\"]]" { exit(3) }
+	if format("{}", formatCollectionMap()) != "{\"key\": \"value\"}" { exit(4) }
+	if format("{}", words) != "[\"left\", \"right\"]" { exit(5) }
+	if len(values) != 2 or len(words) != 2 { exit(6) }
+}
+fn main()
+{
+	values = [float32(1.25), float32(2.5)]
+	words = [format("{}", "left"), format("{}", "right")]
+	for i = 0; i < 300000; i += 1 { formatCollectionRound(values, words) }
+	println("format collection memory ok")
+}

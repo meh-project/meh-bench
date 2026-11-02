@@ -1,0 +1,11 @@
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/tmp/meh-cache-transitive.KE1BvH/project: starting
+BUILD FAILED: /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/tmp/meh-cache-transitive.KE1BvH/project
+error: could not find compatible shared Meh libraries for target 'aarch64-apple-macos11.0'
+
+----------------------------------------
+error: install libmeh_runtime.dylib in the compiler's lib directory or a system library directory, or set the loader library path
+
+----------------------------------------
+error: use --static-runtime --static-stdlib to embed both libraries
+3 errors, 0 warnings
+cache_transitive_test: first project build failed

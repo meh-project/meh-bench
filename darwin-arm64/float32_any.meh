@@ -1,0 +1,82 @@
+mut Float32AnyDestroyed:int64
+class Float32AnyHolder
+{
+	value:any
+	values:map[string]any
+	fn deinit() { Float32AnyDestroyed += 1 }
+}
+fn float32AnyValue() float32 { value:float32 = 1.25; ret value }
+fn float32AnyBox(value:float32) any { ret value }
+fn float32AnyCopy(value:any) any { ret value }
+fn float32AnyAccept(value:any, values:map[string]any) { values["parameter"] = value }
+fn float32AnyValues() map[string]any { ret map[string]any{"fraction":float32AnyValue()} }
+fn float32AnyKey() string { ret format("{}", "fraction") }
+fn float32AnyRead(values:map[string]any) float32
+{
+	value, found = values[float32AnyKey():float32]
+	if !found { exit(16) }
+	ret value
+}
+fn float32AnyRound()
+{
+	unrounded:float32 = 16777217
+	local:any = unrounded
+	values = map[string]any{"unrounded":local, "fraction":float32AnyValue()}
+	value, found = values[float32AnyKey():float32]
+	if !found or value != 1.25 { exit(1) }
+	value, found = values["unrounded":float32]
+	if !found or value != 16777217.0 { exit(2) }
+	value, found = float32AnyValues()[float32AnyKey():float32]
+	if !found or value != 1.25 { exit(17) }
+	float32AnyAccept(float32AnyValue(), values)
+	value, found = values["parameter":float32]
+	if !found or value != 1.25 { exit(18) }
+	value, found = values["missing":float32]
+	if found or value != 0.0 { exit(3) }
+	values["wide"] = 1.25
+	value, found = values["wide":float32]
+	if found or value != 0.0 { exit(4) }
+	wide, found = values["fraction":float64]
+	if found or wide != 0.0 { exit(5) }
+	values["integer"] = int64(1)
+	value, found = values["integer":float32]
+	if found or value != 0.0 { exit(6) }
+	values["nil"] = nil
+	value, found = values["nil":float32]
+	if found or value != 0.0 { exit(7) }
+	values["fraction"] = float32AnyBox(float32AnyValue())
+	raw, present = values["fraction"]
+	if !present or raw == nil { exit(8) }
+	delete(values, "fraction")
+	holder = new Float32AnyHolder
+	holder.value = float32AnyCopy(raw)
+	holder.values = map[string]any{"fraction":holder.value}
+	value, found = holder.values[float32AnyKey():float32]
+	if !found or value != 1.25 { exit(9) }
+	holder.value = float32(-0.0)
+	holder.values["zero"] = holder.value
+	zero, found = holder.values["zero":float32]
+	if !found or format("{}", zero) != "-0" { exit(10) }
+	holder.values["nan"] = float32(nan())
+	value, found = holder.values["nan":float32]
+	if !found or value == value { exit(11) }
+	holder.values["inf"] = float32(inf(1))
+	value, found = holder.values["inf":float32]
+	if !found or format("{}", value) != "inf" { exit(12) }
+	value, _ = holder.values["fraction":float32]
+	_, present = holder.values["fraction":float32]
+	_, _ = holder.values["fraction":float32]
+	if !present or value != 1.25 { exit(13) }
+	for float32AnyRead(holder.values) == 1.25
+	{
+		holder.values["fraction"] = unrounded
+	}
+	value, found = holder.values["fraction":float32]
+	if !found or value != 16777217.0 { exit(14) }
+}
+fn main()
+{
+	for count = 0; count < 10000; count += 1 { float32AnyRound() }
+	if Float32AnyDestroyed != 10000 { exit(15) }
+	println("float32 any ok")
+}

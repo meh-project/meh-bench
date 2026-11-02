@@ -1,0 +1,111 @@
+mut MutationCount:int64 = 0
+
+fn step(state:int64, value:int64, divisor:int64) int64
+{
+	ret (state * 31 + value) % divisor
+}
+
+fn bump(value:int64) int64
+{
+	MutationCount += 1
+	ret value + 1
+}
+
+fn fastPath(state:int64, value:int64) int64
+{
+	ret step(state, value, 65521)
+}
+
+fn dynamicPath(state:int64, value:int64, divisor:int64) int64
+{
+	ret step(state, value, divisor)
+}
+
+fn fallbackPath(state:int64, value:int64, divisor:int64) int64
+{
+	ret step(state, bump(value), divisor)
+}
+
+fn unsignedStep(state:uint64, value:uint64) int64
+{
+	ret int64(state + value)
+}
+
+fn unsignedPath(state:uint64, value:uint64) int64
+{
+	ret unsignedStep(state, value)
+}
+
+fn narrowStep(state:int8) int64
+{
+	ret int64(state) + 1
+}
+
+fn narrowPath(state:int8) int64
+{
+	ret narrowStep(state)
+}
+
+fn assignmentStep(state:int64, value:int64) int64
+{
+	result = state + value
+	ret result
+}
+
+fn assignmentPath(state:int64, value:int64) int64
+{
+	ret assignmentStep(state, value)
+}
+
+fn conditionalStep(state:int64, value:int64) int64
+{
+	if value > 0 { ret state + value }
+	ret state
+}
+
+fn conditionalPath(state:int64, value:int64) int64
+{
+	ret conditionalStep(state, value)
+}
+
+fn nineStep(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, i:int64) int64
+{
+	ret a + b + c + d + e + f + g + h + i
+}
+
+fn ninePath(a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, i:int64) int64
+{
+	ret nineStep(a, b, c, d, e, f, g, h, i)
+}
+
+fn negateStep(value:int64) int64 { ret -value }
+fn negatePath(value:int64) int64 { ret negateStep(value) }
+fn complementStep(value:int64) int64 { ret ~value }
+fn complementPath(value:int64) int64 { ret complementStep(value) }
+fn repeatedStep(value:int64) int64 { ret value + value }
+fn repeatedPath(value:int64) int64 { ret repeatedStep(value) }
+fn shiftStep(value:int64, amount:int64) int64 { ret (value << amount) >> amount }
+fn shiftPath(value:int64, amount:int64) int64 { ret shiftStep(value, amount) }
+fn wrappingStep(value:int64) int64 { ret value + 1 }
+fn wrappingPath() int64
+{
+	maximum:int64 = 0x7FFFFFFFFFFFFFFF
+	ret wrappingStep(maximum)
+}
+
+fn main() int64
+{
+	if fastPath(10, 2) != 312 { ret 1 }
+	if dynamicPath(10, 2, 7) != 4 { ret 2 }
+	if fallbackPath(10, 2, 7) != 5 or MutationCount != 1 { ret 3 }
+	if unsignedPath(uint64(4), uint64(5)) != 9 { ret 4 }
+	if narrowPath(int8(4)) != 5 { ret 5 }
+	if assignmentPath(4, 5) != 9 { ret 6 }
+	if conditionalPath(4, 5) != 9 or conditionalPath(4, 0) != 4 { ret 7 }
+	if ninePath(1, 2, 3, 4, 5, 6, 7, 8, 9) != 45 { ret 8 }
+	if negatePath(4) != -4 or complementPath(4) != -5 { ret 9 }
+	if repeatedPath(4) != 8 or shiftPath(4, 1) != 4 { ret 10 }
+	if wrappingPath() >= 0 { ret 11 }
+	println("scalar inline calls ok")
+	ret 0
+}

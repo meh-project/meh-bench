@@ -1,0 +1,51 @@
+mut FloatListGlobal:[]float64
+class FloatListHolder { values:[]float64 }
+fn floatListValues(n:int64) []float64 { ret [float64(n) + 0.25, float64(n) + 1.5, -2.0] }
+fn floatListReplace(holder:FloatListHolder, n:int64) float64
+{
+	holder.values = [9.5]
+	ret float64(n) + 2.5
+}
+fn floatListIteration(n:int64)
+{
+	values = floatListValues(n)
+	alias = values
+	values[0] = float64(n) + 0.5
+	values[0] += 1.25
+	values[0] -= 0.25
+	values[0] *= 2.0
+	values[0] /= 2.0
+	if alias[0] != float64(n) + 1.5 or values[1] != float64(n) + 1.5 { exit(1) }
+	sum = 0.0
+	for value = values { sum += value }
+	if sum != float64(n) * 2.0 + 1.0 { exit(2) }
+	empty:[]float64
+	append(empty, 1.25)
+	empty.append(2.5)
+	if len(empty) != 2 or empty[0] != 1.25 or empty[1] != 2.5 { exit(3) }
+	sliced = values[0:2]
+	if len(sliced) != 2 or sliced[0] != values[0] or sliced[1] != values[1] { exit(4) }
+	holder = new FloatListHolder
+	holder.values = floatListValues(n)
+	saved = holder.values
+	holder.values[1] = floatListReplace(holder, n)
+	if saved[1] != float64(n) + 2.5 or holder.values[0] != 9.5 { exit(5) }
+	holder.values.append(3.5)
+	if holder.values[1] != 3.5 { exit(6) }
+	nested:[][]float64 = [values, empty]
+	nested[1].append(4.75)
+	if nested[1][2] != 4.75 { exit(7) }
+	FloatListGlobal = values
+	FloatListGlobal.append(5.25)
+	if FloatListGlobal[3] != 5.25 or alias[3] != 5.25 { exit(8) }
+	special:[]float64 = [nan(), -0.0]
+	if special[0] == special[0] or 1.0 / special[1] > 0.0 { exit(9) }
+	if floatListValues(n)[1] != float64(n) + 1.5 { exit(10) }
+}
+fn main()
+{
+	FloatListGlobal.append(0.5)
+	if FloatListGlobal[0] != 0.5 { exit(11) }
+	for n = 0; n < 300000; n += 1 { floatListIteration(n) }
+	println("float lists ok")
+}

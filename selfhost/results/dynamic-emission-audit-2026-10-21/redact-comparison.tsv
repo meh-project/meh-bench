@@ -1,0 +1,7 @@
+metric	direct	llvm_diagnostic
+linked_text_bytes	2361080	813048
+named_code_symbols	2035	616
+stdlib_export_overlap_symbols	778	6
+stdlib_export_overlap_code_bytes	1325488	19996
+common_named_application_functions	360	360
+common_named_application_code_bytes	542816	632400

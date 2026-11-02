@@ -1,0 +1,23 @@
+fn borrowedMemory(value:string) borrow(value) string { ret value }
+@manual
+fn manualBorrowedMemory(value:string) borrow(value) string { ret value }
+fn inspectMemory(value:borrow string) int64 { ret len(value) }
+fn returnedMemory(value:string) string { ret value }
+fn pairMemory(value:borrow string) string, string { ret value, value }
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 20000; i += 1
+	{
+		if inspectMemory("s" + payload) != 4097 { ret 1 }
+		borrowedMemory("s" + payload)
+		manualBorrowedMemory("s" + payload)
+		returnedMemory("s" + payload)
+		_, _ = pairMemory("s" + payload)
+	}
+	println("string temporary memory ok")
+	eprintln("string temporary memory stderr ok")
+	ret 0
+}

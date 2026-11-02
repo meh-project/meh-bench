@@ -1,0 +1,84 @@
+// bench/size: tracks the size of a hello-world binary — the base overhead
+// every Meh program carries (runtime + program code + the reproducible code
+// signature). Building and running hello verifies the overhead stays
+// functional, not just small, and emitting the IR checks that the
+// literal-format fast path keeps the format engine out of a literal-only
+// program. Run with `mehc bench bench/size/bench.meh`.
+@inc benchmark
+@inc os
+@inc strings
+
+fn benchSize(b:benchmark.Bench)
+{
+	mehc = os.Envstr("MEHC", "")
+	if len(mehc) == 0
+	{
+		mehc = "mehc"
+	}
+	out = ".build-bench-hello"
+	os.Remove(out)
+	os.Remove(out + ".ll")
+	b.step("build hello")
+	st = b.timeCommand([mehc, "build", "examples/basics/hello.meh", "-o", out, "--force"])
+	b.stop()
+	if st[2] != 0
+	{
+		eprintln("error: building hello failed")
+		exit(1)
+	}
+	stats, e = os.Stat(out)
+	if e != nil
+	{
+		eprintln("error: stat hello: " + e.str())
+		exit(1)
+	}
+	size = stats[0]
+	// The binary must run.
+	stRun = b.timeCommand(["./" + out])
+	if stRun[2] != 0
+	{
+		eprintln("error: hello binary did not run")
+		exit(1)
+	}
+	// The literal-format fast path must keep the format engine out of a
+	// program that only prints literals; a regression would both bloat hello
+	// and re-link the renderer.
+	b.step("emit hello IR")
+	stIr = b.timeCommand([mehc, "emit-ir", "examples/basics/hello.meh", "-o", out + ".ll", "--force"])
+	b.stop()
+	if stIr[2] != 0
+	{
+		eprintln("error: emitting hello IR failed")
+		exit(1)
+	}
+	ir, ire = os.Readfile(out + ".ll")
+	if ire != nil
+	{
+		eprintln("error: read hello IR: " + ire.str())
+		exit(1)
+	}
+	// A literal-only program must not call the format engine: check every
+	// line for a 'call' that reaches the Meh renderer (the declare lines carry
+	// the name too, but only a call links the renderer in). The renderer's
+	// definition is always in the prelude, but the fast path keeps the
+	// program from calling it.
+	links = false
+	lines = strings.Split(ir, "\n")
+	for line = lines
+	{
+		if strings.Contains(line, "call ") and strings.Contains(line, "@mehfn.fmtRender")
+		{
+			links = true
+		}
+	}
+	if links
+	{
+		eprintln("error: hello links the format engine; the literal-format fast path regressed")
+		exit(1)
+	}
+	os.Remove(out)
+	os.Remove(out + ".ll")
+	println("== base binary overhead (hello) ==")
+	println("hello binary: {} bytes", size)
+	println("output: hello from the meh compiler")
+}

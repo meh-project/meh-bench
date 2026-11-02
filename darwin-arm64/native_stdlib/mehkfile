@@ -1,0 +1,9 @@
+@inc mehk
+
+fn targets()
+{
+	p = mehk.Project("example.com/direct-native-stdlib")
+	b = p.Binary("native-stdlib")
+	b.Source("main.meh")
+	mehk.AddProject(p)
+}

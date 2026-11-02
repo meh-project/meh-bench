@@ -1,0 +1,27 @@
+fn immediateLeaf(value:int64) int64 { ret value + 17 }
+
+fn step(state:int64, value:int64) int64
+{
+	mixed = state * 31 + value
+	if value % 2 == 0 { mixed += 17 } else { mixed += 9 }
+	ret mixed % 65521
+}
+
+fn main() int64
+{
+	state:int64 = 0
+	accumulator:int64 = 0
+	for i = 0; i < 20000000; i += 1
+	{
+		state = step(state, i)
+		accumulator += i
+	}
+	small:int32 = 10
+	small += 1
+	small -= 2
+	narrow:uint32 = uint32(20)
+	narrow += 1
+	narrow -= 2
+	println(state + int64(small) + int64(narrow) + accumulator + immediateLeaf(25) - 42)
+	ret 0
+}

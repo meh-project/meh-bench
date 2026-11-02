@@ -1,0 +1,69 @@
+@mod main
+@inc ./provider
+mut ProbeTrace:int64 = 0
+mut ReaderTrace:int64 = 0
+mut RecordTrace:int64 = 0
+mut GenericResultSum:int64 = 0
+
+fn main()
+{
+    defer {
+        if ProbeTrace != 101100 or ReaderTrace != 201200 or RecordTrace != 201200 { exit(20) }
+        if GenericResultSum != 14 { exit(21) }
+        if provider.Deaths != 14 { exit(22) }
+        if provider.ProbeConsumes != 4 or provider.ReaderConsumes != 2 or provider.RecordConsumes != 2 { exit(23) }
+        if provider.GenericStringConsumes != 2 or provider.ErrorConsumes != 2 or provider.ListConsumes != 2 or provider.MapConsumes != 2 or provider.SetConsumes != 2 { exit(24) }
+        println("module qualified implicit take ok")
+        eprintln("module qualified implicit take stderr ok")
+    }
+
+    immediate:provider.TakeProbe = new provider.TakeProbe(1)
+    provider.ConsumeProbe(immediate)
+    if provider.Deaths != 1 { exit(25) }
+    immediate = new provider.TakeProbe(2)
+    provider.ConsumeProbe(immediate)
+    if provider.Deaths != 2 { exit(26) }
+
+    for index:int64 = 0; index < 2; index += 1
+    {
+        probe:provider.TakeProbe = new provider.TakeProbe(index + 10)
+        reader:provider.TakeReader = new provider.TakeProbe(index + 20)
+        record:provider.TakeRecord = new provider.TakeRecord{probe: new provider.TakeProbe(index + 30), marker: index + 40}
+        text:string = "old-text"
+        problem:error = error("old-error")
+        items:[]string = ["old-list"]
+        lookup:map[string]string = new(map[string]string)
+        lookup["old"] = "old-map"
+        words:set[string] = new(set[string])
+        words.add("old-set")
+        defer {
+            probeCode = probe.Read()
+            readerCode = reader.Read()
+            recordCode = record.marker
+            nestedCode = record.probe.Read()
+            if probeCode < 100 or readerCode != probeCode + 100 or recordCode != probeCode + 100 or nestedCode != probeCode + 200 { exit(10) }
+            ProbeTrace = ProbeTrace * 1000 + probeCode
+            ReaderTrace = ReaderTrace * 1000 + readerCode
+            RecordTrace = RecordTrace * 1000 + recordCode
+            provider.ConsumeProbe(probe)
+            provider.ConsumeReader(reader)
+            provider.ConsumeRecord(record)
+            GenericResultSum += provider.TakeStringAndReturn(text, 7, "new-text")
+            provider.ConsumeError(problem)
+            provider.ConsumeList(items)
+            provider.ConsumeMap(lookup)
+            provider.ConsumeSet(words)
+        }
+
+        probe = new provider.TakeProbe(index + 100)
+        reader = new provider.TakeProbe(index + 200)
+        record = new provider.TakeRecord{probe: new provider.TakeProbe(index + 300), marker: index + 200}
+        text = "new-text"
+        problem = error("new-error")
+        items = ["new-list"]
+        lookup = new(map[string]string)
+        lookup["new"] = "new-map"
+        words = new(set[string])
+        words.add("new-set")
+    }
+}

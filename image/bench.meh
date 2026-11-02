@@ -1,0 +1,158 @@
+// bench/image: measures the canonical image representation, surface
+// conversion paths and overlap-safe copies. Run with `mehc bench
+// bench/image/bench.meh`.
+@inc benchmark
+@inc image
+
+const imageBenchClone:int64 = 0
+const imageBenchRGBAToRGBA:int64 = 1
+const imageBenchRGBAToBGRA:int64 = 2
+const imageBenchBGRAToRGBA:int64 = 3
+const imageBenchRGBToRGBA:int64 = 4
+const imageBenchRGBAToRGB:int64 = 5
+const imageBenchRGBAToPremultiplied:int64 = 6
+const imageBenchPremultipliedToRGBA:int64 = 7
+const imageBenchCopyDifferent:int64 = 8
+const imageBenchCopyOverlap:int64 = 9
+const imageBenchCopySeparate:int64 = 10
+
+class ImageBenchWork
+{
+	source:image.Image
+	destination:image.Image
+	surface:image.Surface
+	total:int64
+	fn init(width:int64, height:int64, kind:int64, padding:int64)
+	{
+		source, e = image.New(width, height)
+		if e != nil { exit(1) }
+		self.source = source
+		destination, e = image.New(width, height)
+		if e != nil { exit(1) }
+		self.destination = destination
+		pixels = self.source.Pixels()
+		for i = 0; i < len(pixels); i += 4
+		{
+			pixels[i] = 80
+			pixels[i + 1] = 120
+			pixels[i + 2] = 160
+			pixels[i + 3] = 128
+		}
+		bytesPerPixel:int64 = 4
+		if kind == imageBenchRGBToRGBA or kind == imageBenchRGBAToRGB { bytesPerPixel = 3 }
+		stride = width * bytesPerPixel + padding
+		data = bytes(stride * height)
+		surface = new image.Surface
+		if kind == imageBenchRGBToRGBA or kind == imageBenchRGBAToRGB
+		{
+			surface, e = image.NewSurface(data, width, height, stride, image.PixelFormat.RGB8)
+		}
+		else if kind == imageBenchRGBAToBGRA or kind == imageBenchBGRAToRGBA
+		{
+			surface, e = image.NewSurface(data, width, height, stride, image.PixelFormat.BGRA8)
+		}
+		else if kind == imageBenchRGBAToPremultiplied or kind == imageBenchPremultipliedToRGBA
+		{
+			surface, e = image.NewSurface(data, width, height, stride, image.PixelFormat.RGBA8Premultiplied)
+		}
+		else
+		{
+			surface, e = image.NewSurface(data, width, height, stride, image.PixelFormat.RGBA8)
+		}
+		if e != nil { exit(1) }
+		self.surface = surface
+		e = self.source.CopyTo(self.surface)
+		if e != nil { exit(1) }
+		self.total = 0
+	}
+}
+
+fn imageBenchExecute(work:ImageBenchWork, kind:int64)
+{
+	e:error = nil
+	if kind == imageBenchClone
+	{
+		copy = work.source.Clone()
+		work.total = work.total + copy.Width()
+	}
+	else if kind == imageBenchRGBAToRGBA or kind == imageBenchRGBAToBGRA or kind == imageBenchRGBAToRGB or kind == imageBenchRGBAToPremultiplied
+	{
+		e = work.source.CopyTo(work.surface)
+	}
+	else if kind == imageBenchBGRAToRGBA or kind == imageBenchRGBToRGBA or kind == imageBenchPremultipliedToRGBA
+	{
+		e = work.destination.CopyFrom(work.surface)
+	}
+	else if kind == imageBenchCopyDifferent
+	{
+		e = work.destination.CopyRect(work.source, 0, 0, 0, 0, work.source.Width(), work.source.Height())
+	}
+	else if kind == imageBenchCopyOverlap
+	{
+		e = work.source.CopyRect(work.source, 0, 0, 1, 1, work.source.Width() - 1, work.source.Height() - 1)
+	}
+	else
+	{
+		halfWidth = work.source.Width() / 2
+		halfHeight = work.source.Height() / 2
+		e = work.source.CopyRect(work.source, 0, 0, halfWidth, halfHeight, halfWidth, halfHeight)
+	}
+	if e != nil { exit(1) }
+	work.total = work.total + work.source.Width()
+}
+
+fn imageBenchOne(b:benchmark.Bench, name:string, kind:int64, width:int64, height:int64, padding:int64)
+{
+	work = new ImageBenchWork(width, height, kind, padding)
+	layout = "tight"
+	if padding > 0 { layout = "padded" }
+	label = format("{} {} {}x{}", name, layout, width, height)
+	b.step(label)
+	per = b.bestOf(fn (n:int64) int64
+	{
+		started = nano()
+		for i = 0; i < n; i += 1 { imageBenchExecute(work, kind) }
+		ret nano() - started
+	}, 200)
+	b.stop()
+	pixels = width * height
+	println("  {} {}/op {} px/s", label, benchmark.FormatDuration(per), pixels * 1000000000 / per)
+}
+
+fn imageBenchSizes(b:benchmark.Bench, name:string, kind:int64, padding:int64)
+{
+	imageBenchOne(b, name, kind, 64, 64, padding)
+	imageBenchOne(b, name, kind, 512, 512, padding)
+	imageBenchOne(b, name, kind, 1920, 1080, padding)
+	imageBenchOne(b, name, kind, 4096, 4096, padding)
+}
+
+fn benchClone(b:benchmark.Bench)
+{
+	imageBenchSizes(b, "clone", imageBenchClone, 0)
+}
+
+fn benchSurfaceCopies(b:benchmark.Bench)
+{
+	imageBenchSizes(b, "RGBA8 to RGBA8", imageBenchRGBAToRGBA, 0)
+	imageBenchSizes(b, "RGBA8 to RGBA8", imageBenchRGBAToRGBA, 7)
+	imageBenchSizes(b, "RGBA8 to BGRA8", imageBenchRGBAToBGRA, 0)
+	imageBenchSizes(b, "RGBA8 to BGRA8", imageBenchRGBAToBGRA, 7)
+	imageBenchSizes(b, "BGRA8 to RGBA8", imageBenchBGRAToRGBA, 0)
+	imageBenchSizes(b, "BGRA8 to RGBA8", imageBenchBGRAToRGBA, 7)
+	imageBenchSizes(b, "RGB8 to RGBA8", imageBenchRGBToRGBA, 0)
+	imageBenchSizes(b, "RGB8 to RGBA8", imageBenchRGBToRGBA, 7)
+	imageBenchSizes(b, "RGBA8 to RGB8", imageBenchRGBAToRGB, 0)
+	imageBenchSizes(b, "RGBA8 to RGB8", imageBenchRGBAToRGB, 7)
+	imageBenchSizes(b, "RGBA8 to premultiplied", imageBenchRGBAToPremultiplied, 0)
+	imageBenchSizes(b, "RGBA8 to premultiplied", imageBenchRGBAToPremultiplied, 7)
+	imageBenchSizes(b, "premultiplied to RGBA8", imageBenchPremultipliedToRGBA, 0)
+	imageBenchSizes(b, "premultiplied to RGBA8", imageBenchPremultipliedToRGBA, 7)
+}
+
+fn benchCopyRect(b:benchmark.Bench)
+{
+	imageBenchSizes(b, "CopyRect different", imageBenchCopyDifferent, 0)
+	imageBenchSizes(b, "CopyRect overlap", imageBenchCopyOverlap, 0)
+	imageBenchSizes(b, "CopyRect separate", imageBenchCopySeparate, 0)
+}

@@ -1,0 +1,14 @@
+fixture	baseline_bytes	candidate_bytes	llvm_bytes	baseline_text_bytes	candidate_text_bytes	llvm_text_bytes	direct_image_identical	direct_disassembly_identical
+hot_loop	119184	119184	315376	60632	60632	258296	true	true
+float_math	119184	119184	315376	60608	60608	258328	true	true
+string_scan	119232	119232	315408	61296	61296	259892	true	true
+interface_dispatch	119280	119280	315408	61644	61644	260744	false	true
+numeric_arrays	119232	119232	315376	62132	62132	261576	true	true
+numeric_maps	119296	119296	315424	62984	62984	263404	true	true
+numeric_calls	119296	119296	315408	60736	60736	258264	true	true
+parse_records	119344	119344	315376	62604	62508	263024	false	false
+syntax_tool	404464	371424	1025424	326172	293592	935076	false	false
+register_pressure	119248	119248	315408	61588	61588	259280	true	true
+width_branches	119184	119184	315392	60856	60856	258328	true	true
+aggregate_calls	119232	119232	315472	61208	61208	259804	true	true
+ownership_allocations	119328	119328	315408	62568	62568	262388	true	true

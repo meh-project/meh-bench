@@ -1,0 +1,35 @@
+require 'open3'
+require 'digest'
+require 'csv'
+root=File.dirname(__FILE__)
+inputs=CSV.read(root+'/inputs.tsv',headers:true,col_sep:"\t")
+inputs=inputs.select { |r| r['input'].match?(Regexp.new(ENV['INPUT_FILTER'])) } if ENV['INPUT_FILTER']
+rounds=Integer(ENV.fetch('ROUNDS','15')); prefix=ENV.fetch('RESULT','pilot')
+variants=%w[baseline candidate control]
+environment=ENV.to_h.reject { |k,v| k.start_with?('MEH','BENCH_','GO') }
+candidate=ENV.fetch('CANDIDATE','candidate')
+source_paths=Dir['/Users/orb/src/meh/{mehc,stdlib}/**/*.meh']+Dir[root+'/stdlib/**/*.meh']+['baseline',candidate].map { |v| root+'/stream/'+v }
+guards=source_paths.to_h { |p| [p,Digest::SHA256.file(p).hexdigest] }
+verify=-> { guards.each { |p,h| abort "changed #{p}" unless Digest::SHA256.file(p).hexdigest==h } }
+verify.call
+File.write(root+"/#{prefix}-sources.sha256",guards.map { |p,h| "#{h}  #{p}\n" }.join)
+File.open(root+"/#{prefix}-samples.tsv",'w') do |f|
+ f.puts "input\tround\tvariant\tns\trss_bytes"
+ inputs.each do |row|
+  abort 'input changed' unless Digest::SHA256.file(row['gzip']).hexdigest==row['gzip_sha256']
+  (-2...rounds).each do |round|
+   variants.rotate(round%3).each do |variant|
+    executable=root+'/stream/'+(variant=='candidate' ? candidate : 'baseline')
+    stdout,stderr,status=Open3.capture3(environment,executable,row['gzip'],unsetenv_others:true)
+    m=stderr.match(/\Abench_time_ns (\d+)\nbench_peak_rss_bytes (\d+)\n\z/)
+    abort "failed #{variant} #{row['input']}: #{stdout} #{stderr}" unless status.success? && m && stdout==row['bytes']+"\n"
+    abort 'invalid metrics' unless m[1].to_i>0 && m[2].to_i>0
+    f.puts [row['input'],round,variant,m[1],m[2]].join("\t") if round>=0
+    f.flush
+   end
+  end
+  puts row['input']; STDOUT.flush
+ end
+end
+verify.call
+puts 'guards ok'

@@ -1,0 +1,64 @@
+mut ListOperationDestroyed:int64
+class ListOperationProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ListOperationDestroyed += 1 }
+}
+class ListOperationHolder
+{
+	objects:[]ListOperationProbe
+	texts:[]string
+	nested:[][]string
+	callbacks:[]fn (int64) int64
+}
+fn listOperationIndex(holder:ListOperationHolder) int64
+{
+	holder.objects = [new ListOperationProbe(9)]
+	ret 0
+}
+fn listOperationValue(holder:ListOperationHolder) string
+{
+	holder.texts = ["replacement"]
+	ret "updated" + " value"
+}
+fn listOperationAppendValue(holder:ListOperationHolder) string
+{
+	holder.nested[0] = ["replacement"]
+	ret "added" + " value"
+}
+fn listOperationCallback(v:int64) int64 { ret v + 1 }
+fn listOperationGrow(holder:ListOperationHolder) fn (int64) int64
+{
+	for i = 0; i < 100; i += 1 { append(holder.callbacks, listOperationCallback) }
+	ret listOperationCallback
+}
+fn listOperationCases() int64
+{
+	holder = new ListOperationHolder
+	holder.objects = [new ListOperationProbe(7)]
+	probe = holder.objects[listOperationIndex(holder)]
+	if probe.value != 7 or ListOperationDestroyed != 0 { ret 1 }
+	holder.texts = ["original"]
+	alias = holder.texts
+	holder.texts[0] = listOperationValue(holder)
+	if alias[0] != "updated value" or holder.texts[0] != "replacement" { ret 2 }
+	holder.nested = [["original"]]
+	inner = holder.nested[0]
+	append(holder.nested[0], listOperationAppendValue(holder))
+	if len(inner) != 2 or inner[1] != "added value" or holder.nested[0][0] != "replacement" { ret 3 }
+	callback = fn (v:int64) int64 { ret v + 2 }
+	holder.callbacks = [callback]
+	holder.callbacks[0] = listOperationGrow(holder)
+	if len(holder.callbacks) != 101 or holder.callbacks[0](4) != 5 { ret 4 }
+	ret 0
+}
+fn main() int64
+{
+	status = listOperationCases()
+	if status != 0 { ret status }
+	if ListOperationDestroyed != 2 { ret 5 }
+	println("list operation lifetimes ok")
+	eprintln("list operation lifetimes stderr ok")
+	ret 0
+}

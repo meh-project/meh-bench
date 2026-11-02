@@ -1,0 +1,67 @@
+mut ClassBlockDestroyed:int64
+class ClassBlockItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ClassBlockDestroyed += 1 }
+}
+fn classBlockReturn() ClassBlockItem
+{
+	if true { item = new ClassBlockItem(11); ret item }
+	ret nil
+}
+fn main() int64
+{
+	if true { item = new ClassBlockItem(1) }
+	if ClassBlockDestroyed != 1 { ret 1 }
+	if true
+	{
+		outer = new ClassBlockItem(2)
+		if true { inner = new ClassBlockItem(3) }
+		if ClassBlockDestroyed != 2 or outer.value != 2 { ret 2 }
+	}
+	if ClassBlockDestroyed != 3 { ret 3 }
+	for i = 0; i < 4; i += 1
+	{
+		if true
+		{
+			item = new ClassBlockItem(i)
+			if i < 2 { continue }
+			break
+		}
+	}
+	if ClassBlockDestroyed != 6 { ret 4 }
+	if true
+	{
+		held = new ClassBlockItem(7)
+		for i = 0; i < 2; i += 1
+		{
+			if true { temporary = new ClassBlockItem(i); continue }
+		}
+		if ClassBlockDestroyed != 8 or held.value != 7 { ret 5 }
+	}
+	if ClassBlockDestroyed != 9 { ret 6 }
+	escaped:ClassBlockItem = nil
+	if true { local = new ClassBlockItem(10); escaped = local }
+	if ClassBlockDestroyed != 9 or escaped.value != 10 { ret 7 }
+	escaped = nil
+	if ClassBlockDestroyed != 10 { ret 8 }
+	returned = classBlockReturn()
+	if returned.value != 11 or ClassBlockDestroyed != 10 { ret 9 }
+	returned = nil
+	if ClassBlockDestroyed != 11 { ret 10 }
+	match 1
+	{
+		case 1: { matched = new ClassBlockItem(12) }
+		default: { ret 11 }
+	}
+	if ClassBlockDestroyed != 12 { ret 12 }
+	if true { hoisted = new ClassBlockItem(13) }
+	else { hoisted = new ClassBlockItem(14) }
+	if hoisted.value != 13 or ClassBlockDestroyed != 12 { ret 13 }
+	hoisted = nil
+	if ClassBlockDestroyed != 13 { ret 14 }
+	println("class block lifetimes ok")
+	eprintln("class block lifetimes stderr ok")
+	ret 0
+}

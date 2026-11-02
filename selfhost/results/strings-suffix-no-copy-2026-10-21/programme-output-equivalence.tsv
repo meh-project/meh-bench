@@ -1,0 +1,14 @@
+fixture	file_bytes_baseline	file_bytes_candidate	raw_image_equal	disassembled_instructions_equal
+hot_loop	119184	119184	true	true
+float_math	119184	119184	true	true
+string_scan	119232	119232	true	true
+interface_dispatch	119280	119280	true	true
+numeric_arrays	119232	119232	true	true
+numeric_maps	119296	119296	true	true
+numeric_calls	119296	119296	true	true
+parse_records	119344	119344	true	true
+syntax_tool	371424	371424	true	true
+register_pressure	119248	119248	true	true
+width_branches	119184	119184	true	true
+aggregate_calls	119232	119232	true	true
+ownership_allocations	119328	119328	true	true

@@ -1,0 +1,3 @@
+builder	wall_s	user_s	system_s	peak_rss_KiB	executable_bytes
+baseline	120.52	113.75	6.27	944640	11633072
+candidate	120.45	113.97	6.22	944672	11633072

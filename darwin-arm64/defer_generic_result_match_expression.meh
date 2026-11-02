@@ -1,0 +1,64 @@
+@mod defer_generic_result_match_expression
+
+mut GenericResultMatchCalls: int64 = 0
+mut GenericResultMatchTrace: int64 = 0
+mut GenericResultMatchMethodTrace: int64 = 0
+
+class GenericResultMatchReader
+{
+	fn code(value: int64, fail: bool) int64, error
+	{
+		GenericResultMatchCalls += 1
+		if fail { ret 0, error("failed") }
+		ret value, nil
+	}
+}
+
+fn genericResultPair(value: int64, fail: bool) int64, error
+{
+	GenericResultMatchCalls += 1
+	if fail { ret 0, error("failed") }
+	ret value, nil
+}
+
+fn identityGenericResultMatch[T](value: T) T
+{
+	GenericResultMatchCalls += 10
+	ret value
+}
+
+fn captureGenericResultMatchDeferredInitializers()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = identityGenericResultMatch(match genericResultPair(index + 10, index == 1)
+		{
+			OK(result, _): result
+			Err(_): int64(20)
+		})
+		defer { GenericResultMatchTrace = GenericResultMatchTrace * 10 + value }
+	}
+}
+
+fn captureGenericResultMatchMethodInitializers(reader: GenericResultMatchReader)
+{
+	for index: int64 = 1; index <= 2; index += 1
+	{
+		value = identityGenericResultMatch(match reader.code(index, index == 2)
+		{
+			OK(result, _): result
+			Err(_): int64(20)
+		})
+		defer { GenericResultMatchMethodTrace = GenericResultMatchMethodTrace * 10 + value }
+	}
+}
+
+fn main()
+{
+	captureGenericResultMatchDeferredInitializers()
+	reader = new GenericResultMatchReader()
+	captureGenericResultMatchMethodInitializers(reader)
+	if GenericResultMatchCalls != 44 or GenericResultMatchTrace != 210 or GenericResultMatchMethodTrace != 201 { exit(1) }
+	println("generic result match defer initializers ok")
+	eprintln("generic result match defer initializers stderr ok")
+}

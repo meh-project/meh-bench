@@ -1,0 +1,16 @@
+fn main() int64
+{
+	for i = 0; i < 200000; i += 1
+	{
+		c = new(chan[string], 2)
+		text = "message" + i.str()
+		c <- text
+		got = c.recv()
+		if got != text { ret 1 }
+		c <- "queued" + i.str()
+		free(c)
+	}
+	println("channel memory ok")
+	eprintln("channel memory stderr ok")
+	ret 0
+}

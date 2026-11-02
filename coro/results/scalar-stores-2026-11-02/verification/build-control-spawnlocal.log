@@ -1,0 +1,6 @@
+BUILD SOURCE/bench/coro/meh/spawnlocal.meh: starting
+BUILD EVIDENCE/cache-control/runtime-static/darwin-arm64/auto/91149a7e/libmeh_runtime.a: up to date (cached)
+BUILD SOURCE/bench/coro/meh/spawnlocal.meh -> EVIDENCE/bin/control-spawnlocal: compiling
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x assembler -c -arch arm64 -mmacosx-version-min=15.0 TMP -o TMP
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -dynamic -arch arm64 -platform_version macos 15.0 27.2 -syslibroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -o TMP TMP EVIDENCE/cache-control/runtime-static/darwin-arm64/auto/91149a7e/libmeh_runtime.a TMP -lSystem /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a -dead_strip
+BUILD SUCCEEDED: SOURCE/bench/coro/meh/spawnlocal.meh

@@ -1,0 +1,38 @@
+@mod defer_generic_result_match_explicit
+
+mut GenericResultMatchCalls: int64 = 0
+mut GenericResultMatchTrace: int64 = 0
+
+fn genericResultPair[T](value: T, fail: bool) T, error
+{
+	GenericResultMatchCalls += 1
+	if fail { ret 0, error("failed") }
+	ret value, nil
+}
+
+fn identityGenericResultMatch[T](value: T) T
+{
+	GenericResultMatchCalls += 10
+	ret value
+}
+
+fn captureGenericResultMatchDeferredInitializers()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = identityGenericResultMatch(match genericResultPair[int64](index + 10, index == 1)
+		{
+			OK(result, _): result
+			Err(_): int64(20)
+		})
+		defer { GenericResultMatchTrace = GenericResultMatchTrace * 10 + value }
+	}
+}
+
+fn main()
+{
+	captureGenericResultMatchDeferredInitializers()
+	if GenericResultMatchCalls != 22 or GenericResultMatchTrace != 210 { exit(1) }
+	println("generic explicit result match defer initializers ok")
+	eprintln("generic explicit result match defer initializers stderr ok")
+}

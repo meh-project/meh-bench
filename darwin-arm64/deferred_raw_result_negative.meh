@@ -1,0 +1,8 @@
+@mod deferred_flow_auto_raw_invalid
+@unsafe
+fn automaticRawThenInvalid() int64
+{
+	defer { rawExceptionReturn() }
+	ret "invalid result"
+}
+fn main() { _ = automaticRawThenInvalid() }

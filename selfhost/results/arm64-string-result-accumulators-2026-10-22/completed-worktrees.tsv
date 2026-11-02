@@ -1,0 +1,4 @@
+path	commit	retained_branch	sparse_paths
+/Users/orb/src/meh/.bench-work/worktrees/arm64-scanner-snapshot	81bf7d1f8ba68e2ef80b21e5e5899ae3f05c9963	experiment/arm64-scanner-snapshot	mehc,scripts,stdlib,tests/toolchain
+/Users/orb/src/meh/.bench-work/worktrees/arm64-declared-names	730e9306205a5efdf03d3eb4e321daae08fa7002	experiment/arm64-declared-names	mehc,scripts,stdlib,tests/lang,tests/toolchain
+/Users/orb/src/meh/.bench-work/worktrees/arm64-frame-exits	9fa29eebd9a9aeaa3c78460c6e56b62116340fb8	experiment/arm64-frame-exits	mehc,scripts,stdlib,tests/toolchain

@@ -1,0 +1,17 @@
+set	workload	workers	control_ms	candidate_ms	median_change_pct	p95_change_pct	rss_change_pct	llvm_ms
+first	fanout	1	30.975	29.860	-3.600	-19.142	0.000	19.384
+first	spawnlocal	1	73.157	72.176	-1.341	13.117	-0.007	59.237
+first	pingpong	1	255.080	257.810	1.070	-3.195	-0.893	185.564
+first	select	1	78.762	78.838	0.096	9.403	-0.893	93.153
+first	fanout	10	106.042	103.817	-2.098	-2.800	3.513	101.591
+first	spawnlocal	10	84.305	84.347	0.050	0.491	-0.007	65.855
+first	pingpong	10	335.679	333.309	-0.706	-5.103	-0.806	224.315
+first	select	10	97.006	96.192	-0.839	0.175	-0.813	104.236
+second	fanout	1	28.886	29.170	0.983	-3.846	0.000	18.448
+second	spawnlocal	1	71.335	71.564	0.321	4.990	-0.007	57.613
+second	pingpong	1	254.131	255.105	0.383	-3.755	-0.893	180.864
+second	select	1	78.515	78.043	-0.601	0.022	-0.893	91.601
+second	fanout	10	105.274	104.262	-0.961	-0.334	0.159	102.055
+second	spawnlocal	10	85.216	83.045	-2.548	1.734	-0.007	65.999
+second	pingpong	10	334.271	334.199	-0.022	-0.159	-0.806	224.285
+second	select	10	97.190	96.617	-0.590	0.203	-0.813	104.652

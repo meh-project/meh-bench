@@ -1,0 +1,11 @@
+mut Trace:int64 = 0
+fn add(value:int64) { Trace += value }
+fn verifyTop()
+{
+	if Trace != 2 { exit(1) }
+	println("top-level conditional defer ok")
+	eprintln("top-level conditional defer stderr ok")
+}
+defer verifyTop()
+if false { defer add(10) }
+if true { defer add(2) }

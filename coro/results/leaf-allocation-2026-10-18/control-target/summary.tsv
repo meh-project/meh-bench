@@ -1,0 +1,3 @@
+fixture	tasks	workers	variant	samples	median_ns	p95_ns	median_peak_rss_bytes	maximum_peak_rss_bytes
+fanout	100000	4	baseline	101	46439000	66342000	18268160	20774912
+fanout	100000	4	candidate	101	44983000	66949000	18366464	20889600

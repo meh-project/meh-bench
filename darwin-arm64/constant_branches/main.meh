@@ -1,0 +1,114 @@
+@mod constant_branches
+@inc flags
+const Feature:bool = false
+const Enabled:bool = true
+const Alias:bool = !Feature
+mut BranchCalls:int64
+mut BranchDeaths:int64
+mut BranchDefers:int64
+mut MutableBranch:bool
+extern fn absentFeatureSymbol()
+class BranchItem
+{
+	fn deinit() { BranchDeaths += 1 }
+}
+class BranchFlags
+{
+	Disabled:bool
+	fn init() { self.Disabled = true }
+}
+union UnusedUnsupportedBranchValue { integer:int64; fraction:float64 }
+fn unusedUnsupportedBranchCall() { value:UnusedUnsupportedBranchValue }
+interface UnusedUnsupportedBranchAction { fn run() }
+class UnusedUnsupportedBranchActionImpl
+{
+	fn run() { value:UnusedUnsupportedBranchValue }
+}
+fn branchEffect() bool { BranchCalls += 1; ret true }
+fn branchDefer() { BranchDefers += 1 }
+fn guardedBranch()
+{
+	defer branchDefer()
+	item = new BranchItem()
+	if !Feature { ret }
+	absentFeatureSymbol()
+}
+fn nestedBranch()
+{
+	if Alias
+	{
+		item = new BranchItem()
+		if flags.Enabled { ret }
+	}
+	absentFeatureSymbol()
+}
+fn bothBranches(value:bool) int64
+{
+	if value { ret 7 } else { ret 9 }
+	absentFeatureSymbol()
+	ret 0
+}
+fn shadowedBranch(Feature:bool) int64
+{
+	if Feature { ret 3 }
+	ret 4
+}
+fn localBranch(Feature:bool) int64
+{
+	if !Alias { exit(1) }
+	if Feature { ret 5 }
+	ret 6
+}
+fn loopBranches()
+{
+	for round = 0; round < 3; round += 1
+	{
+		item = new BranchItem()
+		if Enabled { continue }
+		absentFeatureSymbol()
+	}
+	for
+	{
+		item = new BranchItem()
+		if Enabled { break }
+		absentFeatureSymbol()
+	}
+}
+fn moduleShadow() bool
+{
+	flags = new BranchFlags()
+	ret flags.Disabled
+}
+fn main()
+{
+	if Feature { unusedUnsupported:UnusedUnsupportedBranchValue }
+	if Feature { unusedUnsupportedBranchCall() }
+	for Feature { unusedUnsupportedBranchCall() }
+	if Feature { action:UnusedUnsupportedBranchAction = new UnusedUnsupportedBranchActionImpl; action.run() }
+	for Feature { action:UnusedUnsupportedBranchAction = new UnusedUnsupportedBranchActionImpl; action.run() }
+	if Feature { absentFeatureSymbol() }
+	if flags.Disabled { absentFeatureSymbol() }
+	if !Enabled { absentFeatureSymbol() } else { BranchCalls += 1 }
+	if Feature and branchEffect() { absentFeatureSymbol() }
+	if Enabled or branchEffect() { BranchCalls += 1 } else { absentFeatureSymbol() }
+	if (Enabled == Alias) and (Enabled != Feature) { BranchCalls += 1 } else { absentFeatureSymbol() }
+	if BranchCalls != 3 { exit(2) }
+	if branchEffect() and false { exit(3) }
+	if BranchCalls != 4 { exit(4) }
+	if MutableBranch { exit(5) }
+	MutableBranch = true
+	if !MutableBranch { exit(6) }
+	if Enabled { hoisted = 17 } else { hoisted = 23 }
+	if hoisted != 17 { exit(7) }
+	if shadowedBranch(true) != 3 or shadowedBranch(false) != 4 or localBranch(true) != 5 { exit(8) }
+	if bothBranches(true) != 7 or bothBranches(false) != 9 { exit(9) }
+	if !moduleShadow() { exit(10) }
+	for round = 0; round < 10000; round += 1
+	{
+		guardedBranch()
+		nestedBranch()
+		loopBranches()
+	}
+	if BranchDeaths != 60000 or BranchDefers != 10000 { exit(11) }
+	println("constant branches ok")
+}

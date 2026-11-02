@@ -1,0 +1,9 @@
+@manual
+@mod main
+class Item {}
+fn Leak[T](value:T)
+{
+	owner = new Item
+}
+@auto
+fn main() { Leak[int64](1) }

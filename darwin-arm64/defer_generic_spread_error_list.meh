@@ -1,0 +1,21 @@
+@mod defer_generic_spread_error_list
+
+fn firstGenericSpreadError[T](values: ...T) T { ret values[0] }
+
+@manual fn captureGenericSpreadErrors()
+{
+	for index: int64 = 1; index <= 2; index += 1
+	{
+		selected = firstGenericSpreadError([error("selected"), error("unused")]...)
+		defer
+		{
+			println(selected.str())
+		}
+	}
+}
+
+fn main()
+{
+	captureGenericSpreadErrors()
+	eprintln("generic error spread defer stderr ok")
+}

@@ -1,0 +1,8 @@
+marked output check: constant_branches matches both backends
+string memory check: constant_branches darwin-arm64 peak 1523712 bytes
+string memory check: constant_branches llvm peak 1785856 bytes
+backend check: verbose direct constant-branches programme uses llvm-mc; static-runtime commands checked separately
+Exactly two existing semantic compiler builds; only direct requests verbose output. The existing family validates both semantic outputs, both standalone memory runs and its reused direct tool log.
+The current verbose_direct_programme_tools body exactly matches the body retained with the six earlier real-log controls. No controls were re-executed or relabelled.
+Body SHA256: 31ecc6f403e46bb132a78f6f582c8308a37afdc56bdf28ed705c17af4047c217
+Prior archive SHA256: b1afc43a7a5b2966472b9abbf8883b311e8cd788d4641c59a1f88c828ba6dcb4

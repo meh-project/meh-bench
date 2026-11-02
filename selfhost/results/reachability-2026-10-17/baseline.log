@@ -1,0 +1,32 @@
+BUILD /Users/orb/src/meh/mehc: starting
+MEH_PHASE BEGIN 1792269319946ms /Users/orb/src/meh/mehc/mehkfile analyse
+MEH_PHASE BEGIN 1792269319946ms /Users/orb/src/meh/mehc/mehkfile module-load
+MEH_PHASE END 1792269320320ms 374ms ok /Users/orb/src/meh/mehc/mehkfile module-load
+MEH_PHASE BEGIN 1792269320320ms /Users/orb/src/meh/mehc/mehkfile resolve
+MEH_PHASE END 1792269320346ms 26ms ok /Users/orb/src/meh/mehc/mehkfile resolve
+MEH_PHASE END 1792269320576ms 630ms ok /Users/orb/src/meh/mehc/mehkfile analyse
+MEH_PHASE BEGIN 1792269321423ms /Users/orb/src/meh/mehc/./arm64_any.meh build-blocks
+MEH_PHASE END 1792269321423ms 0ms ok /Users/orb/src/meh/mehc/./arm64_any.meh build-blocks
+MEH_PHASE BEGIN 1792269321424ms /Users/orb/src/meh/mehc/./arm64_any.meh analyse
+MEH_PHASE BEGIN 1792269321424ms /Users/orb/src/meh/mehc/./arm64_any.meh module-load
+MEH_PHASE END 1792269323169ms 1745ms ok /Users/orb/src/meh/mehc/./arm64_any.meh module-load
+MEH_PHASE BEGIN 1792269323169ms /Users/orb/src/meh/mehc/./arm64_any.meh resolve
+MEH_PHASE END 1792269323341ms 172ms ok /Users/orb/src/meh/mehc/./arm64_any.meh resolve
+MEH_PHASE END 1792269324992ms 3568ms ok /Users/orb/src/meh/mehc/./arm64_any.meh analyse
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o: compiling
+MEH_PHASE BEGIN 1792269325661ms /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-reachability
+MEH_PHASE END 1792269406720ms 81059ms ok /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-reachability
+MEH_METRIC 23 passes /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-reachability-passes
+MEH_METRIC 22861 functions /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-reachability-scans
+MEH_METRIC 4135 functions /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-reachability-conversion-scans
+MEH_PHASE BEGIN 1792269406721ms /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-validation
+MEH_PHASE END 1792269409574ms 2853ms ok /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-validation
+MEH_PHASE BEGIN 1792269409574ms /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-functions
+MEH_PHASE END 1792269473889ms 64315ms ok /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-functions
+MEH_PHASE BEGIN 1792269473889ms /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-join
+MEH_PHASE END 1792269475072ms 1183ms ok /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-join
+MEH_PHASE BEGIN 1792269475073ms /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-finalise
+MEH_PHASE END 1792269475280ms 207ms ok /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-finalise
+MEH_PHASE BEGIN 1792269475280ms /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-assemble
+MEH_PHASE END 1792269482637ms 7357ms ok /tmp/meh-codegen-overhaul/reachability-prototype/verification/baseline.o arm64-assemble
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

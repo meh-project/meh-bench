@@ -1,0 +1,1 @@
+fanout:1,spawnlocal:1,fanout:10,pingpong:10

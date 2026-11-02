@@ -1,0 +1,22 @@
+interface DataReader
+{
+	fn read(value:int64) int64
+}
+
+fn relay(reader:DataReader) int64
+{
+	returnValue = forwarded(reader)
+	ret returnValue
+}
+
+fn forwarded(reader:DataReader) int64
+{
+	ret 7
+}
+
+fn main() int64
+{
+	if relay(nil) != 7 { ret 1 }
+	println("interface forwarding ok")
+	ret 0
+}

@@ -1,0 +1,45 @@
+mut ReachFirstDestroyed:int64
+mut ReachSecondDestroyed:int64
+mut ReachThirdDestroyed:int64
+class ReachThird
+{
+	fn Record() { ReachThirdDestroyed += 1 }
+	fn deinit() { self.Record() }
+}
+class ReachSecond
+{
+	fn deinit()
+	{
+		ReachSecondDestroyed += 1
+		third = new ReachThird
+	}
+}
+fn reachSecond()
+{
+	second = new ReachSecond
+}
+class ReachFirst
+{
+	fn deinit()
+	{
+		ReachFirstDestroyed += 1
+		reachSecond()
+	}
+}
+struct ReachRecord { value:ReachFirst }
+class ReachHolder { values:[]ReachRecord }
+fn reachDestructorWork()
+{
+	first = new ReachFirst
+	record = new ReachRecord{value:first}
+	items = [record, record]
+	holder = new ReachHolder
+	holder.values = items
+	if holder.values[1].value == nil { exit(1) }
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { reachDestructorWork() }
+	if ReachFirstDestroyed != 100000 or ReachSecondDestroyed != 100000 or ReachThirdDestroyed != 100000 { exit(2) }
+	println("destructor reachability ok")
+}

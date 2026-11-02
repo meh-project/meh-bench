@@ -1,0 +1,4 @@
+input	variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes	output_bytes
+/tmp/meh-compression-audit/text.input	meh	54335000	54795000	11370496	11370496	33423
+/tmp/meh-compression-audit/text.input	zlib	18716583	19221584	26099712	26099712	31231
+/tmp/meh-compression-audit/text.input	go	10757916	18896333	14024704	14188544	31494

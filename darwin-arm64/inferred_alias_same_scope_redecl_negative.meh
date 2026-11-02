@@ -1,0 +1,9 @@
+@mod inferred_alias_same_scope_redecl
+fn invalidAliasRedeclare()
+{
+	source:int64 = 3
+	value = source
+	for index:int64 = 0; index < 1; index += 1 { defer { println(value) } }
+	value:int64 = 9
+}
+fn main() { invalidAliasRedeclare() }

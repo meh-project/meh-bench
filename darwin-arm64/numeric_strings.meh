@@ -1,0 +1,38 @@
+mut ParseCalls:int64 = 0
+
+class NumberText { value:string }
+
+fn source(value:string) string { ParseCalls += 1; ret value }
+fn sum(first:int64, second:float64) float64 { ret float(first) + second }
+
+fn main() int64
+{
+	if int("  -42 \t") != -42 or int64("+17") != 17 { ret 1 }
+	if int8("255") != -1 or int16("65535") != -1 or int32("4294967295") != -1 { ret 2 }
+	if uint("18446744073709551615") != 18446744073709551615 { ret 3 }
+	if uint64("-1") != 18446744073709551615 { ret 4 }
+	if uintptr("18446744073709551615") != 18446744073709551615 or rune("4294967295") != -1 { ret 14 }
+	if uint8("258") != 2 or byte("259") != 3 or uint16("65538") != 2 or uint32("4294967298") != 2 { ret 5 }
+	if int("999999999999999999999") != 9223372036854775807 { ret 6 }
+	if int("-999999999999999999999") != -9223372036854775807 - 1 { ret 7 }
+	if uint("999999999999999999999") != 18446744073709551615 { ret 8 }
+	for text = ["", "bad", "12x", "0x10", "+"]
+	{
+		if int(text) != 0 or uint(text) != 0 { ret 9 }
+	}
+	if float("  -1.25 \t") != -1.25 or float64("2.5e2") != 250.0 { ret 10 }
+	if float("") != 0.0 or float("1.5x") != 0.0 { ret 11 }
+	if sum(int(source("2")), float(source("3.5"))) != 5.5 or ParseCalls != 2 { ret 12 }
+	text = "4" + "2"
+	holder = new NumberText
+	holder.value = text
+	for i = 0; i < 100; i += 1
+	{
+		if int(holder.value) != 42 or float(text) != 42.0 or text != "42" { ret 13 }
+	}
+	println("numeric strings ok")
+	eprintln("numeric strings stderr ok")
+	ret 0
+}
+
+fn unusedUnsupported() float32 { ret float32("1.5") }

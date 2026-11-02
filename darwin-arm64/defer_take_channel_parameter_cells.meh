@@ -1,0 +1,39 @@
+@mod defer_take_channel_parameter_cells
+
+mut TakeChannelDeferTrace: int64 = 0
+
+@manual
+fn captureTakeChannelDefer(channel: take chan[int64], returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if TakeChannelDeferTrace == 0
+			{
+				channel <- 42
+				if <-channel != 42 { exit(1) }
+				close(channel)
+				free(channel)
+			}
+			TakeChannelDeferTrace += 1
+		}
+		if index == 0
+		{
+			close(channel)
+			free(channel)
+			channel = new(chan[int64], 1)
+		}
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	captureTakeChannelDefer(new(chan[int64], 1), false)
+	if TakeChannelDeferTrace != 2 { exit(2) }
+	TakeChannelDeferTrace = 0
+	captureTakeChannelDefer(new(chan[int64], 1), true)
+	if TakeChannelDeferTrace != 2 { exit(3) }
+	println("defer take channel parameter cells ok")
+	eprintln("defer take channel parameter cells stderr ok")
+}

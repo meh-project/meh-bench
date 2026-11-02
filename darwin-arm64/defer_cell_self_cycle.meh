@@ -1,0 +1,15 @@
+mut CycleCellTrace: string = ""
+class SelfCycleCellNode
+{
+	value: int64
+	next: shared SelfCycleCellNode
+}
+fn main()
+{
+	item: SelfCycleCellNode = new SelfCycleCellNode
+	for index: int64 = 0; index < 1; index += 1
+	{
+		defer { CycleCellTrace += item.value.str() }
+		item.next = item
+	}
+}

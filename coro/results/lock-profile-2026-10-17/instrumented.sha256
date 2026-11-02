@@ -1,0 +1,4 @@
+da42ab0915a744c4e28494ccd3bc4af05517edb00d34cb072a19931abb71a2a3  /tmp/meh-codegen-overhaul/coro-lock-diagnostics-v5/stdlib/runtime/coro_lock.meh
+fd3faa8deea33456299b961c9e5562639b558cc9f80bf1c67dc54e5a742da0ff  /tmp/meh-codegen-overhaul/coro-lock-diagnostics-v5/inputs/lock_probe/native.c
+a849a3a9e139181a7514533f196c8beb485e9e946a5d2eecb72927fd06a92a46  /tmp/meh-codegen-overhaul/coro-lock-diagnostics-v5/inputs/fanout.meh
+56cf38ed46559cd9d91c2cf419353dc1d3c74da55767a5819f91e8c510dcd853  /tmp/meh-codegen-overhaul/coro-lock-diagnostics-v5/inputs/spawnwarm.meh

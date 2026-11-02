@@ -1,0 +1,17 @@
+fn convert(count:int64) int64
+{
+	total:int64 = 0
+	for i = 0; i < count; i += 1
+	{
+		small = int8(i % 127 - 63)
+		medium = int16(i % 65521 - 32760)
+		unsigned = uint16(i % 65536)
+		wide = int32(i % 1000003 - 500001)
+		if small < 0 { total += int64(medium) - int64(small) }
+		else if unsigned > 32767 { total += int64(unsigned) + int64(wide) }
+		else { total -= int64(wide) }
+	}
+	ret total
+}
+
+fn main() { println(convert(20000000)) }

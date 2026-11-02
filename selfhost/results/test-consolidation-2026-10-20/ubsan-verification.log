@@ -1,0 +1,24 @@
+llvm/safe_arithmetic: pass
+llvm/minimum_literal: pass
+llvm/narrow_compound: pass
+llvm/unsigned_wrap: pass
+llvm/signed_wrap: pass
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_ubsan_test.sh: line 98: 98412 Abort trap: 6           "$timeout" -k 2 10 "$program" > "$work/stdout" 2> "$work/stderr"
+llvm/overflow_binary: overflow diagnosed (status 134)
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_ubsan_test.sh: line 98: 98498 Abort trap: 6           "$timeout" -k 2 10 "$program" > "$work/stdout" 2> "$work/stderr"
+llvm/overflow_compound: overflow diagnosed (status 134)
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_ubsan_test.sh: line 98: 98584 Abort trap: 6           "$timeout" -k 2 10 "$program" > "$work/stdout" 2> "$work/stderr"
+llvm/overflow_list_compound: overflow diagnosed (status 134)
+darwin-arm64/safe_arithmetic: pass
+darwin-arm64/minimum_literal: pass
+darwin-arm64/narrow_compound: pass
+darwin-arm64/unsigned_wrap: pass
+darwin-arm64/signed_wrap: pass
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_ubsan_test.sh: line 98: 99056 Abort trap: 6           "$timeout" -k 2 10 "$program" > "$work/stdout" 2> "$work/stderr"
+darwin-arm64/overflow_binary: overflow diagnosed (status 134)
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_ubsan_test.sh: line 98: 99119 Abort trap: 6           "$timeout" -k 2 10 "$program" > "$work/stdout" 2> "$work/stderr"
+darwin-arm64/overflow_compound: overflow diagnosed (status 134)
+/Users/orb/src/meh/tests/toolchain/darwin_arm64_ubsan_test.sh: line 98: 99183 Abort trap: 6           "$timeout" -k 2 10 "$program" > "$work/stdout" 2> "$work/stderr"
+darwin-arm64/overflow_list_compound: overflow diagnosed (status 134)
+LLVM IR check: direct and grouped minimum literals are constants; dynamic signed negation retains nsw
+darwin_arm64_ubsan_test: 16 backend-fixture checks passed

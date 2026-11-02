@@ -1,0 +1,109 @@
+@mod managed_tuple_lifetimes
+
+mut ManagedTupleDestroyed:int64
+
+class ManagedTupleItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManagedTupleDestroyed += 1 }
+}
+
+fn identity[T](value:T) T { ret value }
+fn discard[T](value:T) { _, _ = value }
+
+fn scoreSeven[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, pair:T) int64
+{
+	item, number = pair
+	ret a + b + c + d + e + f + g + item.value + number
+}
+
+fn scoreEight[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, pair:T) int64
+{
+	item, number = pair
+	ret a + b + c + d + e + f + g + h + item.value + number
+}
+
+fn checkAliases()
+{
+	pair = identity((new ManagedTupleItem(42), int64(7)))
+	first, number = pair
+	second, again = pair
+	first = new ManagedTupleItem(43)
+	if ManagedTupleDestroyed != 0 { exit(3) }
+	if second.value != 42 or first.value + number + again != 57 { exit(4) }
+	discard(pair)
+	if ManagedTupleDestroyed != 0 { exit(5) }
+	if scoreSeven(1, 2, 3, 4, 5, 6, 7, pair) != 77 or scoreEight(1, 2, 3, 4, 5, 6, 7, 8, pair) != 85 { exit(17) }
+	pair = identity((new ManagedTupleItem(44), int64(8)))
+	if ManagedTupleDestroyed != 0 or second.value != 42 { exit(6) }
+	second = new ManagedTupleItem(45)
+	if ManagedTupleDestroyed != 1 { exit(7) }
+}
+
+fn checkBorrowedConstruction()
+{
+	root = new ManagedTupleItem(1)
+	pair = identity((root, true))
+	root = new ManagedTupleItem(2)
+	if ManagedTupleDestroyed != 4 { exit(8) }
+	kept, present = pair
+	if !present or kept.value != 1 { exit(9) }
+}
+
+fn checkCopies()
+{
+	root = new ManagedTupleItem(3)
+	pair = identity((root, root))
+	copy = pair
+	identity(copy)
+	if type((identity(copy))) != "tuple" { exit(20) }
+	pair = identity((new ManagedTupleItem(4), new ManagedTupleItem(5)))
+	first, second = copy
+	if first.value != 3 or second.value != 3 or ManagedTupleDestroyed != 6 { exit(10) }
+	second, first = copy
+	if first.value != 3 or second.value != 3 or ManagedTupleDestroyed != 6 { exit(11) }
+}
+
+fn checkStringsAndLists()
+{
+	text = "tuple-" + int64(42).str()
+	pair = identity((text, error("tuple error" + int64(7).str())))
+	text = "replacement-" + int64(43).str()
+	first, failure = pair
+	returnedCopy = identity(pair)
+	second, again = returnedCopy
+	pair = identity((text, error("next error" + int64(8).str())))
+	if first != "tuple-42" or second != "tuple-42" or failure.str() != "tuple error7" or again.str() != "tuple error7" { exit(12) }
+	values:[]int64 = [1, 2]
+	lists = identity((values, values))
+	values = [3, 4]
+	left, right = lists
+	if left[0] != 1 or right[1] != 2 or values[0] != 3 { exit(13) }
+}
+
+fn checkLoops()
+{
+	for index:int64 = 0; index < 3; index += 1
+	{
+		pair = identity((new ManagedTupleItem(index), index))
+		item, number = pair
+		if ManagedTupleDestroyed != 9 + index or item.value != number { exit(18) }
+		if index == 1 { continue }
+	}
+}
+
+fn main()
+{
+	checkAliases()
+	if ManagedTupleDestroyed != 4 { exit(14) }
+	checkBorrowedConstruction()
+	if ManagedTupleDestroyed != 6 { exit(15) }
+	checkCopies()
+	if ManagedTupleDestroyed != 9 { exit(16) }
+	checkStringsAndLists()
+	checkLoops()
+	if ManagedTupleDestroyed != 12 { exit(19) }
+	println("managed tuple lifetimes ok")
+	eprintln("managed tuple lifetimes stderr ok")
+}

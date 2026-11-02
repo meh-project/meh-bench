@@ -1,0 +1,3 @@
+role	samples	median_wall_s	median_user_s	median_system_s	median_peak_rss_bytes	output_bytes
+baseline	7	31.42	28.4	2.94	851656704.0	8973984
+candidate	7	30.78	27.64	2.99	828604416.0	8973984

@@ -1,0 +1,9 @@
+.bench-work/evidence/arm64-string-result-accumulators/archive-screen.rb:24:in `block (4 levels) in <main>': unexpected entry .bench-work/evidence/arm64-string-result-accumulators/compiler-pairs/cache-baseline/build/Users/orb/src/meh/.bench-work/evidence/arm64-string-result-accumulators/compiler-pairs/cache/runtime-static/libmeh_runtime.artifact (RuntimeError)
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rubygems/package/tar_reader.rb:65:in `each'
+	from .bench-work/evidence/arm64-string-result-accumulators/archive-screen.rb:21:in `block (3 levels) in <main>'
+	from /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rubygems/package/tar_reader.rb:29:in `new'
+	from .bench-work/evidence/arm64-string-result-accumulators/archive-screen.rb:20:in `block (2 levels) in <main>'
+	from .bench-work/evidence/arm64-string-result-accumulators/archive-screen.rb:19:in `open'
+	from .bench-work/evidence/arm64-string-result-accumulators/archive-screen.rb:19:in `block in <main>'
+	from .bench-work/evidence/arm64-string-result-accumulators/archive-screen.rb:18:in `open'
+	from .bench-work/evidence/arm64-string-result-accumulators/archive-screen.rb:18:in `<main>'

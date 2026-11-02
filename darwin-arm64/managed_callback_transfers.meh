@@ -1,0 +1,116 @@
+mut CallbackTransferTrace: string = ""
+mut CallbackTransferDeaths: int64 = 0
+interface CallbackTransferReader { fn Read() int64 }
+class CallbackTransferProbe
+{
+ code: int64
+ fn init(code: int64) { self.code = code }
+ fn Read() int64 { ret self.code }
+ fn deinit() { CallbackTransferDeaths += 1 }
+}
+struct CallbackTransferRecord { probe: CallbackTransferProbe; marker: int64 }
+fn checkCallbackString(value: take string, expected: string) { if value != expected { exit(1) } }
+fn checkCallbackError(value: take error, expected: string) { if value.str() != expected { exit(2) } }
+fn checkCallbackList(value: take[[]string], expected: string) { if len(value) != 1 or value[0] != expected { exit(3) } }
+fn checkCallbackMap(value: take[map[string]string], expected: string) { if len(value) != 1 or value[expected] != expected { exit(4) } }
+fn checkCallbackSet(value: take[set[string]], expected: string) { if len(value) != 1 or !value.contains(expected) { exit(5) } }
+fn checkCallbackClass(value: take CallbackTransferProbe, expected: int64) { if value.code != expected { exit(6) } }
+fn checkCallbackInterface(value: take CallbackTransferReader, expected: int64) { if value.Read() != expected { exit(7) } }
+fn callbackAnyCode(value: any) int64
+{
+ box = map[string]any{"value":value}
+ probe, found = box["value": CallbackTransferProbe]
+ if !found { ret -1 }
+ ret probe.code
+}
+fn checkCallbackAny(value: take any, expected: int64) { if callbackAnyCode(value) != expected { exit(8) } }
+fn checkCallbackRecord(value: take CallbackTransferRecord, expected: int64)
+{
+ if value.marker != expected or value.probe.code != expected { exit(9) }
+}
+fn exerciseManagedCallbackTransfers()
+{
+ CallbackTransferTrace = ""
+ CallbackTransferDeaths = 0
+ for index: int64 = 0; index < 2; index += 1
+ {
+  label: int64 = index
+  text: string = "old-text-" + label.str()
+  problem: error = error("old-error-" + label.str())
+  items: []string = ["old-list-" + label.str()]
+  lookup: map[string]string = map[string]string{"old-map-" + label.str(): "old-map-" + label.str()}
+  words: set[string] = new(set[string])
+  words.add("old-set-" + label.str())
+  object: CallbackTransferProbe = new CallbackTransferProbe(100 + label)
+  reader: CallbackTransferReader = new CallbackTransferProbe(200 + label)
+  boxed: any = new CallbackTransferProbe(300 + label)
+  record: CallbackTransferRecord = new CallbackTransferRecord{probe: new CallbackTransferProbe(400 + label), marker: 400 + label}
+  defer {
+   checkCallbackString(move(text), "middle-text-" + label.str())
+   text = "final-text-" + label.str()
+   checkCallbackError(take(problem), "middle-error-" + label.str())
+   problem = error("final-error-" + label.str())
+   checkCallbackList(move(items), "middle-list-" + label.str())
+   items = ["final-list-" + label.str()]
+   checkCallbackMap(take(lookup), "middle-map-" + label.str())
+   lookup = map[string]string{"final-map-" + label.str(): "final-map-" + label.str()}
+   checkCallbackSet(move(words), "middle-set-" + label.str())
+   words = new(set[string])
+   words.add("final-set-" + label.str())
+   checkCallbackClass(take(object), 300 + label)
+   object = new CallbackTransferProbe(400 + label)
+   checkCallbackInterface(move(reader), 600 + label)
+   reader = new CallbackTransferProbe(700 + label)
+   checkCallbackAny(take(boxed), 800 + label)
+   boxed = new CallbackTransferProbe(900 + label)
+   checkCallbackRecord(move(record), 1000 + label)
+   record = new CallbackTransferRecord{probe: new CallbackTransferProbe(1100 + label), marker: 1100 + label}
+   CallbackTransferTrace += "A" + label.str() + ";"
+  }
+  defer {
+   checkCallbackString(take(text), "late-text-" + label.str())
+   text = "middle-text-" + label.str()
+   checkCallbackError(move(problem), "late-error-" + label.str())
+   problem = error("middle-error-" + label.str())
+   checkCallbackList(take(items), "late-list-" + label.str())
+   items = ["middle-list-" + label.str()]
+   checkCallbackMap(move(lookup), "late-map-" + label.str())
+   lookup = map[string]string{"middle-map-" + label.str(): "middle-map-" + label.str()}
+   checkCallbackSet(take(words), "late-set-" + label.str())
+   words = new(set[string])
+   words.add("middle-set-" + label.str())
+   checkCallbackClass(move(object), 200 + label)
+   object = new CallbackTransferProbe(300 + label)
+   checkCallbackInterface(take(reader), 500 + label)
+   reader = new CallbackTransferProbe(600 + label)
+   checkCallbackAny(move(boxed), 700 + label)
+   boxed = new CallbackTransferProbe(800 + label)
+   checkCallbackRecord(take(record), 900 + label)
+   record = new CallbackTransferRecord{probe: new CallbackTransferProbe(1000 + label), marker: 1000 + label}
+   CallbackTransferTrace += "B" + label.str() + ";"
+  }
+  text = "late-text-" + label.str()
+  problem = error("late-error-" + label.str())
+  items = ["late-list-" + label.str()]
+  lookup = map[string]string{"late-map-" + label.str(): "late-map-" + label.str()}
+  words = new(set[string])
+  words.add("late-set-" + label.str())
+  object = new CallbackTransferProbe(200 + label)
+  reader = new CallbackTransferProbe(500 + label)
+  boxed = new CallbackTransferProbe(700 + label)
+  record = new CallbackTransferRecord{probe: new CallbackTransferProbe(900 + label), marker: 900 + label}
+  if text != "late-text-" + label.str() or problem.str() != "late-error-" + label.str() { exit(10) }
+  if len(items) != 1 or items[0] != "late-list-" + label.str() { exit(11) }
+  if len(lookup) != 1 or lookup["late-map-" + label.str()] != "late-map-" + label.str() { exit(12) }
+  if !words.contains("late-set-" + label.str()) or object.Read() != 200 + label or reader.Read() != 500 + label { exit(13) }
+  if callbackAnyCode(boxed) != 700 + label or record.marker != 900 + label { exit(14) }
+ }
+}
+fn main()
+{
+ exerciseManagedCallbackTransfers()
+ if CallbackTransferTrace != "B1;A1;B0;A0;" or CallbackTransferDeaths != 32 { exit(20) }
+ CallbackTransferTrace = ""
+ println("managed callback transfers ok")
+ eprintln("managed callback transfers stderr ok")
+}

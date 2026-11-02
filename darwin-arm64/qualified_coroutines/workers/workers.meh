@@ -1,0 +1,17 @@
+@mod workers
+mut Deaths:int64
+class Payload
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { Deaths += 1 }
+}
+fn Run(value:int64, out:chan[int64]) { out <- value }
+fn Managed(box:Payload, text:string, values:[]int64, out:chan[int64])
+{
+	if text != "work" { exit(1) }
+	out <- box.code + values[0]
+}
+fn Float(value:float64, out:chan[int64]) { if value != 42.0 { exit(2) }; out <- 42 }
+fn Nested(value:int64, out:chan[int64]) { handle = co Run(value, out); wait(handle) }
+fn Number(value:int64) int64 { ret value }

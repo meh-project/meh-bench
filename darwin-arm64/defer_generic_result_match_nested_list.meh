@@ -1,0 +1,28 @@
+@mod defer_generic_result_match_nested_list
+
+fn genericNestedListResultPair[T](value: T, fail: bool) T, error
+{
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+
+fn captureGenericNestedListResults()
+{
+	seed:[]string = ["ok"]
+	for index: int64 = 0; index < 2; index += 1
+	{
+		values = match genericNestedListResultPair(seed, index == 1)
+		{
+			OK(value, _): [value, value]
+			Err(_): [["fallback"]]
+		}
+		defer { println(values[0][0]) }
+	}
+}
+
+fn main()
+{
+	captureGenericNestedListResults()
+	println("generic result match nested-list defer ok")
+	eprintln("generic result match nested-list defer stderr ok")
+}

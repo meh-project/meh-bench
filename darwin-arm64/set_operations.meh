@@ -1,0 +1,66 @@
+mut SetTrace:int64
+fn setSource(values:set[string]) set[string] { SetTrace = SetTrace * 10 + 1; ret values }
+fn setKey() string { SetTrace = SetTrace * 10 + 2; ret "nested" + " key" }
+fn freshSet() set[string]
+{
+	values = new(set[string])
+	values.add("fresh" + " value")
+	ret values
+}
+class SetHolder
+{
+	values:set[string]
+	fn init() { self.values = freshSet() }
+}
+fn main() int64
+{
+	values = new(set[string])
+	key = "same" + " key"
+	values.add(key)
+	values.add("same" + " key")
+	key = "replacement"
+	if len(values) != 1 or !values.contains("same" + " key") { ret 1 }
+	alias = values
+	setSource(values).add(setKey())
+	if SetTrace != 12 or alias.len() != 2 { ret 2 }
+	values.delete("same" + " key")
+	values.delete("missing" + " key")
+	if alias.contains("same key") or len(alias) != 1 { ret 3 }
+	values = freshSet()
+	if !values.contains("fresh value") or !alias.contains("nested key") { ret 4 }
+	if !freshSet().contains("fresh" + " value") or len(freshSet()) != 1 { ret 5 }
+	if !new SetHolder().values.contains("fresh value") { ret 6 }
+	numbers = new(set[int16])
+	numbers.add(int16(-123))
+	numbers.add(int16(-123))
+	numbers.add(int16(12))
+	if len(numbers) != 2 or !numbers.contains(int16(-123)) { ret 7 }
+	numbers.delete(int16(-123))
+	if numbers.contains(int16(-123)) or len(numbers) != 1 { ret 8 }
+	bits = new(set[bool])
+	bits.add(false)
+	bits.add(true)
+	if len(bits) != 2 or !bits.contains(false) { ret 9 }
+	bits.delete(false)
+	if bits.contains(false) or !bits.contains(true) { ret 10 }
+	floats = new(set[float64])
+	floats.add(1.25)
+	floats.add(-2.5)
+	floats.add(1.25)
+	if len(floats) != 2 or !floats.contains(-2.5) { ret 12 }
+	delete(floats, -2.5)
+	if floats.contains(-2.5) or !floats.contains(1.25) { ret 13 }
+	delete(alias, "nested" + " key")
+	if len(alias) != 0 { ret 14 }
+	for i = 0; i < 10; i += 1
+	{
+		local = freshSet()
+		local.add(i.str())
+		if len(local) != 2 { ret 11 }
+	}
+	explicit = freshSet()
+	free(explicit)
+	println("set operations ok")
+	eprintln("set operations stderr ok")
+	ret 0
+}

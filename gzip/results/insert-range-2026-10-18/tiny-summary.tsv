@@ -1,0 +1,3 @@
+input	variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes	output_bytes
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	base	2698000	2797000	3342336	3342336	1746
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	fast	2692000	2806000	3325952	3325952	1746

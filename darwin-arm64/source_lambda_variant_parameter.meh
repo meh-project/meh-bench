@@ -1,0 +1,19 @@
+variant SourceLambdaVariant
+{
+	Number(value:int64)
+	Empty
+}
+
+fn sourceLambdaVariantPayload(value:SourceLambdaVariant) int64
+{
+	callback = fn () int64 { ret match value { Number(payload): payload; ?: 0 } }
+	ret callback()
+}
+
+fn main() int64
+{
+	if sourceLambdaVariantPayload(SourceLambdaVariant.Number(42)) != 42 { ret 1 }
+	println("source lambda variant parameter ok")
+	eprintln("source lambda variant parameter stderr ok")
+	ret 0
+}

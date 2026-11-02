@@ -1,0 +1,41 @@
+BUILD /Users/orb/src/meh/tests/meh-test: starting
+BUILD /Users/orb/src/meh/tests/meh-test/./fixtures.meh -> /tmp/meh-gzip-differential.6VklaA/meh-test: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/91d4d875/meh_runtime_static.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/91d4d875/libmeh_runtime.a: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/91d4d875/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/91d4d875/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/meh-test
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/differential.meh -> /tmp/meh-gzip-differential.6VklaA/test: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/33af23c5/meh_runtime_static.meh -> /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/33af23c5/libmeh_runtime.a: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/33af23c5/libmeh_runtime.a: generating LLVM IR
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/33af23c5/libmeh_runtime.a: linked
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/differential.meh
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/codec_regressions.meh -> /tmp/meh-gzip-differential.6VklaA/codec-regressions: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/33af23c5/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/codec_regressions.meh
+gzip length codes ok
+gzip match bounds ok
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/huffman_secondary.meh -> /tmp/meh-gzip-differential.6VklaA/huffman-secondary: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/33af23c5/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/huffman_secondary.meh
+secondary Huffman tables ok
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh: starting
+BUILD /Users/orb/src/meh/tests/gzip/stream_tables.meh -> /tmp/meh-gzip-differential.6VklaA/stream-tables: compiling
+BUILD /tmp/meh-arm64-resume-20261020/bloat-review/main-canonical-storage/wider/cache/runtime-static/33af23c5/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/tests/gzip/stream_tables.meh
+stream tables: 1740 endpoint cases and 4 reserved codes passed
+quick match: 4436 cases, both samplers and complete tables passed
+quick match: 4436 cases, both samplers and complete tables passed
+match length: 10341 cases passed, both implementations
+match length: 10341 cases passed, both implementations
+match insert: 3072 guarded ranges and complete tables passed
+match insert: 3072 guarded ranges and complete tables passed
+inflate copy: 17949 guarded and full-window cases passed
+inflate copy: 17949 guarded and full-window cases passed
+inflate copy: 17949 guarded and full-window cases passed
+short stream copy: 14504 guarded output and history cases passed
+short stream copy: 14504 guarded output and history cases passed
+short stream copy: 14504 guarded output and history cases passed
+gzip differential tests ok

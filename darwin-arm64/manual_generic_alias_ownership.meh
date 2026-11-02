@@ -1,0 +1,38 @@
+@manual
+@mod manual_generic_alias_ownership
+mut ManualGenericDeaths:int64 = 0
+class ManualGenericItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManualGenericDeaths += 1 }
+}
+@manual
+fn explicitAlias[T](value:borrow T) T
+{
+	alias = share(value)
+	ret alias
+}
+fn moduleAlias[T](value:T) T { ret share(value) }
+@auto
+fn automaticAlias[T](value:T) T
+{
+	scratch = new ManualGenericItem(90)
+	if scratch.value != 90 { exit(1) }
+	ret share(value)
+}
+fn main()
+{
+	owner = new ManualGenericItem(7)
+	free(explicitAlias(owner))
+	free(explicitAlias[ManualGenericItem](owner))
+	free(moduleAlias(owner))
+	free(moduleAlias[ManualGenericItem](owner))
+	if ManualGenericDeaths != 0 or owner.value != 7 { exit(2) }
+	free(automaticAlias(owner))
+	if ManualGenericDeaths != 1 or owner.value != 7 { exit(3) }
+	free(owner)
+	if ManualGenericDeaths != 2 { exit(4) }
+	println("manual generic alias ownership ok")
+	eprintln("manual generic alias ownership stderr ok")
+}

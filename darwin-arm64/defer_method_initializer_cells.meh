@@ -1,0 +1,42 @@
+mut MethodInitializerCalls: int64 = 0
+mut MethodInitializerTrace: int64 = 0
+
+class MethodInitializerSource
+{
+	fn Value(index: int64) int64
+	{
+		MethodInitializerCalls += 1
+		ret 7 + index
+	}
+}
+
+fn captureMethodInitializers()
+{
+	source: MethodInitializerSource = new MethodInitializerSource
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		captured = source.Value(index)
+		initialValue = captured
+		defer {
+			if MethodInitializerCalls != 2 or initialValue != 7 + label or captured != 42 + label { exit(31) }
+			MethodInitializerTrace = MethodInitializerTrace * 10 + label + 1
+		}
+		defer {
+			if MethodInitializerCalls != 2 { exit(32) }
+			captured += 1
+		}
+		captured = 41 + label
+	}
+}
+
+fn main()
+{
+	MethodInitializerCalls = 0
+	MethodInitializerTrace = 0
+	captureMethodInitializers()
+	if MethodInitializerCalls != 2 or MethodInitializerTrace != 21 { exit(1) }
+	MethodInitializerTrace = 0
+	println("defer method initializer cells ok")
+	eprintln("defer method initializer cells stderr ok")
+}

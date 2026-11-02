@@ -1,0 +1,3 @@
+checkout	branch	commit	files	bytes	archive_sha256
+arm64-borrowed-signature-index	experiment/arm64-borrowed-signature-index	5bc4d7de16fff41ca19c9075fd63955103a6b21c	3999	17014665	56cc9ec202c7636942b89c596b34e53bec7f005539d0d4e0b56c6308b243ed0e
+arm64-qualified-suffix-no-copy	experiment/arm64-qualified-suffix-no-copy	db52916554200651dc3ac7f9c6d7c68f38a5c2ff	3998	17005798	242a29c31d5b65158c430beda1d7dde9d4d403020a2fd9b83983341e04692516

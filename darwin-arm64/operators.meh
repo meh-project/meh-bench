@@ -1,0 +1,15 @@
+fn main() int64
+{
+	if (0 - 7) < (0 - 3) { println("signed <") }
+	if (0 - 7) <= (0 - 7) { println("signed <=") }
+	if 4 > (0 - 2) { println("signed >") }
+	if 4 >= 4 { println("signed >=") }
+	if (0 - 7) != 3 { println("signed !=") }
+	if 3 == 3 { println("signed ==") }
+	if 7 / 3 == 2 { println("positive division") }
+	if (0 - 7) / 3 == (0 - 2) { println("negative division truncates toward zero") }
+	if 7 / (0 - 3) == (0 - 2) { println("negative divisor") }
+	if (0 - 7) % 3 == (0 - 1) { println("negative remainder") }
+	if 7 % (0 - 3) == 1 { println("positive remainder") }
+	ret 0
+}

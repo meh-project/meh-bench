@@ -1,0 +1,54 @@
+mut FloatResultDestroyed:int64
+class FloatResultProbe { fn deinit() { FloatResultDestroyed += 1 } }
+struct FloatResultRecord { value:int64; probe:FloatResultProbe }
+interface FloatResultSource
+{
+	fn pair(n:int64) float64, float64
+	fn mixed(n:int64) int64, float64
+	fn errorPair(n:int64) float64, error
+	fn fromRecord(value:borrow[FloatResultRecord]) float64, float64
+}
+class FloatResultFactory
+{
+	fn pair(n:int64) float64, float64 { ret float64(n) + 0.25, float64(n) + 0.5 }
+	fn mixed(n:int64) int64, float64 { ret n + 1, float64(n) + 0.75 }
+	fn errorPair(n:int64) float64, error
+	{
+		if n < 0 { ret float64(n) + 0.25, error("negative float") }
+		ret float64(n) + 0.25, nil
+	}
+	fn fromRecord(value:borrow[FloatResultRecord]) float64, float64 { ret float64(value.value) + 0.25, float64(value.value) + 0.5 }
+}
+class FloatResultHolder { source:FloatResultSource; callback:fn (int64) float64, float64 }
+fn floatResultPair(n:int64) float64, float64 { ret float64(n) + 0.25, float64(n) + 0.5 }
+fn floatResultArgument(n:int64) int64 { ret n + 1 }
+fn main()
+{
+	factory = new FloatResultFactory
+	source:FloatResultSource = factory
+	holder = new FloatResultHolder
+	holder.source = factory
+	holder.callback = floatResultPair
+	callback = floatResultPair
+	for i = 0; i < 10000; i += 1
+	{
+		a, b = source.pair(floatResultArgument(7))
+		if a != 8.25 or b != 8.5 { exit(1) }
+		a, b = holder.source.pair(9)
+		if a != 9.25 or b != 9.5 { exit(2) }
+		integer, value = source.mixed(11)
+		if integer != 12 or value != 11.75 { exit(3) }
+		value, err = holder.source.errorPair(-1)
+		if value != -0.75 or err == nil or err.str() != "negative float" { exit(4) }
+		value, err = source.errorPair(13)
+		if value != 13.25 or err != nil { exit(5) }
+		first, second = callback(15)
+		fieldFirst, fieldSecond = (holder.callback)(17)
+		if first != 15.25 or second != 15.5 or fieldFirst != 17.25 or fieldSecond != 17.5 { exit(6) }
+		_, second = source.pair(19)
+		if second != 19.5 { exit(7) }
+		a, b = source.fromRecord(new FloatResultRecord{value:21, probe:new FloatResultProbe})
+		if a != 21.25 or b != 21.5 or FloatResultDestroyed != i + 1 { exit(8) }
+	}
+	println("interface float results ok")
+}

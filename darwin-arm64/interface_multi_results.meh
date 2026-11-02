@@ -1,0 +1,56 @@
+interface PairSource
+{
+	fn read(label:borrow[string], value:int64) int64, error
+	fn narrow(value:int64) int32, bool
+}
+
+class PairBox
+{
+	value:int64
+	fn read(label:borrow[string], value:int64) int64, error
+	{
+		if value < 0 { ret self.value + len(label), error("negative") }
+		ret self.value + value + len(label), nil
+	}
+	fn narrow(value:int64) int32, bool { ret int32(value), value > 0 }
+}
+
+class PairHolder
+{
+	source:PairSource
+}
+
+fn argument(value:int64) int64 { ret value + 1 }
+fn argumentText() string { ret "nested" + " temporary" }
+
+fn main() int64
+{
+	box = new PairBox
+	box.value = 40
+	directValue, directError = box.read("ab" + "cd", argument(1))
+	if directValue != 46 or directError != nil { ret 7 }
+	source:PairSource = box
+	value, ce = source.read("local" + " temporary", argument(1))
+	if value != 57 or ce != nil { ret 1 }
+	value, ce = source.read("x", -1)
+	if value != 41 or ce == nil or ce.str() != "negative" { ret 2 }
+	ce = nil
+	holder = new PairHolder
+	holder.source = box
+	fieldValue, fieldError = holder.source.read(argumentText(), argument(argument(0)))
+	if fieldValue != 58 or fieldError != nil { ret 3 }
+	small, positive = source.narrow(-7)
+	if small != -7 or positive { ret 4 }
+	small, positive = holder.source.narrow(argument(2))
+	if small != 3 or !positive { ret 5 }
+	i = 0
+	for i < 3
+	{
+		loopValue, loopError = holder.source.read("loop", argument(i))
+		if loopValue != 45 + i or loopError != nil { ret 6 }
+		i += 1
+	}
+	println("interface multi results ok")
+	eprintln("interface multi results stderr ok")
+	ret 0
+}

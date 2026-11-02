@@ -1,0 +1,8 @@
+@mod inferred_invalid_float_modulo
+fn invalidFloatModulo()
+{
+	source:float64 = 3.5
+	value = source
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value % 2.0 } }
+}
+fn main() { invalidFloatModulo() }

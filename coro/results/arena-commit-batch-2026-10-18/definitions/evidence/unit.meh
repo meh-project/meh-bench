@@ -1,0 +1,471 @@
+const probeArenaDefaultSize:int64 = 1536
+const probeArenaChunkSize:int64 = 1048576
+// The 1280-byte class does not leave enough room for the coroutine bootstrap
+// frame on all supported targets. Normal coroutines use the dense 1.6 KiB
+// class; controllers opt out below rather than inflating every programme.
+const probeArenaMinimumSize:int64 = 1536
+const probeArenaCacheBatch:int64 = 64
+const probeArenaClass0:int64 = 1280
+const probeArenaClass1:int64 = 1600
+const probeArenaClass2:int64 = 4096
+const probeArenaClass3:int64 = 8192
+const probeArenaClass4:int64 = 16384
+const probeArenaCacheOffset:int64 = 16
+
+mut probeArenaLock:uint64 = 0
+mut probeArenaChunks:uint64 = 0
+mut probeArenaChunkCount:int64 = 0
+mut probeArenaChunkCapacity:int64 = 0
+mut probeArenaCursor:uint64 = 0
+mut probeArenaChunkEnd:uint64 = 0
+mut probeArenaCommitted:uint64 = 0
+mut probeArenaFreeLists:uint64 = 0
+mut probeArenaStatsEnabled:bool = false
+mut probeArenaStatsChunkBytes:uint64 = 0
+mut probeArenaStatsChunks:uint64 = 0
+mut probeArenaStatsTaken:uint64 = 0
+mut probeArenaStatsReleased:uint64 = 0
+mut probeArenaStatsInUse:uint64 = 0
+mut probeArenaStatsPeak:uint64 = 0
+
+@unsafe
+fn probeArenaPack(index:int64, stride:int64) uint64
+{
+	ret (uint(stride) << uint(32)) | uint(index)
+}
+
+@unsafe
+fn probeArenaGrow() bool
+{
+	chunk = probeMemReserveArena(uint(probeArenaChunkSize))
+	if chunk == uint(0)
+	{
+		ret false
+	}
+	if probeArenaChunkCount == probeArenaChunkCapacity
+	{
+		newCapacity = 4
+		if probeArenaChunkCapacity > 0 { newCapacity = probeArenaChunkCapacity * 2 }
+		newChunks = rawAlloc(newCapacity * 8)
+		for i = 0; i < probeArenaChunkCount; i += 1
+		{
+			rawStorePtr(newChunks, i * 8, rawLoadPtr(probeArenaChunks, i * 8))
+		}
+		if probeArenaChunks != uint(0) { rawFree(probeArenaChunks) }
+		probeArenaChunks = newChunks
+		probeArenaChunkCapacity = newCapacity
+	}
+	rawStorePtr(probeArenaChunks, probeArenaChunkCount * 8, chunk)
+	probeArenaChunkCount = probeArenaChunkCount + 1
+	probeArenaCursor = chunk
+	probeArenaChunkEnd = chunk + uint(probeArenaChunkSize)
+	probeArenaCommitted = chunk
+	if probeArenaStatsEnabled
+	{
+		_ = rawAtomicAdd64(probeArenaStatsChunkBytes, probeArenaChunkSize)
+		_ = rawAtomicAdd64(probeArenaStatsChunks, 1)
+	}
+	ret true
+}
+
+@unsafe
+fn probeArenaClassInfo(index:int64) uint64
+{
+	if index == 0
+	{
+		ret probeArenaPack(0, probeArenaClass0)
+	}
+	if index == 1
+	{
+		ret probeArenaPack(1, probeArenaClass1)
+	}
+	if index == 2
+	{
+		ret probeArenaPack(2, probeArenaClass2)
+	}
+	if index == 3
+	{
+		ret probeArenaPack(3, probeArenaClass3)
+	}
+	if index == 4
+	{
+		ret probeArenaPack(4, probeArenaClass4)
+	}
+	ret uint(0) - uint(1)
+}
+@unsafe
+fn originalTake(index:int64, slots:uint64, capacity:int64) int64
+{
+	if index < 0 or index >= 5 or slots == uint(0) or capacity <= 0 or capacity > probeArenaCacheBatch
+	{
+		ret 0
+	}
+	stride = probeArenaClassInfo(index) >> uint(32)
+	probeLockAcquire(probeArenaLock)
+	count:int64 = 0
+	for count < capacity
+	{
+		slot = rawLoadPtr(probeArenaFreeLists, index * 8)
+		if slot != uint(0)
+		{
+			rawStorePtr(probeArenaFreeLists, index * 8, rawLoadPtr(slot, 0))
+		}
+		else
+		{
+			available = probeArenaChunkEnd - probeArenaCursor
+			if available < stride and probeArenaGrow() == false
+			{
+				break
+			}
+			slot = probeArenaCursor
+			probeArenaCursor = probeArenaCursor + stride
+			page = mock_page_size()
+			if page < 1 { page = 4096 }
+			commitEnd = probeArenaCursor
+			pageSize = uint(page)
+			commitEnd = ((commitEnd + pageSize - 1) / pageSize) * pageSize
+			if commitEnd > probeArenaCommitted
+			{
+				if probeMemCommit(probeArenaCommitted,
+					commitEnd - probeArenaCommitted, 3) != 0
+				{
+					probeArenaCursor = slot
+					break
+				}
+				probeArenaCommitted = commitEnd
+			}
+		}
+		rawStorePtr(slots, count * 8, slot)
+		count += 1
+	}
+	probeLockRelease(probeArenaLock)
+	if probeArenaStatsEnabled and count > 0
+	{
+		_ = rawAtomicAdd64(probeArenaStatsTaken, count)
+		inUse = rawAtomicAdd64(probeArenaStatsInUse, count)
+		if inUse > rawAtomicAdd64(probeArenaStatsPeak, 0)
+		{
+			rawStore64(probeArenaStatsPeak, 0, inUse)
+		}
+	}
+	ret count
+}
+@unsafe
+fn candidateTake(index:int64, slots:uint64, capacity:int64) int64
+{
+	if index < 0 or index >= 5 or slots == uint(0) or capacity <= 0 or capacity > probeArenaCacheBatch
+	{
+		ret 0
+	}
+	stride = probeArenaClassInfo(index) >> uint(32)
+	probeLockAcquire(probeArenaLock)
+	count:int64 = 0
+	for count < capacity
+	{
+		slot = rawLoadPtr(probeArenaFreeLists, index * 8)
+		if slot != uint(0)
+		{
+			rawStorePtr(probeArenaFreeLists, index * 8, rawLoadPtr(slot, 0))
+		}
+		else
+		{
+			available = probeArenaChunkEnd - probeArenaCursor
+			if available < stride and probeArenaGrow() == false
+			{
+				break
+			}
+			// Commit exactly the pages needed by this refill in one request.
+			// The arena lock owns the cursor and the unassigned suffix.
+			fresh = int((probeArenaChunkEnd - probeArenaCursor) / stride)
+			if fresh > capacity - count { fresh = capacity - count }
+			slot = probeArenaCursor
+			nextCursor = slot + uint(fresh) * stride
+			page = mock_page_size()
+			if page < 1 { page = 4096 }
+			pageSize = uint(page)
+			commitEnd = ((nextCursor + pageSize - 1) / pageSize) * pageSize
+			if commitEnd > probeArenaCommitted
+			{
+				if probeMemCommit(probeArenaCommitted,
+					commitEnd - probeArenaCommitted, 3) != 0
+				{
+					// A larger request may fail where a single slot succeeds.
+					// Retain the original prefix-progress behaviour on failure.
+					if fresh == 1 { break }
+					fresh = 1
+					nextCursor = slot + stride
+					commitEnd = ((nextCursor + pageSize - 1) / pageSize) * pageSize
+					if commitEnd > probeArenaCommitted and probeMemCommit(
+						probeArenaCommitted, commitEnd - probeArenaCommitted, 3) != 0
+					{
+						break
+					}
+				}
+				probeArenaCommitted = commitEnd
+			}
+			for i = 0; i < fresh; i += 1
+			{
+				rawStorePtr(slots, (count + i) * 8, slot + uint(i) * stride)
+			}
+			probeArenaCursor = nextCursor
+			count += fresh
+			continue
+		}
+		rawStorePtr(slots, count * 8, slot)
+		count += 1
+	}
+	probeLockRelease(probeArenaLock)
+	if probeArenaStatsEnabled and count > 0
+	{
+		_ = rawAtomicAdd64(probeArenaStatsTaken, count)
+		inUse = rawAtomicAdd64(probeArenaStatsInUse, count)
+		if inUse > rawAtomicAdd64(probeArenaStatsPeak, 0)
+		{
+			rawStore64(probeArenaStatsPeak, 0, inUse)
+		}
+	}
+	ret count
+}
+
+mut mockPage:int64 = 4096
+mut mockLocked:int64 = 0
+mut mockBase:uint64 = 268435456
+mut mockReserves:int64 = 0
+mut mockReserveLimit:int64 = 100
+mut mockCommitLimit:uint64 = 0
+mut mockFailAddress:uint64 = 0
+mut mockCommitCalls:int64 = 0
+mut mockCommitBytes:uint64 = 0
+mut cases:int64 = 0
+mut originalCalls:int64 = 0
+mut candidateCalls:int64 = 0
+mut originalNoFault:int64 = 0
+mut candidateNoFault:int64 = 0
+
+@unsafe
+fn probeLockAcquire(lock:uint64)
+{
+	if mockLocked != 0 { println("nested arena lock"); exit(10) }
+	mockLocked = 1
+}
+@unsafe
+fn probeLockRelease(lock:uint64)
+{
+	if mockLocked != 1 { exit(11) }
+	mockLocked = 0
+}
+@unsafe
+fn mock_page_size() int64 { ret mockPage }
+@unsafe
+fn probeMemReserveArena(size:uint64) uint64
+{
+	if mockLocked != 1 or size != uint(probeArenaChunkSize) { exit(12) }
+	if mockReserves >= mockReserveLimit { ret 0 }
+	result = mockBase + uint(mockReserves * probeArenaChunkSize)
+	mockReserves += 1
+	ret result
+}
+@unsafe
+fn probeMemCommit(address:uint64, size:uint64, protection:uint64) int64
+{
+	page = mockPage
+	if page < 1 { page = 4096 }
+	if mockLocked != 1 or protection != uint(3) or size == uint(0) or address % uint(page) != uint(0) or size % uint(page) != uint(0) or address + size > probeArenaChunkEnd { exit(13) }
+	mockCommitCalls += 1
+	if mockFailAddress != uint(0) and address + size > mockFailAddress { ret -1 }
+	if mockCommitLimit != uint(0) and size > mockCommitLimit { ret -1 }
+	mockCommitBytes += size
+	ret 0
+}
+@unsafe
+fn resetMock(freeNodes:uint64, freeCount:int64, index:int64, offset:int64, mode:int64, stats:bool, slots:uint64)
+{
+	if probeArenaChunks != uint(0) { rawFree(probeArenaChunks) }
+	probeArenaChunks = 0; probeArenaChunkCount = 0; probeArenaChunkCapacity = 0
+	probeArenaCursor = 0; probeArenaChunkEnd = 0; probeArenaCommitted = 0
+	mockLocked = 0; mockReserves = 0; mockReserveLimit = 100
+	mockCommitLimit = 0; mockFailAddress = 0; mockCommitCalls = 0; mockCommitBytes = 0
+	for i = 0; i < 5; i += 1 { rawStorePtr(probeArenaFreeLists, i * 8, 0) }
+	for i = 0; i < freeCount; i += 1
+	{
+		next:uint64 = 0
+		if i + 1 < freeCount { next = freeNodes + uint((i + 1) * 8) }
+		rawStorePtr(freeNodes, i * 8, next)
+	}
+	if freeCount > 0 and index >= 0 and index < 5 { rawStorePtr(probeArenaFreeLists, index * 8, freeNodes) }
+	if offset >= 0
+	{
+		mockLocked = 1
+		if !probeArenaGrow() { exit(14) }
+		mockLocked = 0
+		probeArenaCursor += uint(offset)
+		page = mockPage; if page < 1 { page = 4096 }
+		probeArenaCommitted = ((probeArenaCursor + uint(page) - uint(1)) / uint(page)) * uint(page)
+	}
+	if mode == 1 { mockFailAddress = mockBase + uint(65536) }
+	if mode == 2 { mockCommitLimit = 16384 }
+	if mode == 3 { mockReserveLimit = mockReserves }
+	if mode == 4 { mockReserveLimit = 1 }
+	if mode == 5 { mockCommitLimit = 4096 }
+	probeArenaStatsEnabled = stats
+	for i = 0; i < 6; i += 1
+	{
+		word = rawLoadPtr(statsWords, i * 8)
+		rawStore64(word, 0, 0)
+	}
+	for i = 0; i < 66; i += 1 { rawStorePtr(slots, i * 8, 123) }
+}
+mut statsWords:uint64 = 0
+@unsafe
+fn saveState(snapshot:uint64, slots:uint64, count:int64)
+{
+	rawStore64(snapshot, 0, count)
+	rawStorePtr(snapshot, 8, probeArenaCursor)
+	rawStorePtr(snapshot, 16, probeArenaChunkEnd)
+	rawStorePtr(snapshot, 24, probeArenaCommitted)
+	rawStore64(snapshot, 32, probeArenaChunkCount)
+	rawStore64(snapshot, 40, probeArenaChunkCapacity)
+	rawStore64(snapshot, 48, mockReserves)
+	rawStorePtr(snapshot, 56, mockCommitBytes)
+	for i = 0; i < 5; i += 1 { rawStorePtr(snapshot, 64 + i * 8, rawLoadPtr(probeArenaFreeLists, i * 8)) }
+	for i = 0; i < 6; i += 1 { rawStore64(snapshot, 104 + i * 8, rawLoad64(rawLoadPtr(statsWords, i * 8), 0)) }
+	for i = 0; i < 66; i += 1 { rawStorePtr(snapshot, 152 + i * 8, rawLoadPtr(slots, i * 8)) }
+	if mockLocked != 0 { exit(15) }
+}
+@unsafe
+fn compareCase(index:int64, capacity:int64, freeCount:int64, offset:int64, mode:int64, stats:bool, nodes:uint64, slots:uint64, before:uint64, after:uint64)
+{
+	resetMock(nodes, freeCount, index, offset, mode, stats, slots)
+	a = originalTake(index, slots, capacity)
+	originalCalls += mockCommitCalls
+	oldCalls = mockCommitCalls
+	if mode == 0 { originalNoFault += mockCommitCalls }
+	saveState(before, slots, a)
+	resetMock(nodes, freeCount, index, offset, mode, stats, slots)
+	b = candidateTake(index, slots, capacity)
+	candidateCalls += mockCommitCalls
+	if mode == 0
+	{
+		candidateNoFault += mockCommitCalls
+		if mockCommitCalls > oldCalls { println("extra successful-path commits"); exit(16) }
+	}
+	saveState(after, slots, b)
+	for i = 0; i < 85; i += 1
+	{
+		if rawLoadU64(before, i * 8) != rawLoadU64(after, i * 8)
+		{
+			println("arena mismatch case {} page {} index {} capacity {} free {} offset {} mode {} stats {} word {} expected {} actual {}", cases, mockPage, index, capacity, freeCount, offset, mode, stats, i, rawLoadU64(before, i * 8), rawLoadU64(after, i * 8))
+			exit(1)
+		}
+	}
+	cases += 1
+}
+@unsafe
+fn resetSequence(nodes:uint64, slots:uint64, mode:int64)
+{
+	resetMock(nodes, 0, 0, 1600, mode, true, slots)
+	for index = 0; index < 5; index += 1
+	{
+		base = nodes + uint(index * 16 * 8)
+		for i = 0; i <= index; i += 1
+		{
+			next:uint64 = 0
+			if i < index { next = base + uint((i + 1) * 8) }
+			rawStorePtr(base, i * 8, next)
+		}
+		rawStorePtr(probeArenaFreeLists, index * 8, base)
+	}
+}
+@unsafe
+fn compareSequence(nodes:uint64, slots:uint64, after:uint64, mode:int64)
+{
+	history = rawAlloc(120 * 85 * 8)
+	resetSequence(nodes, slots, mode)
+	for i = 0; i < 120; i += 1
+	{
+		for j = 0; j < 66; j += 1 { rawStorePtr(slots, j * 8, 123) }
+		count = originalTake(i % 5, slots, (i * 13 + 5) % 64 + 1)
+		saveState(history + uint(i * 85 * 8), slots, count)
+	}
+	resetSequence(nodes, slots, mode)
+	for i = 0; i < 120; i += 1
+	{
+		for j = 0; j < 66; j += 1 { rawStorePtr(slots, j * 8, 123) }
+		count = candidateTake(i % 5, slots, (i * 13 + 5) % 64 + 1)
+		saveState(after, slots, count)
+		for j = 0; j < 85; j += 1
+		{
+			expected = rawLoadU64(history, (i * 85 + j) * 8)
+			if rawLoadU64(after, j * 8) != expected
+			{
+				println("arena sequence mismatch page {} mode {} step {} word {} expected {} actual {}", mockPage, mode, i, j, expected, rawLoadU64(after, j * 8))
+				exit(17)
+			}
+		}
+		cases += 1
+	}
+	rawFree(history)
+}
+@unsafe
+fn main()
+
+{
+	probeArenaFreeLists = rawAlloc(40)
+	statsWords = rawAlloc(48)
+	for i = 0; i < 6; i += 1 { rawStorePtr(statsWords, i * 8, rawAlloc(8)) }
+	probeArenaStatsChunkBytes = rawLoadPtr(statsWords, 0)
+	probeArenaStatsChunks = rawLoadPtr(statsWords, 8)
+	probeArenaStatsTaken = rawLoadPtr(statsWords, 16)
+	probeArenaStatsReleased = rawLoadPtr(statsWords, 24)
+	probeArenaStatsInUse = rawLoadPtr(statsWords, 32)
+	probeArenaStatsPeak = rawLoadPtr(statsWords, 40)
+	nodes = rawAlloc(96 * 8); slots = rawAlloc(66 * 8)
+	before = rawAlloc(85 * 8); after = rawAlloc(85 * 8)
+	for pageMode = 0; pageMode < 3; pageMode += 1
+	{
+		mockPage = 4096
+		if pageMode == 1 { mockPage = 16384 }
+		if pageMode == 2 { mockPage = 0 }
+		for index = -1; index < 6; index += 1
+		{
+			for capacity = 0; capacity < 66; capacity += 1
+			{
+				for freeMode = 0; freeMode < 4; freeMode += 1
+				{
+					freeCount = freeMode
+					if freeMode == 2 { freeCount = 7 }
+					if freeMode == 3 { freeCount = 96 }
+					for offsetMode = 0; offsetMode < 6; offsetMode += 1
+					{
+						offset:int64 = -1
+						if offsetMode == 1 { offset = 1280 }
+						if offsetMode == 2 { offset = 1600 }
+						if offsetMode == 3 { offset = 61440 }
+						if offsetMode == 4 { offset = 1048576 - 1600 }
+						if offsetMode == 5 { offset = 1048576 }
+						for mode = 0; mode < 6; mode += 1
+						{
+							compareCase(index, capacity, freeCount, offset, mode, mode % 2 == 0, nodes, slots, before, after)
+						}
+					}
+				}
+			}
+		}
+	}
+	for pageMode = 0; pageMode < 3; pageMode += 1
+	{
+		mockPage = 4096
+		if pageMode == 1 { mockPage = 16384 }
+		if pageMode == 2 { mockPage = 0 }
+		for mode = 0; mode < 6; mode += 1 { compareSequence(nodes, slots, after, mode) }
+	}
+	resetMock(nodes, 0, 0, -1, 0, true, slots)
+	if originalTake(0, uint(0), 64) != 0 or candidateTake(0, uint(0), 64) != 0 or mockLocked != 0 or mockCommitCalls != 0 { exit(18) }
+	if candidateNoFault >= originalNoFault { exit(19) }
+	if probeArenaChunks != uint(0) { rawFree(probeArenaChunks) }
+	for i = 0; i < 6; i += 1 { rawFree(rawLoadPtr(statsWords, i * 8)) }
+	rawFree(statsWords); rawFree(probeArenaFreeLists)
+	rawFree(nodes); rawFree(slots); rawFree(before); rawFree(after)
+	println("arena differential cases {} original commit attempts {} candidate commit attempts {}", cases, originalCalls, candidateCalls)
+	println("successful-path commit attempts {} -> {}", originalNoFault, candidateNoFault)
+}

@@ -1,0 +1,3 @@
+builder	wall_s	job_peak_rss_bytes	root_peak_rss_bytes	tree_peak_rss_bytes	samples	file_bytes	section_bytes
+baseline	74.03	889798656	832323584	977403904	677	8922144	8692648
+candidate	70.47	890257408	840761344	988479488	647	8922144	8692648

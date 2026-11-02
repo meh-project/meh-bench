@@ -1,0 +1,13 @@
+fn complete()
+{
+	println("void main ok")
+	eprintln("void main stderr ok")
+}
+
+fn main()
+{
+	defer complete()
+	println("void main body")
+}
+
+fn unusedUnsupported() float32 { ret float32(1.5) }

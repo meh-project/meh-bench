@@ -1,0 +1,24 @@
+diff --git a/stdlib/runtime/coro.meh b/tmp/meh-codegen-overhaul/coro-publication-prototype.meh
+index 04743577..f203ff74 100644
+--- a/stdlib/runtime/coro.meh
++++ b/tmp/meh-codegen-overhaul/coro-publication-prototype.meh
+@@ -2679,8 +2679,8 @@ fn spawnRaw(fnAddr:uint64, n:int64, w0:uint64, w1:uint64, w2:uint64,
+ 	rawStore64(coro, CoroDescriptorIDOffset, uint(id))
+ 	coroCountsDelta(1, 0)
+ 	coroRegister(id, coro)
+-	shared = coroEnqueueSpawn(coro)
+ 	coroStateLockExit()
++	shared = coroEnqueueSpawn(coro)
+ 	if shared { coroSchedulerWake() }
+ 	ret id
+ }
+@@ -2737,8 +2737,8 @@ fn spawn(fnAddr:uint64, argPtr:uint64, n:int64) int64
+ 	rawStore64(coro, CoroDescriptorIDOffset, uint(id))
+ 	coroCountsDelta(1, 0)
+ 	coroRegister(id, coro)
+-	shared = coroEnqueueSpawn(coro)
+ 	coroStateLockExit()
++	shared = coroEnqueueSpawn(coro)
+ 	if shared { coroSchedulerWake() }
+ 	ret id
+ }

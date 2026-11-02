@@ -1,0 +1,7 @@
+@mod main
+fn len[T](value:T) T { ret value }
+fn main()
+{
+	value = len[int64](1)
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value } }
+}

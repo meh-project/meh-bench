@@ -1,0 +1,57 @@
+diff --git a/stdlib/text/scanner.meh b/stdlib/text/scanner.meh
+index 40a44890..554e5014 100644
+--- a/stdlib/text/scanner.meh
++++ b/stdlib/text/scanner.meh
+@@ -131,13 +131,15 @@ class Scanner
+ 	fn matchBytes(bs:[]byte) bool
+ 	{
+ 		n = len(bs)
+-		if self.pos + n > len(self.src)
++		src = self.src
++		pos = self.pos
++		if pos + n > len(src)
+ 		{
+ 			ret false
+ 		}
+ 		for i = 0; i < n; i += 1
+ 		{
+-			if self.src[self.pos + i] != bs[i]
++			if src[pos + i] != bs[i]
+ 			{
+ 				ret false
+ 			}
+diff --git a/tests/toolchain/textpkg.meh b/tests/toolchain/textpkg.meh
+index 27a130a7..d174d0e3 100644
+--- a/tests/toolchain/textpkg.meh
++++ b/tests/toolchain/textpkg.meh
+@@ -34,6 +34,30 @@ fn scannerTests(t:test.Tester)
+ 	sc3.advance()
+ 	t.expect(int(sc3.peek()) == 0, "peek returns 0 at end of input")
+ 	t.expect(sc3.eof(), "eof after consuming all bytes")
++
++	// Failed matches must leave all cursor state untouched, even after matching
++	// a newline prefix. Successful matches retain byte-based line/column rules.
++	for pattern = ["", "\nb\n", "\nb\nc", "\nb\ncd", "\nx", "x"]
++	{
++		cursor = new text.Scanner("a\nb\nc")
++		cursor.advance()
++		matched = pattern == "" or pattern == "\nb\n" or pattern == "\nb\nc"
++		t.expect(cursor.matchBytes(strbytes(pattern)) == matched, "match result: " + pattern)
++		offset:int64 = 1
++		line:int64 = 1
++		column:int64 = 2
++		if pattern == "\nb\n" { offset = 4; line = 3; column = 1 }
++		if pattern == "\nb\nc" { offset = 5; line = 3; column = 2 }
++		t.expect(cursor.offset() == offset and cursor.line() == line and cursor.column() == column,
++			"match cursor state: " + pattern)
++	}
++	for pattern = ["", "a"]
++	{
++		cursor = new text.Scanner("")
++		t.expect(cursor.matchBytes(strbytes(pattern)) == (pattern == ""), "empty source match: " + pattern)
++		t.expect(cursor.offset() == 0 and cursor.line() == 1 and cursor.column() == 1,
++			"empty source cursor state: " + pattern)
++	}
+ }
+ 
+ fn tokenizerTests(t:test.Tester)

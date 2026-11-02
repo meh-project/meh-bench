@@ -1,0 +1,79 @@
+variant EqualityTriple
+{
+	Values(first:int64, second:int64, third:int64)
+	Empty
+}
+variant EqualityBool
+{
+	Value(value:bool)
+	Empty
+}
+variant EqualityNarrow
+{
+	Values(signed:int16, unsigned:uint32)
+	Empty
+}
+variant EqualityFloat
+{
+	Single(value:float32)
+	Double(value:float64)
+	Empty
+}
+variant EqualityMixed
+{
+	Values(flag:bool, count:int16, ratio:float64)
+	Empty
+}
+struct EqualityRecord { value:EqualityTriple; marker:int64 }
+class EqualityOwner { value:EqualityTriple }
+
+fn mutateEqualityOwner(owner:EqualityOwner) EqualityTriple
+{
+	owner.value = EqualityTriple.Values(3, 17, 30)
+	ret owner.value
+}
+
+fn main() int64
+{
+	tripleA = EqualityTriple.Values(3, 17, 29)
+	tripleSame = EqualityTriple.Values(3, 17, 29)
+	tripleDifferentThird = EqualityTriple.Values(3, 17, 30)
+	if tripleA != tripleSame or tripleA == tripleDifferentThird { ret 1 }
+	if EqualityTriple.Empty() != EqualityTriple.Empty() { ret 2 }
+	if tripleA == EqualityTriple.Empty() { ret 3 }
+
+	if EqualityBool.Value(true) != EqualityBool.Value(true) or EqualityBool.Value(true) == EqualityBool.Value(false) { ret 4 }
+	if EqualityNarrow.Values(int16(-300), uint32(4000000000)) != EqualityNarrow.Values(int16(-300), uint32(4000000000)) { ret 5 }
+	if EqualityNarrow.Values(int16(-300), uint32(4000000000)) == EqualityNarrow.Values(int16(-301), uint32(4000000000)) { ret 6 }
+	if EqualityMixed.Values(true, int16(-300), 4.5) != EqualityMixed.Values(true, int16(-300), 4.5) { ret 17 }
+	if EqualityMixed.Values(true, int16(-300), 4.5) == EqualityMixed.Values(false, int16(-300), 4.5) { ret 18 }
+	if EqualityMixed.Values(true, int16(-300), 4.5) == EqualityMixed.Values(true, int16(-301), 4.5) { ret 19 }
+	if EqualityMixed.Values(true, int16(-300), 4.5) == EqualityMixed.Values(true, int16(-300), 5.5) { ret 20 }
+
+	if EqualityFloat.Double(2.5) != EqualityFloat.Double(2.5) or EqualityFloat.Double(2.5) == EqualityFloat.Double(3.5) { ret 7 }
+	if EqualityFloat.Single(float32(1.25)) != EqualityFloat.Single(float32(1.25)) or EqualityFloat.Single(float32(1.25)) == EqualityFloat.Single(float32(1.5)) { ret 8 }
+	if EqualityFloat.Single(float32(0.0)) != EqualityFloat.Single(float32(-0.0)) or EqualityFloat.Double(0.0) != EqualityFloat.Double(-0.0) { ret 9 }
+	notNumber = nan()
+	if EqualityFloat.Double(notNumber) == EqualityFloat.Double(notNumber) { ret 10 }
+	if EqualityFloat.Single(float32(notNumber)) == EqualityFloat.Single(float32(notNumber)) { ret 11 }
+	if EqualityFloat.Single(float32(2.5)) == EqualityFloat.Double(2.5) { ret 12 }
+
+	recordA = new EqualityRecord{value:tripleA, marker:1}
+	recordSame = new EqualityRecord{value:tripleSame, marker:1}
+	recordDifferent = new EqualityRecord{value:tripleDifferentThird, marker:1}
+	if recordA != recordSame or recordA == recordDifferent { ret 13 }
+
+	owner = new EqualityOwner
+	owner.value = tripleA
+	if owner.value == mutateEqualityOwner(owner) { ret 14 }
+	if owner.value != tripleDifferentThird { ret 15 }
+
+	values = new(map[string]EqualityTriple)
+	values["key"] = tripleA
+	loaded, found = values["key"]
+	if !found or loaded != tripleSame or loaded == tripleDifferentThird { ret 16 }
+
+	println("scalar variant equality ok")
+	eprintln("scalar variant equality stderr ok")
+	ret 0
+}

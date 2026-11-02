@@ -1,0 +1,5 @@
+input	variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes	output_bytes
+/tmp/meh-compression-corpora/inputs/canterbury/grammar.lsp	base	2681000	2843000	3342336	3342336	1239
+/tmp/meh-compression-corpora/inputs/canterbury/grammar.lsp	fast	2669000	2843000	3325952	3325952	1239
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	base	2723000	2877000	3342336	3342336	1746
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	fast	2707000	2854000	3325952	3325952	1746

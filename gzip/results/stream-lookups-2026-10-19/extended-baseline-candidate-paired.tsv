@@ -1,0 +1,5 @@
+input	baseline_ns	candidate_ns	median_change_percent	paired_median_percent	paired_low95_percent	paired_high95_percent	candidate_faster_pairs	pairs	baseline_rss	candidate_rss
+/tmp/meh-compression-audit/random.input	4092000	4106000	0.3421	0.0251	-0.5372	0.6174	184	375	1802240	1818624
+/tmp/meh-compression-corpora/inputs/canterbury/fields.c	452000	439000	-2.8761	-2.8322	-3.5165	-2.0362	251	375	1835008	1851392
+/tmp/meh-compression-corpora/inputs/canterbury/grammar.lsp	362000	361000	-0.2762	-0.5479	-1.1662	0.0000	203	375	1835008	1851392
+/tmp/meh-compression-corpora/inputs/canterbury/xargs.1	381000	375000	-1.5748	-1.2255	-2.1448	-0.2786	213	375	1835008	1851392

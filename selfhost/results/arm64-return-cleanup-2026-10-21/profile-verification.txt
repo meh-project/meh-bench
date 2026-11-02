@@ -1,0 +1,2 @@
+Verified 94 compiler phase and process-tree memory profile payload files after independent extraction. Caches and Mach-O/archive binaries omitted; recorded identities retained.
+profile-evidence.tgz 94865 bytes SHA256 b5b8056d72d6ff014aa12abc8934be48a0c9fb08860f6568b11dcf13d7c1fc34

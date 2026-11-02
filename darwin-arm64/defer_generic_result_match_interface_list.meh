@@ -1,0 +1,45 @@
+@mod defer_generic_result_match_interface_list
+
+interface DeferResultListReader
+{
+	fn ReadValue() int64
+}
+
+class DeferResultListReaderImpl
+{
+	value: int64
+
+	fn init(value: int64) { self.value = value }
+	fn ReadValue() int64 { ret self.value }
+}
+
+fn makeDeferResultListReader(value: int64) DeferResultListReader
+{
+	ret new DeferResultListReaderImpl(value)
+}
+
+fn genericResultInterfaceListPair[T](value: T, fail: bool) T, error
+{
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+
+fn captureGenericResultMatchInterfaceLists()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		values = match genericResultInterfaceListPair(makeDeferResultListReader(index + 1), index == 1)
+		{
+			OK(value, _): [value, value]
+			Err(_): [makeDeferResultListReader(99)]
+		}
+		defer { println(values[0].ReadValue().str()) }
+	}
+}
+
+fn main()
+{
+	captureGenericResultMatchInterfaceLists()
+	println("generic result match interface-list defer ok")
+	eprintln("generic result match interface-list defer stderr ok")
+}

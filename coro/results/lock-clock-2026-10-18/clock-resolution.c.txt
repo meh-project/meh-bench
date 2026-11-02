@@ -1,0 +1,41 @@
+#include <inttypes.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <time.h>
+static uint64_t read_ns(clockid_t clock)
+{
+	struct timespec t;
+	if (clock_gettime(clock, &t)) return 0;
+	return (uint64_t)t.tv_sec * UINT64_C(1000000000) + (uint64_t)t.tv_nsec;
+}
+static int check(clockid_t clock, const char *name)
+{
+	struct timespec resolution;
+	if (clock_getres(clock, &resolution)) return 1;
+	uint64_t zero=0, backwards=0, minimum=UINT64_MAX, maximum=0, unquantised=0;
+	uint64_t previous=read_ns(clock);
+	if (!previous) return 2;
+	for (unsigned i=0; i<200000; ++i) {
+		uint64_t now=read_ns(clock);
+		if (!now) return 2;
+		if (now<previous) ++backwards;
+		else if (now==previous) ++zero;
+		else {
+			uint64_t delta=now-previous;
+			if (delta<minimum) minimum=delta;
+			if (delta>maximum) maximum=delta;
+			if (delta%1000) ++unquantised;
+		}
+		previous=now;
+	}
+	printf("%s\t%" PRIu64 "\t200000\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\n", name,
+		(uint64_t)resolution.tv_sec*UINT64_C(1000000000)+(uint64_t)resolution.tv_nsec,
+		zero, backwards, minimum, maximum, unquantised);
+	return backwards ? 3 : 0;
+}
+int main(void)
+{
+	puts("clock\treported_resolution_ns\treads\tzero_deltas\tbackwards\tmin_positive_ns\tmax_positive_ns\tnon_microsecond_deltas");
+	if (check(CLOCK_MONOTONIC,"CLOCK_MONOTONIC")) return 1;
+	return check(CLOCK_MONOTONIC_RAW,"CLOCK_MONOTONIC_RAW");
+}

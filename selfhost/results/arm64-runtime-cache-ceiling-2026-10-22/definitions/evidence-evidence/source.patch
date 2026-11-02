@@ -1,0 +1,20 @@
+diff --git a/mehc/arm64_runtime_library.meh b/mehc/arm64_runtime_library.meh
+index 288c5a9a..fb4321de 100644
+--- a/mehc/arm64_runtime_library.meh
++++ b/mehc/arm64_runtime_library.meh
+@@ -42,6 +42,15 @@ fn buildDarwinArm64StaticRuntime(o:BuildOptions) string, int64
+ 	text = "@inc runtime\n@mod runtime\nfn MehCompilerABI() int64 { ret " + compilerAbiValue().str() + " }\n"
+ 	if Writefile(source, text) != nil { diagnosticMessage("error: could not write static runtime wrapper"); ret "", 1 }
+ 	no.output = PathJoin(cache, "libmeh_runtime.a")
++	// Diagnostic ceiling only: the serial controller authenticates the complete
++	// frozen input tree and archive before/after every run. This deliberately
++	// omits cache validation cost and is never eligible for production use.
++	ceiling, _ = Getenv("MEH_RUNTIME_CACHE_CEILING")
++	if ceiling == "1" and Exists(no.output)
++	{
++		reportBuildCached(no.output, no)
++		ret no.output, 0
++	}
+ 	rc = cmdBuildSharedMehLibrary([source], no)
+ 	if rc != 0 { ret "", rc }
+ 	ret no.output, 0

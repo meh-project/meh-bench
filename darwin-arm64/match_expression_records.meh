@@ -1,0 +1,55 @@
+mut MatchRecordDeaths:int64 = 0
+class MatchRecordProbe { fn deinit() { MatchRecordDeaths += 1 } }
+struct MatchRecordLeaf { text:string; probe:MatchRecordProbe }
+struct MatchRecord { leaf:MatchRecordLeaf; code:int64; values:[]int64 }
+fn matchRecordReturned() MatchRecord
+{
+	local = new MatchRecord
+	local.leaf = new MatchRecordLeaf
+	local.leaf.text = format("returned {}", 7)
+	local.leaf.probe = new MatchRecordProbe
+	local.code = 7
+	ret match true { true: local; ?: new MatchRecord }
+}
+fn matchRecordRound()
+{
+	source = new MatchRecord
+	source.leaf = new MatchRecordLeaf
+	source.leaf.text = format("original {}", 7)
+	source.leaf.probe = new MatchRecordProbe
+	source.code = 7
+	source.values = [1, 2]
+	copy = match true { true: source; ?: new MatchRecord }
+	copy.leaf.text = "changed"
+	copy.code = 8
+	copy.values[0] = 9
+	if source.leaf.text != "original 7" or source.code != 7 or source.values[0] != 9 { exit(1) }
+	if copy.leaf.text != "changed" or copy.code != 8 { exit(2) }
+	nested = match true { true: match true { true: source; ?: new MatchRecord }; ?: new MatchRecord }
+	nested.leaf.text = "nested"
+	if source.leaf.text != "original 7" { exit(3) }
+	owned = match false { true: source; ?: new MatchRecord }
+	owned.leaf = new MatchRecordLeaf
+	owned.leaf.text = "owned"
+	if owned.leaf.text != "owned" or owned.code != 0 { exit(4) }
+	zero = new MatchRecord
+	zeroCopy = match true { true: zero; ?: new MatchRecord }
+	zeroCopy.leaf = new MatchRecordLeaf
+	zeroCopy.code = 5
+	if zero.code != 0 or zeroCopy.code != 5 { exit(9) }
+	returned = matchRecordReturned()
+	if returned.leaf.text != "returned 7" or returned.code != 7 { exit(5) }
+	items = [source]
+	indexed = match true { true: items[0]; ?: new MatchRecord }
+	indexed.leaf.text = "indexed"
+	if items[0].leaf.text != "original 7" { exit(6) }
+	copy = match false { true: source; ?: nested }
+	copy.leaf.text = "replaced"
+	if nested.leaf.text != "nested" or source.leaf.text != "original 7" { exit(7) }
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { matchRecordRound() }
+	if MatchRecordDeaths != 20000 { exit(8) }
+	println("match expression records ok")
+}

@@ -1,0 +1,28 @@
+fn loopDeferResult(value:int64) int64, error { ret value, nil }
+
+mut DynamicMatchDeferResult:int64
+
+fn runDynamicMatchDefers()
+{
+	for i = 0; i < 2; i += 1
+	{
+		match loopDeferResult(i)
+		{
+			OK(value): { defer { DynamicMatchDeferResult += value } }
+			Err(_): {}
+		}
+	}
+}
+
+fn main() int64
+{
+	DynamicMatchDeferResult = 0
+	runDynamicMatchDefers()
+	if DynamicMatchDeferResult != 1
+	{
+		eprintln("dynamic match defer result: " + DynamicMatchDeferResult.str())
+		ret 1
+	}
+	println("dynamic loop defer match ok")
+	ret 0
+}

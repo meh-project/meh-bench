@@ -1,0 +1,9 @@
+input	variant	median_ns	p95_ns	median_rss_bytes	max_rss_bytes	output_bytes
+/tmp/meh-compression-audit/mixed.input	baseline	41693000	43514000	14008320	14008320	2689792
+/tmp/meh-compression-audit/mixed.input	c64	41742000	43358000	14008320	14008320	2689792
+/tmp/meh-compression-audit/mixed.input	neon128	41679000	43178000	14008320	14008320	2689792
+/tmp/meh-compression-audit/mixed.input	neon128u	41755000	43391000	14008320	14008320	2689792
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	baseline	51516000	53121000	11337728	11337728	13734
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	c64	51524000	53153000	11337728	11337728	13734
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	neon128	51439000	53082000	11337728	11337728	13734
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	neon128u	51477000	53115000	11337728	11337728	13734

@@ -1,0 +1,5 @@
+cohort	comparison	left_roles	right_roles	left_median_ns	right_median_ns	paired_percent	paired_low95	paired_high95	pooled_median_ratio_percent	ratio_low95	ratio_high95	left_rss	right_rss	rounds	blocks	left_observations	right_observations	right_faster_rounds	bootstrap_draws	seed
+crc-v5-grammar	pooled_candidate_vs_pooled_baseline	B1,B2	C1,C2	379000.000000	380000.000000	0.128127	-0.126103	0.270636	0.263852	0.000000	0.529101	2211840.000000	2228224.000000	1872	156	3744	3744	897	10000	20261018
+single-init-cp	pooled_candidate_vs_pooled_baseline	B1,B2	C1,C2	413000.000000	413000.000000	0.118625	-0.302730	0.369458	0.000000	-0.479616	0.977995	1687552.000000	1687552.000000	420	35	840	840	202	10000	20261018
+single-init-lcet10	pooled_candidate_vs_pooled_baseline	B1,B2	C1,C2	4412500.000000	4410000.000000	0.033905	-0.119384	0.148588	-0.056657	-0.181118	0.136085	2244608.000000	2244608.000000	420	35	840	840	203	10000	20261018
+single-init-sum	pooled_candidate_vs_pooled_baseline	B1,B2	C1,C2	565000.000000	565000.000000	-0.043821	-0.266087	0.264434	0.000000	-0.177305	0.177936	1671168.000000	1671168.000000	420	35	840	840	210	10000	20261018

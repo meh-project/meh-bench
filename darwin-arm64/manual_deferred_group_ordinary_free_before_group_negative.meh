@@ -1,0 +1,14 @@
+@manual
+@mod manual_defer_group_prior_free
+class GroupPriorOwner { fn Read() int64 { ret 1 } }
+fn runGroupPriorFree()
+{
+	owner:GroupPriorOwner = new GroupPriorOwner
+	other:GroupPriorOwner = new GroupPriorOwner
+	free(owner)
+	defer {
+		free(owner)
+		free(other)
+	}
+}
+fn main() { runGroupPriorFree() }

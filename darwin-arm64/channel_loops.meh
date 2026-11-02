@@ -1,0 +1,114 @@
+mut ChannelLoopDeaths:int64
+mut ChannelLoopCalls:int64
+class ChannelLoopItem
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn value() int64 { ret self.code }
+	fn deinit() { ChannelLoopDeaths += 1 }
+}
+interface ChannelLoopNamed { fn value() int64 }
+struct ChannelLoopRecord { item:ChannelLoopItem; text:string; values:[]int64 }
+struct ChannelLoopNestedRecord { code:int64; nested:chan[int64] }
+fn channelLoopSource(channel:chan[int16]) chan[int16] { ChannelLoopCalls += 1; ret channel }
+fn channelLoopReturn(channel:chan[ChannelLoopItem]) ChannelLoopItem
+{
+	for value = channel { ret value }
+	ret nil
+}
+fn channelLoopProduce(channel:chan[ChannelLoopItem])
+{
+	channel <- new ChannelLoopItem(8)
+	close(channel)
+}
+fn channelLoopRound()
+{
+	integers = new(chan[int16], 2)
+	integers <- int16(-2)
+	integers <- int16(5)
+	close(integers)
+	sum = 0
+	ChannelLoopCalls = 0
+	for value = channelLoopSource(integers) { sum += value }
+	if sum != 3 or ChannelLoopCalls != 1 { exit(1) }
+	free(integers)
+	floating = new(chan[float32], 1)
+	floating <- float32(1.25)
+	close(floating)
+	for value = floating { if value != 1.25 { exit(2) } }
+	free(floating)
+	strings = new(chan[string], 2)
+	strings <- "first " + "message"
+	strings <- "second " + "message"
+	close(strings)
+	for text = strings { if text.len() != 13 and text.len() != 14 { exit(3) } }
+	free(strings)
+	items = new(chan[ChannelLoopItem], 3)
+	items <- new ChannelLoopItem(1)
+	items <- new ChannelLoopItem(2)
+	items <- new ChannelLoopItem(3)
+	close(items)
+	item = "outer"
+	for item = items { alias = item; if alias.code == 1 { continue }; if item.code != 2 { exit(4) }; break }
+	if item != "outer" { exit(5) }
+	free(items)
+	records = new(chan[ChannelLoopRecord], 1)
+	records <- new ChannelLoopRecord{item:new ChannelLoopItem(4), text:"record", values:[1,2]}
+	close(records)
+	for record = records { if record.item.code != 4 or record.text != "record" or record.values[1] != 2 { exit(6) } }
+	free(records)
+	nestedRecords = new(chan[ChannelLoopNestedRecord], 1)
+	nestedRecord = new ChannelLoopNestedRecord{code:9, nested:new(chan[int64], 1)}
+	nestedRecords <- nestedRecord
+	close(nestedRecords)
+	nestedRecordTotal = 0
+	for received = nestedRecords
+	{
+		nestedRecordTotal += received.code
+		received.nested.send(11)
+		if nestedRecord.nested.recv() != 11 { exit(13) }
+	}
+	if nestedRecordTotal != 9 { exit(14) }
+	free(nestedRecord.nested)
+	free(nestedRecords)
+	named = new(chan[ChannelLoopNamed], 1)
+	named <- new ChannelLoopItem(5)
+	close(named)
+	for value = named { if value.value() != 5 { exit(7) } }
+	free(named)
+	callbacks = new(chan[fn () int64], 1)
+	capture = new ChannelLoopItem(6)
+	callbacks <- fn () int64 { ret capture.value() }
+	close(callbacks)
+	for callback = callbacks { if callback() != 6 { exit(8) } }
+	free(callbacks)
+	returns = new(chan[ChannelLoopItem], 1)
+	returns <- new ChannelLoopItem(7)
+	close(returns)
+	returned = channelLoopReturn(returns)
+	if returned.code != 7 { exit(9) }
+	free(returns)
+	unbuffered = new(chan[ChannelLoopItem])
+	worker = co channelLoopProduce(unbuffered)
+	for value = unbuffered { if value.code != 8 { exit(10) } }
+	wait(worker)
+	free(unbuffered)
+	boxes = new(chan[any], 1)
+	boxes <- 42
+	close(boxes)
+	for value = boxes
+	{
+		values = new(map[string]any)
+		values["box"] = value
+		integer, found = values["box":int64]
+		if !found or integer != 42 { exit(11) }
+	}
+	free(boxes)
+}
+fn main()
+{
+	for index = 0; index < 10000; index += 1 { channelLoopRound() }
+	if ChannelLoopDeaths != 80000 { println(ChannelLoopDeaths); exit(12) }
+	println("channel loops ok")
+	eprintln("channel loops stderr ok")
+}

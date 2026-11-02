@@ -1,0 +1,60 @@
+interface Ready
+{
+	fn ready() bool
+}
+
+class Source
+{
+	fn ready() bool { ret true }
+}
+
+class Holder
+{
+	callback:fn () bool
+	source:Ready
+}
+
+fn ready() bool { ret true }
+
+fn guarded(callback:fn () bool) bool
+{
+	ret callback != nil and callback()
+}
+
+fn main() int64
+{
+	callback:fn () bool
+	source:Ready
+	holder = new Holder
+	if callback != nil or nil != callback { ret 1 }
+	if !(callback == nil) or !(nil == callback) { ret 2 }
+	if source != nil or nil != source { ret 3 }
+	if !(source == nil) or !(nil == source) { ret 4 }
+	if holder.callback != nil or holder.source != nil { ret 5 }
+	if guarded(callback) { ret 6 }
+	callback = ready
+	source = new Source
+	holder.callback = fn () bool { ret true }
+	holder.source = source
+	if callback == nil or nil == callback { ret 7 }
+	if !(callback != nil) or !(nil != callback) { ret 8 }
+	if source == nil or nil == source { ret 9 }
+	if !(source != nil) or !(nil != source) { ret 10 }
+	if holder.callback == nil or nil == holder.callback { ret 11 }
+	if holder.source == nil or nil == holder.source { ret 12 }
+	if !guarded(callback) or !holder.callback() or !holder.source.ready() { ret 13 }
+	iterations = 0
+	for callback != nil and callback()
+	{
+		iterations += 1
+		callback = nil
+	}
+	if iterations != 1 or callback != nil { ret 14 }
+	source = nil
+	holder.callback = nil
+	holder.source = nil
+	if source != nil or holder.callback != nil or holder.source != nil { ret 15 }
+	println("interface nil comparisons ok")
+	eprintln("interface nil comparisons stderr ok")
+	ret 0
+}

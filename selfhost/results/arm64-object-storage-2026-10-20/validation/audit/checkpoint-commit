@@ -1,0 +1,7 @@
+commit 9067d392797915e0e8c2cc4b80d6648a6e90f29c
+Author:     Urethramancer <github@grimdork.net>
+AuthorDate: Tue Oct 20 14:54:31 2026 +0200
+Commit:     Urethramancer <github@grimdork.net>
+CommitDate: Tue Oct 20 14:54:31 2026 +0200
+
+    Align ARM64 object storage and checkpoint validation

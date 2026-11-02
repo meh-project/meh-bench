@@ -1,0 +1,3 @@
+builder	warm_samples	median_wall_s	median_user_s	median_system_s	median_peak_rss_KiB
+baseline	3	32.24	28.66	3.60	831776
+candidate	3	31.99	28.46	3.55	831760

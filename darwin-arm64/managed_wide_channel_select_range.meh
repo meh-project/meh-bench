@@ -1,0 +1,88 @@
+mut ManagedWideChannelDeaths:int64
+
+class ManagedWideChannelItem
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManagedWideChannelDeaths += 1 }
+}
+
+fn managedWideChannel[T](sample:T, capacity:int64) chan[T]
+{
+	ret new(chan[T], capacity)
+}
+
+fn checkManagedTripleOrdinaryTransfer()
+{
+	channel = managedWideChannel((new ManagedWideChannelItem(-1), "seed", int64(0)), 1)
+	channel.send((new ManagedWideChannelItem(10), "ordinary", int64(11)))
+	value = channel.recv()
+	item, label, number = value
+	if item.value != 10 or label != "ordinary" or number != 11 { exit(1) }
+	close(channel)
+	free(channel)
+}
+
+fn checkManagedQuadSelectedTransfer()
+{
+	channel = managedWideChannel((int64(0), new ManagedWideChannelItem(-2), "seed", new ManagedWideChannelItem(-3)), 1)
+	select { case channel <- (int64(20), new ManagedWideChannelItem(21), "selected", new ManagedWideChannelItem(22)): nil; default: exit(2) }
+	selected = (int64(0), new ManagedWideChannelItem(-4), "old", new ManagedWideChannelItem(-5))
+	before = ManagedWideChannelDeaths
+	select { case selected = <-channel: nil; default: exit(3) }
+	if ManagedWideChannelDeaths != before + 2 { exit(4) }
+	code, first, label, second = selected
+	if code != 20 or first.value != 21 or label != "selected" or second.value != 22 { exit(5) }
+	close(channel)
+	free(channel)
+}
+
+fn checkManagedSevenWordOwnership()
+{
+	channel = managedWideChannel((new ManagedWideChannelItem(-6), "seed-a", int64(0), new ManagedWideChannelItem(-7), "seed-b", int64(0), new ManagedWideChannelItem(-8)), 2)
+	select { case channel <- (new ManagedWideChannelItem(30), "selected-a", int64(31), new ManagedWideChannelItem(32), "selected-b", int64(33), new ManagedWideChannelItem(34)): nil; default: exit(6) }
+	selected = (new ManagedWideChannelItem(-9), "old-a", int64(0), new ManagedWideChannelItem(-10), "old-b", int64(0), new ManagedWideChannelItem(-11))
+	before = ManagedWideChannelDeaths
+	select { case selected = <-channel: nil; default: exit(7) }
+	if ManagedWideChannelDeaths != before + 3 { exit(8) }
+	item0, label1, number2, item3, label4, number5, item6 = selected
+	if item0.value != 30 or label1 != "selected-a" or number2 != 31 or item3.value != 32 or label4 != "selected-b" or number5 != 33 or item6.value != 34 { exit(9) }
+
+	channel.send((new ManagedWideChannelItem(40), "discard-a", int64(41), new ManagedWideChannelItem(42), "discard-b", int64(43), new ManagedWideChannelItem(44)))
+	before = ManagedWideChannelDeaths
+	select { case <-channel: nil; default: exit(10) }
+	if ManagedWideChannelDeaths != before + 3 { exit(11) }
+
+	close(channel)
+	free(channel)
+}
+
+fn checkManagedSevenWordRange() int64
+{
+	channel = managedWideChannel((new ManagedWideChannelItem(-12), "seed-a", int64(0), new ManagedWideChannelItem(-13), "seed-b", int64(0), new ManagedWideChannelItem(-14)), 2)
+	channel.send((new ManagedWideChannelItem(50), "range-a", int64(51), new ManagedWideChannelItem(52), "range-b", int64(53), new ManagedWideChannelItem(54)))
+	channel.send((new ManagedWideChannelItem(60), "range-c", int64(61), new ManagedWideChannelItem(62), "range-d", int64(63), new ManagedWideChannelItem(64)))
+	close(channel)
+	sum = int64(0)
+	for value = channel
+	{
+		item0, label1, number2, item3, label4, number5, item6 = value
+		if len(label1) == 0 or len(label4) == 0 { exit(12) }
+		sum += item0.value + number2 + item3.value + number5 + item6.value
+	}
+	free(channel)
+	ret sum
+}
+
+fn main()
+{
+	checkManagedTripleOrdinaryTransfer()
+	checkManagedQuadSelectedTransfer()
+	checkManagedSevenWordOwnership()
+	before = ManagedWideChannelDeaths
+	sum = checkManagedSevenWordRange()
+	if sum != 570 { exit(13) }
+	if ManagedWideChannelDeaths != before + 9 { println("managed range destruction mismatch: " + (ManagedWideChannelDeaths - before).str()); exit(14) }
+	if ManagedWideChannelDeaths != 29 { exit(15) }
+	println("managed wide channel select and range ok: " + ManagedWideChannelDeaths.str())
+}

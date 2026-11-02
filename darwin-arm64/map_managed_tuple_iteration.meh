@@ -1,0 +1,51 @@
+@mod mapmanagedtupleiteration
+
+mut Destroyed:int64
+class MapIterationProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+fn makeMap[T](value:T) map[string]T
+{
+	ret map[string]T{"first":value}
+}
+
+fn makeScalarMap[T](value:T) map[string]T
+{
+	ret map[string]T{"scalar":value}
+}
+
+fn main()
+{
+	values = makeMap((new MapIterationProbe(11), "eleven"))
+	values["second"] = (new MapIterationProbe(22), "twenty-two")
+	seen = int64(0)
+	for key, value = values
+	{
+		probe, label = value
+		if key == "first"
+		{
+			if probe.value != 11 or label != "eleven" { exit(1) }
+		}
+		else if key == "second"
+		{
+			if probe.value != 22 or label != "twenty-two" { exit(2) }
+		}
+		else { exit(3) }
+		seen += 1
+	}
+	if seen != 2 or Destroyed != 0 { exit(4) }
+	free(values)
+	if Destroyed != 2 { eprintln("map iteration destructions: " + Destroyed.str()); exit(5) }
+	scalars = makeScalarMap((31, 47))
+	for _, pair = scalars
+	{
+		first, second = pair
+		if first != 31 or second != 47 { exit(6) }
+	}
+	free(scalars)
+	println("managed tuple map iteration ok: " + Destroyed.str())
+}

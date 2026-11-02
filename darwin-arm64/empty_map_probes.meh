@@ -1,0 +1,70 @@
+mut EmptyMapProbeDeaths:int64
+mut EmptyMapKeyCalls:int64
+
+interface EmptyMapReader { fn read() int64 }
+
+class EmptyMapProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn read() int64 { ret self.value }
+	fn deinit() { EmptyMapProbeDeaths += 1 }
+}
+
+fn emptyMapMissingKey() string
+{
+	EmptyMapKeyCalls += 1
+	ret "absent"
+}
+
+@unsafe
+fn emptyMapRawMiss(readers:map[string]EmptyMapReader, key:string) int64
+{
+	keySlot = rawAlloc(uint64(8))
+	dest = rawAlloc(uint64(24))
+	rawStorePtr(keySlot, 0, rawAddr(key))
+	rawStore64(dest, 0, 0x1122334455667788)
+	rawStore64(dest, 8, 0x2233445566778899)
+	rawStore64(dest, 16, 0x33445566778899)
+	valueSize = rawLoad64(rawAddr(readers), 16)
+	found = mapGet(rawAddr(readers), keySlot, dest)
+	first = rawLoadU64(dest, 0)
+	second = rawLoadU64(dest, 8)
+	trailing = rawLoadU64(dest, 16)
+	rawFree(keySlot)
+	rawFree(dest)
+	if valueSize != 16 or found != 0 or first != 0 or second != 0 or trailing != 0x33445566778899 { ret 1 }
+	ret 0
+}
+
+fn main() int64
+{
+	numbers = new(map[string]int64)
+	numbers["present"] = 91
+	delete(numbers, "present")
+	if len(numbers) != 0 { ret 1 }
+	value, found = numbers[emptyMapMissingKey()]
+	if found or value != 0 or EmptyMapKeyCalls != 1 { ret 2 }
+	delete(numbers, emptyMapMissingKey())
+	if len(numbers) != 0 or EmptyMapKeyCalls != 2 { ret 3 }
+	numbers["reinserted"] = 42
+	if len(numbers) != 1 or numbers["reinserted"] != 42 { ret 4 }
+
+	texts = new(map[string]string)
+	texts["text"] = "payload"
+	delete(texts, "text")
+	text, found = texts["missing"]
+	if found or text != "" { ret 5 }
+
+	readers = new(map[string]EmptyMapReader)
+	readers["reader"] = new EmptyMapProbe(7)
+	delete(readers, "reader")
+	if len(readers) != 0 or EmptyMapProbeDeaths != 1 { ret 6 }
+	reader, found = readers["missing"]
+	if found or reader != nil or EmptyMapProbeDeaths != 1 { ret 7 }
+	if emptyMapRawMiss(readers, "missing") != 0 { ret 8 }
+
+	println("empty map probes ok")
+	eprintln("empty map probes stderr ok")
+	ret 0
+}

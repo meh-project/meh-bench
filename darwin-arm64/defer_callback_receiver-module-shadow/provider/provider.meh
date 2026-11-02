@@ -1,0 +1,2 @@
+@mod provider
+fn Read(value:string) string { ret value }

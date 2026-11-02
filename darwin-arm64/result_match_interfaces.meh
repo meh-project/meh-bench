@@ -1,0 +1,110 @@
+mut ResultInterfaceDeaths:int64
+interface ResultMatchNamed { fn value() int64 }
+class ResultMatchNamedValue
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn value() int64 { ret self.code }
+	fn deinit() { ResultInterfaceDeaths += 1 }
+}
+fn resultInterfaceOutcome(code:int64, fail:bool) ResultMatchNamed, error
+{
+	if fail { ret new ResultMatchNamedValue(code), error(format("failed {}", code)) }
+	ret new ResultMatchNamedValue(code), nil
+}
+fn resultInterfaceNil() ResultMatchNamed, error { ret nil, nil }
+fn resultInterfaceBorrow(value:borrow[ResultMatchNamed]) borrow(value) ResultMatchNamed, error { ret value, nil }
+interface ResultMatchFactory { fn read(code:int64, fail:bool) ResultMatchNamed, error }
+class ResultMatchFactoryImpl
+{
+	fn read(code:int64, fail:bool) ResultMatchNamed, error { ret resultInterfaceOutcome(code, fail) }
+}
+class ResultMatchFactoryHolder { factory:ResultMatchFactory }
+fn resultInterfaceStatementReturn() ResultMatchNamed
+{
+	match resultInterfaceOutcome(7, false) { OK(value): ret value; Err(_): ret nil }
+	ret nil
+}
+fn resultInterfaceExpressionReturn() ResultMatchNamed
+{
+	ret match resultInterfaceOutcome(8, false) { OK(value): value; Err(_): nil }
+}
+fn resultInterfaceCallback(fail:bool) fn (), error
+{
+	probe = new ResultMatchNamedValue(9)
+	callback = fn () { if probe.value() != 9 { exit(25) } }
+	if fail { ret callback, error("failed callback") }
+	ret callback, nil
+}
+fn resultInterfaceBoxed(code:int64, fail:bool) any, error
+{
+	if fail { ret code, error("failed box") }
+	ret code, nil
+}
+fn resultInterfaceUse(value:ResultMatchNamed, code:int64) int64 { ret value.value() + code }
+fn resultInterfaceRound(factory:ResultMatchFactory, method:ResultMatchFactoryImpl, holder:ResultMatchFactoryHolder)
+{
+	match resultInterfaceOutcome(1, false)
+	{
+		OK(value): { alias = value; value = new ResultMatchNamedValue(2); if alias.value() != 1 or value.value() != 2 { exit(1) } }
+		Err(_): exit(2)
+	}
+	match resultInterfaceOutcome(3, true) { OK(_): exit(3); Err(problem): { if problem.str() != "failed 3" { exit(4) } } }
+	match resultInterfaceOutcome(4, false) { OK(_): nil; Err(_): exit(5) }
+	statement = resultInterfaceStatementReturn()
+	expression = resultInterfaceExpressionReturn()
+	if statement.value() != 7 or expression.value() != 8 { exit(6) }
+	selected = match resultInterfaceOutcome(5, false) { OK(value): value; Err(_): nil }
+	if selected.value() != 5 { exit(7) }
+	errFirst = match resultInterfaceOutcome(18, false) { Err(_): nil; OK(value): value }
+	if errFirst.value() != 18 { exit(26) }
+	nilFirst = match false { true: nil; ?: new ResultMatchNamedValue(19) }
+	if nilFirst.value() != 19 { exit(27) }
+	failed = match resultInterfaceOutcome(6, true) { OK(_): 1; Err(_): 2 }
+	if failed != 2 { exit(8) }
+	nested = match resultInterfaceOutcome(10, false)
+	{
+		OK(value): match resultInterfaceOutcome(11, false) { OK(inner): value.value() + inner.value(); Err(_): -1 }
+		Err(_): -2
+	}
+	if nested != 21 { exit(9) }
+	absent = match resultInterfaceNil() { OK(value): value; Err(_): nil }
+	if absent != nil { exit(10) }
+	borrowed = match resultInterfaceBorrow(selected) { OK(value): value; Err(_): nil }
+	selected = nil
+	if borrowed.value() != 5 { exit(11) }
+	match method.read(12, false) { OK(value): { if value.value() != 12 { exit(12) } }; Err(_): exit(13) }
+	dispatched = match factory.read(13, false) { OK(value): value; Err(_): nil }
+	if dispatched.value() != 13 { exit(14) }
+	match holder.factory.read(14, true) { OK(_): exit(15); Err(_): nil }
+	callback = match resultInterfaceCallback(false) { OK(value): value; Err(_): nil }
+	callback()
+	match resultInterfaceCallback(true) { OK(_): exit(17); Err(_): nil }
+	boxed = match resultInterfaceBoxed(15, false) { OK(value): value; Err(_): nil }
+	storage = new(map[string]any)
+	storage["boxed"] = boxed
+	code, found = storage["boxed":int64]
+	if !found or code != 15 { exit(18) }
+	match resultInterfaceBoxed(16, true) { OK(_): exit(19); Err(problem): { if problem.str() != "failed box" { exit(20) } } }
+	argument = resultInterfaceUse(match resultInterfaceOutcome(17, false) { OK(value): value; Err(_): nil }, match resultInterfaceBoxed(2, false) { OK(_): 2; Err(_): -1 })
+	if argument != 19 { exit(21) }
+	for index = 0; index < 3; index += 1
+	{
+		match resultInterfaceOutcome(index, false) { OK(_): { if index == 0 { continue }; break }; Err(_): exit(22) }
+		exit(23)
+	}
+	for index = 0; (match resultInterfaceOutcome(index, index == 2) { OK(value): value.value() < 2; Err(_): false }); index += 1
+	{
+		if index == 0 { continue }
+	}
+}
+fn main()
+{
+	method = new ResultMatchFactoryImpl
+	factory:ResultMatchFactory = method
+	holder = new ResultMatchFactoryHolder
+	holder.factory = factory
+	for index = 0; index < 10000; index += 1 { resultInterfaceRound(factory, method, holder) }
+	if ResultInterfaceDeaths != 230000 { println(ResultInterfaceDeaths); exit(24) }
+	println("result match interfaces ok")
+}

@@ -1,0 +1,133 @@
+// bench/coro: Meh vs Go coroutine shootout — controlled lifecycle and
+// select workloads, each built in both languages and timed REPEATS times. Best
+// wall time and peak RSS are compared; speed x is meh/go duration, mem x is
+// meh/go peak RSS. Both runtimes are pinned to PROCS worker threads. The
+// compiler to use is the MEHC environment variable. The shell runner is
+// `run.sh`; this source is retained for the benchmark API when available.
+@inc benchmark
+@inc os
+
+fn benchCoro(b:benchmark.Bench)
+{
+	meh = os.Envstr("MEHC", "mehc")
+	if len(meh) == 0
+	{
+		// The self-hosted mehc is the final compiler; build with it so the
+		// numbers are the distributed compiler's, not the C++ bootstrap's.
+		meh = "mehc"
+	}
+	repeats = os.Envint("REPEATS", 3)
+	procs = os.Envint("PROCS", 4)
+	os.Setenv("GOMAXPROCS", procs.str())
+	os.Setenv("MEHPROCS", procs.str())
+	workloads = ["spawnwarm", "fanout", "mass", "pingpong", "select", "depth", "spawnburst", "spawnlocal"]
+	root, rerr = os.Cwd()
+	if rerr != nil
+	{
+		eprintln("FAIL: cannot determine the working directory")
+		exit(1)
+	}
+	scratch = root + "/.build-bench-coro"
+	os.Mkdir(scratch, 0o755)
+	mehTimes = new([]int64)
+	mehRss = new([]int64)
+	goTimes = new([]int64)
+	goRss = new([]int64)
+	for w = workloads
+	{
+		name = w
+		mehBin = scratch + "/" + name + "_meh"
+		goBin = scratch + "/" + name + "_go"
+		b.step(name + " meh build")
+		st = b.timeCommand([meh, "build", os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "coro/meh/" + name + ".meh"), "-o", mehBin, "--force"])
+		if st[2] != 0
+		{
+			eprintln("FAIL: meh build of " + name)
+			exit(1)
+		}
+		b.stop()
+		b.step(name + " go build")
+		st = b.timeCommand([os.Envstr("GO_BIN", "go"), "-C", os.PathJoin(os.Envstr("MEH_BENCH_ROOT", "../meh-bench"), "coro/go"), "build", "-o", goBin, "./" + name])
+		if st[2] != 0
+		{
+			eprintln("FAIL: go build of " + name)
+			exit(1)
+		}
+		b.stop()
+		b.step(name + " meh run")
+		best = 999999999999
+		peak = 0
+		for r = 0; r < repeats; r += 1
+		{
+			st = b.timeCommand([mehBin])
+			if st[2] != 0
+			{
+				eprintln("FAIL: " + name + "_meh exited " + st[2].str())
+				exit(1)
+			}
+			if st[0] < best
+			{
+				best = st[0]
+			}
+			if st[1] > peak
+			{
+				peak = st[1]
+			}
+		}
+		b.stop()
+		append(mehTimes, best)
+		append(mehRss, peak)
+		b.step(name + " go run")
+		best = 999999999999
+		peak = 0
+		for r = 0; r < repeats; r += 1
+		{
+			st = b.timeCommand([goBin])
+			if st[2] != 0
+			{
+				eprintln("FAIL: " + name + "_go exited " + st[2].str())
+				exit(1)
+			}
+			if st[0] < best
+			{
+				best = st[0]
+			}
+			if st[1] > peak
+			{
+				peak = st[1]
+			}
+		}
+		b.stop()
+		append(goTimes, best)
+		append(goRss, peak)
+		os.Remove(mehBin)
+		os.Remove(goBin)
+	}
+	os.Remove(scratch)
+	b.report("coro")
+	println("== meh vs go coroutine shootout (best of {} runs, {} procs) ==", repeats, procs)
+	println("  meh: {}", meh)
+		println("  {:-10} {:11} {:11} {:11} {:11} {:9} {:9}", "bench", "bench meh", "bench go", "meh (MB)", "go (MB)", "speed x", "mem x")
+	println("  ----------------------------------------------------------------------------")
+	for i = 0; i < len(workloads); i += 1
+	{
+		msecs = float(mehTimes[i]) / 1000000000.0
+		gsecs = float(goTimes[i]) / 1000000000.0
+		mmb = mehRss[i] / 1024
+		gmb = goRss[i] / 1024
+		speed = 0.0
+		if gsecs > 0
+		{
+			speed = msecs / gsecs
+		}
+		mem = 0.0
+		if gmb > 0
+		{
+			mem = float(mmb) / float(gmb)
+		}
+		println("  {:-10} {:11} {:11} {:11} {:11} {:9.2} {:9.2}", workloads[i], benchmark.FormatDuration(mehTimes[i]), benchmark.FormatDuration(goTimes[i]), mmb, gmb, speed, mem)
+	}
+	println("")
+	println("speed x = meh duration / go duration (1.00 is parity, >1 is slower than go)")
+	println("mem   x = meh peak RSS / go peak RSS (>1 uses more memory than go)")
+}

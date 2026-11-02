@@ -1,0 +1,86 @@
+// probe: the script-interpreter memory workload. The same source runs compiled
+// and through `mehc script`, so the benchmark compares native execution with
+// the interpreter on identical work.
+//
+// SCRIPT_BENCH_MODE selects read, lines, scan, byteat or reader.
+// SCRIPT_BENCH_INPUT names the generated fixture.
+@inc strings
+@inc os
+@inc io
+
+fn checksum(s:string) int64
+{
+	total:int64 = 0
+	for i = 0; i < len(s); i += 1
+	{
+		total = (total * 131 + int(s[i])) % 1000000007
+	}
+	ret total
+}
+
+fn main()
+{
+	mode, _ = os.Getenv("SCRIPT_BENCH_MODE")
+	path, _ = os.Getenv("SCRIPT_BENCH_INPUT")
+	if len(path) == 0 { path = "input.txt" }
+	content, readErr = os.Readfile(path)
+	if readErr != nil
+	{
+		println("read error {}", readErr)
+		ret
+	}
+	if mode == "read"
+	{
+		println("read bytes {}", len(content))
+		ret
+	}
+	if mode == "lines"
+	{
+		lines = strings.SplitLines(content)
+		total:int64 = 0
+		for i = 0; i < len(lines); i += 1
+		{
+			total = (total + len(lines[i])) % 1000000007
+		}
+		println("lines {} length {}", len(lines), total)
+		ret
+	}
+	if mode == "scan"
+	{
+		println("scan {}", checksum(content))
+		ret
+	}
+	if mode == "byteat"
+	{
+		total:int64 = 0
+		for i = 0; i < len(content); i += 1
+		{
+			total = (total + strings.ByteAt(content, i)) % 1000000007
+		}
+		println("byteat {}", total)
+		ret
+	}
+	if mode == "reader"
+	{
+		f, openErr = os.Open(path, "r")
+		if openErr != nil
+		{
+			println("open error {}", openErr)
+			ret
+		}
+		r = new io.BufferedReader(f)
+		count:int64 = 0
+		total:int64 = 0
+		for
+		{
+			line, lineErr = r.readLine()
+			if lineErr != nil { break }
+			if len(line) == 0 { break }
+			count += 1
+			total = (total + len(line)) % 1000000007
+		}
+		println("reader {} length {}", count, total)
+		ret
+	}
+	println("unknown mode {}", mode)
+}

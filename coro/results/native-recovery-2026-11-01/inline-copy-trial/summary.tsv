@@ -1,0 +1,13 @@
+workload	workers	variant	median_ns	p95_ns	peak_rss_bytes
+fanout	1	simple-condition	28635000	30709000	17317888
+fanout	1	inline-copies	29000000	30665000	17301504
+spawnlocal	1	simple-condition	69904000	74429000	222593024
+spawnlocal	1	inline-copies	69555000	72875000	222593024
+pingpong	1	simple-condition	280558000	291547000	1818624
+pingpong	1	inline-copies	280839000	288587000	1835008
+fanout	10	simple-condition	105526000	108832000	21905408
+fanout	10	inline-copies	106031000	112454000	22003712
+spawnlocal	10	simple-condition	82801000	85320000	222593024
+spawnlocal	10	inline-copies	83227000	86639000	222593024
+pingpong	10	simple-condition	349576000	352458000	2031616
+pingpong	10	inline-copies	354429000	359397000	2048000

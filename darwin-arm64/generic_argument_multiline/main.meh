@@ -1,0 +1,9 @@
+@mod generic_first_argument_line
+fn Fixed[T](value:int64, binding:T) int64 { _ = binding; ret value }
+fn main()
+{
+	value = Fixed(
+		"bad",
+		42)
+	_ = value
+}

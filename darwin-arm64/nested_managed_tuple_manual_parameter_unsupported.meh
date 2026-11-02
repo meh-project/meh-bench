@@ -1,0 +1,12 @@
+@manual
+fn inspect[T](value:T) int64 {
+	left, marker = value
+	_, number = left
+	ret number + marker
+}
+
+fn main()
+{
+	value = (("managed-" + int64(1).str(), int64(2)), int64(3))
+	_ = inspect(value)
+}

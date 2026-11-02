@@ -1,0 +1,15 @@
+fn subscriptMemoryFresh(value:string) string { ret value }
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 20000; i += 1
+	{
+		if len(subscriptMemoryFresh("s" + payload)[1:]) != 4096 { ret 1 }
+		if subscriptMemoryFresh("s" + payload)[1] != 97 { ret 2 }
+	}
+	println("string subscript memory ok")
+	eprintln("string subscript memory stderr ok")
+	ret 0
+}

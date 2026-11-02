@@ -1,0 +1,62 @@
+@mod provider
+mut Deaths:int64 = 0
+mut ProbeConsumes:int64 = 0
+mut ReaderConsumes:int64 = 0
+mut RecordConsumes:int64 = 0
+mut GenericStringConsumes:int64 = 0
+mut ErrorConsumes:int64 = 0
+mut ListConsumes:int64 = 0
+mut MapConsumes:int64 = 0
+mut SetConsumes:int64 = 0
+
+interface TakeReader { fn Read() int64 }
+class TakeProbe
+{
+    code:int64
+    fn init(code:int64) { self.code = code }
+    fn Read() int64 { ret self.code }
+    fn deinit() { Deaths += 1 }
+}
+struct TakeRecord { probe:TakeProbe; marker:int64 }
+
+fn ConsumeProbe(value:take TakeProbe)
+{
+    ProbeConsumes += 1
+    if value.Read() <= 0 { exit(30) }
+}
+fn ConsumeReader(value:take TakeReader)
+{
+    ReaderConsumes += 1
+    if value.Read() <= 0 { exit(31) }
+}
+fn ConsumeRecord(value:take TakeRecord)
+{
+    RecordConsumes += 1
+    if value.marker <= 0 or value.probe.Read() <= 0 { exit(32) }
+}
+fn TakeStringAndReturn[T](value:take string, marker:T, expected:string) T
+{
+    GenericStringConsumes += 1
+    if value != expected { exit(33) }
+    ret marker
+}
+fn ConsumeError(value:take error)
+{
+    ErrorConsumes += 1
+    if value.str() != "new-error" { exit(34) }
+}
+fn ConsumeList(value:take[[]string])
+{
+    ListConsumes += 1
+    if len(value) != 1 or value[0] != "new-list" { exit(35) }
+}
+fn ConsumeMap(value:take[map[string]string])
+{
+    MapConsumes += 1
+    if len(value) != 1 or value["new"] != "new-map" { exit(36) }
+}
+fn ConsumeSet(value:take[set[string]])
+{
+    SetConsumes += 1
+    if len(value) != 1 or !value.contains("new-set") { exit(37) }
+}

@@ -1,0 +1,67 @@
+mut ClassComparisonDeaths:int64
+class ClassComparisonProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ClassComparisonDeaths += 1 }
+}
+class ClassComparisonHolder { item:ClassComparisonProbe }
+mut ClassComparisonRoot:ClassComparisonProbe = nil
+mut ClassComparisonParent:ClassComparisonHolder = nil
+mut ClassComparisonItems:[]ClassComparisonProbe
+fn classComparisonBorrow(value:borrow[ClassComparisonProbe]) borrow(value) ClassComparisonProbe { ret value }
+fn classComparisonReplace(before:int64) ClassComparisonProbe
+{
+	ClassComparisonRoot = nil
+	ClassComparisonParent = nil
+	ClassComparisonItems = nil
+	if ClassComparisonDeaths != before { exit(1) }
+	ret new ClassComparisonProbe(2)
+}
+fn classComparisonStore(before:int64) ClassComparisonProbe
+{
+	ClassComparisonRoot = nil
+	if ClassComparisonDeaths != before { exit(2) }
+	ClassComparisonRoot = new ClassComparisonProbe(2)
+	ret ClassComparisonRoot
+}
+fn classComparisonRound()
+{
+	before = ClassComparisonDeaths
+	ClassComparisonRoot = new ClassComparisonProbe(1)
+	if ClassComparisonRoot == classComparisonReplace(before) { exit(3) }
+	if ClassComparisonDeaths != before + 2 { exit(4) }
+	before = ClassComparisonDeaths
+	ClassComparisonParent = new ClassComparisonHolder
+	ClassComparisonParent.item = new ClassComparisonProbe(1)
+	if !(ClassComparisonParent.item != classComparisonReplace(before)) { exit(5) }
+	if ClassComparisonDeaths != before + 2 { exit(6) }
+	before = ClassComparisonDeaths
+	ClassComparisonItems = [new ClassComparisonProbe(1)]
+	if ClassComparisonItems[0] == classComparisonReplace(before) { exit(7) }
+	if ClassComparisonDeaths != before + 2 { exit(8) }
+	before = ClassComparisonDeaths
+	ClassComparisonRoot = new ClassComparisonProbe(1)
+	if classComparisonBorrow(ClassComparisonRoot) == classComparisonReplace(before) { exit(9) }
+	if ClassComparisonDeaths != before + 2 { exit(10) }
+	before = ClassComparisonDeaths
+	ClassComparisonRoot = new ClassComparisonProbe(1)
+	for ClassComparisonRoot != classComparisonStore(before) { break }
+	if ClassComparisonDeaths != before + 1 or ClassComparisonRoot.value != 2 { exit(11) }
+	if ClassComparisonRoot != ClassComparisonRoot { exit(12) }
+	ClassComparisonRoot = nil
+	if ClassComparisonDeaths != before + 2 { exit(13) }
+	before = ClassComparisonDeaths
+	if (new ClassComparisonProbe(1)) == classComparisonReplace(before) { exit(14) }
+	if ClassComparisonDeaths != before + 2 { exit(15) }
+}
+fn main()
+{
+	for i = 0; i < 10000; i += 1
+	{
+		classComparisonRound()
+		if ClassComparisonDeaths != (i + 1) * 12 { exit(16) }
+	}
+	println("class comparison lifetimes ok")
+	eprintln("class comparison lifetimes stderr ok")
+}

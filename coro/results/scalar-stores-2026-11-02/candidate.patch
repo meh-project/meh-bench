@@ -1,0 +1,297 @@
+diff --git a/mehc/arm64_machine_locals.meh b/mehc/arm64_machine_locals.meh
+index 38b37afd..d1fb2ef6 100644
+--- a/mehc/arm64_machine_locals.meh
++++ b/mehc/arm64_machine_locals.meh
+@@ -48,8 +48,9 @@ fn arm64AllocateFunctionLocals(code:Arm64Code, scope:Arm64LocalScope, s:Arm64Sta
+ 	// Removing a disabled hook must not add a preserved-register save bank to
+ 	// a previously stack-only runtime frame and push its callers out of an arena.
+ 	if s.usesCoroutines and s.currentSignature.module == "runtime" and s.localCallsBeforeOptimisation { registersAllowed = false }
+-	allocation, err = arm64AllocateLocalCodeRegisters(code, s.frameSize, minimumBytes, offsets, banks,
+-		registersAllowed, packHomes, packHomes)
++	removeStores = packHomes and s.usesCoroutines and !s.debugInfo and !s.profileSymbols and !s.tsan and !s.ubsan
++	allocation, err = arm64AllocateLocalCodeStorePolicy(code, s.frameSize, minimumBytes, offsets, banks,
++		registersAllowed, packHomes, packHomes, false, removeStores)
+ 	if err != nil { ret allocation, err }
+ 	// Keep the ordinary frame decision. A separate allocation may supply a
+ 	// stack-free inline body without changing the out-of-line representation.
+diff --git a/mehc/arm64_machine_rewrite.meh b/mehc/arm64_machine_rewrite.meh
+index f34df307..ee8497df 100644
+--- a/mehc/arm64_machine_rewrite.meh
++++ b/mehc/arm64_machine_rewrite.meh
+@@ -43,6 +43,12 @@ fn arm64AllocateLocalCodeRegisters(code:Arm64Code, frameSize:int64, minimumBytes
+ }
+ 
+ fn arm64AllocateLocalCodeCallerPolicy(code:Arm64Code, frameSize:int64, minimumBytes:int64, offsets:[]int64, banks:[]int64, registersAllowed:bool, packHomes:bool, callFreeAllowed:bool, argumentsAllowed:bool) Arm64LocalAllocation, error
++{
++	ret arm64AllocateLocalCodeStorePolicy(code, frameSize, minimumBytes, offsets, banks,
++		registersAllowed, packHomes, callFreeAllowed, argumentsAllowed, false)
++}
++
++fn arm64AllocateLocalCodeStorePolicy(code:Arm64Code, frameSize:int64, minimumBytes:int64, offsets:[]int64, banks:[]int64, registersAllowed:bool, packHomes:bool, callFreeAllowed:bool, argumentsAllowed:bool, removeDeadStores:bool) Arm64LocalAllocation, error
+ {
+ 	r = new Arm64LocalAllocation; r.code = code; r.frameSize = frameSize; r.saved = new([]string)
+ 	if len(offsets) == 0 or len(offsets) > 64 { ret r, nil }
+@@ -80,6 +86,8 @@ fn arm64AllocateLocalCodeCallerPolicy(code:Arm64Code, frameSize:int64, minimumBy
+ 	}
+ 	if packHomes and !arm64PackLocalSpills(f, frameSize, minimumBytes) { ret r, nil }
+ 	if !arm64LocalAllocationValid(f, len(gprs), len(simd)) { ret r, nil }
++	deadStores = new(map[int64]bool)
++	if packHomes and removeDeadStores { deadStores = arm64DeadScalarStores(f) }
+ 	registers = new(map[int64]arm64.Register)
+ 	for id, v = f.locals
+ 	{
+@@ -92,7 +100,7 @@ fn arm64AllocateLocalCodeCallerPolicy(code:Arm64Code, frameSize:int64, minimumBy
+ 		if !alreadySaved and registersAllowed { append(r.saved, name) }
+ 	}
+ 	output = new Arm64Code; end = minimumBytes
+-	for op = f.operations
++	for index, op = f.operations
+ 	{
+ 		i = op.instruction
+ 		if i.frameExit != nil { append(output.parts, i.frameExit); output.complete = false; continue }
+@@ -134,7 +142,9 @@ fn arm64AllocateLocalCodeCallerPolicy(code:Arm64Code, frameSize:int64, minimumBy
+ 			}
+ 		}
+ 		if stackEnd > end { end = stackEnd }
+-		arm64CodeAppend(output, arm64CodeItems([item]))
++		// Account for the original physical home before dropping the store.
++		// Do not trigger a new allocation or shrink its selected frame.
++		if !deadStores[index] { arm64CodeAppend(output, arm64CodeItems([item])) }
+ 	}
+ 	if !r.applied { ret r, nil }
+ 	r.code = output; r.saveOffset = end
+diff --git a/tests/toolchain/arm64_code_test.sh b/tests/toolchain/arm64_code_test.sh
+index f38f20db..0e3b40d5 100755
+--- a/tests/toolchain/arm64_code_test.sh
++++ b/tests/toolchain/arm64_code_test.sh
+@@ -33,6 +33,7 @@ cp "$root/mehc/arm64_control_code.meh" "$root/tests/toolchain/fixtures/arm64_con
+ cp "$root/mehc/arm64_raw_access_code.meh" "$root/tests/toolchain/fixtures/arm64_raw_access_code_unit.meh" "$tmp/unit/"
+ cp "$root/mehc/arm64_leaf_inline_code.meh" "$tmp/unit/"
+ cp "$root/mehc/arm64_register_copy_liveness.meh" "$tmp/unit/"
++cp "$root/mehc/arm64_dead_scalar_stores.meh" "$root/tests/toolchain/fixtures/arm64_dead_scalar_stores_unit.meh" "$tmp/unit/"
+ cp "$root/tests/toolchain/fixtures/arm64_copy_liveness_code_unit.meh" "$tmp/unit/"
+ sed -e '/^@dot compiler$/d' -e 's/arm64ConstantInitialiser/rawMockConstantInitialiser/g' -e 's/arm64TsanReadCode/rawMockReadCode/g' -e 's/arm64TsanWriteCode/rawMockWriteCode/g' "$root/mehc/arm64_raw_scalar_code.meh" > "$tmp/unit/raw_scalar.meh"
+ sed -e '/^@dot compiler$/d' -e 's/arm64TsanReadCode/rawMockReadCode/g' -e 's/arm64TsanWriteCode/rawMockWriteCode/g' -e 's/arm64ReleaseStringTemporaryCode/genericReleaseStringTemporaryCode/g' -e 's/arm64ReleaseClassTemporaryCode/genericReleaseClassTemporaryCode/g' -e 's/arm64ReleaseInterfaceTemporaryCode/genericReleaseInterfaceTemporaryCode/g' -e 's/arm64ReleaseCollectionTemporaryCode/genericReleaseCollectionTemporaryCode/g' "$root/mehc/arm64_raw_generic_code.meh" > "$tmp/unit/raw_generic.meh"
+diff --git a/tests/toolchain/fixtures/arm64_allocation_code_unit.meh b/tests/toolchain/fixtures/arm64_allocation_code_unit.meh
+index 3d4beb63..4765faad 100644
+--- a/tests/toolchain/fixtures/arm64_allocation_code_unit.meh
++++ b/tests/toolchain/fixtures/arm64_allocation_code_unit.meh
+@@ -128,6 +128,7 @@ fn allocationCodeFragments(program:arm64obj.Program, items:[]arm64obj.Item) stri
+ {
+ 	allocationStackOnlyChecks()
+ 	reference = normaliseFunction(program, items, "_allocation_unknown", new Arm64Code, "")
++	reference += deadStoreFragments(program, items)
+ 	reference += allocationMemoryCopyFragments(program, items)
+ 	reference += allocationCopyLivenessFragments(program, items)
+ 	reference += allocationInlineLeafFragments(program, items)
+diff --git a/tests/toolchain/fixtures/arm64_reference/arm64_raw_access_check.c b/tests/toolchain/fixtures/arm64_reference/arm64_raw_access_check.c
+index 68937925..6bae7c9f 100644
+--- a/tests/toolchain/fixtures/arm64_reference/arm64_raw_access_check.c
++++ b/tests/toolchain/fixtures/arm64_reference/arm64_raw_access_check.c
+@@ -1,4 +1,7 @@
+ #include <stdint.h>
++#define DEAD_STORE(n) extern uint64_t dead_store_##n(uint64_t, uint64_t, uint64_t, uint64_t)
++DEAD_STORE(0); DEAD_STORE(1); DEAD_STORE(2); DEAD_STORE(3); DEAD_STORE(4); DEAD_STORE(5);
++extern double dead_store_6(double, double);
+ extern uint64_t cfg_call_0(uint64_t, uint64_t), cfg_call_1(uint64_t, uint64_t);
+ extern uint64_t cfg_call_2(const uint64_t *, uint64_t);
+ extern uint64_t inline_leaf_clones(uint64_t, uint64_t);
+@@ -24,6 +27,26 @@ int check_raw_access(void)
+ {
+ 	const uint64_t branch_words[] = {0, 1, 7, 0x8000000000000000ULL, 0x123456789abcdef0ULL, UINT64_MAX};
+ 	for (size_t i = 0; i < sizeof branch_words / sizeof *branch_words; i++) {
++		if (dead_store_0(0, branch_words[i], 3, 4) != branch_words[i] ||
++			dead_store_1(1, branch_words[i], 3, 4) != branch_words[i] ||
++			dead_store_1(0, 2, branch_words[i], 4) != branch_words[i] ||
++			dead_store_2(1, branch_words[i], 3, 4) != branch_words[i] ||
++			dead_store_2(0, 2, 3, branch_words[i]) != branch_words[i] ||
++			dead_store_4(0, branch_words[i], 3, 4) != branch_words[i] ||
++			dead_store_5(0, branch_words[i], 3, 4) != branch_words[i] + 4) {
++			fprintf(stderr, "dead scalar store/branch/outgoing argument failed: %zu\n", i); return 1;
++		}
++		for (uint64_t count = 1; count <= 5; count++) {
++			if (dead_store_3(count, branch_words[i], 3, 4) != branch_words[i] + count) {
++				fprintf(stderr, "dead scalar store loop failed: %zu\n", i); return 1;
++			}
++		}
++		double input, result;
++		memcpy(&input, &branch_words[i], sizeof input);
++		result = dead_store_6(123.0, input);
++		if (memcmp(&input, &result, sizeof input)) {
++			fprintf(stderr, "dead floating store changed bits: %zu\n", i); return 1;
++		}
+ 		if (cfg_call_0(branch_words[i], UINT64_MAX) != branch_words[i] ||
+ 			cfg_call_1(branch_words[i], UINT64_MAX) != ((branch_words[i] & ~UINT64_C(0xffff0000)) | UINT64_C(0x7b0000)) ||
+ 			cfg_call_2(&branch_words[i], UINT64_MAX) != branch_words[i]) {
+diff --git a/mehc/arm64_dead_scalar_stores.meh b/mehc/arm64_dead_scalar_stores.meh
+new file mode 100644
+index 00000000..303692c4
+--- /dev/null
++++ b/mehc/arm64_dead_scalar_stores.meh
+@@ -0,0 +1,23 @@
++@mod mehc
++
++// The caller has proved full-word, non-address-taken scalar homes and solved
++// their memory liveness. This is independent of physical-register call reads.
++// Outgoing arguments and roots are not eligible homes. Keep allocation and
++// interference unchanged: remove only individual stores still assigned a spill.
++fn arm64DeadScalarStores(f:Arm64MachineFunction) map[int64]bool
++{
++	dead = new(map[int64]bool)
++	for block = f.blocks
++	{
++		live = block.liveOut
++		for index = block.end - 1; index >= block.first; index -= 1
++		{
++			op = f.operations[index]; effect = op.instruction
++			id, found = f.slots[effect.stackOffset]
++			if effect.kind == Arm64MachineKind.Store and found and f.locals[id].colour == -1 and
++				op.definitions != 0 and (live & op.definitions) == 0 { dead[index] = true }
++			live = op.uses | (live & ~op.definitions)
++		}
++	}
++	ret dead
++}
+diff --git a/tests/toolchain/fixtures/arm64_dead_scalar_stores_unit.meh b/tests/toolchain/fixtures/arm64_dead_scalar_stores_unit.meh
+new file mode 100644
+index 00000000..db027845
+--- /dev/null
++++ b/tests/toolchain/fixtures/arm64_dead_scalar_stores_unit.meh
+@@ -0,0 +1,137 @@
++@mod mehc
++@inc arm64
++@inc arm64obj
++@dot strings
++
++fn deadStoreAllocation(code:Arm64Code, offsets:[]int64, banks:[]int64) Arm64LocalAllocation
++{
++	before = arm64CodeText(code)
++	control, controlError = arm64AllocateLocalCodeLayout(code, 256, 0, offsets, banks, false, true)
++	result, err = arm64AllocateLocalCodeStorePolicy(code, 256, 0, offsets, banks, false, true, false, false, true)
++	requireCode(err == nil and controlError == nil and arm64CodeText(code) == before, "dead stores preserve their source")
++	requireCode(result.applied == control.applied and result.frameSize == control.frameSize and
++		result.saveOffset == control.saveOffset and Join(result.saved, ",") == Join(control.saved, ","), "dead stores preserve allocation and frame decisions")
++	ret result
++}
++
++fn deadStoreFragments(program:arm64obj.Program, items:[]arm64obj.Item) string
++{
++	deadStoreFallbackChecks()
++	deadStorePolicyChecks()
++	outgoing = machineCodeWord(false, arm64.GPR(2, 64), 0)
++	reference = normaliseFunction(program, items, "_dead_store_outgoing", outgoing, "  ldr x2, [sp]\n")
++	for scenario = 0; scenario < 7; scenario += 1
++	{
++		first = machineCodeWord(true, arm64.GPR(3, 64), 64)
++		left = machineCodeWord(true, arm64.GPR(1, 64), 64)
++		right = machineCodeWord(true, arm64.GPR(2, 64), 64)
++		load = machineCodeWord(false, arm64.GPR(0, 64), 64)
++		call = arm64CallCode("_allocation_unknown")
++		code = arm64CodeJoin([first, left, call, load])
++		assembly = "  str x1, [sp]\n  bl _allocation_unknown\n  ldr x0, [sp]\n"
++		removed = int64(1); banks = [int64(0)]
++		if scenario == 1
++		{
++			code = arm64CodeJoin([first, allocationCodeBranch(arm64.CBZ, "Ldead_right"), left,
++				allocationCodeBranch(arm64.B, "Ldead_join"), arm64LabelCode("Ldead_right"), right,
++				arm64LabelCode("Ldead_join"), call, load])
++			assembly = "  cbz x0, Ldead_right\n  str x1, [sp]\n  b Ldead_join\nLdead_right:\n  str x2, [sp]\nLdead_join:\n  bl _allocation_unknown\n  ldr x0, [sp]\n"
++		}
++		if scenario == 2
++		{
++			code = arm64CodeJoin([first, allocationCodeBranch(arm64.CBZ, "Ldead_maybe"), left,
++				arm64LabelCode("Ldead_maybe"), call, load])
++			assembly = "  str x3, [sp]\n  cbz x0, Ldead_maybe\n  str x1, [sp]\nLdead_maybe:\n  bl _allocation_unknown\n  ldr x0, [sp]\n"
++			removed = 0
++		}
++		if scenario == 3
++		{
++			add = new arm64.Instruction; add.opcode = arm64.ADDImm; add.rd = arm64.GPR(9, 64); add.rn = arm64.GPR(9, 64); add.immediate = 1
++			dec = new arm64.Instruction; dec.opcode = arm64.SUBImm; dec.rd = arm64.GPR(0, 64); dec.rn = arm64.GPR(0, 64); dec.immediate = 1
++			code = arm64CodeJoin([first, left, arm64LabelCode("Ldead_loop"), machineCodeWord(false, arm64.GPR(9, 64), 64),
++				arm64CodeInstructions([add]), machineCodeWord(true, arm64.GPR(9, 64), 64), arm64CodeInstructions([dec]),
++				allocationCodeBranch(arm64.CBNZ, "Ldead_loop"), load])
++			assembly = "  str x1, [sp]\nLdead_loop:\n  ldr x9, [sp]\n  add x9, x9, #1\n  str x9, [sp]\n  sub x0, x0, #1\n  cbnz x0, Ldead_loop\n  ldr x0, [sp]\n"
++		}
++		if scenario == 4
++		{
++			code = arm64CodeJoin([left, load, right])
++			assembly = "  str x1, [sp]\n  ldr x0, [sp]\n"
++		}
++		if scenario == 5
++		{
++			add = new arm64.Instruction; add.opcode = arm64.ADDReg; add.rd = arm64.GPR(0, 64); add.rn = arm64.GPR(0, 64); add.rm = arm64.GPR(2, 64)
++			code = arm64CodeJoin([machineCodeWord(true, arm64.GPR(3, 64), 0), first, left,
++				arm64CallCode("_dead_store_outgoing"), load, arm64CodeInstructions([add])])
++			assembly = "  str x3, [sp]\n  str x1, [sp, #8]\n  bl _dead_store_outgoing\n  ldr x0, [sp, #8]\n  add x0, x0, x2\n"
++		}
++		if scenario == 6
++		{
++			banks[0] = 1
++			code = arm64CodeJoin([machineCodeWord(true, arm64.SIMD(0, 64), 64), machineCodeWord(true, arm64.SIMD(1, 64), 64), machineCodeWord(false, arm64.SIMD(0, 64), 64)])
++			assembly = "  str d1, [sp]\n  ldr d0, [sp]\n"
++		}
++		arm64CodeAppend(code, allocationCodeReturn())
++		result = deadStoreAllocation(code, [int64(64)], banks)
++		oldItems, oldError = arm64CodeItemsResult(code); output, outputError = arm64CodeItemsResult(result.code)
++		requireCode(oldError == nil and outputError == nil and len(oldItems) - len(output) == removed and result.frameSize == 32, "individual dead-store count and fixed layout: " + scenario.str())
++		allocate, allocateError = arm64StackAdjustInstructions(32, true)
++		deallocate, deallocateError = arm64StackAdjustInstructions(32, false)
++		requireCode(allocateError == nil and deallocateError == nil, "dead-store execution frame")
++		body = arm64CodeJoin([arm64CodeInstructions(allocate), machineCodeWord(true, arm64.GPR(30, 64), 24),
++			arm64CodeItems(output[:len(output) - 1]), machineCodeWord(false, arm64.GPR(30, 64), 24), arm64CodeInstructions(deallocate)])
++		assembly = "  sub sp, sp, #32\n  str x30, [sp, #24]\n" + assembly + "  ldr x30, [sp, #24]\n  add sp, sp, #32\n"
++		reference += normaliseFunction(program, items, "_dead_store_" + scenario.str(), body, assembly)
++	}
++	ret reference
++}
++
++fn deadStoreFallbackChecks()
++{
++	// Address escape, partial writes, FP-relative/incoming accesses, indirect
++	// and external control flow and excessive home counts retain their code.
++	for scenario = [int64(8), 9, 10, 11, 12, 13, 18]
++	{
++		c = allocationCodeCase(scenario)
++		result = deadStoreAllocation(c.code, c.offsets, c.banks)
++		requireCode(!result.applied and arm64CodeText(result.code) == arm64CodeText(c.code), "dead-store safety fallback: " + scenario.str())
++	}
++	// A read after a call keeps the scalar live even with a scratch source.
++	code = arm64CodeJoin([machineCodeWord(true, arm64.GPR(9, 64), 64), arm64CallCode("_allocation_unknown"), machineCodeWord(false, arm64.GPR(0, 64), 64), allocationCodeReturn()])
++	result = deadStoreAllocation(code, [int64(64)], [int64(0)])
++	requireCode(Contains(arm64CodeText(result.code), "str x9, [sp, #0]"), "live spilled scalar survives calls")
++	// Do not create a new allocation just to drop an individual store.
++	code = arm64CodeJoin([machineCodeWord(true, arm64.GPR(0, 64), 0), machineCodeWord(true, arm64.GPR(1, 64), 0), machineCodeWord(false, arm64.GPR(0, 64), 0), allocationCodeReturn()])
++	result = deadStoreAllocation(code, [int64(0)], [int64(0)])
++	requireCode(!result.applied and arm64CodeText(result.code) == arm64CodeText(code), "dead-store pass does not enable allocation")
++}
++
++fn deadStorePolicyChecks()
++{
++	for mode = 0; mode < 9; mode += 1
++	{
++		s = new Arm64State; s.allocateLocals = true; s.usesCoroutines = true
++		s.currentSignature = new TestSignature; s.currentSignature.module = "runtime"
++		s.currentFunction = new Node; s.frameSize = 256; s.coroutineScopeSlot = -1
++		s.scratchBase = 16; s.cancellationTemporaryBase = 24
++		scope = new Arm64LocalScope; scope.locals = new(map[string]int64); scope.types = new(map[string]SType)
++		scalar = new SType; scalar.kind = TK.UInt; scalar.width = 64
++		scope.locals["value"] = 8; scope.types["value"] = scalar
++		s.signatures["park"] = new TestSignature
++		if mode == 1 { s.debugInfo = true }
++		if mode == 2 { s.profileSymbols = true }
++		if mode == 3 { s.tsan = true }
++		if mode == 4 { s.ubsan = true }
++		if mode == 5 { s.currentSignature.unsafe = true }
++		if mode == 6 { s.currentSignature.naked = true }
++		if mode == 7 { s.cancellationFrameSlot = 0 }
++		target = "_runtime.park"; if mode == 8 { target = "_unknown" }
++		code = arm64CodeJoin([machineCodeWord(true, arm64.GPR(0, 64), 64), machineCodeWord(true, arm64.GPR(1, 64), 64), arm64CallCode(target), machineCodeWord(false, arm64.GPR(0, 64), 64), allocationCodeReturn()])
++		before = arm64CodeText(code)
++		result, err = arm64AllocateFunctionLocals(code, scope, s)
++		items, itemError = arm64CodeItemsResult(result.code); stores = int64(0)
++		for item = items { if item.instruction != nil and item.instruction.opcode == arm64.STR { stores += 1 } }
++		expected = int64(2); if mode == 0 { expected = 1 }
++		requireCode(err == nil and itemError == nil and stores == expected and arm64CodeText(code) == before, "dead-store protected policy: " + mode.str())
++	}
++}

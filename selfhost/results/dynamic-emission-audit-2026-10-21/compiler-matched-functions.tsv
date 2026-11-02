@@ -1,0 +1,1440 @@
+direct_symbol	llvm_symbol	direct_bytes	llvm_bytes	difference_bytes	matching_rule
+_arm64ExprValue	_mehfn.mehc.arm64ExprValue	431112	116412	314700	main module prefix
+_mehfn.compiler.scalarDeferInitializerType	_mehfn.compiler.scalarDeferInitializerType	150680	45612	105068	exact symbol
+_buildDarwinArm64	_mehfn.mehc.buildDarwinArm64	276896	175164	101732	main module prefix
+_arm64ExprType	_mehfn.mehc.arm64ExprType	86272	30416	55856	main module prefix
+_arm64EmitStatementSequence	_mehfn.mehc.arm64EmitStatementSequence	146676	104076	42600	main module prefix
+_mehfn.compiler.planScalarDeferNode	_mehfn.compiler.planScalarDeferNode	52268	36628	15640	exact symbol
+_arm64NeedsRuntime	_mehfn.mehc.arm64NeedsRuntime	13020	7224	5796	main module prefix
+_mehfn.compiler.foldScalar	_mehfn.compiler.foldScalar	17108	11544	5564	exact symbol
+_resolveModuleGraphAttempt	_mehfn.mehc.resolveModuleGraphAttempt	47336	41980	5356	main module prefix
+_buildCore	_mehfn.mehc.buildCore	78844	73868	4976	main module prefix
+_mehfn.compiler.scalarDeferBodySupported	_mehfn.compiler.scalarDeferBodySupported	10716	5768	4948	exact symbol
+_prepareBuildTarget	_mehfn.mehc.prepareBuildTarget	12324	7856	4468	main module prefix
+_arm64CollectLocals	_mehfn.mehc.arm64CollectLocals	28636	24320	4316	main module prefix
+_mehfn.compiler.scalarDeferCellNode	_mehfn.compiler.scalarDeferCellNode	28636	24568	4068	exact symbol
+_arm64CachedScalarStatements	_mehfn.mehc.arm64CachedScalarStatements	11920	8156	3764	main module prefix
+_arm64LowerCaptureNode	_mehfn.mehc.arm64LowerCaptureNode	27408	23684	3724	main module prefix
+_mehfn.compiler.scalarDeferLambdaSnapshotSafeScoped	_mehfn.compiler.scalarDeferLambdaSnapshotSafeScoped	12548	8888	3660	exact symbol
+_mehfn.compiler.scalarDeferResultMatchType	_mehfn.compiler.scalarDeferResultMatchType	17652	14176	3476	exact symbol
+_arm64TypeName	_mehfn.mehc.arm64TypeName	5108	1756	3352	main module prefix
+_arm64EmitLocalDeclarationValue	_mehfn.mehc.arm64EmitLocalDeclarationValue	15160	11956	3204	main module prefix
+_arm64FloatGlobalInitialiser	_mehfn.mehc.arm64FloatGlobalInitialiser	9580	6476	3104	main module prefix
+_mehfn.compiler.constantIntValue	_mehfn.compiler.constantIntValue	7984	5224	2760	exact symbol
+_arm64PrivateStringUse	_mehfn.mehc.arm64PrivateStringUse	6984	4528	2456	main module prefix
+_cmdModuleDist	_mehfn.mehc.cmdModuleDist	26652	24260	2392	main module prefix
+_arm64OwnershipValue	_mehfn.mehc.arm64OwnershipValue	15552	13268	2284	main module prefix
+_arm64DeclaredType	_mehfn.mehc.arm64DeclaredType	8864	6668	2196	main module prefix
+_mehfn.compiler.irTypeFromName	_mehfn.compiler.irTypeFromName	5820	3648	2172	exact symbol
+_arm64GlobalInitialiser	_mehfn.mehc.arm64GlobalInitialiser	5952	3812	2140	main module prefix
+_parseModuleManifest	_mehfn.mehc.parseModuleManifest	8808	6680	2128	main module prefix
+_buildItems	_mehfn.mehc.buildItems	38056	36188	1868	main module prefix
+_arm64Binary	_mehfn.mehc.arm64Binary	5312	3472	1840	main module prefix
+_cmdTool	_mehfn.mehc.cmdTool	22280	20460	1820	main module prefix
+_arm64CoroutineNumericLoopStatements	_mehfn.mehc.arm64CoroutineNumericLoopStatements	6432	4692	1740	main module prefix
+_arm64NeonMapPrefix	_mehfn.mehc.arm64NeonMapPrefix	21788	20128	1660	main module prefix
+_arm64ChannelOperation	_mehfn.mehc.arm64ChannelOperation	18012	16460	1552	main module prefix
+_arm64InlineScalarPlan	_mehfn.mehc.arm64InlineScalarPlan	11264	9828	1436	main module prefix
+_mehfn.compiler.valueTypeName	_mehfn.compiler.valueTypeName	1516	92	1424	exact symbol
+_arm64ListAppend	_mehfn.mehc.arm64ListAppend	23924	22532	1392	main module prefix
+_objectMatchesTarget	_mehfn.mehc.objectMatchesTarget	3852	2464	1388	main module prefix
+_arm64OwnedString	_mehfn.mehc.arm64OwnedString	4548	3228	1320	main module prefix
+_mehfn.script.validateAt	_mehfn.script.validateAt	6912	5644	1268	exact symbol
+_mehfn.compiler.rawLaneOperation	_mehfn.compiler.rawLaneOperation	3124	1856	1268	exact symbol
+_arm64MapWrite	_mehfn.mehc.arm64MapWrite	15888	14632	1256	main module prefix
+_arm64Assignable	_mehfn.mehc.arm64Assignable	4064	2820	1244	main module prefix
+_optimisationPolicy	_mehfn.mehc.optimisationPolicy	3156	1936	1220	main module prefix
+_arm64Slice	_mehfn.mehc.arm64Slice	13692	12532	1160	main module prefix
+_mehfn.compiler.scalarDeferMatchResultTypes	_mehfn.compiler.scalarDeferMatchResultTypes	9852	8736	1116	exact symbol
+_arm64ClassOwnerUse	_mehfn.mehc.arm64ClassOwnerUse	6132	5080	1052	main module prefix
+_arm64CanAssign	_mehfn.mehc.arm64CanAssign	5920	4884	1036	main module prefix
+_arm64InterfaceValue	_mehfn.mehc.arm64InterfaceValue	10232	9200	1032	main module prefix
+_stdlibVersionMajor	_mehfn.mehc.stdlibVersionMajor	4044	3028	1016	main module prefix
+_arm64OwnedCollection	_mehfn.mehc.arm64OwnedCollection	4304	3288	1016	main module prefix
+_arm64InlineScalarValue	_mehfn.mehc.arm64InlineScalarValue	3952	2968	984	main module prefix
+_mehfn.compiler.IrAssignsParameter	_mehfn.compiler.IrAssignsParameter	4604	3660	944	exact symbol
+_arm64StoreUnionRecord	_mehfn.mehc.arm64StoreUnionRecord	17944	17004	940	main module prefix
+_mehfn.compiler.generatedIntrinsicSpecs	_mehfn.compiler.generatedIntrinsicSpecs	11872	10960	912	exact symbol
+_arm64OwnWideTupleSlot	_mehfn.mehc.arm64OwnWideTupleSlot	3196	2308	888	main module prefix
+_arm64EmitLiteral	_mehfn.mehc.arm64EmitLiteral	5592	4708	884	main module prefix
+_arm64ConstantBoolValue	_mehfn.mehc.arm64ConstantBoolValue	7548	6680	868	main module prefix
+_arm64CachedScalarExpression	_mehfn.mehc.arm64CachedScalarExpression	3260	2412	848	main module prefix
+_arm64DirectArguments	_mehfn.mehc.arm64DirectArguments	19620	18792	828	main module prefix
+_arm64InlineScalarExpression	_mehfn.mehc.arm64InlineScalarExpression	2816	1992	824	main module prefix
+_arm64FloatArithmeticDestination	_mehfn.mehc.arm64FloatArithmeticDestination	1944	1140	804	main module prefix
+_arm64CachedFloatLoopExpression	_mehfn.mehc.arm64CachedFloatLoopExpression	4600	3796	804	main module prefix
+_arm64CachedFloatLoopStatementValues	_mehfn.mehc.arm64CachedFloatLoopStatementValues	5780	5016	764	main module prefix
+_arm64TypeKey	_mehfn.mehc.arm64TypeKey	1920	1172	748	main module prefix
+_arm64TryInlineScalarLeafCall	_mehfn.mehc.arm64TryInlineScalarLeafCall	9740	8996	744	main module prefix
+_arm64InterfaceCall	_mehfn.mehc.arm64InterfaceCall	14892	14212	680	main module prefix
+_arm64OwnedInterfaceValue	_mehfn.mehc.arm64OwnedInterfaceValue	3260	2584	676	main module prefix
+_mehfn.compiler.scalarDeferUnifyFormal	_mehfn.compiler.scalarDeferUnifyFormal	9328	8676	652	exact symbol
+_arm64SupportedOperator	_mehfn.mehc.arm64SupportedOperator	1432	816	616	main module prefix
+_arm64OwnedStruct	_mehfn.mehc.arm64OwnedStruct	4352	3752	600	main module prefix
+_buildFreestandingCore	_mehfn.mehc.buildFreestandingCore	22864	22264	600	main module prefix
+_arm64OwnedClass	_mehfn.mehc.arm64OwnedClass	2816	2240	576	main module prefix
+_arm64EvenModuloBranchFalse	_mehfn.mehc.arm64EvenModuloBranchFalse	3436	2900	536	main module prefix
+_arm64DecodeMachineFields	_mehfn.mehc.arm64DecodeMachineFields	8780	8292	488	main module prefix
+_arm64EmitValueAssignment	_mehfn.mehc.arm64EmitValueAssignment	11296	10848	448	main module prefix
+_arm64RawMemoryCall	_mehfn.mehc.arm64RawMemoryCall	8968	8524	444	main module prefix
+_arm64NewClass	_mehfn.mehc.arm64NewClass	5808	5380	428	main module prefix
+_arm64InlineScalarBody	_mehfn.mehc.arm64InlineScalarBody	6480	6076	404	main module prefix
+_runTargetFor	_mehfn.mehc.runTargetFor	5572	5168	404	main module prefix
+_arm64HasCoroutineScopes	_mehfn.mehc.arm64HasCoroutineScopes	3064	2680	384	main module prefix
+_arm64CachedInductionStatements	_mehfn.mehc.arm64CachedInductionStatements	3704	3356	348	main module prefix
+_arm64HasCoroutines	_mehfn.mehc.arm64HasCoroutines	3100	2760	340	main module prefix
+_arm64SyncResult	_mehfn.mehc.arm64SyncResult	1632	1300	332	main module prefix
+_hasMehNativeRuntime	_mehfn.mehc.hasMehNativeRuntime	1612	1280	332	main module prefix
+_arm64OwnPairTuple	_mehfn.mehc.arm64OwnPairTuple	2800	2472	328	main module prefix
+_mehfn.compiler.deferBodyReturns	_mehfn.compiler.deferBodyReturns	2656	2344	312	exact symbol
+_arm64BranchFalse	_mehfn.mehc.arm64BranchFalse	5772	5472	300	main module prefix
+_arm64StorageSize	_mehfn.mehc.arm64StorageSize	1812	1520	292	main module prefix
+_arm64Normalise	_mehfn.mehc.arm64Normalise	1028	740	288	main module prefix
+_arm64EmitReturnFromDeferredBody	_mehfn.mehc.arm64EmitReturnFromDeferredBody	4356	4084	272	main module prefix
+_arm64StructFieldCopy	_mehfn.mehc.arm64StructFieldCopy	1512	1272	240	main module prefix
+_arm64EmitRegisterReturn	_mehfn.mehc.arm64EmitRegisterReturn	4240	4008	232	main module prefix
+_arm64CachedFloatUpdateSafe	_mehfn.mehc.arm64CachedFloatUpdateSafe	2928	2696	232	main module prefix
+_moduleVersionCompare	_mehfn.mehc.moduleVersionCompare	5992	5760	232	main module prefix
+_cloneBuildOptions	_mehfn.mehc.cloneBuildOptions	8964	8736	228	main module prefix
+_mehfn.compiler.isRawPrimitive	_mehfn.compiler.isRawPrimitive	4452	4240	212	exact symbol
+_mehfn.compiler.fitsSigned	_mehfn.compiler.fitsSigned	336	124	212	exact symbol
+_arm64CachedFloatCompound	_mehfn.mehc.arm64CachedFloatCompound	2628	2424	204	main module prefix
+_targetOsLinkAlias	_mehfn.mehc.targetOsLinkAlias	1176	976	200	main module prefix
+_mehfn.compiler.fitsUnsigned	_mehfn.compiler.fitsUnsigned	316	124	192	exact symbol
+_generatedToolPlugins	_mehfn.mehc.generatedToolPlugins	2852	2664	188	main module prefix
+_arm64FreshClassResult	_mehfn.mehc.arm64FreshClassResult	3008	2828	180	main module prefix
+_mehfn.compiler.FoldStaticString	_mehfn.compiler.FoldStaticString	2744	2568	176	exact symbol
+_mehfn.compiler.scalarDeferGenericResult	_mehfn.compiler.scalarDeferGenericResult	8192	8020	172	exact symbol
+_arm64MapPartType	_mehfn.mehc.arm64MapPartType	1088	916	172	main module prefix
+_arm64TypeDisplay	_mehfn.mehc.arm64TypeDisplay	1016	856	160	main module prefix
+_scaffoldPrintTemplates	_mehfn.mehc.scaffoldPrintTemplates	320	160	160	main module prefix
+_arm64StatementExits	_mehfn.mehc.arm64StatementExits	1596	1436	160	main module prefix
+_mehfn.compiler.UnionInlineRecordNestedSupported	_mehfn.compiler.UnionInlineRecordNestedSupported	2964	2816	148	exact symbol
+_mehfn.compiler.UnionInlineRecordSize	_mehfn.compiler.UnionInlineRecordSize	3040	2896	144	exact symbol
+_arm64SpecialFloat	_mehfn.mehc.arm64SpecialFloat	1472	1336	136	main module prefix
+_mehkPlatform	_mehfn.mehc.mehkPlatform	868	732	136	main module prefix
+_arm64DiscardCallValue	_mehfn.mehc.arm64DiscardCallValue	5860	5736	124	main module prefix
+_targetArchAlias	_mehfn.mehc.targetArchAlias	1040	916	124	main module prefix
+_harnessExcludedDirectory	_mehfn.mehc.harnessExcludedDirectory	632	520	112	main module prefix
+_arm64SyncCall	_mehfn.mehc.arm64SyncCall	3656	3548	108	main module prefix
+_prepareRaceTarget	_mehfn.mehc.prepareRaceTarget	1672	1572	100	main module prefix
+_arm64HasDefers	_mehfn.mehc.arm64HasDefers	2328	2232	96	main module prefix
+_arm64ABIValueType	_mehfn.mehc.arm64ABIValueType	2392	2300	92	main module prefix
+_arm64HasPools	_mehfn.mehc.arm64HasPools	2352	2268	84	main module prefix
+_arm64NumericResult	_mehfn.mehc.arm64NumericResult	1452	1368	84	main module prefix
+_arm64CoroutineArgumentCleanup	_mehfn.mehc.arm64CoroutineArgumentCleanup	2500	2428	72	main module prefix
+_arm64ListLoopValue	_mehfn.mehc.arm64ListLoopValue	792	728	64	main module prefix
+_clearBuildProgress	_mehfn.mehc.clearBuildProgress	180	116	64	main module prefix
+_mehfn.compiler.CRecordFieldSize	_mehfn.compiler.CRecordFieldSize	1176	1112	64	exact symbol
+_arm64FormatKind	_mehfn.mehc.arm64FormatKind	964	908	56	main module prefix
+_arm64SelectCleanup	_mehfn.mehc.arm64SelectCleanup	8928	8872	56	main module prefix
+_arm64NewStruct	_mehfn.mehc.arm64NewStruct	9404	9376	28	main module prefix
+_arm64PairTupleElementType	_mehfn.mehc.arm64PairTupleElementType	1164	1136	28	main module prefix
+_arm64RegisterFunctionDefer	_mehfn.mehc.arm64RegisterFunctionDefer	2184	2160	24	main module prefix
+_arm64VirtualControl	_mehfn.mehc.arm64VirtualControl	2540	2516	24	main module prefix
+_arm64BufferResult	_mehfn.mehc.arm64BufferResult	784	764	20	main module prefix
+_arm64ListLoopSource	_mehfn.mehc.arm64ListLoopSource	704	684	20	main module prefix
+_arm64StringLoopSource	_mehfn.mehc.arm64StringLoopSource	704	684	20	main module prefix
+_arm64CoroutineNumericLoopExpression	_mehfn.mehc.arm64CoroutineNumericLoopExpression	1656	1640	16	main module prefix
+_mehfn.compiler.abiContainerRelease	_mehfn.compiler.abiContainerRelease	696	684	12	exact symbol
+_buildWorkspace	_mehfn.mehc.buildWorkspace	248	236	12	main module prefix
+_arm64OwnInterfaceMatch	_mehfn.mehc.arm64OwnInterfaceMatch	2196	2192	4	main module prefix
+_versionString	_mehfn.mehc.versionString	156	152	4	main module prefix
+_moduleConstraintMatches	_mehfn.mehc.moduleConstraintMatches	3112	3112	0	main module prefix
+_nativeSourceKind	_mehfn.mehc.nativeSourceKind	688	692	-4	main module prefix
+___meh_record_globals_init	_mehfn.mehc.__meh_record_globals_init	120	124	-4	main module prefix
+_toolPlugins	_mehfn.mehc.toolPlugins	36	44	-8	main module prefix
+_mehfn.compiler.FoldUnsignedFloatLiteral	_mehfn.compiler.FoldUnsignedFloatLiteral	900	912	-12	exact symbol
+_validModuleConstraint	_mehfn.mehc.validModuleConstraint	3764	3780	-16	main module prefix
+_runOutputPath	_mehfn.mehc.runOutputPath	1744	1760	-16	main module prefix
+_arm64InterfaceSourceType	_mehfn.mehc.arm64InterfaceSourceType	1744	1760	-16	main module prefix
+_arm64CleanupStructField	_mehfn.mehc.arm64CleanupStructField	1524	1540	-16	main module prefix
+_arm64OwnedBorrowedStringResult	_mehfn.mehc.arm64OwnedBorrowedStringResult	1892	1908	-16	main module prefix
+_mehfn.compiler.abiHex32	_mehfn.compiler.abiHex32	336	352	-16	exact symbol
+_arm64ListElement	_mehfn.mehc.arm64ListElement	1100	1116	-16	main module prefix
+_mehfn.compiler.abiContainerRetain	_mehfn.compiler.abiContainerRetain	512	532	-20	exact symbol
+_arm64StringMentions	_mehfn.mehc.arm64StringMentions	2540	2560	-20	main module prefix
+_muslArch	_mehfn.mehc.muslArch	616	640	-24	main module prefix
+_reportBuildArtifact	_mehfn.mehc.reportBuildArtifact	968	992	-24	main module prefix
+_arm64CRecordPacked	_mehfn.mehc.arm64CRecordPacked	1356	1380	-24	main module prefix
+_freestandingOutputExists	_mehfn.mehc.freestandingOutputExists	1024	1052	-28	main module prefix
+_arm64MachinePipeline	_mehfn.mehc.arm64MachinePipeline	848	876	-28	main module prefix
+_arm64MachineRegisterIdentity	_mehfn.mehc.arm64MachineRegisterIdentity	1480	1516	-36	main module prefix
+_arm64MachineFramePrologue	_mehfn.mehc.arm64MachineFramePrologue	448	488	-40	main module prefix
+_arm64AtomicLoad	_mehfn.mehc.arm64AtomicLoad	1896	1936	-40	main module prefix
+_arm64StoreCallArgumentWithTransfer	_mehfn.mehc.arm64StoreCallArgumentWithTransfer	3520	3560	-40	main module prefix
+_arm64ChannelTransferAcquire	_mehfn.mehc.arm64ChannelTransferAcquire	172	216	-44	main module prefix
+_cmdDoctor	_mehfn.mehc.cmdDoctor	11536	11580	-44	main module prefix
+_arm64MachineFrameEpilogue	_mehfn.mehc.arm64MachineFrameEpilogue	376	420	-44	main module prefix
+_mehfn.compiler.makeType	_mehfn.compiler.makeType	180	228	-48	exact symbol
+_arm64PutInt	_mehfn.mehc.arm64PutInt	88	136	-48	main module prefix
+_mehfn.compiler.abiScalarTag	_mehfn.compiler.abiScalarTag	512	564	-52	exact symbol
+_arm64StructFieldRoot	_mehfn.mehc.arm64StructFieldRoot	1960	2012	-52	main module prefix
+_mehfn.compiler.validFormatSpec	_mehfn.compiler.validFormatSpec	2056	2108	-52	exact symbol
+_mehfn.compiler.abiContainerKind	_mehfn.compiler.abiContainerKind	512	564	-52	exact symbol
+_reportBuildPhase	_mehfn.mehc.reportBuildPhase	1276	1332	-56	main module prefix
+_arm64BorrowedResultTuple	_mehfn.mehc.arm64BorrowedResultTuple	1244	1304	-60	main module prefix
+_arm64ListIteration	_mehfn.mehc.arm64ListIteration	924	988	-64	main module prefix
+_arm64VariantPayloadAddress	_mehfn.mehc.arm64VariantPayloadAddress	316	380	-64	main module prefix
+_arm64OutputNeedsRenderer	_mehfn.mehc.arm64OutputNeedsRenderer	2176	2244	-68	main module prefix
+_buildProgressPrefix	_mehfn.mehc.buildProgressPrefix	824	892	-68	main module prefix
+_scaffoldModulePath	_mehfn.mehc.scaffoldModulePath	1540	1608	-68	main module prefix
+_arm64LogicalImmediate	_mehfn.mehc.arm64LogicalImmediate	616	684	-68	main module prefix
+_arm64InlineScalarClzArgument	_mehfn.mehc.arm64InlineScalarClzArgument	1636	1708	-72	main module prefix
+_arm64EmitForStatement	_mehfn.mehc.arm64EmitForStatement	19944	20016	-72	main module prefix
+_stdlibManifestString	_mehfn.mehc.stdlibManifestString	3352	3428	-76	main module prefix
+_mehfn.compiler.rawLaneWidth	_mehfn.compiler.rawLaneWidth	536	616	-80	exact symbol
+_arm64DebugQuote	_mehfn.mehc.arm64DebugQuote	576	656	-80	main module prefix
+_arm64AnyMapRead	_mehfn.mehc.arm64AnyMapRead	9580	9660	-80	main module prefix
+_arm64ManualBorrowedPairParameter	_mehfn.mehc.arm64ManualBorrowedPairParameter	2340	2424	-84	main module prefix
+_arm64ManualBorrowedWideTupleParameter	_mehfn.mehc.arm64ManualBorrowedWideTupleParameter	2340	2424	-84	main module prefix
+_arm64BufferCall	_mehfn.mehc.arm64BufferCall	4636	4724	-88	main module prefix
+_llvmIdentifierAt	_mehfn.mehc.llvmIdentifierAt	1572	1660	-88	main module prefix
+_hostTriple	_mehfn.mehc.hostTriple	3196	3288	-92	main module prefix
+_arm64DebugInfo	_mehfn.mehc.arm64DebugInfo	996	1088	-92	main module prefix
+_commandResult	_mehfn.mehc.commandResult	820	912	-92	main module prefix
+_arm64AssignmentValues	_mehfn.mehc.arm64AssignmentValues	660	752	-92	main module prefix
+_mehfn.compiler.UnionInlineRecord	_mehfn.compiler.UnionInlineRecord	3948	4044	-96	exact symbol
+_validModuleRelease	_mehfn.mehc.validModuleRelease	428	540	-112	main module prefix
+_mehfn.compiler.abiTypeLayout	_mehfn.compiler.abiTypeLayout	13516	13628	-112	exact symbol
+_mehfn.compiler.typeName	_mehfn.compiler.typeName	800	912	-112	exact symbol
+_targetLinkerName	_mehfn.mehc.targetLinkerName	532	648	-116	main module prefix
+_restoreSharedMehBackend	_mehfn.mehc.restoreSharedMehBackend	432	552	-120	main module prefix
+_mehfn.compiler.abiAlignUp	_mehfn.compiler.abiAlignUp	268	388	-120	exact symbol
+_planOptimisationOrigin	_mehfn.mehc.planOptimisationOrigin	676	796	-120	main module prefix
+_arm64TupleKeyWords	_mehfn.mehc.arm64TupleKeyWords	588	708	-120	main module prefix
+_diagnosticExit	_mehfn.mehc.diagnosticExit	56	180	-124	main module prefix
+_finishDiagnostics	_mehfn.mehc.finishDiagnostics	2052	2180	-128	main module prefix
+_mehfn.compiler.signaturesEqual	_mehfn.compiler.signaturesEqual	1284	1412	-128	exact symbol
+_arm64LocalTupleLayout	_mehfn.mehc.arm64LocalTupleLayout	1500	1628	-128	main module prefix
+_stdlibVersionSuffixByte	_mehfn.mehc.stdlibVersionSuffixByte	268	396	-128	main module prefix
+_arm64TemporaryClassField	_mehfn.mehc.arm64TemporaryClassField	5512	5644	-132	main module prefix
+_arm64StringIteration	_mehfn.mehc.arm64StringIteration	1016	1148	-132	main module prefix
+_arm64ListLiteral	_mehfn.mehc.arm64ListLiteral	6640	6772	-132	main module prefix
+_arm64ClzWidth	_mehfn.mehc.arm64ClzWidth	552	688	-136	main module prefix
+_arm64ReleaseStringTemporary	_mehfn.mehc.arm64ReleaseStringTemporary	2108	2248	-140	main module prefix
+_arm64ChannelElementSupported	_mehfn.mehc.arm64ChannelElementSupported	1248	1392	-144	main module prefix
+_arm64CoroutineArgumentPipeline	_mehfn.mehc.arm64CoroutineArgumentPipeline	576	720	-144	main module prefix
+_arm64MapElementSize	_mehfn.mehc.arm64MapElementSize	380	524	-144	main module prefix
+_arm64StringReturn	_mehfn.mehc.arm64StringReturn	2140	2288	-148	main module prefix
+_showOut	_mehfn.mehc.showOut	752	900	-148	main module prefix
+_moduleNumericCompare	_mehfn.mehc.moduleNumericCompare	616	764	-148	main module prefix
+_cpuPolicyError	_mehfn.mehc.cpuPolicyError	1056	1208	-152	main module prefix
+_arm64MapLookupMultiAssign	_mehfn.mehc.arm64MapLookupMultiAssign	1036	1192	-156	main module prefix
+_arm64LocalAllocationValid	_mehfn.mehc.arm64LocalAllocationValid	1956	2112	-156	main module prefix
+_mehfn.compiler.abiCrossingType	_mehfn.compiler.abiCrossingType	1196	1352	-156	exact symbol
+_arm64OwnedBorrowedStructResult	_mehfn.mehc.arm64OwnedBorrowedStructResult	1844	2004	-160	main module prefix
+_arm64InlineScalarReturn	_mehfn.mehc.arm64InlineScalarReturn	816	980	-164	main module prefix
+_mehfn.compiler.typeSatisfiesGenericConstraint	_mehfn.compiler.typeSatisfiesGenericConstraint	844	1008	-164	exact symbol
+_arm64ReleaseReference	_mehfn.mehc.arm64ReleaseReference	668	832	-164	main module prefix
+_cmdClean	_mehfn.mehc.cmdClean	4016	4184	-168	main module prefix
+_diagnosticBefore	_mehfn.mehc.diagnosticBefore	1104	1272	-168	main module prefix
+_arm64TupleArgumentIsLocal	_mehfn.mehc.arm64TupleArgumentIsLocal	492	660	-168	main module prefix
+_arm64InlineScalarNodeCount	_mehfn.mehc.arm64InlineScalarNodeCount	2816	2984	-168	main module prefix
+_arm64ConsumesStringParameter	_mehfn.mehc.arm64ConsumesStringParameter	1220	1392	-172	main module prefix
+_arm64WideTupleCallOwnership	_mehfn.mehc.arm64WideTupleCallOwnership	3044	3220	-176	main module prefix
+_addHarnessFlags	_mehfn.mehc.addHarnessFlags	620	796	-176	main module prefix
+_parseSource	_mehfn.mehc.parseSource	252	432	-180	main module prefix
+_arm64LocalImmediateCompound	_mehfn.mehc.arm64LocalImmediateCompound	2504	2684	-180	main module prefix
+_mehfn.compiler.numericResult	_mehfn.compiler.numericResult	1172	1352	-180	exact symbol
+_mehfn.compiler.dynlibCanonicalTarget	_mehfn.compiler.dynlibCanonicalTarget	348	532	-184	exact symbol
+_macosVersion	_mehfn.mehc.macosVersion	2272	2456	-184	main module prefix
+_shouldStrip	_mehfn.mehc.shouldStrip	472	656	-184	main module prefix
+_arm64InlineScalarAtom	_mehfn.mehc.arm64InlineScalarAtom	804	992	-188	main module prefix
+_arm64ConvertResult	_mehfn.mehc.arm64ConvertResult	548	736	-188	main module prefix
+_isLibArtifact	_mehfn.mehc.isLibArtifact	428	616	-188	main module prefix
+_reportBuildTick	_mehfn.mehc.reportBuildTick	1204	1392	-188	main module prefix
+_arm64NilComparable	_mehfn.mehc.arm64NilComparable	784	972	-188	main module prefix
+_arm64GlobalStore	_mehfn.mehc.arm64GlobalStore	1460	1648	-188	main module prefix
+_resolvedBackend	_mehfn.mehc.resolvedBackend	740	932	-192	main module prefix
+_arm64VariantStride	_mehfn.mehc.arm64VariantStride	256	448	-192	main module prefix
+_safeInstallDestination	_mehfn.mehc.safeInstallDestination	1344	1536	-192	main module prefix
+_arm64SharedLabel	_mehfn.mehc.arm64SharedLabel	336	528	-192	main module prefix
+_arm64IndexedListIteration	_mehfn.mehc.arm64IndexedListIteration	936	1132	-196	main module prefix
+_arm64MapIteration	_mehfn.mehc.arm64MapIteration	936	1132	-196	main module prefix
+_llvmNativeFunction	_mehfn.mehc.llvmNativeFunction	1500	1696	-196	main module prefix
+_stackDecrement	_mehfn.mehc.stackDecrement	1616	1812	-196	main module prefix
+_publishFiles	_mehfn.mehc.publishFiles	7740	7936	-196	main module prefix
+_arm64ResultFieldSize	_mehfn.mehc.arm64ResultFieldSize	488	688	-200	main module prefix
+_defaultMacosVersion	_mehfn.mehc.defaultMacosVersion	292	492	-200	main module prefix
+_cacheListDir	_mehfn.mehc.cacheListDir	1740	1940	-200	main module prefix
+_llvmGlobalDefinitionName	_mehfn.mehc.llvmGlobalDefinitionName	608	812	-204	main module prefix
+_arm64ClassArgumentReference	_mehfn.mehc.arm64ClassArgumentReference	1376	1580	-204	main module prefix
+_isDarwinArm64Target	_mehfn.mehc.isDarwinArm64Target	428	632	-204	main module prefix
+_parseImmediate	_mehfn.mehc.parseImmediate	1620	1824	-204	main module prefix
+_diagnosticFile	_mehfn.mehc.diagnosticFile	588	796	-208	main module prefix
+_arm64ListIndexAddress	_mehfn.mehc.arm64ListIndexAddress	4284	4492	-208	main module prefix
+_mehfn.compiler.validColourToken	_mehfn.compiler.validColourToken	1204	1412	-208	exact symbol
+_defaultPrefix	_mehfn.mehc.defaultPrefix	620	828	-208	main module prefix
+_scaffoldInWorktree	_mehfn.mehc.scaffoldInWorktree	1300	1508	-208	main module prefix
+_diagnosticNumber	_mehfn.mehc.diagnosticNumber	700	908	-208	main module prefix
+_mehfn.compiler.chanElementType	_mehfn.compiler.chanElementType	356	568	-212	exact symbol
+_mehfn.compiler.listElementType	_mehfn.compiler.listElementType	356	568	-212	exact symbol
+_stdlibCacheRoot	_mehfn.mehc.stdlibCacheRoot	1168	1380	-212	main module prefix
+_arm64EnumPath	_mehfn.mehc.arm64EnumPath	756	968	-212	main module prefix
+_mehfn.compiler.setElementType	_mehfn.compiler.setElementType	356	568	-212	exact symbol
+_arm64ValidateCExtern	_mehfn.mehc.arm64ValidateCExtern	2328	2540	-212	main module prefix
+_arm64StackResultByte	_mehfn.mehc.arm64StackResultByte	528	744	-216	main module prefix
+_mehfn.compiler.scalarUnaryResult	_mehfn.compiler.scalarUnaryResult	716	932	-216	exact symbol
+_arm64ManualBorrowedTupleLane	_mehfn.mehc.arm64ManualBorrowedTupleLane	932	1152	-220	main module prefix
+_arm64ManualWideCaptureOwnedSource	_mehfn.mehc.arm64ManualWideCaptureOwnedSource	1612	1836	-224	main module prefix
+_arm64ChannelCallbacks	_mehfn.mehc.arm64ChannelCallbacks	320	544	-224	main module prefix
+_arm64WideTupleWords	_mehfn.mehc.arm64WideTupleWords	1424	1648	-224	main module prefix
+_arm64InlineScalarFirst	_mehfn.mehc.arm64InlineScalarFirst	716	940	-224	main module prefix
+_llvmFunctionDefinitionName	_mehfn.mehc.llvmFunctionDefinitionName	264	488	-224	main module prefix
+_arm64CollectStatementExpressions	_mehfn.mehc.arm64CollectStatementExpressions	3168	3392	-224	main module prefix
+_planSanitizers	_mehfn.mehc.planSanitizers	248	476	-228	main module prefix
+_arm64CoroutineCall	_mehfn.mehc.arm64CoroutineCall	3960	4188	-228	main module prefix
+_queueDiagnostic	_mehfn.mehc.queueDiagnostic	412	640	-228	main module prefix
+_arm64AnySupport	_mehfn.mehc.arm64AnySupport	196	428	-232	main module prefix
+_cmdPackage	_mehfn.mehc.cmdPackage	5800	6032	-232	main module prefix
+_validModulePath	_mehfn.mehc.validModulePath	1488	1720	-232	main module prefix
+_prepareStaticTarget	_mehfn.mehc.prepareStaticTarget	8008	8240	-232	main module prefix
+_mehfn.compiler.hasBuiltinCallPrecedence	_mehfn.compiler.hasBuiltinCallPrecedence	1492	1724	-232	exact symbol
+_arm64TsanFunctionExit	_mehfn.mehc.arm64TsanFunctionExit	196	428	-232	main module prefix
+_arm64OwnMapReadResult	_mehfn.mehc.arm64OwnMapReadResult	2032	2264	-232	main module prefix
+_arm64ReturnExpression	_mehfn.mehc.arm64ReturnExpression	2340	2576	-236	main module prefix
+_arm64IntegerImmediateAddSub	_mehfn.mehc.arm64IntegerImmediateAddSub	1684	1920	-236	main module prefix
+_hasEntryPoint	_mehfn.mehc.hasEntryPoint	1156	1392	-236	main module prefix
+_arm64PoolAllocation	_mehfn.mehc.arm64PoolAllocation	484	720	-236	main module prefix
+_reportBuildCached	_mehfn.mehc.reportBuildCached	588	824	-236	main module prefix
+_moduleFetch	_mehfn.mehc.moduleFetch	15824	16060	-236	main module prefix
+_packageTar	_mehfn.mehc.packageTar	916	1152	-236	main module prefix
+_arm64SelectAssignment	_mehfn.mehc.arm64SelectAssignment	1260	1500	-240	main module prefix
+_arm64EmitDivZeroGuard	_mehfn.mehc.arm64EmitDivZeroGuard	1404	1644	-240	main module prefix
+_arm64VariantConstructorInfo	_mehfn.mehc.arm64VariantConstructorInfo	1060	1300	-240	main module prefix
+_targetAbiPolicy	_mehfn.mehc.targetAbiPolicy	396	640	-244	main module prefix
+_arm64MarkClassDeinit	_mehfn.mehc.arm64MarkClassDeinit	4540	4788	-248	main module prefix
+_arm64ManualBorrowedTupleReturn	_mehfn.mehc.arm64ManualBorrowedTupleReturn	1424	1672	-248	main module prefix
+_isCompilerProject	_mehfn.mehc.isCompilerProject	468	716	-248	main module prefix
+_arm64RoundFloat	_mehfn.mehc.arm64RoundFloat	268	516	-248	main module prefix
+_arm64ABIWords	_mehfn.mehc.arm64ABIWords	352	600	-248	main module prefix
+_artifactMatchesTarget	_mehfn.mehc.artifactMatchesTarget	2796	3044	-248	main module prefix
+_reportPath	_mehfn.mehc.reportPath	192	444	-252	main module prefix
+_arm64TupleCaptureClass	_mehfn.mehc.arm64TupleCaptureClass	212	464	-252	main module prefix
+_mehfn.script.isFacadeModule	_mehfn.script.isFacadeModule	1360	1612	-252	exact symbol
+_mehfn.compiler.variadicListType	_mehfn.compiler.variadicListType	468	720	-252	exact symbol
+_planDisplaySetting	_mehfn.mehc.planDisplaySetting	376	632	-256	main module prefix
+_mehfn.compiler.abiScalarSize	_mehfn.compiler.abiScalarSize	192	448	-256	exact symbol
+_mehfn.compiler.isNumericTypeName	_mehfn.compiler.isNumericTypeName	1284	1540	-256	exact symbol
+_mehfn.compiler.variadicElement	_mehfn.compiler.variadicElement	260	516	-256	exact symbol
+_arm64CallArguments	_mehfn.mehc.arm64CallArguments	200	456	-256	main module prefix
+_mehfn.compiler.irBorrowResultSource	_mehfn.compiler.irBorrowResultSource	272	528	-256	exact symbol
+_moduleVersionNumber	_mehfn.mehc.moduleVersionNumber	760	1020	-260	main module prefix
+_mehfn.compiler.LibraryWordType	_mehfn.compiler.LibraryWordType	508	768	-260	exact symbol
+_feedbackArch	_mehfn.mehc.feedbackArch	572	832	-260	main module prefix
+_stdlibCompatibilityError	_mehfn.mehc.stdlibCompatibilityError	828	1092	-264	main module prefix
+_validLinkerSymbol	_mehfn.mehc.validLinkerSymbol	640	904	-264	main module prefix
+_reportPackage	_mehfn.mehc.reportPackage	492	756	-264	main module prefix
+_arm64ChannelElement	_mehfn.mehc.arm64ChannelElement	588	852	-264	main module prefix
+_reportCommandResult	_mehfn.mehc.reportCommandResult	1540	1804	-264	main module prefix
+_arm64CaptureMember	_mehfn.mehc.arm64CaptureMember	964	1228	-264	main module prefix
+_arm64TupleLaneCount	_mehfn.mehc.arm64TupleLaneCount	276	540	-264	main module prefix
+_mehfn.compiler.numericConversionType	_mehfn.compiler.numericConversionType	200	468	-268	exact symbol
+_arm64MapTupleReadSource	_mehfn.mehc.arm64MapTupleReadSource	784	1052	-268	main module prefix
+_canonicalPackageFormat	_mehfn.mehc.canonicalPackageFormat	220	488	-268	main module prefix
+_scaffoldCanonicalTemplate	_mehfn.mehc.scaffoldCanonicalTemplate	220	488	-268	main module prefix
+_arm64MachinePreservedScalar	_mehfn.mehc.arm64MachinePreservedScalar	560	828	-268	main module prefix
+_nestedDetailHidden	_mehfn.mehc.nestedDetailHidden	308	580	-272	main module prefix
+_arm64EncodeSymbol	_mehfn.mehc.arm64EncodeSymbol	840	1112	-272	main module prefix
+_nativeSourceFilename	_mehfn.mehc.nativeSourceFilename	156	428	-272	main module prefix
+_arm64TsanFunctionEntry	_mehfn.mehc.arm64TsanFunctionEntry	308	580	-272	main module prefix
+_arm64SyncNew	_mehfn.mehc.arm64SyncNew	788	1060	-272	main module prefix
+_arm64StringAppendChain	_mehfn.mehc.arm64StringAppendChain	768	1040	-272	main module prefix
+_arm64ClosureFields	_mehfn.mehc.arm64ClosureFields	9392	9668	-276	main module prefix
+_arm64ListType	_mehfn.mehc.arm64ListType	664	940	-276	main module prefix
+_arm64SetElement	_mehfn.mehc.arm64SetElement	484	760	-276	main module prefix
+_arm64OwnedClassField	_mehfn.mehc.arm64OwnedClassField	1216	1496	-280	main module prefix
+_diagnosticColour	_mehfn.mehc.diagnosticColour	452	732	-280	main module prefix
+_safeModuleComponent	_mehfn.mehc.safeModuleComponent	808	1088	-280	main module prefix
+_mehfn.compiler.TracePhaseBegin	_mehfn.compiler.TracePhaseBegin	696	976	-280	exact symbol
+_arm64FloatArithmetic	_mehfn.mehc.arm64FloatArithmetic	152	432	-280	main module prefix
+_arm64ReleaseInterfaceBox	_mehfn.mehc.arm64ReleaseInterfaceBox	220	504	-284	main module prefix
+_mehfn.compiler.isVariadicParam	_mehfn.compiler.isVariadicParam	140	424	-284	exact symbol
+_arm64ConsumesCollectionParameter	_mehfn.mehc.arm64ConsumesCollectionParameter	1460	1744	-284	main module prefix
+_arm64FunctionKey	_mehfn.mehc.arm64FunctionKey	1172	1456	-284	main module prefix
+_arm64BorrowedWideParameter	_mehfn.mehc.arm64BorrowedWideParameter	1104	1388	-284	main module prefix
+_scaffoldModuleLabel	_mehfn.mehc.scaffoldModuleLabel	980	1264	-284	main module prefix
+_arm64BorrowedPairParameter	_mehfn.mehc.arm64BorrowedPairParameter	1104	1388	-284	main module prefix
+_arm64StructZeroSymbol	_mehfn.mehc.arm64StructZeroSymbol	168	456	-288	main module prefix
+_findCTool	_mehfn.mehc.findCTool	188	476	-288	main module prefix
+_arm64ClassDeallocSymbol	_mehfn.mehc.arm64ClassDeallocSymbol	168	456	-288	main module prefix
+_findLinkCompiler	_mehfn.mehc.findLinkCompiler	188	476	-288	main module prefix
+_arm64CpuRelax	_mehfn.mehc.arm64CpuRelax	516	804	-288	main module prefix
+_arm64StructEqualsSymbol	_mehfn.mehc.arm64StructEqualsSymbol	168	456	-288	main module prefix
+_arm64ChannelDiagnostic	_mehfn.mehc.arm64ChannelDiagnostic	248	540	-292	main module prefix
+_mehfn.compiler.isRawLanePrimitive	_mehfn.compiler.isRawLanePrimitive	256	548	-292	exact symbol
+_arm64FloatLiteralRegister	_mehfn.mehc.arm64FloatLiteralRegister	1732	2024	-292	main module prefix
+_targetLinkerArgs	_mehfn.mehc.targetLinkerArgs	900	1192	-292	main module prefix
+_arm64InterfaceArgumentReference	_mehfn.mehc.arm64InterfaceArgumentReference	1368	1660	-292	main module prefix
+_arm64BinaryOperandType	_mehfn.mehc.arm64BinaryOperandType	1084	1376	-292	main module prefix
+_targetChoices	_mehfn.mehc.targetChoices	460	752	-292	main module prefix
+_arm64ManualBorrowedTupleResultSourceAt	_mehfn.mehc.arm64ManualBorrowedTupleResultSourceAt	1988	2280	-292	main module prefix
+_cmdCacheList	_mehfn.mehc.cmdCacheList	136	428	-292	main module prefix
+_compilerVersion	_mehfn.mehc.compilerVersion	220	512	-292	main module prefix
+_scaffoldTemplateValid	_mehfn.mehc.scaffoldTemplateValid	524	820	-296	main module prefix
+_arm64LibraryScalar	_mehfn.mehc.arm64LibraryScalar	200	496	-296	main module prefix
+_mehfn.compiler.hasEarlyBuiltinCallPrecedence	_mehfn.compiler.hasEarlyBuiltinCallPrecedence	524	820	-296	exact symbol
+_mehfn.compiler.scalarComparisonOperator	_mehfn.compiler.scalarComparisonOperator	524	820	-296	exact symbol
+_findTool	_mehfn.mehc.findTool	136	432	-296	main module prefix
+_mehfn.compiler.isNumeric	_mehfn.compiler.isNumeric	184	480	-296	exact symbol
+_arm64ABIReturnType	_mehfn.mehc.arm64ABIReturnType	476	776	-300	main module prefix
+_arm64TupleSourceLine	_mehfn.mehc.arm64TupleSourceLine	484	784	-300	main module prefix
+_arm64ChannelTransferReceive	_mehfn.mehc.arm64ChannelTransferReceive	3836	4136	-300	main module prefix
+_arm64MapType	_mehfn.mehc.arm64MapType	224	524	-300	main module prefix
+_isAppleHost	_mehfn.mehc.isAppleHost	520	820	-300	main module prefix
+_arm64SetType	_mehfn.mehc.arm64SetType	224	524	-300	main module prefix
+_arm64RawRetain	_mehfn.mehc.arm64RawRetain	1012	1312	-300	main module prefix
+_arm64ReferenceListType	_mehfn.mehc.arm64ReferenceListType	224	524	-300	main module prefix
+_arm64OwnershipBuiltin	_mehfn.mehc.arm64OwnershipBuiltin	404	704	-300	main module prefix
+_mehfn.compiler.rawStorableType	_mehfn.compiler.rawStorableType	184	484	-300	exact symbol
+_arm64BorrowedResultParameter	_mehfn.mehc.arm64BorrowedResultParameter	460	760	-300	main module prefix
+_fillBuild	_mehfn.mehc.fillBuild	6284	6584	-300	main module prefix
+_mehfn.compiler.scalarBitwiseOperator	_mehfn.compiler.scalarBitwiseOperator	448	748	-300	exact symbol
+_arm64MehABITransfersParameter	_mehfn.mehc.arm64MehABITransfersParameter	564	864	-300	main module prefix
+_arm64WeakField	_mehfn.mehc.arm64WeakField	356	656	-300	main module prefix
+_arm64PairTupleLayout	_mehfn.mehc.arm64PairTupleLayout	180	480	-300	main module prefix
+_mehfn.compiler.scalarDeferCoroutineOrigin	_mehfn.compiler.scalarDeferCoroutineOrigin	1212	1512	-300	exact symbol
+_sourceProject	_mehfn.mehc.sourceProject	1700	2000	-300	main module prefix
+_arm64BoxInterface	_mehfn.mehc.arm64BoxInterface	596	896	-300	main module prefix
+_arm64RetainInterface	_mehfn.mehc.arm64RetainInterface	596	896	-300	main module prefix
+_arm64RawLoadKey	_mehfn.mehc.arm64RawLoadKey	76	380	-304	main module prefix
+_arm64RawUnmanagedType	_mehfn.mehc.arm64RawUnmanagedType	352	656	-304	main module prefix
+_cacheField	_mehfn.mehc.cacheField	180	484	-304	main module prefix
+_arm64TsanAtomicFunction	_mehfn.mehc.arm64TsanAtomicFunction	720	1024	-304	main module prefix
+_mehfn.compiler.fnTypeResultNames	_mehfn.compiler.fnTypeResultNames	116	420	-304	exact symbol
+_isDarwinArm64Backend	_mehfn.mehc.isDarwinArm64Backend	164	468	-304	main module prefix
+_mehDefaultPrefix	_mehfn.mehc.mehDefaultPrefix	424	728	-304	main module prefix
+_mehfn.compiler.isIntrinsicTypeName	_mehfn.compiler.isIntrinsicTypeName	372	676	-304	exact symbol
+_arm64StatementKey	_mehfn.mehc.arm64StatementKey	76	380	-304	main module prefix
+_mehfn.compiler.genericConstraintKnown	_mehfn.compiler.genericConstraintKnown	372	676	-304	exact symbol
+_planPolicyOrigin	_mehfn.mehc.planPolicyOrigin	344	648	-304	main module prefix
+_mehfn.compiler.isMutexTypeName	_mehfn.compiler.isMutexTypeName	144	452	-308	exact symbol
+_arm64TupleElement	_mehfn.mehc.arm64TupleElement	972	1280	-308	main module prefix
+_normaliseAsmSymbol	_mehfn.mehc.normaliseAsmSymbol	300	608	-308	main module prefix
+_mehfn.compiler.abiHash	_mehfn.compiler.abiHash	104	412	-308	exact symbol
+_mehfn.compiler.isBufferTypeName	_mehfn.compiler.isBufferTypeName	144	452	-308	exact symbol
+_mehfn.compiler.isWaitGroupTypeName	_mehfn.compiler.isWaitGroupTypeName	144	452	-308	exact symbol
+_arm64MehABIExtern	_mehfn.mehc.arm64MehABIExtern	212	520	-308	main module prefix
+_cmdInstall	_mehfn.mehc.cmdInstall	4764	5072	-308	main module prefix
+_arm64RetainClass	_mehfn.mehc.arm64RetainClass	380	688	-308	main module prefix
+_mehfn.compiler.isChanTypeName	_mehfn.compiler.isChanTypeName	144	452	-308	exact symbol
+_arm64RetainString	_mehfn.mehc.arm64RetainString	380	688	-308	main module prefix
+_arm64CoroutineBuiltin	_mehfn.mehc.arm64CoroutineBuiltin	352	664	-312	main module prefix
+_diagnosticWrite	_mehfn.mehc.diagnosticWrite	100	412	-312	main module prefix
+_arm64CleanupRootedStringOperand	_mehfn.mehc.arm64CleanupRootedStringOperand	628	940	-312	main module prefix
+_arm64SignedDivisionMagic	_mehfn.mehc.arm64SignedDivisionMagic	972	1284	-312	main module prefix
+_arm64CRecordResultOffset	_mehfn.mehc.arm64CRecordResultOffset	148	460	-312	main module prefix
+_arm64ChannelTransferCall	_mehfn.mehc.arm64ChannelTransferCall	508	820	-312	main module prefix
+_arm64ClassSingleOwner	_mehfn.mehc.arm64ClassSingleOwner	1260	1572	-312	main module prefix
+_copyPath	_mehfn.mehc.copyPath	324	636	-312	main module prefix
+_arm64CExtern	_mehfn.mehc.arm64CExtern	188	504	-316	main module prefix
+_baseName	_mehfn.mehc.baseName	104	420	-316	main module prefix
+_cmdCacheClear	_mehfn.mehc.cmdCacheClear	104	420	-316	main module prefix
+_findPlugin	_mehfn.mehc.findPlugin	792	1108	-316	main module prefix
+_projectBase	_mehfn.mehc.projectBase	104	420	-316	main module prefix
+_arm64CRecordFieldLoad	_mehfn.mehc.arm64CRecordFieldLoad	1072	1388	-316	main module prefix
+_targetCacheLeaf	_mehfn.mehc.targetCacheLeaf	2472	2788	-316	main module prefix
+_arm64CollectionType	_mehfn.mehc.arm64CollectionType	244	560	-316	main module prefix
+_arm64GlobalValueType	_mehfn.mehc.arm64GlobalValueType	1052	1368	-316	main module prefix
+_mehfn.compiler.takeDeferAliasOrigin	_mehfn.compiler.takeDeferAliasOrigin	824	1144	-320	exact symbol
+_dirOf	_mehfn.mehc.dirOf	96	416	-320	main module prefix
+_packageTargetOS	_mehfn.mehc.packageTargetOS	96	416	-320	main module prefix
+_dirName	_mehfn.mehc.dirName	96	416	-320	main module prefix
+_arm64ChannelPayloadCallback	_mehfn.mehc.arm64ChannelPayloadCallback	1708	2028	-320	main module prefix
+_arm64ValueType	_mehfn.mehc.arm64ValueType	192	512	-320	main module prefix
+_mehfn.compiler.mapKeyType	_mehfn.compiler.mapKeyType	728	1048	-320	exact symbol
+_arm64SyncType	_mehfn.mehc.arm64SyncType	184	504	-320	main module prefix
+_arm64StringType	_mehfn.mehc.arm64StringType	184	504	-320	main module prefix
+_llvmTypeDefinitionName	_mehfn.mehc.llvmTypeDefinitionName	392	716	-324	main module prefix
+_arm64TypeDisplayName	_mehfn.mehc.arm64TypeDisplayName	2924	3248	-324	main module prefix
+_arm64TupleWords	_mehfn.mehc.arm64TupleWords	140	464	-324	main module prefix
+_hasWhitespace	_mehfn.mehc.hasWhitespace	464	788	-324	main module prefix
+_arm64AnyType	_mehfn.mehc.arm64AnyType	228	552	-324	main module prefix
+_arm64FloatType	_mehfn.mehc.arm64FloatType	180	504	-324	main module prefix
+_arm64VariadicSignature	_mehfn.mehc.arm64VariadicSignature	564	888	-324	main module prefix
+_arm64ClearInterfaceMatchSlot	_mehfn.mehc.arm64ClearInterfaceMatchSlot	632	956	-324	main module prefix
+_arm64PlainStructFieldsReleasable	_mehfn.mehc.arm64PlainStructFieldsReleasable	2820	3148	-328	main module prefix
+_arm64ClosePool	_mehfn.mehc.arm64ClosePool	404	732	-328	main module prefix
+_arm64CoroutineNumericLoopType	_mehfn.mehc.arm64CoroutineNumericLoopType	216	544	-328	main module prefix
+_arm64IntegerType	_mehfn.mehc.arm64IntegerType	312	640	-328	main module prefix
+_mehfn.compiler.mapValueType	_mehfn.compiler.mapValueType	764	1092	-328	exact symbol
+_arm64ScalarTupleLayout	_mehfn.mehc.arm64ScalarTupleLayout	1400	1728	-328	main module prefix
+_mehfn.compiler.CRecordNestedIntegers	_mehfn.compiler.CRecordNestedIntegers	1084	1416	-332	exact symbol
+_mehfn.compiler.TracePhasesEnabled	_mehfn.compiler.TracePhasesEnabled	268	600	-332	exact symbol
+_libraryFunctionObjectName	_mehfn.mehc.libraryFunctionObjectName	420	752	-332	main module prefix
+_arm64ForgetCancellationFrame	_mehfn.mehc.arm64ForgetCancellationFrame	272	604	-332	main module prefix
+_arm64ScalarFloatType	_mehfn.mehc.arm64ScalarFloatType	212	544	-332	main module prefix
+_mehfn.compiler.irBorrowsParameter	_mehfn.compiler.irBorrowsParameter	484	816	-332	exact symbol
+_arm64ConstantBool	_mehfn.mehc.arm64ConstantBool	320	652	-332	main module prefix
+_runHarnessTree	_mehfn.mehc.runHarnessTree	5200	5536	-336	main module prefix
+_moduleBase	_mehfn.mehc.moduleBase	444	780	-336	main module prefix
+_arm64Ctz64	_mehfn.mehc.arm64Ctz64	1540	1880	-340	main module prefix
+_arm64InterfaceName	_mehfn.mehc.arm64InterfaceName	1660	2000	-340	main module prefix
+_mehfn.compiler.sigVariadic	_mehfn.compiler.sigVariadic	732	1072	-340	exact symbol
+_arm64LibraryWord	_mehfn.mehc.arm64LibraryWord	808	1148	-340	main module prefix
+_macosTargetVersion	_mehfn.mehc.macosTargetVersion	440	780	-340	main module prefix
+_arm64UseClassDealloc	_mehfn.mehc.arm64UseClassDealloc	2580	2924	-344	main module prefix
+_mehfn.compiler.scalarDeferFnValueResult	_mehfn.compiler.scalarDeferFnValueResult	2584	2928	-344	exact symbol
+_macosTargetTriple	_mehfn.mehc.macosTargetTriple	684	1028	-344	main module prefix
+_arm64ConsumesClassParameter	_mehfn.mehc.arm64ConsumesClassParameter	1120	1464	-344	main module prefix
+_arm64FinishListRead	_mehfn.mehc.arm64FinishListRead	3648	3996	-348	main module prefix
+_arm64TsanAccessWidth	_mehfn.mehc.arm64TsanAccessWidth	504	852	-348	main module prefix
+_mehkTestGraphOnly	_mehfn.mehc.mehkTestGraphOnly	220	568	-348	main module prefix
+_isNestedAction	_mehfn.mehc.isNestedAction	220	568	-348	main module prefix
+_cleanupBuildWorkspace	_mehfn.mehc.cleanupBuildWorkspace	420	768	-348	main module prefix
+_arm64HasActiveIterationDefers	_mehfn.mehc.arm64HasActiveIterationDefers	288	636	-348	main module prefix
+_arm64ResolvedPairTupleElement	_mehfn.mehc.arm64ResolvedPairTupleElement	436	784	-348	main module prefix
+_isMehkControllerBuild	_mehfn.mehc.isMehkControllerBuild	220	568	-348	main module prefix
+_arm64ListElementFor	_mehfn.mehc.arm64ListElementFor	2404	2752	-348	main module prefix
+_libraryHasGlobalDefinitions	_mehfn.mehc.libraryHasGlobalDefinitions	632	980	-348	main module prefix
+_writeDocs	_mehfn.mehc.writeDocs	388	740	-352	main module prefix
+_arm64ChannelReceive	_mehfn.mehc.arm64ChannelReceive	532	884	-352	main module prefix
+_declarativeMehLibraryDir	_mehfn.mehc.declarativeMehLibraryDir	340	692	-352	main module prefix
+_arm64ClearStringSlot	_mehfn.mehc.arm64ClearStringSlot	832	1184	-352	main module prefix
+_arm64StoreStringSlot	_mehfn.mehc.arm64StoreStringSlot	1140	1492	-352	main module prefix
+_arm64ConstantFalseLoop	_mehfn.mehc.arm64ConstantFalseLoop	628	980	-352	main module prefix
+_freestandingFormatHas	_mehfn.mehc.freestandingFormatHas	468	820	-352	main module prefix
+_arm64BorrowLiteralAppend	_mehfn.mehc.arm64BorrowLiteralAppend	1792	2144	-352	main module prefix
+_fillHarness	_mehfn.mehc.fillHarness	728	1084	-356	main module prefix
+_selectSharedMehBackend	_mehfn.mehc.selectSharedMehBackend	620	976	-356	main module prefix
+_arm64CResult	_mehfn.mehc.arm64CResult	668	1024	-356	main module prefix
+_arm64ScalarWideChannelTuple	_mehfn.mehc.arm64ScalarWideChannelTuple	180	536	-356	main module prefix
+_collectAssembly	_mehfn.mehc.collectAssembly	12592	12948	-356	main module prefix
+_validBuildKey	_mehfn.mehc.validBuildKey	732	1088	-356	main module prefix
+_atomicModuleFile	_mehfn.mehc.atomicModuleFile	1152	1512	-360	main module prefix
+_reportInstallPrefix	_mehfn.mehc.reportInstallPrefix	612	972	-360	main module prefix
+_resolveDeclarativePath	_mehfn.mehc.resolveDeclarativePath	332	692	-360	main module prefix
+_arm64PrepareCancellationFrame	_mehfn.mehc.arm64PrepareCancellationFrame	1356	1716	-360	main module prefix
+_arm64MapPartName	_mehfn.mehc.arm64MapPartName	832	1192	-360	main module prefix
+_moduleStaticURL	_mehfn.mehc.moduleStaticURL	600	960	-360	main module prefix
+_arm64CheckedArithmetic	_mehfn.mehc.arm64CheckedArithmetic	1264	1624	-360	main module prefix
+_arm64StoreOwnedGlobal	_mehfn.mehc.arm64StoreOwnedGlobal	2036	2396	-360	main module prefix
+_arm64CleanupListReceiver	_mehfn.mehc.arm64CleanupListReceiver	712	1072	-360	main module prefix
+_mehfn.compiler.sigFixedParamCount	_mehfn.compiler.sigFixedParamCount	176	540	-364	exact symbol
+_arm64ConsumesInterfaceParameter	_mehfn.mehc.arm64ConsumesInterfaceParameter	984	1348	-364	main module prefix
+_arm64PutIntRegister	_mehfn.mehc.arm64PutIntRegister	2900	3264	-364	main module prefix
+_arm64FixedParameterCount	_mehfn.mehc.arm64FixedParameterCount	176	540	-364	main module prefix
+_mehfn.compiler.abiContainerOwnership	_mehfn.compiler.abiContainerOwnership	140	504	-364	exact symbol
+_arm64FormatItem	_mehfn.mehc.arm64FormatItem	408	772	-364	main module prefix
+_readModuleLock	_mehfn.mehc.readModuleLock	4588	4952	-364	main module prefix
+_arm64IterationDeferHasBlockLocalCapture	_mehfn.mehc.arm64IterationDeferHasBlockLocalCapture	4188	4552	-364	main module prefix
+_arm64CollectionArgumentReference	_mehfn.mehc.arm64CollectionArgumentReference	1376	1740	-364	main module prefix
+_scaffoldGitInit	_mehfn.mehc.scaffoldGitInit	1580	1944	-364	main module prefix
+_mehfn.compiler.abiErrorOwnership	_mehfn.compiler.abiErrorOwnership	140	504	-364	exact symbol
+_runNativeCompile	_mehfn.mehc.runNativeCompile	1308	1676	-368	main module prefix
+_arm64EmitAnyMapAssignment	_mehfn.mehc.arm64EmitAnyMapAssignment	7236	7604	-368	main module prefix
+_trimTrailingSlash	_mehfn.mehc.trimTrailingSlash	444	812	-368	main module prefix
+_hasModuleSources	_mehfn.mehc.hasModuleSources	956	1324	-368	main module prefix
+_arm64ListTupleElement	_mehfn.mehc.arm64ListTupleElement	448	816	-368	main module prefix
+_arm64PrivateStringValue	_mehfn.mehc.arm64PrivateStringValue	2168	2536	-368	main module prefix
+_arm64SignedConstantDivision	_mehfn.mehc.arm64SignedConstantDivision	2328	2696	-368	main module prefix
+_libraryNameFromOutput	_mehfn.mehc.libraryNameFromOutput	392	764	-372	main module prefix
+_mehfn.compiler.tupleLaneKey	_mehfn.compiler.tupleLaneKey	448	820	-372	exact symbol
+_installedMehLibraryMatchesTarget	_mehfn.mehc.installedMehLibraryMatchesTarget	1664	2036	-372	main module prefix
+_arm64ManagedPairTuple	_mehfn.mehc.arm64ManagedPairTuple	496	868	-372	main module prefix
+_isAppleTarget	_mehfn.mehc.isAppleTarget	500	872	-372	main module prefix
+_arm64GlobalKey	_mehfn.mehc.arm64GlobalKey	1908	2284	-376	main module prefix
+_arm64MarkReferenceSlotOwned	_mehfn.mehc.arm64MarkReferenceSlotOwned	444	820	-376	main module prefix
+_arm64TsanReadHook	_mehfn.mehc.arm64TsanReadHook	708	1084	-376	main module prefix
+_arm64ReleaseInterfaceMatch	_mehfn.mehc.arm64ReleaseInterfaceMatch	412	788	-376	main module prefix
+_arm64InlineScalarShadowed	_mehfn.mehc.arm64InlineScalarShadowed	884	1264	-380	main module prefix
+_cacheArtifact	_mehfn.mehc.cacheArtifact	2880	3260	-380	main module prefix
+_mehfn.compiler.abiHandleOwnership	_mehfn.compiler.abiHandleOwnership	552	932	-380	exact symbol
+_cmdTest	_mehfn.mehc.cmdTest	284	664	-380	main module prefix
+_parseSourceFor	_mehfn.mehc.parseSourceFor	3988	4368	-380	main module prefix
+_copyMehLibraryBesideOutput	_mehfn.mehc.copyMehLibraryBesideOutput	1616	1996	-380	main module prefix
+_mehfn.compiler.abiStringOwnership	_mehfn.compiler.abiStringOwnership	552	932	-380	exact symbol
+_testifyRetsString	_mehfn.mehc.testifyRetsString	792	1176	-384	main module prefix
+_arm64LoadStackWord	_mehfn.mehc.arm64LoadStackWord	1068	1452	-384	main module prefix
+_arm64MapReadOwned	_mehfn.mehc.arm64MapReadOwned	372	756	-384	main module prefix
+_arm64ReleaseFieldParent	_mehfn.mehc.arm64ReleaseFieldParent	1012	1396	-384	main module prefix
+_runnerMain	_mehfn.mehc.runnerMain	3456	3840	-384	main module prefix
+_arm64CachedInductionBodySafe	_mehfn.mehc.arm64CachedInductionBodySafe	4232	4616	-384	main module prefix
+_arm64DecodeMachineInstruction	_mehfn.mehc.arm64DecodeMachineInstruction	152	536	-384	main module prefix
+_arm64OwnedListRead	_mehfn.mehc.arm64OwnedListRead	372	756	-384	main module prefix
+_arm64MapTupleReadValue	_mehfn.mehc.arm64MapTupleReadValue	2840	3228	-388	main module prefix
+_arm64UpdateStructGlobalInitialiser	_mehfn.mehc.arm64UpdateStructGlobalInitialiser	3592	3980	-388	main module prefix
+_arm64InterfaceItabName	_mehfn.mehc.arm64InterfaceItabName	316	704	-388	main module prefix
+_arm64ResultWordRegister	_mehfn.mehc.arm64ResultWordRegister	908	1296	-388	main module prefix
+_arm64WideTupleMultiAssign	_mehfn.mehc.arm64WideTupleMultiAssign	424	812	-388	main module prefix
+_cacheClearDir	_mehfn.mehc.cacheClearDir	2624	3016	-392	main module prefix
+_arm64DataUnion	_mehfn.mehc.arm64DataUnion	856	1248	-392	main module prefix
+_moduleHashValid	_mehfn.mehc.moduleHashValid	572	964	-392	main module prefix
+_arm64TuplePairMultiAssign	_mehfn.mehc.arm64TuplePairMultiAssign	496	888	-392	main module prefix
+_mehfn.compiler.abiJsonString	_mehfn.compiler.abiJsonString	1224	1616	-392	exact symbol
+_arm64ManualBorrowedTupleResultSource	_mehfn.mehc.arm64ManualBorrowedTupleResultSource	1144	1536	-392	main module prefix
+_arm64RawRelease	_mehfn.mehc.arm64RawRelease	324	716	-392	main module prefix
+_scaffoldModulePart	_mehfn.mehc.scaffoldModulePart	888	1280	-392	main module prefix
+_mehfn.compiler.splitNameType	_mehfn.compiler.splitNameType	580	972	-392	exact symbol
+_arm64OwnedBorrowedCollectionResult	_mehfn.mehc.arm64OwnedBorrowedCollectionResult	2860	3252	-392	main module prefix
+_arm64CollectValueMatch	_mehfn.mehc.arm64CollectValueMatch	3592	3984	-392	main module prefix
+_arm64StackAddress	_mehfn.mehc.arm64StackAddress	1072	1468	-396	main module prefix
+_arm64LoadCallArguments	_mehfn.mehc.arm64LoadCallArguments	172	568	-396	main module prefix
+_arm64TsanReadFieldHook	_mehfn.mehc.arm64TsanReadFieldHook	456	852	-396	main module prefix
+_hasObjectiveCSource	_mehfn.mehc.hasObjectiveCSource	576	976	-400	main module prefix
+_nativeResultAt	_mehfn.mehc.nativeResultAt	600	1000	-400	main module prefix
+_reserveCoroutineStackRegister	_mehfn.mehc.reserveCoroutineStackRegister	420	820	-400	main module prefix
+_arm64CopyStruct	_mehfn.mehc.arm64CopyStruct	684	1084	-400	main module prefix
+_arm64IsResultMatch	_mehfn.mehc.arm64IsResultMatch	580	980	-400	main module prefix
+_arm64FunctionParameterType	_mehfn.mehc.arm64FunctionParameterType	2200	2600	-400	main module prefix
+_arm64ManualOwnedMapPairRead	_mehfn.mehc.arm64ManualOwnedMapPairRead	1052	1456	-404	main module prefix
+_packageCachePath	_mehfn.mehc.packageCachePath	244	648	-404	main module prefix
+_mehfn.script.validate	_mehfn.script.validate	216	620	-404	exact symbol
+_arm64InterfaceReferenceType	_mehfn.mehc.arm64InterfaceReferenceType	408	812	-404	main module prefix
+_arm64EnableMachinePipeline	_mehfn.mehc.arm64EnableMachinePipeline	500	904	-404	main module prefix
+_arm64CollectMatchExpression	_mehfn.mehc.arm64CollectMatchExpression	6776	7180	-404	main module prefix
+_arm64ConstructorSignature	_mehfn.mehc.arm64ConstructorSignature	1932	2336	-404	main module prefix
+_reportBuildErrorLine	_mehfn.mehc.reportBuildErrorLine	72	476	-404	main module prefix
+_mehfn.compiler.TraceMetric	_mehfn.compiler.TraceMetric	776	1180	-404	exact symbol
+_cmdInit	_mehfn.mehc.cmdInit	1020	1424	-404	main module prefix
+_arm64ManualOwnedMapWideRead	_mehfn.mehc.arm64ManualOwnedMapWideRead	1052	1456	-404	main module prefix
+_fillPlanBuild	_mehfn.mehc.fillPlanBuild	3588	3996	-408	main module prefix
+_mehfn.compiler.hasDeclLine	_mehfn.compiler.hasDeclLine	448	856	-408	exact symbol
+_listContains	_mehfn.mehc.listContains	448	856	-408	main module prefix
+_arm64CoroutineDiagnostic	_mehfn.mehc.arm64CoroutineDiagnostic	368	776	-408	main module prefix
+_arm64ClassSize	_mehfn.mehc.arm64ClassSize	1248	1656	-408	main module prefix
+_reportBuildStart	_mehfn.mehc.reportBuildStart	712	1120	-408	main module prefix
+_canonicalMehkGraph	_mehfn.mehc.canonicalMehkGraph	1196	1604	-408	main module prefix
+_publishFreestandingFile	_mehfn.mehc.publishFreestandingFile	580	988	-408	main module prefix
+_planTargetOrigin	_mehfn.mehc.planTargetOrigin	240	648	-408	main module prefix
+_arm64SetLiteralType	_mehfn.mehc.arm64SetLiteralType	756	1164	-408	main module prefix
+_cmdBench	_mehfn.mehc.cmdBench	208	616	-408	main module prefix
+_buildProjectDir	_mehfn.mehc.buildProjectDir	1232	1640	-408	main module prefix
+_writePlanLine	_mehfn.mehc.writePlanLine	324	732	-408	main module prefix
+_findAbiSection	_mehfn.mehc.findAbiSection	1028	1436	-408	main module prefix
+_mehfn.compiler.dynlibAbiSection	_mehfn.compiler.dynlibAbiSection	1028	1436	-408	exact symbol
+_arm64CallSignature	_mehfn.mehc.arm64CallSignature	2216	2624	-408	main module prefix
+_mehfn.compiler.llvmFloat	_mehfn.compiler.llvmFloat	2216	2628	-412	exact symbol
+_arm64PackVariadicArguments	_mehfn.mehc.arm64PackVariadicArguments	2936	3348	-412	main module prefix
+_arm64BufferNew	_mehfn.mehc.arm64BufferNew	1128	1540	-412	main module prefix
+_mehfn.compiler.UnionNumericRecordVisited	_mehfn.compiler.UnionNumericRecordVisited	3684	4096	-412	exact symbol
+_validateBuildTools	_mehfn.mehc.validateBuildTools	2148	2564	-416	main module prefix
+_arm64CRecordWords	_mehfn.mehc.arm64CRecordWords	992	1408	-416	main module prefix
+_hasCacheKey	_mehfn.mehc.hasCacheKey	212	628	-416	main module prefix
+_declarativeTargetOutputIn	_mehfn.mehc.declarativeTargetOutputIn	1616	2032	-416	main module prefix
+_cmdNew	_mehfn.mehc.cmdNew	1960	2376	-416	main module prefix
+_stdlibRootUsable	_mehfn.mehc.stdlibRootUsable	368	784	-416	main module prefix
+_arm64LocalHomesSafe	_mehfn.mehc.arm64LocalHomesSafe	1468	1884	-416	main module prefix
+_moduleCachePath	_mehfn.mehc.moduleCachePath	264	684	-420	main module prefix
+_arm64ManualOwnedTupleLocal	_mehfn.mehc.arm64ManualOwnedTupleLocal	1256	1676	-420	main module prefix
+_arm64ManualDeferCellField	_mehfn.mehc.arm64ManualDeferCellField	1096	1516	-420	main module prefix
+_installRepoFiles	_mehfn.mehc.installRepoFiles	6200	6620	-420	main module prefix
+_moduleRootFor	_mehfn.mehc.moduleRootFor	444	868	-424	main module prefix
+_arm64MapTupleSlotCallback	_mehfn.mehc.arm64MapTupleSlotCallback	224	648	-424	main module prefix
+_arm64DirectCallPartArguments	_mehfn.mehc.arm64DirectCallPartArguments	464	888	-424	main module prefix
+_mehfn.compiler.abiInterfaceTypeId	_mehfn.compiler.abiInterfaceTypeId	196	620	-424	exact symbol
+_arm64GlobalInitialiserCallsConstructor	_mehfn.mehc.arm64GlobalInitialiserCallsConstructor	2380	2804	-424	main module prefix
+_immediateAfter	_mehfn.mehc.immediateAfter	492	916	-424	main module prefix
+_mehfn.compiler.abiHandleTypeId	_mehfn.compiler.abiHandleTypeId	196	620	-424	exact symbol
+_shouldShardExecutableIr	_mehfn.mehc.shouldShardExecutableIr	384	808	-424	main module prefix
+_arm64CRecordLarge	_mehfn.mehc.arm64CRecordLarge	284	708	-424	main module prefix
+_arm64UnionValueType	_mehfn.mehc.arm64UnionValueType	276	700	-424	main module prefix
+_arm64EmbedBytes	_mehfn.mehc.arm64EmbedBytes	636	1060	-424	main module prefix
+_stdlibManifestVersion	_mehfn.mehc.stdlibManifestVersion	1228	1652	-424	main module prefix
+_arm64PairTupleNeedsNormalise	_mehfn.mehc.arm64PairTupleNeedsNormalise	416	844	-428	main module prefix
+_arm64WideChannelTuple	_mehfn.mehc.arm64WideChannelTuple	220	648	-428	main module prefix
+_arm64ReleaseCollectionTemporary	_mehfn.mehc.arm64ReleaseCollectionTemporary	752	1180	-428	main module prefix
+_arm64ReleaseClassTemporary	_mehfn.mehc.arm64ReleaseClassTemporary	752	1180	-428	main module prefix
+_arm64ManagedWideTuple	_mehfn.mehc.arm64ManagedWideTuple	228	656	-428	main module prefix
+_mehfn.compiler.rawLaneChecked	_mehfn.compiler.rawLaneChecked	200	628	-428	exact symbol
+_arm64CRecordNestedScalars	_mehfn.mehc.arm64CRecordNestedScalars	196	624	-428	main module prefix
+_mehfn.compiler.CRecordNestedScalars	_mehfn.compiler.CRecordNestedScalars	188	616	-428	exact symbol
+_mehfn.compiler.CRecordHasInterface	_mehfn.compiler.CRecordHasInterface	188	616	-428	exact symbol
+_mehfn.compiler.UnionNumericRecord	_mehfn.compiler.UnionNumericRecord	188	616	-428	exact symbol
+_arm64CRecordNestedScalarsSeen	_mehfn.mehc.arm64CRecordNestedScalarsSeen	2820	3248	-428	main module prefix
+_arm64InterfaceListElement	_mehfn.mehc.arm64InterfaceListElement	176	608	-432	main module prefix
+_arm64MapValueFor	_mehfn.mehc.arm64MapValueFor	192	624	-432	main module prefix
+_arm64MapKeyFor	_mehfn.mehc.arm64MapKeyFor	192	624	-432	main module prefix
+_arm64TsanBridges	_mehfn.mehc.arm64TsanBridges	1124	1556	-432	main module prefix
+_arm64ManagedTupleLane	_mehfn.mehc.arm64ManagedTupleLane	772	1204	-432	main module prefix
+_applyDeclarativeCompileFlags	_mehfn.mehc.applyDeclarativeCompileFlags	1920	2352	-432	main module prefix
+_arm64CancellationSlotCallback	_mehfn.mehc.arm64CancellationSlotCallback	2696	3128	-432	main module prefix
+_coroutineMorestackName	_mehfn.mehc.coroutineMorestackName	376	812	-436	main module prefix
+_trailingConstant	_mehfn.mehc.trailingConstant	1144	1580	-436	main module prefix
+_artifactSnapshotPath	_mehfn.mehc.artifactSnapshotPath	188	624	-436	main module prefix
+_arm64CRecordSupported	_mehfn.mehc.arm64CRecordSupported	244	680	-436	main module prefix
+_planInstallRoot	_mehfn.mehc.planInstallRoot	288	724	-436	main module prefix
+_arm64ManualTupleTakeSource	_mehfn.mehc.arm64ManualTupleTakeSource	2336	2772	-436	main module prefix
+_arm64TsanReadSavedFieldHook	_mehfn.mehc.arm64TsanReadSavedFieldHook	568	1004	-436	main module prefix
+_cmdPlan	_mehfn.mehc.cmdPlan	2864	3300	-436	main module prefix
+_reportInstallItem	_mehfn.mehc.reportInstallItem	732	1172	-440	main module prefix
+_arm64LocalNameCompound	_mehfn.mehc.arm64LocalNameCompound	2120	2560	-440	main module prefix
+_arm64FunctionLines	_mehfn.mehc.arm64FunctionLines	968	1408	-440	main module prefix
+_arm64StoreInterfaceGlobal	_mehfn.mehc.arm64StoreInterfaceGlobal	1000	1440	-440	main module prefix
+_doctorPrint	_mehfn.mehc.doctorPrint	332	772	-440	main module prefix
+_arm64ReleaseWideTupleValue	_mehfn.mehc.arm64ReleaseWideTupleValue	272	712	-440	main module prefix
+_mehfn.compiler.sameSignatureType	_mehfn.compiler.sameSignatureType	268	708	-440	exact symbol
+_arm64CRecordNestedValue	_mehfn.mehc.arm64CRecordNestedValue	256	696	-440	main module prefix
+_TrimRightSpace	_mehfn.mehc.TrimRightSpace	768	1212	-444	main module prefix
+_planHasString	_mehfn.mehc.planHasString	380	824	-444	main module prefix
+_arm64GlobalDiagnostic	_mehfn.mehc.arm64GlobalDiagnostic	588	1032	-444	main module prefix
+_arm64FunctionFieldCallWithType	_mehfn.mehc.arm64FunctionFieldCallWithType	4712	5156	-444	main module prefix
+_mehfn.compiler.abiOwnership	_mehfn.compiler.abiOwnership	460	904	-444	exact symbol
+_arm64CachedIntegerCompound	_mehfn.mehc.arm64CachedIntegerCompound	1560	2004	-444	main module prefix
+_arm64Label	_mehfn.mehc.arm64Label	288	732	-444	main module prefix
+_arm64OwnStruct	_mehfn.mehc.arm64OwnStruct	572	1016	-444	main module prefix
+_moduleArchiveRoot	_mehfn.mehc.moduleArchiveRoot	548	992	-444	main module prefix
+_mehfn.compiler.IrBorrowResultSourceAt	_mehfn.compiler.IrBorrowResultSourceAt	1164	1608	-444	exact symbol
+_arm64StringLiteral	_mehfn.mehc.arm64StringLiteral	176	624	-448	main module prefix
+_arm64FunctionFieldCall	_mehfn.mehc.arm64FunctionFieldCall	172	620	-448	main module prefix
+_arm64AnyBoxType	_mehfn.mehc.arm64AnyBoxType	664	1112	-448	main module prefix
+_arm64RawReferenceType	_mehfn.mehc.arm64RawReferenceType	424	872	-448	main module prefix
+_arm64CaptureTupleType	_mehfn.mehc.arm64CaptureTupleType	412	860	-448	main module prefix
+_arm64ConsumesStructParameter	_mehfn.mehc.arm64ConsumesStructParameter	588	1036	-448	main module prefix
+_arm64StringName	_mehfn.mehc.arm64StringName	248	696	-448	main module prefix
+_arm64DiscardCall	_mehfn.mehc.arm64DiscardCall	576	1024	-448	main module prefix
+_requiredLinker	_mehfn.mehc.requiredLinker	180	628	-448	main module prefix
+_ensureDeclarativeMehLibraryDir	_mehfn.mehc.ensureDeclarativeMehLibraryDir	480	928	-448	main module prefix
+_hasMain	_mehfn.mehc.hasMain	560	1008	-448	main module prefix
+_planRequestsExternalRuntime	_mehfn.mehc.planRequestsExternalRuntime	264	712	-448	main module prefix
+_arm64LocalValueType	_mehfn.mehc.arm64LocalValueType	312	760	-448	main module prefix
+_scaffoldHex2	_mehfn.mehc.scaffoldHex2	364	816	-452	main module prefix
+_llvmCpuArgs	_mehfn.mehc.llvmCpuArgs	400	852	-452	main module prefix
+_arm64ChannelOwnedSend	_mehfn.mehc.arm64ChannelOwnedSend	568	1020	-452	main module prefix
+_arm64ManualTupleValue	_mehfn.mehc.arm64ManualTupleValue	380	832	-452	main module prefix
+_arm64ManagedChannelPairTuple	_mehfn.mehc.arm64ManagedChannelPairTuple	888	1340	-452	main module prefix
+_arm64CRecordLayout	_mehfn.mehc.arm64CRecordLayout	200	656	-456	main module prefix
+_arm64MapOperationOwned	_mehfn.mehc.arm64MapOperationOwned	412	868	-456	main module prefix
+_arm64SupportedPairTuple	_mehfn.mehc.arm64SupportedPairTuple	1160	1616	-456	main module prefix
+_arm64ScalarVariant	_mehfn.mehc.arm64ScalarVariant	1012	1468	-456	main module prefix
+_mehfn.compiler.abiSafeType	_mehfn.compiler.abiSafeType	872	1328	-456	exact symbol
+_mehfn.compiler.ValidUtf8	_mehfn.compiler.ValidUtf8	1060	1516	-456	exact symbol
+_arm64CRecordFieldStore	_mehfn.mehc.arm64CRecordFieldStore	840	1296	-456	main module prefix
+_arm64CollectionParametersBorrowed	_mehfn.mehc.arm64CollectionParametersBorrowed	544	1000	-456	main module prefix
+_arm64BorrowedTupleField	_mehfn.mehc.arm64BorrowedTupleField	560	1016	-456	main module prefix
+_arm64FunctionReferenceType	_mehfn.mehc.arm64FunctionReferenceType	196	652	-456	main module prefix
+_arm64TupleFieldValue	_mehfn.mehc.arm64TupleFieldValue	1904	2364	-460	main module prefix
+_arm64LoadIntegerLocal	_mehfn.mehc.arm64LoadIntegerLocal	1060	1520	-460	main module prefix
+_arm64VariantConstructor	_mehfn.mehc.arm64VariantConstructor	6404	6864	-460	main module prefix
+_arm64Slot	_mehfn.mehc.arm64Slot	504	968	-464	main module prefix
+_pluginRoot	_mehfn.mehc.pluginRoot	1184	1648	-464	main module prefix
+_mehfn.script.isStdlibSource	_mehfn.script.isStdlibSource	612	1076	-464	exact symbol
+_scaffoldGitAuthor	_mehfn.mehc.scaffoldGitAuthor	932	1396	-464	main module prefix
+_arm64PrepareStructField	_mehfn.mehc.arm64PrepareStructField	2164	2632	-468	main module prefix
+_arm64CExternResultFieldOffset	_mehfn.mehc.arm64CExternResultFieldOffset	300	768	-468	main module prefix
+_arm64ConstantKey	_mehfn.mehc.arm64ConstantKey	1800	2268	-468	main module prefix
+_arm64StoreInterfaceListElement	_mehfn.mehc.arm64StoreInterfaceListElement	3032	3500	-468	main module prefix
+_arm64FloatLocalRHS	_mehfn.mehc.arm64FloatLocalRHS	1248	1716	-468	main module prefix
+_packageTargetArch	_mehfn.mehc.packageTargetArch	1060	1528	-468	main module prefix
+_arm64ScalarChannelTuple	_mehfn.mehc.arm64ScalarChannelTuple	760	1232	-472	main module prefix
+_arm64EmitSelect	_mehfn.mehc.arm64EmitSelect	19456	19928	-472	main module prefix
+_reportCommandStart	_mehfn.mehc.reportCommandStart	1084	1556	-472	main module prefix
+_copyDir	_mehfn.mehc.copyDir	2148	2620	-472	main module prefix
+_targetOsName	_mehfn.mehc.targetOsName	1728	2200	-472	main module prefix
+_moduleSatisfies	_mehfn.mehc.moduleSatisfies	496	972	-476	main module prefix
+_arm64ResultSlotOffset	_mehfn.mehc.arm64ResultSlotOffset	328	804	-476	main module prefix
+_stackCheckFeedbackEnabled	_mehfn.mehc.stackCheckFeedbackEnabled	400	876	-476	main module prefix
+_arm64DirectCall	_mehfn.mehc.arm64DirectCall	5320	5796	-476	main module prefix
+_arm64Clz	_mehfn.mehc.arm64Clz	2364	2840	-476	main module prefix
+_stringInList	_mehfn.mehc.stringInList	492	972	-480	main module prefix
+_diagnosticMessage	_mehfn.mehc.diagnosticMessage	2780	3260	-480	main module prefix
+_arm64CollectionReleasable	_mehfn.mehc.arm64CollectionReleasable	692	1172	-480	main module prefix
+_mehfn.compiler.FindIntrinsicSpec	_mehfn.compiler.FindIntrinsicSpec	460	940	-480	exact symbol
+_arm64PairTupleNormalise	_mehfn.mehc.arm64PairTupleNormalise	1204	1684	-480	main module prefix
+_arm64UnionRecordArm	_mehfn.mehc.arm64UnionRecordArm	1256	1740	-484	main module prefix
+_isDarwinArm64ObjectOnly	_mehfn.mehc.isDarwinArm64ObjectOnly	300	784	-484	main module prefix
+_arm64NodeHasCoroutine	_mehfn.mehc.arm64NodeHasCoroutine	1060	1544	-484	main module prefix
+_mehfn.compiler.EmbedCRC	_mehfn.compiler.EmbedCRC	464	948	-484	exact symbol
+_scaffoldProjectName	_mehfn.mehc.scaffoldProjectName	928	1412	-484	main module prefix
+_arm64ABIParameterType	_mehfn.mehc.arm64ABIParameterType	928	1412	-484	main module prefix
+_writeLibraryHeader	_mehfn.mehc.writeLibraryHeader	1564	2048	-484	main module prefix
+_mehfn.compiler.UnionHasNestedNumericRecord	_mehfn.compiler.UnionHasNestedNumericRecord	1136	1624	-488	exact symbol
+_arm64MapTupleUnsupportedError	_mehfn.mehc.arm64MapTupleUnsupportedError	484	972	-488	main module prefix
+_suffixedBuildOutput	_mehfn.mehc.suffixedBuildOutput	872	1360	-488	main module prefix
+_hasSanitizer	_mehfn.mehc.hasSanitizer	496	984	-488	main module prefix
+_arm64NodeHasCoroutineInLoop	_mehfn.mehc.arm64NodeHasCoroutineInLoop	1104	1592	-488	main module prefix
+_arm64BeginBlockCoroutineScope	_mehfn.mehc.arm64BeginBlockCoroutineScope	888	1376	-488	main module prefix
+_arm64SelectPayloadStride	_mehfn.mehc.arm64SelectPayloadStride	208	700	-492	main module prefix
+_enclSectionName	_mehfn.mehc.enclSectionName	680	1172	-492	main module prefix
+_strContainsToken	_mehfn.mehc.strContainsToken	408	900	-492	main module prefix
+_printVerbose	_mehfn.mehc.printVerbose	916	1408	-492	main module prefix
+_moduleMehCompatible	_mehfn.mehc.moduleMehCompatible	2060	2552	-492	main module prefix
+_arm64GlobalType	_mehfn.mehc.arm64GlobalType	228	720	-492	main module prefix
+_stdlibIsGitWorktree	_mehfn.mehc.stdlibIsGitWorktree	828	1324	-496	main module prefix
+_mehfn.compiler.deferBindingNode	_mehfn.compiler.deferBindingNode	12104	12600	-496	exact symbol
+_mehfn.compiler.TracePhaseEnd	_mehfn.compiler.TracePhaseEnd	984	1480	-496	exact symbol
+_nativeCompileFailed	_mehfn.mehc.nativeCompileFailed	804	1300	-496	main module prefix
+_mehfn.compiler.deferLoweredNode	_mehfn.compiler.deferLoweredNode	652	1148	-496	exact symbol
+_sharedMehBuildFlags	_mehfn.mehc.sharedMehBuildFlags	620	1116	-496	main module prefix
+_arm64BorrowedTupleTemporaryArgument	_mehfn.mehc.arm64BorrowedTupleTemporaryArgument	616	1112	-496	main module prefix
+_arm64ReleaseWideTuplePointer	_mehfn.mehc.arm64ReleaseWideTuplePointer	280	776	-496	main module prefix
+_arm64ClearWideTupleSlot	_mehfn.mehc.arm64ClearWideTupleSlot	192	688	-496	main module prefix
+_digitEnd	_mehfn.mehc.digitEnd	468	968	-500	main module prefix
+_mehfn.compiler.scalarDeferCoroutineRegistered	_mehfn.compiler.scalarDeferCoroutineRegistered	1004	1504	-500	exact symbol
+_diagnosticSpaces	_mehfn.mehc.diagnosticSpaces	220	720	-500	main module prefix
+_cacheWorkspaceFiles	_mehfn.mehc.cacheWorkspaceFiles	3000	3500	-500	main module prefix
+_scaffoldTemplates	_mehfn.mehc.scaffoldTemplates	4768	5272	-504	main module prefix
+_arm64ClassReleasable	_mehfn.mehc.arm64ClassReleasable	712	1216	-504	main module prefix
+_arm64PlainStructType	_mehfn.mehc.arm64PlainStructType	712	1216	-504	main module prefix
+_planDisplayValues	_mehfn.mehc.planDisplayValues	600	1104	-504	main module prefix
+_firstRootName	_mehfn.mehc.firstRootName	952	1456	-504	main module prefix
+_arm64ReleaseInterfaceTemporary	_mehfn.mehc.arm64ReleaseInterfaceTemporary	856	1360	-504	main module prefix
+_arm64PrepareFunctionDeferHolds	_mehfn.mehc.arm64PrepareFunctionDeferHolds	800	1304	-504	main module prefix
+_mehfn.compiler.functionTypeNames	_mehfn.compiler.functionTypeNames	2584	3088	-504	exact symbol
+_arm64MapTupleValueSupported	_mehfn.mehc.arm64MapTupleValueSupported	420	924	-504	main module prefix
+_mehfn.compiler.scalarDeferBranchDeclares	_mehfn.compiler.scalarDeferBranchDeclares	564	1068	-504	exact symbol
+_moduleVersionIdentifiers	_mehfn.mehc.moduleVersionIdentifiers	1396	1904	-508	main module prefix
+_arm64CRecordNestedHFA	_mehfn.mehc.arm64CRecordNestedHFA	464	972	-508	main module prefix
+_canonicalTriple	_mehfn.mehc.canonicalTriple	7868	8376	-508	main module prefix
+_supportedLlvmVersion	_mehfn.mehc.supportedLlvmVersion	1528	2036	-508	main module prefix
+_enclSymbolSection	_mehfn.mehc.enclSymbolSection	792	1300	-508	main module prefix
+_mehfn.compiler.AnyCollectionIdentity	_mehfn.compiler.AnyCollectionIdentity	816	1324	-508	exact symbol
+_mehfn.compiler.foldFmt	_mehfn.compiler.foldFmt	3852	4364	-512	exact symbol
+_prepareMacosTarget	_mehfn.mehc.prepareMacosTarget	1636	2148	-512	main module prefix
+_moduleCacheRoot	_mehfn.mehc.moduleCacheRoot	1184	1696	-512	main module prefix
+_arm64StructComparison	_mehfn.mehc.arm64StructComparison	3740	4252	-512	main module prefix
+_llvmVersionSummary	_mehfn.mehc.llvmVersionSummary	836	1352	-516	main module prefix
+_arm64RawConstantAccess	_mehfn.mehc.arm64RawConstantAccess	3072	3588	-516	main module prefix
+_arm64StructCopySymbol	_mehfn.mehc.arm64StructCopySymbol	304	820	-516	main module prefix
+_buildToolCli	_mehfn.mehc.buildToolCli	2008	2524	-516	main module prefix
+_arm64ManualOwnedMapPairSource	_mehfn.mehc.arm64ManualOwnedMapPairSource	892	1408	-516	main module prefix
+_arm64ReleaseCollection	_mehfn.mehc.arm64ReleaseCollection	1672	2188	-516	main module prefix
+_arm64ManualOwnedMapWideSource	_mehfn.mehc.arm64ManualOwnedMapWideSource	960	1480	-520	main module prefix
+_arm64NodeHasNestedLoop	_mehfn.mehc.arm64NodeHasNestedLoop	1228	1748	-520	main module prefix
+_arm64ClassField	_mehfn.mehc.arm64ClassField	808	1332	-524	main module prefix
+_cmdBuildSharedMehLibrary	_mehfn.mehc.cmdBuildSharedMehLibrary	532	1056	-524	main module prefix
+_arm64CopiesStructArgument	_mehfn.mehc.arm64CopiesStructArgument	908	1436	-528	main module prefix
+_arm64OwnString	_mehfn.mehc.arm64OwnString	416	944	-528	main module prefix
+_arm64ListEmpty	_mehfn.mehc.arm64ListEmpty	628	1156	-528	main module prefix
+_arm64ManagedChannelWideTuple	_mehfn.mehc.arm64ManagedChannelWideTuple	976	1504	-528	main module prefix
+_arm64CRecordOwnerOffset	_mehfn.mehc.arm64CRecordOwnerOffset	740	1268	-528	main module prefix
+_arm64CleanupStringOperand	_mehfn.mehc.arm64CleanupStringOperand	784	1312	-528	main module prefix
+_arm64CRecordGP	_mehfn.mehc.arm64CRecordGP	592	1120	-528	main module prefix
+_arm64ChannelTransferAcquireElement	_mehfn.mehc.arm64ChannelTransferAcquireElement	484	1012	-528	main module prefix
+_arm64OwnInterface	_mehfn.mehc.arm64OwnInterface	700	1228	-528	main module prefix
+_arm64InterfaceCollectionUsed	_mehfn.mehc.arm64InterfaceCollectionUsed	632	1160	-528	main module prefix
+_selectedTarget	_mehfn.mehc.selectedTarget	408	940	-532	main module prefix
+_arm64FunctionInvokeCall	_mehfn.mehc.arm64FunctionInvokeCall	3412	3944	-532	main module prefix
+_targetLibraryArgs	_mehfn.mehc.targetLibraryArgs	668	1200	-532	main module prefix
+_arm64Symbol	_mehfn.mehc.arm64Symbol	2276	2808	-532	main module prefix
+_arm64StoreFloatLocal	_mehfn.mehc.arm64StoreFloatLocal	640	1172	-532	main module prefix
+_scaffoldPreflight	_mehfn.mehc.scaffoldPreflight	628	1160	-532	main module prefix
+_mehkDeclaresHook	_mehfn.mehc.mehkDeclaresHook	624	1156	-532	main module prefix
+_captureMehkGraph	_mehfn.mehc.captureMehkGraph	564	1096	-532	main module prefix
+_arm64TsanWriteHook	_mehfn.mehc.arm64TsanWriteHook	1296	1832	-536	main module prefix
+_arm64OwnCollection	_mehfn.mehc.arm64OwnCollection	440	976	-536	main module prefix
+_arm64FunctionParameterKey	_mehfn.mehc.arm64FunctionParameterKey	988	1524	-536	main module prefix
+_arm64CRecordHFA	_mehfn.mehc.arm64CRecordHFA	584	1120	-536	main module prefix
+_arm64RecordStatementScope	_mehfn.mehc.arm64RecordStatementScope	252	788	-536	main module prefix
+_arm64OwnClass	_mehfn.mehc.arm64OwnClass	440	976	-536	main module prefix
+_arm64VariantCaseIndex	_mehfn.mehc.arm64VariantCaseIndex	1160	1700	-540	main module prefix
+_arm64StringValue	_mehfn.mehc.arm64StringValue	376	916	-540	main module prefix
+_mehfn.compiler.strIndexOf	_mehfn.compiler.strIndexOf	396	936	-540	exact symbol
+_planRelativePath	_mehfn.mehc.planRelativePath	540	1080	-540	main module prefix
+_arm64AtomicCAS32	_mehfn.mehc.arm64AtomicCAS32	3448	3988	-540	main module prefix
+_cmdBuildFiles	_mehfn.mehc.cmdBuildFiles	3860	4400	-540	main module prefix
+_mehfn.compiler.scalarDeferCoroutineDepth	_mehfn.compiler.scalarDeferCoroutineDepth	1032	1572	-540	exact symbol
+_artifactCacheRoot	_mehfn.mehc.artifactCacheRoot	1608	2148	-540	main module prefix
+_arm64IndirectResults	_mehfn.mehc.arm64IndirectResults	504	1048	-544	main module prefix
+_arm64FreeCollection	_mehfn.mehc.arm64FreeCollection	2536	3080	-544	main module prefix
+_arm64RetainPairTuple	_mehfn.mehc.arm64RetainPairTuple	2072	2616	-544	main module prefix
+_arm64ListAssignable	_mehfn.mehc.arm64ListAssignable	1704	2248	-544	main module prefix
+_mehfn.compiler.scalarDeferCellMember	_mehfn.compiler.scalarDeferCellMember	440	984	-544	exact symbol
+_arm64StoreWideTuple	_mehfn.mehc.arm64StoreWideTuple	652	1200	-548	main module prefix
+_arm64CachedScalarCompoundTargets	_mehfn.mehc.arm64CachedScalarCompoundTargets	988	1536	-548	main module prefix
+_arm64CachedFloatLeftOperand	_mehfn.mehc.arm64CachedFloatLeftOperand	1032	1580	-548	main module prefix
+_arm64PrivateStrings	_mehfn.mehc.arm64PrivateStrings	2144	2696	-552	main module prefix
+_arm64TupleLaneOffset	_mehfn.mehc.arm64TupleLaneOffset	616	1168	-552	main module prefix
+_arm64InterfaceOwnershipSymbol	_mehfn.mehc.arm64InterfaceOwnershipSymbol	292	844	-552	main module prefix
+_runHarness	_mehfn.mehc.runHarness	3180	3736	-556	main module prefix
+_cmdScaffold	_mehfn.mehc.cmdScaffold	4600	5156	-556	main module prefix
+_arm64FloatArithmeticOperands	_mehfn.mehc.arm64FloatArithmeticOperands	220	776	-556	main module prefix
+_stdlibManifestFor	_mehfn.mehc.stdlibManifestFor	1528	2084	-556	main module prefix
+_nativeMehTarget	_mehfn.mehc.nativeMehTarget	1084	1640	-556	main module prefix
+_arm64ReleaseClass	_mehfn.mehc.arm64ReleaseClass	444	1004	-560	main module prefix
+_arm64InlineScalarSetLocation	_mehfn.mehc.arm64InlineScalarSetLocation	648	1208	-560	main module prefix
+_arm64TsanWriteFieldHook	_mehfn.mehc.arm64TsanWriteFieldHook	1288	1852	-564	main module prefix
+_mehfn.compiler.LibraryValueRecord	_mehfn.compiler.LibraryValueRecord	1816	2380	-564	exact symbol
+_arm64OwnedInterfaceArgument	_mehfn.mehc.arm64OwnedInterfaceArgument	336	900	-564	main module prefix
+_darwinHostMachine	_mehfn.mehc.darwinHostMachine	1312	1876	-564	main module prefix
+_arm64FunctionTypeParts	_mehfn.mehc.arm64FunctionTypeParts	1384	1948	-564	main module prefix
+_installPath	_mehfn.mehc.installPath	784	1348	-564	main module prefix
+_arm64CRecordCanonicalLoad	_mehfn.mehc.arm64CRecordCanonicalLoad	536	1100	-564	main module prefix
+_arm64CRecordCanonicalStore	_mehfn.mehc.arm64CRecordCanonicalStore	536	1100	-564	main module prefix
+_arm64FormattedOutput	_mehfn.mehc.arm64FormattedOutput	1216	1780	-564	main module prefix
+_arm64InlineScalarLocated	_mehfn.mehc.arm64InlineScalarLocated	312	880	-568	main module prefix
+_publicationUnchanged	_mehfn.mehc.publicationUnchanged	428	996	-568	main module prefix
+_mehfn.compiler.TraceFileSize	_mehfn.compiler.TraceFileSize	608	1176	-568	exact symbol
+_arm64SetCall	_mehfn.mehc.arm64SetCall	5504	6076	-572	main module prefix
+_arm64LocalAllocationLeaf	_mehfn.mehc.arm64LocalAllocationLeaf	1004	1576	-572	main module prefix
+_stemName	_mehfn.mehc.stemName	504	1076	-572	main module prefix
+_arm64ResultAssignable	_mehfn.mehc.arm64ResultAssignable	364	936	-572	main module prefix
+_arm64CollectWideTupleAssignment	_mehfn.mehc.arm64CollectWideTupleAssignment	2436	3008	-572	main module prefix
+_mehfn.compiler.abiTypeId	_mehfn.compiler.abiTypeId	540	1112	-572	exact symbol
+_arm64AnyBox	_mehfn.mehc.arm64AnyBox	6676	7248	-572	main module prefix
+_arm64StoreInterfaceSlot	_mehfn.mehc.arm64StoreInterfaceSlot	2764	3336	-572	main module prefix
+_arm64ListTypeFor	_mehfn.mehc.arm64ListTypeFor	880	1452	-572	main module prefix
+_arm64SaveResultRegisters	_mehfn.mehc.arm64SaveResultRegisters	824	1400	-576	main module prefix
+_arm64CanReturnValue	_mehfn.mehc.arm64CanReturnValue	232	808	-576	main module prefix
+_arm64EmitFunctionDefer	_mehfn.mehc.arm64EmitFunctionDefer	1640	2216	-576	main module prefix
+_arm64AtomicAddTsan	_mehfn.mehc.arm64AtomicAddTsan	1920	2496	-576	main module prefix
+_arm64LoadResultRegisters	_mehfn.mehc.arm64LoadResultRegisters	824	1400	-576	main module prefix
+_arm64EnableLocalAllocation	_mehfn.mehc.arm64EnableLocalAllocation	508	1088	-580	main module prefix
+_arm64CollectionFieldsReleasable	_mehfn.mehc.arm64CollectionFieldsReleasable	2728	3308	-580	main module prefix
+_declarativeStdlibOutput	_mehfn.mehc.declarativeStdlibOutput	732	1312	-580	main module prefix
+_declarativeRuntimeOutput	_mehfn.mehc.declarativeRuntimeOutput	732	1312	-580	main module prefix
+_arm64VariantZeroPayload	_mehfn.mehc.arm64VariantZeroPayload	1076	1656	-580	main module prefix
+_arm64FreshClassValue	_mehfn.mehc.arm64FreshClassValue	1892	2476	-584	main module prefix
+_reportCacheStatus	_mehfn.mehc.reportCacheStatus	656	1240	-584	main module prefix
+_arm64SetSupported	_mehfn.mehc.arm64SetSupported	340	924	-584	main module prefix
+_arm64CExternTuplePrivateOffset	_mehfn.mehc.arm64CExternTuplePrivateOffset	508	1092	-584	main module prefix
+_writePackageCache	_mehfn.mehc.writePackageCache	404	992	-588	main module prefix
+_arm64StoreTupleField	_mehfn.mehc.arm64StoreTupleField	4604	5192	-588	main module prefix
+_mehfn.compiler.encodeFnType	_mehfn.compiler.encodeFnType	1044	1632	-588	exact symbol
+_arm64CleanupStrings	_mehfn.mehc.arm64CleanupStrings	300	888	-588	main module prefix
+_arm64OwningFields	_mehfn.mehc.arm64OwningFields	2064	2656	-592	main module prefix
+_mehfn.compiler.hasSubstr	_mehfn.compiler.hasSubstr	920	1512	-592	exact symbol
+_mehfn.compiler.hasText	_mehfn.compiler.hasText	920	1512	-592	exact symbol
+_mehfn.compiler.SortStrings	_mehfn.compiler.SortStrings	1420	2012	-592	exact symbol
+_arm64MapStorageType	_mehfn.mehc.arm64MapStorageType	1544	2136	-592	main module prefix
+_renamedRuntimeSymbol	_mehfn.mehc.renamedRuntimeSymbol	572	1164	-592	main module prefix
+_arm64CStringOwnerOffset	_mehfn.mehc.arm64CStringOwnerOffset	524	1116	-592	main module prefix
+_buildProjectDirMehk	_mehfn.mehc.buildProjectDirMehk	2400	2992	-592	main module prefix
+_arm64InterfaceCallArguments	_mehfn.mehc.arm64InterfaceCallArguments	256	848	-592	main module prefix
+_assemblyTargetMatches	_mehfn.mehc.assemblyTargetMatches	2580	3172	-592	main module prefix
+_declarativeTargetOutput	_mehfn.mehc.declarativeTargetOutput	208	800	-592	main module prefix
+_collectBuildBlocks	_mehfn.mehc.collectBuildBlocks	896	1492	-596	main module prefix
+_arm64ChannelNew	_mehfn.mehc.arm64ChannelNew	1776	2372	-596	main module prefix
+_arm64ResultMatchAssignment	_mehfn.mehc.arm64ResultMatchAssignment	1868	2464	-596	main module prefix
+_mehfn.compiler.deferMatchBindings	_mehfn.compiler.deferMatchBindings	2164	2760	-596	exact symbol
+_checkoutBuildOptions	_mehfn.mehc.checkoutBuildOptions	616	1216	-600	main module prefix
+_cacheSources	_mehfn.mehc.cacheSources	440	1040	-600	main module prefix
+_arm64FormatList	_mehfn.mehc.arm64FormatList	460	1060	-600	main module prefix
+_arm64StructCopyOffsetAddress	_mehfn.mehc.arm64StructCopyOffsetAddress	812	1412	-600	main module prefix
+_arm64UnescapePercent	_mehfn.mehc.arm64UnescapePercent	800	1400	-600	main module prefix
+_arm64PreserveCResult	_mehfn.mehc.arm64PreserveCResult	576	1176	-600	main module prefix
+_runMehkAfter	_mehfn.mehc.runMehkAfter	636	1240	-604	main module prefix
+_arm64RetainCollection	_mehfn.mehc.arm64RetainCollection	728	1332	-604	main module prefix
+_arm64PoolSlot	_mehfn.mehc.arm64PoolSlot	1108	1712	-604	main module prefix
+_arm64CoroutineNumericLoopFunction	_mehfn.mehc.arm64CoroutineNumericLoopFunction	1824	2428	-604	main module prefix
+_mehfn.compiler.abiHandleType	_mehfn.compiler.abiHandleType	464	1068	-604	exact symbol
+_arm64ListOperationOwned	_mehfn.mehc.arm64ListOperationOwned	448	1056	-608	main module prefix
+_arm64ReleaseTupleListBox	_mehfn.mehc.arm64ReleaseTupleListBox	484	1092	-608	main module prefix
+_arm64CollectFunctionDefer	_mehfn.mehc.arm64CollectFunctionDefer	2856	3464	-608	main module prefix
+_arm64MapPartTypeFor	_mehfn.mehc.arm64MapPartTypeFor	1416	2024	-608	main module prefix
+_mehfn.compiler.tupleTypeParts	_mehfn.compiler.tupleTypeParts	1692	2300	-608	exact symbol
+_copyFile	_mehfn.mehc.copyFile	3564	4176	-612	main module prefix
+_cmdTestify	_mehfn.mehc.cmdTestify	1852	2464	-612	main module prefix
+_arm64SimpleLocalCallArguments	_mehfn.mehc.arm64SimpleLocalCallArguments	3320	3936	-616	main module prefix
+_arm64EmptyListGlobal	_mehfn.mehc.arm64EmptyListGlobal	652	1268	-616	main module prefix
+_buildCacheDir	_mehfn.mehc.buildCacheDir	364	980	-616	main module prefix
+_arm64EnumKey	_mehfn.mehc.arm64EnumKey	1376	1996	-620	main module prefix
+_arm64MatchExpression	_mehfn.mehc.arm64MatchExpression	5116	5736	-620	main module prefix
+_arm64NamedFunctionValueCall	_mehfn.mehc.arm64NamedFunctionValueCall	772	1396	-624	main module prefix
+_arm64UnionEquals	_mehfn.mehc.arm64UnionEquals	1512	2136	-624	main module prefix
+_arm64StringIterationRune	_mehfn.mehc.arm64StringIterationRune	1016	1640	-624	main module prefix
+_arm64FunctionFields	_mehfn.mehc.arm64FunctionFields	500	1124	-624	main module prefix
+_arm64LibraryRecordSymbol	_mehfn.mehc.arm64LibraryRecordSymbol	408	1032	-624	main module prefix
+_filterNames	_mehfn.mehc.filterNames	688	1320	-632	main module prefix
+_mehfn.compiler.UnionInlineRecordPacked	_mehfn.compiler.UnionInlineRecordPacked	1332	1964	-632	exact symbol
+_moduleRepositorySubdir	_mehfn.mehc.moduleRepositorySubdir	580	1212	-632	main module prefix
+_mehfn.compiler.abiIdentityFor	_mehfn.compiler.abiIdentityFor	532	1164	-632	exact symbol
+_arm64CoroutineStackCheck	_mehfn.mehc.arm64CoroutineStackCheck	2428	3060	-632	main module prefix
+_arm64EmitDeferredReturn	_mehfn.mehc.arm64EmitDeferredReturn	3776	4408	-632	main module prefix
+_planBuildDir	_mehfn.mehc.planBuildDir	772	1408	-636	main module prefix
+_printPlanContent	_mehfn.mehc.printPlanContent	684	1320	-636	main module prefix
+_arm64CExternTupleRecordCount	_mehfn.mehc.arm64CExternTupleRecordCount	440	1076	-636	main module prefix
+_arm64CRecordOwnerCount	_mehfn.mehc.arm64CRecordOwnerCount	440	1076	-636	main module prefix
+_mehfn.compiler.scalarDeferCoroutineError	_mehfn.compiler.scalarDeferCoroutineError	368	1004	-636	exact symbol
+_arm64InterfaceConforms	_mehfn.mehc.arm64InterfaceConforms	924	1560	-636	main module prefix
+_arm64ResultFieldOffset	_mehfn.mehc.arm64ResultFieldOffset	864	1500	-636	main module prefix
+_arm64StorePairTupleSlot	_mehfn.mehc.arm64StorePairTupleSlot	2280	2916	-636	main module prefix
+_arm64ProtectedInterfaceBorrowResult	_mehfn.mehc.arm64ProtectedInterfaceBorrowResult	1860	2504	-644	main module prefix
+_enclSourceAllowed	_mehfn.mehc.enclSourceAllowed	812	1456	-644	main module prefix
+_buildLinkFlags	_mehfn.mehc.buildLinkFlags	4380	5024	-644	main module prefix
+_scaffoldWrite	_mehfn.mehc.scaffoldWrite	904	1552	-648	main module prefix
+_arm64WrapCResults	_mehfn.mehc.arm64WrapCResults	1064	1712	-648	main module prefix
+_mehfn.compiler.CRecordNestedScalarsSeen	_mehfn.compiler.CRecordNestedScalarsSeen	2936	3584	-648	exact symbol
+_arm64InlineScalarUses	_mehfn.mehc.arm64InlineScalarUses	556	1204	-648	main module prefix
+_withoutRuntimeAssembly	_mehfn.mehc.withoutRuntimeAssembly	616	1264	-648	main module prefix
+_arm64CleanupClassOperand	_mehfn.mehc.arm64CleanupClassOperand	1052	1700	-648	main module prefix
+_addBuildFlags	_mehfn.mehc.addBuildFlags	4276	4928	-652	main module prefix
+_mehfn.compiler.embedEscape	_mehfn.compiler.embedEscape	672	1324	-652	exact symbol
+_arm64ClassFieldsReleasable	_mehfn.mehc.arm64ClassFieldsReleasable	2364	3016	-652	main module prefix
+_arm64InlineScalarSubstitute	_mehfn.mehc.arm64InlineScalarSubstitute	1588	2244	-656	main module prefix
+_arm64LabelComponent	_mehfn.mehc.arm64LabelComponent	452	1108	-656	main module prefix
+_StdlibModulePath	_mehfn.mehc.StdlibModulePath	4428	5084	-656	main module prefix
+_nextAnonymousName	_mehfn.mehc.nextAnonymousName	632	1288	-656	main module prefix
+_mehfn.compiler.validateFormat	_mehfn.compiler.validateFormat	3488	4148	-660	exact symbol
+_arm64LocalColourFree	_mehfn.mehc.arm64LocalColourFree	780	1440	-660	main module prefix
+_cmdBuild	_mehfn.mehc.cmdBuild	2144	2804	-660	main module prefix
+_mehfn.compiler.fnValueResultKey	_mehfn.compiler.fnValueResultKey	2056	2716	-660	exact symbol
+_arm64ChannelFieldsReleasable	_mehfn.mehc.arm64ChannelFieldsReleasable	1216	1880	-664	main module prefix
+_artifactCacheDir	_mehfn.mehc.artifactCacheDir	548	1212	-664	main module prefix
+_arm64StoreStringField	_mehfn.mehc.arm64StoreStringField	1520	2184	-664	main module prefix
+_diagnosticAnalysisFailure	_mehfn.mehc.diagnosticAnalysisFailure	564	1232	-668	main module prefix
+_arm64MapRead	_mehfn.mehc.arm64MapRead	7172	7840	-668	main module prefix
+_arm64ClassType	_mehfn.mehc.arm64ClassType	1048	1716	-668	main module prefix
+_intToStr	_mehfn.mehc.intToStr	756	1424	-668	main module prefix
+_mehfn.compiler.TraceFilesSize	_mehfn.compiler.TraceFilesSize	1040	1712	-672	exact symbol
+_llvmShardCount	_mehfn.mehc.llvmShardCount	1360	2032	-672	main module prefix
+_writeCacheText	_mehfn.mehc.writeCacheText	1472	2144	-672	main module prefix
+_arm64ClearDeferredScopeSlot	_mehfn.mehc.arm64ClearDeferredScopeSlot	860	1532	-672	main module prefix
+_arm64CRecordTupleResult	_mehfn.mehc.arm64CRecordTupleResult	612	1284	-672	main module prefix
+_arm64StoreCallArgument	_mehfn.mehc.arm64StoreCallArgument	276	948	-672	main module prefix
+_mehfn.compiler.formatTokenKnown	_mehfn.compiler.formatTokenKnown	2340	3012	-672	exact symbol
+_arm64CleanupCStringArguments	_mehfn.mehc.arm64CleanupCStringArguments	1380	2052	-672	main module prefix
+_arm64IterationDeferInitAssembly	_mehfn.mehc.arm64IterationDeferInitAssembly	684	1360	-676	main module prefix
+_arm64FunctionTypeListParts	_mehfn.mehc.arm64FunctionTypeListParts	1156	1832	-676	main module prefix
+_arm64PrivateStackWordsFrom	_mehfn.mehc.arm64PrivateStackWordsFrom	672	1352	-680	main module prefix
+_llvmDefinitionName	_mehfn.mehc.llvmDefinitionName	416	1096	-680	main module prefix
+_arm64TupleTypeParts	_mehfn.mehc.arm64TupleTypeParts	1700	2384	-684	main module prefix
+_arm64EmitIf	_mehfn.mehc.arm64EmitIf	2576	3260	-684	main module prefix
+_mehfn.compiler.LibraryRecordFields	_mehfn.compiler.LibraryRecordFields	540	1224	-684	exact symbol
+_arm64AtomicCAS32Tsan	_mehfn.mehc.arm64AtomicCAS32Tsan	1660	2348	-688	main module prefix
+_mehfn.compiler.abiEscape	_mehfn.compiler.abiEscape	712	1400	-688	exact symbol
+_arm64CleanupMapReceiver	_mehfn.mehc.arm64CleanupMapReceiver	3316	4004	-688	main module prefix
+_arm64InterfaceCallExtraArguments	_mehfn.mehc.arm64InterfaceCallExtraArguments	2184	2872	-688	main module prefix
+_arm64AtomicLoadTsan	_mehfn.mehc.arm64AtomicLoadTsan	676	1364	-688	main module prefix
+_cmdModuleMaintenance	_mehfn.mehc.cmdModuleMaintenance	9952	10640	-688	main module prefix
+_classifyFunction	_mehfn.mehc.classifyFunction	1972	2660	-688	main module prefix
+_arm64CRecordArgument	_mehfn.mehc.arm64CRecordArgument	1424	2116	-692	main module prefix
+_arm64CArgumentWords	_mehfn.mehc.arm64CArgumentWords	500	1192	-692	main module prefix
+_stdlibOrDiePath	_mehfn.mehc.stdlibOrDiePath	1024	1716	-692	main module prefix
+_arm64ClassFieldOffset	_mehfn.mehc.arm64ClassFieldOffset	1260	1952	-692	main module prefix
+_arm64COutArgument	_mehfn.mehc.arm64COutArgument	1600	2292	-692	main module prefix
+_targetOutputPath	_mehfn.mehc.targetOutputPath	492	1184	-692	main module prefix
+_arm64ReloadStructField	_mehfn.mehc.arm64ReloadStructField	2080	2776	-696	main module prefix
+_arm64ForwardedReturn	_mehfn.mehc.arm64ForwardedReturn	3684	4384	-700	main module prefix
+_buildCacheCli	_mehfn.mehc.buildCacheCli	2040	2740	-700	main module prefix
+_arm64CleanupInterfaceListReceiver	_mehfn.mehc.arm64CleanupInterfaceListReceiver	936	1636	-700	main module prefix
+_arm64SyncFree	_mehfn.mehc.arm64SyncFree	1180	1880	-700	main module prefix
+_harnessInt	_mehfn.mehc.harnessInt	364	1064	-700	main module prefix
+_mehfn.compiler.CRecordHasInterfaceSeen	_mehfn.compiler.CRecordHasInterfaceSeen	2748	3452	-704	exact symbol
+_arm64ParseNumber	_mehfn.mehc.arm64ParseNumber	1332	2036	-704	main module prefix
+_testifyParamsString	_mehfn.mehc.testifyParamsString	1024	1728	-704	main module prefix
+_arm64LiteralBytes	_mehfn.mehc.arm64LiteralBytes	480	1184	-704	main module prefix
+_arm64ActiveIterationDeferAssembly	_mehfn.mehc.arm64ActiveIterationDeferAssembly	420	1128	-708	main module prefix
+_arm64TypedShadowNodes	_mehfn.mehc.arm64TypedShadowNodes	1924	2632	-708	main module prefix
+_moduleDigest	_mehfn.mehc.moduleDigest	548	1256	-708	main module prefix
+_scaffoldQuotedString	_mehfn.mehc.scaffoldQuotedString	856	1568	-712	main module prefix
+_arm64Expr	_mehfn.mehc.arm64Expr	640	1352	-712	main module prefix
+_arm64ActivateBorrowedArgumentTemporary	_mehfn.mehc.arm64ActivateBorrowedArgumentTemporary	1088	1800	-712	main module prefix
+_arm64VariantSize	_mehfn.mehc.arm64VariantSize	816	1528	-712	main module prefix
+_mehfn.compiler.scalarDeferCellPlan	_mehfn.compiler.scalarDeferCellPlan	808	1524	-716	exact symbol
+_splitModulePath	_mehfn.mehc.splitModulePath	672	1388	-716	main module prefix
+_packageCacheHit	_mehfn.mehc.packageCacheHit	948	1664	-716	main module prefix
+_arm64NewStringData	_mehfn.mehc.arm64NewStringData	1476	2192	-716	main module prefix
+_arm64VariantPayloadDispatch	_mehfn.mehc.arm64VariantPayloadDispatch	988	1704	-716	main module prefix
+_buildDeclarativeProjects	_mehfn.mehc.buildDeclarativeProjects	11480	12200	-720	main module prefix
+_staticLibraryNeedsRuntime	_mehfn.mehc.staticLibraryNeedsRuntime	1056	1776	-720	main module prefix
+_arm64RootStringOperand	_mehfn.mehc.arm64RootStringOperand	552	1272	-720	main module prefix
+_mehfn.compiler.splitDeclLines	_mehfn.compiler.splitDeclLines	668	1388	-720	exact symbol
+_arm64FunctionReferenceClass	_mehfn.mehc.arm64FunctionReferenceClass	1300	2020	-720	main module prefix
+_cmdBuildTargets	_mehfn.mehc.cmdBuildTargets	3120	3840	-720	main module prefix
+_arm64AllocateDecodedLocalHomes	_mehfn.mehc.arm64AllocateDecodedLocalHomes	12152	12876	-724	main module prefix
+_moduleBestVersion	_mehfn.mehc.moduleBestVersion	652	1380	-728	main module prefix
+_exeDir	_mehfn.mehc.exeDir	1236	1964	-728	main module prefix
+_arm64ListElementAssignable	_mehfn.mehc.arm64ListElementAssignable	468	1196	-728	main module prefix
+_arm64CanPassArgument	_mehfn.mehc.arm64CanPassArgument	468	1196	-728	main module prefix
+_arm64FreeClass	_mehfn.mehc.arm64FreeClass	6736	7464	-728	main module prefix
+_arm64StoreWeakClassField	_mehfn.mehc.arm64StoreWeakClassField	1696	2424	-728	main module prefix
+_mehfn.compiler.CRecordHasNestedFields	_mehfn.compiler.CRecordHasNestedFields	832	1560	-728	exact symbol
+_buildDeclaredTarget	_mehfn.mehc.buildDeclaredTarget	1060	1788	-728	main module prefix
+_removeNativeArtifacts	_mehfn.mehc.removeNativeArtifacts	944	1676	-732	main module prefix
+_cmdScript	_mehfn.mehc.cmdScript	1576	2308	-732	main module prefix
+_mehfn.compiler.splitOnSpace	_mehfn.compiler.splitOnSpace	692	1428	-736	exact symbol
+_arm64ClassName	_mehfn.mehc.arm64ClassName	1076	1812	-736	main module prefix
+_arm64ManagedVariantEquals	_mehfn.mehc.arm64ManagedVariantEquals	3164	3900	-736	main module prefix
+_globalMaxFrame	_mehfn.mehc.globalMaxFrame	292	1028	-736	main module prefix
+_arm64MarkReachable	_mehfn.mehc.arm64MarkReachable	684	1420	-736	main module prefix
+_arm64ProtectedClassBorrowResult	_mehfn.mehc.arm64ProtectedClassBorrowResult	1820	2560	-740	main module prefix
+_arm64TsanAccessBridge	_mehfn.mehc.arm64TsanAccessBridge	2948	3688	-740	main module prefix
+_harnessDirectories	_mehfn.mehc.harnessDirectories	324	1068	-744	main module prefix
+_arm64StackAdjust	_mehfn.mehc.arm64StackAdjust	708	1452	-744	main module prefix
+_arm64RegisterIterationDefers	_mehfn.mehc.arm64RegisterIterationDefers	436	1180	-744	main module prefix
+_arm64StoreStructField	_mehfn.mehc.arm64StoreStructField	1288	2036	-748	main module prefix
+_arm64CRecordPackedResult	_mehfn.mehc.arm64CRecordPackedResult	1320	2072	-752	main module prefix
+_arm64WideTupleLiteral	_mehfn.mehc.arm64WideTupleLiteral	3552	4304	-752	main module prefix
+_arm64DebugLocation	_mehfn.mehc.arm64DebugLocation	1424	2176	-752	main module prefix
+_mehfn.compiler.uniqueDeferName	_mehfn.compiler.uniqueDeferName	432	1184	-752	exact symbol
+_arm64SameChannelType	_mehfn.mehc.arm64SameChannelType	720	1476	-756	main module prefix
+_arm64StoreCollectionField	_mehfn.mehc.arm64StoreCollectionField	1424	2180	-756	main module prefix
+_macosVersionEncoding	_mehfn.mehc.macosVersionEncoding	900	1660	-760	main module prefix
+_arm64StringData	_mehfn.mehc.arm64StringData	584	1344	-760	main module prefix
+_arm64TypeDisplayList	_mehfn.mehc.arm64TypeDisplayList	692	1452	-760	main module prefix
+_arm64ReleaseTupleSlot	_mehfn.mehc.arm64ReleaseTupleSlot	1720	2480	-760	main module prefix
+_arm64GlobalLoad	_mehfn.mehc.arm64GlobalLoad	1484	2244	-760	main module prefix
+_stdlibCacheKey	_mehfn.mehc.stdlibCacheKey	948	1708	-760	main module prefix
+_arm64SetNew	_mehfn.mehc.arm64SetNew	1372	2136	-764	main module prefix
+_reproduceBinary	_mehfn.mehc.reproduceBinary	1096	1860	-764	main module prefix
+_arm64CloseActivePools	_mehfn.mehc.arm64CloseActivePools	804	1568	-764	main module prefix
+_arm64UnusedLocalRegisters	_mehfn.mehc.arm64UnusedLocalRegisters	1132	1896	-764	main module prefix
+_mehfn.compiler.scalarDeferFnResultTypes	_mehfn.compiler.scalarDeferFnResultTypes	1552	2320	-768	exact symbol
+_arm64TrapAt	_mehfn.mehc.arm64TrapAt	1364	2132	-768	main module prefix
+_declarativeMehLibraryPaths	_mehfn.mehc.declarativeMehLibraryPaths	888	1656	-768	main module prefix
+_splitColon	_mehfn.mehc.splitColon	816	1588	-772	main module prefix
+_resolveModuleGraph	_mehfn.mehc.resolveModuleGraph	456	1232	-776	main module prefix
+_arm64ClearTupleOwnership	_mehfn.mehc.arm64ClearTupleOwnership	1288	2064	-776	main module prefix
+_arm64ListElementWord	_mehfn.mehc.arm64ListElementWord	3436	4216	-780	main module prefix
+_workspaceRoot	_mehfn.mehc.workspaceRoot	520	1304	-784	main module prefix
+_arm64LoopStateHomeMatches	_mehfn.mehc.arm64LoopStateHomeMatches	1768	2552	-784	main module prefix
+_mehfn.compiler.scalarDeferLambdaSnapshotSafeSequence	_mehfn.compiler.scalarDeferLambdaSnapshotSafeSequence	1456	2240	-784	exact symbol
+_arm64CollectValueAssignment	_mehfn.mehc.arm64CollectValueAssignment	2752	3540	-788	main module prefix
+_arm64CachedFloatBodySafe	_mehfn.mehc.arm64CachedFloatBodySafe	4188	4976	-788	main module prefix
+_moduleCacheKey	_mehfn.mehc.moduleCacheKey	884	1672	-788	main module prefix
+_runParallelCommands	_mehfn.mehc.runParallelCommands	1376	2168	-792	main module prefix
+_arm64OwnBorrowedResultTuple	_mehfn.mehc.arm64OwnBorrowedResultTuple	2740	3532	-792	main module prefix
+_arm64UseStructCopy	_mehfn.mehc.arm64UseStructCopy	928	1720	-792	main module prefix
+_arm64StructGlobalDefaults	_mehfn.mehc.arm64StructGlobalDefaults	2340	3132	-792	main module prefix
+_arm64StoreInterfaceField	_mehfn.mehc.arm64StoreInterfaceField	2084	2876	-792	main module prefix
+_harnessNames	_mehfn.mehc.harnessNames	744	1540	-796	main module prefix
+_arm64CollectionCallbacks	_mehfn.mehc.arm64CollectionCallbacks	4500	5300	-800	main module prefix
+_arm64ScopeCleanupAssembly	_mehfn.mehc.arm64ScopeCleanupAssembly	920	1720	-800	main module prefix
+_findPathTool	_mehfn.mehc.findPathTool	1040	1844	-804	main module prefix
+_arm64UnionSize	_mehfn.mehc.arm64UnionSize	544	1348	-804	main module prefix
+_arm64CollectionLength	_mehfn.mehc.arm64CollectionLength	2396	3200	-804	main module prefix
+_arm64EmitListIteration	_mehfn.mehc.arm64EmitListIteration	9972	10780	-808	main module prefix
+_declarativePackageOutput	_mehfn.mehc.declarativePackageOutput	1412	2220	-808	main module prefix
+_canonicalPath	_mehfn.mehc.canonicalPath	1692	2504	-812	main module prefix
+_canonicalMehkField	_mehfn.mehc.canonicalMehkField	304	1116	-812	main module prefix
+_graphTargets	_mehfn.mehc.graphTargets	2212	3024	-812	main module prefix
+_arm64UseStatementScope	_mehfn.mehc.arm64UseStatementScope	1000	1812	-812	main module prefix
+_arm64WriteStatic	_mehfn.mehc.arm64WriteStatic	1436	2252	-816	main module prefix
+_arm64AssignWideTuple	_mehfn.mehc.arm64AssignWideTuple	1396	2212	-816	main module prefix
+_arm64EmitFormatValue	_mehfn.mehc.arm64EmitFormatValue	3660	4476	-816	main module prefix
+_arm64DebugFunction	_mehfn.mehc.arm64DebugFunction	1856	2676	-820	main module prefix
+_arm64MapEmpty	_mehfn.mehc.arm64MapEmpty	4416	5236	-820	main module prefix
+_arm64VariantEquals	_mehfn.mehc.arm64VariantEquals	2976	3796	-820	main module prefix
+_validateCompilerInstall	_mehfn.mehc.validateCompilerInstall	1780	2604	-824	main module prefix
+_arm64CleanupNilOperand	_mehfn.mehc.arm64CleanupNilOperand	1496	2324	-828	main module prefix
+_arm64ReleaseStruct	_mehfn.mehc.arm64ReleaseStruct	760	1588	-828	main module prefix
+_moduleReleaseTags	_mehfn.mehc.moduleReleaseTags	2172	3004	-832	main module prefix
+_arm64TrackPoolValue	_mehfn.mehc.arm64TrackPoolValue	4172	5004	-832	main module prefix
+_arm64StoreClassField	_mehfn.mehc.arm64StoreClassField	1672	2508	-836	main module prefix
+_stripBinary	_mehfn.mehc.stripBinary	1112	1948	-836	main module prefix
+_moduleIndex	_mehfn.mehc.moduleIndex	8376	9216	-840	main module prefix
+_readModuleManifest	_mehfn.mehc.readModuleManifest	1104	1944	-840	main module prefix
+_diagnosticExpanded	_mehfn.mehc.diagnosticExpanded	584	1424	-840	main module prefix
+_arm64InlineFiveArguments	_mehfn.mehc.arm64InlineFiveArguments	1296	2136	-840	main module prefix
+_arm64CollectExpressionMatches	_mehfn.mehc.arm64CollectExpressionMatches	1728	2572	-844	main module prefix
+_arm64CRecordResult	_mehfn.mehc.arm64CRecordResult	2140	2984	-844	main module prefix
+_hasTargetCacheKey	_mehfn.mehc.hasTargetCacheKey	1088	1932	-844	main module prefix
+_arm64ScalarRegisters	_mehfn.mehc.arm64ScalarRegisters	5036	5884	-848	main module prefix
+_cmdDump	_mehfn.mehc.cmdDump	1048	1896	-848	main module prefix
+_resolutionIndex	_mehfn.mehc.resolutionIndex	748	1604	-856	main module prefix
+_findSiblingTool	_mehfn.mehc.findSiblingTool	2332	3188	-856	main module prefix
+_arm64CleanupBorrowedStringArguments	_mehfn.mehc.arm64CleanupBorrowedStringArguments	7556	8416	-860	main module prefix
+_installDeclarativeContent	_mehfn.mehc.installDeclarativeContent	1768	2628	-860	main module prefix
+_mehfn.compiler.SourceVersion	_mehfn.compiler.SourceVersion	4272	5132	-860	exact symbol
+_arm64ZeroStruct	_mehfn.mehc.arm64ZeroStruct	984	1848	-864	main module prefix
+_arm64PrimaryGlobalHidden	_mehfn.mehc.arm64PrimaryGlobalHidden	988	1852	-864	main module prefix
+_copyModuleTree	_mehfn.mehc.copyModuleTree	2972	3840	-868	main module prefix
+_arm64ReleaseChannel	_mehfn.mehc.arm64ReleaseChannel	1636	2504	-868	main module prefix
+_arm64FunctionInstruction	_mehfn.mehc.arm64FunctionInstruction	1100	1972	-872	main module prefix
+_arm64BorrowedArgumentOwners	_mehfn.mehc.arm64BorrowedArgumentOwners	4168	5040	-872	main module prefix
+_mehfn.compiler.scalarDeferLambdaShadowScope	_mehfn.compiler.scalarDeferLambdaShadowScope	448	1324	-876	exact symbol
+_addPlanFlags	_mehfn.mehc.addPlanFlags	3280	4156	-876	main module prefix
+_arm64ClosureScope	_mehfn.mehc.arm64ClosureScope	448	1324	-876	main module prefix
+_mehfn.compiler.deferBindingScope	_mehfn.compiler.deferBindingScope	448	1324	-876	exact symbol
+_arm64CollectionCapacity	_mehfn.mehc.arm64CollectionCapacity	2052	2928	-876	main module prefix
+_mehfn.compiler.planScalarDeferStatements	_mehfn.compiler.planScalarDeferStatements	984	1860	-876	exact symbol
+_arm64ReleaseTupleObjectField	_mehfn.mehc.arm64ReleaseTupleObjectField	1664	2544	-880	main module prefix
+_parseBuildValues	_mehfn.mehc.parseBuildValues	2084	2964	-880	main module prefix
+_arm64ClearReferenceSlot	_mehfn.mehc.arm64ClearReferenceSlot	3320	4208	-888	main module prefix
+_arm64CachedFloatLoopStatements	_mehfn.mehc.arm64CachedFloatLoopStatements	940	1828	-888	main module prefix
+_arm64ResolveCallKey	_mehfn.mehc.arm64ResolveCallKey	3560	4448	-888	main module prefix
+_assemblyExportedSymbols	_mehfn.mehc.assemblyExportedSymbols	2128	3016	-888	main module prefix
+_installRepo	_mehfn.mehc.installRepo	760	1648	-888	main module prefix
+_arm64RegisterCancellationFrame	_mehfn.mehc.arm64RegisterCancellationFrame	1504	2392	-888	main module prefix
+_arm64DecodeFunctionInstructions	_mehfn.mehc.arm64DecodeFunctionInstructions	892	1784	-892	main module prefix
+_arm64LocalIntegerMultiplyAdd	_mehfn.mehc.arm64LocalIntegerMultiplyAdd	3868	4760	-892	main module prefix
+_moduleImports	_mehfn.mehc.moduleImports	1096	1988	-892	main module prefix
+_cmdCheckFiles	_mehfn.mehc.cmdCheckFiles	3448	4340	-892	main module prefix
+_objectsRequireThreadSanitizer	_mehfn.mehc.objectsRequireThreadSanitizer	888	1784	-896	main module prefix
+_arm64MarkReachableMemberCalls	_mehfn.mehc.arm64MarkReachableMemberCalls	568	1464	-896	main module prefix
+_arm64MarkUsedInterfaceConversions	_mehfn.mehc.arm64MarkUsedInterfaceConversions	568	1464	-896	main module prefix
+_arm64FormatCall	_mehfn.mehc.arm64FormatCall	11908	12804	-896	main module prefix
+_compilerPath	_mehfn.mehc.compilerPath	1376	2276	-900	main module prefix
+_arm64FunctionFrameSize	_mehfn.mehc.arm64FunctionFrameSize	2436	3336	-900	main module prefix
+_arm64AssignInterface	_mehfn.mehc.arm64AssignInterface	908	1812	-904	main module prefix
+_arm64MapDelete	_mehfn.mehc.arm64MapDelete	4752	5656	-904	main module prefix
+_asmFrameSizes	_mehfn.mehc.asmFrameSizes	1744	2652	-908	main module prefix
+_arm64StringLength	_mehfn.mehc.arm64StringLength	1056	1964	-908	main module prefix
+_arm64PrepareStatementBindings	_mehfn.mehc.arm64PrepareStatementBindings	1208	2116	-908	main module prefix
+_arm64SecureTupleSlot	_mehfn.mehc.arm64SecureTupleSlot	2492	3400	-908	main module prefix
+_stageDeclarativeProjects	_mehfn.mehc.stageDeclarativeProjects	6660	7568	-908	main module prefix
+_cleanDeclarativeDirectories	_mehfn.mehc.cleanDeclarativeDirectories	1508	2420	-912	main module prefix
+_arm64AnyTable	_mehfn.mehc.arm64AnyTable	1304	2216	-912	main module prefix
+_removeTreeEntries	_mehfn.mehc.removeTreeEntries	1512	2424	-912	main module prefix
+_arm64UseStructEquals	_mehfn.mehc.arm64UseStructEquals	1012	1928	-916	main module prefix
+_buildNeedsNativeBridge	_mehfn.mehc.buildNeedsNativeBridge	1900	2816	-916	main module prefix
+_buildExternalSharedRuntime	_mehfn.mehc.buildExternalSharedRuntime	3148	4064	-916	main module prefix
+_arm64CollectionCallback	_mehfn.mehc.arm64CollectionCallback	1052	1972	-920	main module prefix
+_arm64MapLiteral	_mehfn.mehc.arm64MapLiteral	5372	6292	-920	main module prefix
+_arm64MaterializeNestedUnionField	_mehfn.mehc.arm64MaterializeNestedUnionField	4096	5016	-920	main module prefix
+_planSetting	_mehfn.mehc.planSetting	360	1284	-924	main module prefix
+_copyDeclarativeCategory	_mehfn.mehc.copyDeclarativeCategory	1160	2084	-924	main module prefix
+_printMehkPlan	_mehfn.mehc.printMehkPlan	7528	8456	-928	main module prefix
+_packagePathFiles	_mehfn.mehc.packagePathFiles	1996	2928	-932	main module prefix
+_arm64FunctionObjectValue	_mehfn.mehc.arm64FunctionObjectValue	3592	4528	-936	main module prefix
+_compileNativeJobs	_mehfn.mehc.compileNativeJobs	1584	2520	-936	main module prefix
+_arm64StructName	_mehfn.mehc.arm64StructName	716	1652	-936	main module prefix
+_cmdCheck	_mehfn.mehc.cmdCheck	1636	2576	-940	main module prefix
+_arm64StoreInterfaceCallArgument	_mehfn.mehc.arm64StoreInterfaceCallArgument	3584	4524	-940	main module prefix
+_writeArtifactBytes	_mehfn.mehc.writeArtifactBytes	1184	2124	-940	main module prefix
+_arm64RegisterIterationDeferNode	_mehfn.mehc.arm64RegisterIterationDeferNode	2784	3724	-940	main module prefix
+_arm64StoreReferenceSlot	_mehfn.mehc.arm64StoreReferenceSlot	1876	2816	-940	main module prefix
+_arm64CollectStringSlots	_mehfn.mehc.arm64CollectStringSlots	4288	5232	-944	main module prefix
+_buildBlock	_mehfn.mehc.buildBlock	700	1648	-948	main module prefix
+_arm64CollectResultMatch	_mehfn.mehc.arm64CollectResultMatch	6496	7444	-948	main module prefix
+_arm64EmitBlockScope	_mehfn.mehc.arm64EmitBlockScope	364	1312	-948	main module prefix
+_mehkGraph	_mehfn.mehc.mehkGraph	1640	2588	-948	main module prefix
+_arm64EmitLoopBodyScope	_mehfn.mehc.arm64EmitLoopBodyScope	364	1312	-948	main module prefix
+_arm64OwnReassignedStructParameters	_mehfn.mehc.arm64OwnReassignedStructParameters	2104	3056	-952	main module prefix
+_buildDarwinArm64StaticRuntime	_mehfn.mehc.buildDarwinArm64StaticRuntime	5096	6048	-952	main module prefix
+_moduleArchiveSafe	_mehfn.mehc.moduleArchiveSafe	1600	2552	-952	main module prefix
+_mehfn.compiler.UnionNumericRecordAlignment	_mehfn.compiler.UnionNumericRecordAlignment	736	1692	-956	exact symbol
+_arm64MarkStoredInterfaceConversions	_mehfn.mehc.arm64MarkStoredInterfaceConversions	4212	5172	-960	main module prefix
+_mehfn.compiler.scalarDeferRewriteLambdaSnapshotSequence	_mehfn.compiler.scalarDeferRewriteLambdaSnapshotSequence	964	1924	-960	exact symbol
+_stageInstallPaths	_mehfn.mehc.stageInstallPaths	872	1832	-960	main module prefix
+_arm64DebugBundle	_mehfn.mehc.arm64DebugBundle	1100	2064	-964	main module prefix
+_hashStr	_mehfn.mehc.hashStr	872	1840	-968	main module prefix
+_mehfn.compiler.collectManualDeferCellChildren	_mehfn.compiler.collectManualDeferCellChildren	368	1336	-968	exact symbol
+_scaffoldGitCommit	_mehfn.mehc.scaffoldGitCommit	2100	3068	-968	main module prefix
+_mehfn.compiler.scalarDeferCellScope	_mehfn.compiler.scalarDeferCellScope	504	1476	-972	exact symbol
+_mehfn.compiler.scalarDeferPlanScope	_mehfn.compiler.scalarDeferPlanScope	528	1500	-972	exact symbol
+_arm64CollectLibraryRecordConverters	_mehfn.mehc.arm64CollectLibraryRecordConverters	1636	2612	-976	main module prefix
+_findStdlib	_mehfn.mehc.findStdlib	1772	2756	-984	main module prefix
+_arm64CleanupCRecordArguments	_mehfn.mehc.arm64CleanupCRecordArguments	1936	2924	-988	main module prefix
+_arm64CollectLoopBody	_mehfn.mehc.arm64CollectLoopBody	1412	2404	-992	main module prefix
+_moduleGit	_mehfn.mehc.moduleGit	1460	2460	-1000	main module prefix
+_rollbackPublication	_mehfn.mehc.rollbackPublication	1612	2612	-1000	main module prefix
+_arm64LibraryMetadata	_mehfn.mehc.arm64LibraryMetadata	2560	3560	-1000	main module prefix
+_arm64FunctionObjectType	_mehfn.mehc.arm64FunctionObjectType	5636	6644	-1008	main module prefix
+_arm64ReleasePairTuple	_mehfn.mehc.arm64ReleasePairTuple	1000	2008	-1008	main module prefix
+_publicationInput	_mehfn.mehc.publicationInput	2396	3404	-1008	main module prefix
+_arm64MethodKey	_mehfn.mehc.arm64MethodKey	1360	2372	-1012	main module prefix
+_collectHarnessDirectories	_mehfn.mehc.collectHarnessDirectories	2288	3304	-1016	main module prefix
+_arm64LocalLiveness	_mehfn.mehc.arm64LocalLiveness	3076	4100	-1024	main module prefix
+_arm64InlineScalarTreeDepth	_mehfn.mehc.arm64InlineScalarTreeDepth	1032	2056	-1024	main module prefix
+_arm64AssignInterfaceGlobal	_mehfn.mehc.arm64AssignInterfaceGlobal	744	1772	-1028	main module prefix
+_sourceVariantBase	_mehfn.mehc.sourceVariantBase	1944	2972	-1028	main module prefix
+_arm64LoadCallArgumentsFrom	_mehfn.mehc.arm64LoadCallArgumentsFrom	4164	5192	-1028	main module prefix
+_mehfn.compiler.InterfaceMethodsConform	_mehfn.compiler.InterfaceMethodsConform	804	1836	-1032	exact symbol
+_arm64CRecordHFATypes	_mehfn.mehc.arm64CRecordHFATypes	1136	2168	-1032	main module prefix
+_mehfn.compiler.deferBindingGroup	_mehfn.compiler.deferBindingGroup	516	1552	-1036	exact symbol
+_publishBuildCache	_mehfn.mehc.publishBuildCache	1136	2176	-1040	main module prefix
+_removeTree	_mehfn.mehc.removeTree	1872	2912	-1040	main module prefix
+_arm64CRecordPackedArgument	_mehfn.mehc.arm64CRecordPackedArgument	1432	2476	-1044	main module prefix
+_mehfn.compiler.scalarDeferRewriteLambdaSnapshotsScoped	_mehfn.compiler.scalarDeferRewriteLambdaSnapshotsScoped	11136	12180	-1044	exact symbol
+_arm64StringDeclarationCount	_mehfn.mehc.arm64StringDeclarationCount	1964	3008	-1044	main module prefix
+_testifyFile	_mehfn.mehc.testifyFile	2672	3716	-1044	main module prefix
+_installBuilt	_mehfn.mehc.installBuilt	2712	3760	-1048	main module prefix
+_populateArchive	_mehfn.mehc.populateArchive	3192	4244	-1052	main module prefix
+_arm64ClassInitCall	_mehfn.mehc.arm64ClassInitCall	6528	7584	-1056	main module prefix
+_arm64EmitChannelIteration	_mehfn.mehc.arm64EmitChannelIteration	7920	8976	-1056	main module prefix
+_enclEntryOffset	_mehfn.mehc.enclEntryOffset	2688	3744	-1056	main module prefix
+_declaredTargetFiles	_mehfn.mehc.declaredTargetFiles	2492	3548	-1056	main module prefix
+_installDeclarativeProjects	_mehfn.mehc.installDeclarativeProjects	6504	7564	-1060	main module prefix
+_arm64HoistBranchLocals	_mehfn.mehc.arm64HoistBranchLocals	4172	5236	-1064	main module prefix
+_stdlibVersionOf	_mehfn.mehc.stdlibVersionOf	2156	3220	-1064	main module prefix
+_installAssets	_mehfn.mehc.installAssets	2376	3444	-1068	main module prefix
+_arm64ClassOwnerDeclarations	_mehfn.mehc.arm64ClassOwnerDeclarations	2104	3180	-1076	main module prefix
+_staticLibraryDependencyObjects	_mehfn.mehc.staticLibraryDependencyObjects	2172	3252	-1080	main module prefix
+_mehfn.script.RunMehkPlan	_mehfn.script.RunMehkPlan	4920	6000	-1080	exact symbol
+_arm64SetLiteral	_mehfn.mehc.arm64SetLiteral	2804	3896	-1092	main module prefix
+_cmdEmitIr	_mehfn.mehc.cmdEmitIr	12112	13204	-1092	main module prefix
+_arm64JumpScopeCleanup	_mehfn.mehc.arm64JumpScopeCleanup	660	1752	-1092	main module prefix
+_arm64EmitLocalDeclaration	_mehfn.mehc.arm64EmitLocalDeclaration	1020	2112	-1092	main module prefix
+_arm64LibraryWrappers	_mehfn.mehc.arm64LibraryWrappers	956	2056	-1100	main module prefix
+_arm64CollectBlockScope	_mehfn.mehc.arm64CollectBlockScope	852	1952	-1100	main module prefix
+_installDownloads	_mehfn.mehc.installDownloads	2260	3364	-1104	main module prefix
+_copyDeclarativeScripts	_mehfn.mehc.copyDeclarativeScripts	1396	2512	-1116	main module prefix
+_arm64InterfaceListWord	_mehfn.mehc.arm64InterfaceListWord	1904	3028	-1124	main module prefix
+_arm64StructCopies	_mehfn.mehc.arm64StructCopies	1228	2352	-1124	main module prefix
+_arm64EmitTuplePairAssignment	_mehfn.mehc.arm64EmitTuplePairAssignment	7816	8944	-1128	main module prefix
+_fetchDownload	_mehfn.mehc.fetchDownload	6564	7692	-1128	main module prefix
+_arm64CExternTupleLayout	_mehfn.mehc.arm64CExternTupleLayout	948	2076	-1128	main module prefix
+_cleanDeclarativeRecords	_mehfn.mehc.cleanDeclarativeRecords	2176	3304	-1128	main module prefix
+_arm64TupleCallFrame	_mehfn.mehc.arm64TupleCallFrame	2248	3380	-1132	main module prefix
+_cmdScriptLibrary	_mehfn.mehc.cmdScriptLibrary	5780	6916	-1136	main module prefix
+_projectFiles	_mehfn.mehc.projectFiles	2980	4120	-1140	main module prefix
+_stageCompilerInstall	_mehfn.mehc.stageCompilerInstall	3220	4368	-1148	main module prefix
+_cmdDocs	_mehfn.mehc.cmdDocs	2948	4104	-1156	main module prefix
+_arm64InterfaceInfo	_mehfn.mehc.arm64InterfaceInfo	6740	7896	-1156	main module prefix
+_arm64InterfaceMethodIndex	_mehfn.mehc.arm64InterfaceMethodIndex	1272	2436	-1164	main module prefix
+_arm64LoopInductionName	_mehfn.mehc.arm64LoopInductionName	5304	6472	-1168	main module prefix
+_arm64CoroutineNumericLoopScope	_mehfn.mehc.arm64CoroutineNumericLoopScope	1516	2688	-1172	main module prefix
+_arm64VariantReleasePayload	_mehfn.mehc.arm64VariantReleasePayload	2276	3452	-1176	main module prefix
+_cacheUpToDate	_mehfn.mehc.cacheUpToDate	760	1936	-1176	main module prefix
+_arm64RegisterBorrowedArgumentTemporaries	_mehfn.mehc.arm64RegisterBorrowedArgumentTemporaries	1940	3120	-1180	main module prefix
+_arm64EmitStatements	_mehfn.mehc.arm64EmitStatements	592	1776	-1184	main module prefix
+_mehfn.compiler.UnionInlineRecordFieldOffset	_mehfn.compiler.UnionInlineRecordFieldOffset	3160	4344	-1184	exact symbol
+_arm64ClassInfo	_mehfn.mehc.arm64ClassInfo	1080	2268	-1188	main module prefix
+_objectUndefinedSymbols	_mehfn.mehc.objectUndefinedSymbols	2004	3196	-1192	main module prefix
+_mehfn.compiler.UnionNumericRecordSize	_mehfn.compiler.UnionNumericRecordSize	1284	2476	-1192	exact symbol
+_maxCalleeFrame	_mehfn.mehc.maxCalleeFrame	1272	2468	-1196	main module prefix
+_checkProjectDir	_mehfn.mehc.checkProjectDir	1552	2748	-1196	main module prefix
+_runMehkfile	_mehfn.mehc.runMehkfile	2284	3488	-1204	main module prefix
+_verifyIr	_mehfn.mehc.verifyIr	976	2180	-1204	main module prefix
+_projectItems	_mehfn.mehc.projectItems	5612	6820	-1208	main module prefix
+_arm64EmitSetIteration	_mehfn.mehc.arm64EmitSetIteration	6100	7308	-1208	main module prefix
+_arm64TryInlineScalarCall	_mehfn.mehc.arm64TryInlineScalarCall	3624	4832	-1208	main module prefix
+_mehfn.compiler.reserveDeferIdentifiers	_mehfn.compiler.reserveDeferIdentifiers	1468	2684	-1216	exact symbol
+_writeArtifactSnapshot	_mehfn.mehc.writeArtifactSnapshot	2368	3584	-1216	main module prefix
+_mehfn.script.validateLoaded	_mehfn.script.validateLoaded	1796	3016	-1220	exact symbol
+_arm64CollectTuplePairAssignment	_mehfn.mehc.arm64CollectTuplePairAssignment	1740	2964	-1224	main module prefix
+_verifyModuleTree	_mehfn.mehc.verifyModuleTree	4068	5292	-1224	main module prefix
+_buildDeclaredDirectoryTarget	_mehfn.mehc.buildDeclaredDirectoryTarget	2908	4136	-1228	main module prefix
+_buildSourceDirectory	_mehfn.mehc.buildSourceDirectory	2908	4136	-1228	main module prefix
+_arm64MarkClassArgumentDeinits	_mehfn.mehc.arm64MarkClassArgumentDeinits	3096	4332	-1236	main module prefix
+_arm64RegisterStructGlobalInitialiser	_mehfn.mehc.arm64RegisterStructGlobalInitialiser	4136	5376	-1240	main module prefix
+_arm64CollectSelect	_mehfn.mehc.arm64CollectSelect	2732	3976	-1244	main module prefix
+_resolveModules	_mehfn.mehc.resolveModules	2128	3376	-1248	main module prefix
+_arm64VariantCopyPayload	_mehfn.mehc.arm64VariantCopyPayload	1688	2944	-1256	main module prefix
+_runtimeAssemblyRenameMap	_mehfn.mehc.runtimeAssemblyRenameMap	940	2196	-1256	main module prefix
+_planPolicyFlags	_mehfn.mehc.planPolicyFlags	1140	2396	-1256	main module prefix
+_planContent	_mehfn.mehc.planContent	944	2200	-1256	main module prefix
+_arm64LocalUsedRegisters	_mehfn.mehc.arm64LocalUsedRegisters	1424	2688	-1264	main module prefix
+_arm64EmitPool	_mehfn.mehc.arm64EmitPool	3876	5140	-1264	main module prefix
+_cmdRun	_mehfn.mehc.cmdRun	2900	4172	-1272	main module prefix
+_mehfn.compiler.DeferReferencedNames	_mehfn.compiler.DeferReferencedNames	792	2072	-1280	exact symbol
+_arm64BlockExits	_mehfn.mehc.arm64BlockExits	1212	2496	-1284	main module prefix
+_arm64CleanupCInterfaceArguments	_mehfn.mehc.arm64CleanupCInterfaceArguments	2512	3812	-1300	main module prefix
+_arm64FreeUnion	_mehfn.mehc.arm64FreeUnion	2056	3356	-1300	main module prefix
+_sha256Of	_mehfn.mehc.sha256Of	1692	2996	-1304	main module prefix
+_arm64PushScopeCleanup	_mehfn.mehc.arm64PushScopeCleanup	1680	3012	-1332	main module prefix
+_internaliseLlvmDefinitions	_mehfn.mehc.internaliseLlvmDefinitions	2256	3596	-1340	main module prefix
+_cmdLibAbi	_mehfn.mehc.cmdLibAbi	3696	5036	-1340	main module prefix
+_libraryExportedFunctionsFromItems	_mehfn.mehc.libraryExportedFunctionsFromItems	2212	3556	-1344	main module prefix
+_installedPluginVersion	_mehfn.mehc.installedPluginVersion	2736	4080	-1344	main module prefix
+_runCmd	_mehfn.mehc.runCmd	888	2244	-1356	main module prefix
+_arm64StructCopyRoutine	_mehfn.mehc.arm64StructCopyRoutine	5004	6364	-1360	main module prefix
+_mehfn.compiler.LibraryRecordLayout	_mehfn.compiler.LibraryRecordLayout	1280	2640	-1360	exact symbol
+_rewriteLlvmIdentifiers	_mehfn.mehc.rewriteLlvmIdentifiers	3256	4620	-1364	main module prefix
+_arm64CompoundFieldValue	_mehfn.mehc.arm64CompoundFieldValue	2964	4332	-1368	main module prefix
+_arm64EmitCollectionLoopBody	_mehfn.mehc.arm64EmitCollectionLoopBody	1308	2676	-1368	main module prefix
+_arm64StructFieldPath	_mehfn.mehc.arm64StructFieldPath	2192	3564	-1372	main module prefix
+_runtimeAssemblyRoots	_mehfn.mehc.runtimeAssemblyRoots	2756	4136	-1380	main module prefix
+_arm64RegisterLibraryExports	_mehfn.mehc.arm64RegisterLibraryExports	3276	4656	-1380	main module prefix
+_patchFunctionBody	_mehfn.mehc.patchFunctionBody	3272	4660	-1388	main module prefix
+_arm64MaxResultArity	_mehfn.mehc.arm64MaxResultArity	1612	3000	-1388	main module prefix
+_declarativePackageFormats	_mehfn.mehc.declarativePackageFormats	2404	3800	-1396	main module prefix
+_installCompilerStdlib	_mehfn.mehc.installCompilerStdlib	2544	3952	-1408	main module prefix
+_arm64EmitStringIteration	_mehfn.mehc.arm64EmitStringIteration	5856	7268	-1412	main module prefix
+_moduleManifestText	_mehfn.mehc.moduleManifestText	1924	3340	-1416	main module prefix
+_planScripts	_mehfn.mehc.planScripts	1068	2488	-1420	main module prefix
+_arm64MaxCallArity	_mehfn.mehc.arm64MaxCallArity	1948	3376	-1428	main module prefix
+_arm64CopyLocalScope	_mehfn.mehc.arm64CopyLocalScope	1056	2484	-1428	main module prefix
+_renderDiagnostic	_mehfn.mehc.renderDiagnostic	4316	5748	-1432	main module prefix
+_arm64FloatLoopNames	_mehfn.mehc.arm64FloatLoopNames	1880	3324	-1444	main module prefix
+_arm64InterfaceTupleOwnershipMismatch	_mehfn.mehc.arm64InterfaceTupleOwnershipMismatch	2652	4096	-1444	main module prefix
+_collectLinks	_mehfn.mehc.collectLinks	1680	3132	-1452	main module prefix
+_arm64LoopStateTargets	_mehfn.mehc.arm64LoopStateTargets	2264	3716	-1452	main module prefix
+_arm64FloatLoopTargets	_mehfn.mehc.arm64FloatLoopTargets	2264	3716	-1452	main module prefix
+_mehfn.compiler.planScalarDeferMatchBinding	_mehfn.compiler.planScalarDeferMatchBinding	1164	2620	-1456	exact symbol
+_collectInstallFiles	_mehfn.mehc.collectInstallFiles	3976	5456	-1480	main module prefix
+_llvmBuildIdentity	_mehfn.mehc.llvmBuildIdentity	3520	5008	-1488	main module prefix
+_arm64IterationDeferAssembly	_mehfn.mehc.arm64IterationDeferAssembly	3712	5200	-1488	main module prefix
+_mehfn.compiler.CRecordLayout	_mehfn.compiler.CRecordLayout	1336	2824	-1488	exact symbol
+_arm64InterfaceOwnershipAdapter	_mehfn.mehc.arm64InterfaceOwnershipAdapter	4708	6196	-1488	main module prefix
+_runLinkCmd	_mehfn.mehc.runLinkCmd	1928	3420	-1492	main module prefix
+_arm64HoldFunctionDeferBindings	_mehfn.mehc.arm64HoldFunctionDeferBindings	1492	2988	-1496	main module prefix
+_arm64LibraryRecordConverters	_mehfn.mehc.arm64LibraryRecordConverters	1320	2816	-1496	main module prefix
+_arm64EntryPoint	_mehfn.mehc.arm64EntryPoint	3412	4920	-1508	main module prefix
+_arm64CollectPool	_mehfn.mehc.arm64CollectPool	1976	3484	-1508	main module prefix
+_arm64StructEquals	_mehfn.mehc.arm64StructEquals	4180	5688	-1508	main module prefix
+_arm64LowerClosureBody	_mehfn.mehc.arm64LowerClosureBody	1256	2776	-1520	main module prefix
+_arm64ColourLocals	_mehfn.mehc.arm64ColourLocals	4276	5804	-1528	main module prefix
+_arm64MapCompound	_mehfn.mehc.arm64MapCompound	8532	10060	-1528	main module prefix
+_runBuildBlocks	_mehfn.mehc.runBuildBlocks	2732	4264	-1532	main module prefix
+_optimiseIr	_mehfn.mehc.optimiseIr	2708	4240	-1532	main module prefix
+_moduleSourceItems	_mehfn.mehc.moduleSourceItems	5752	7308	-1556	main module prefix
+_mehfn.compiler.abiInterfaceCanonical	_mehfn.compiler.abiInterfaceCanonical	2616	4172	-1556	exact symbol
+_checkSummary	_mehfn.mehc.checkSummary	2968	4524	-1556	main module prefix
+_writeStaticLibrary	_mehfn.mehc.writeStaticLibrary	2948	4508	-1560	main module prefix
+_arm64EmitScopedBlock	_mehfn.mehc.arm64EmitScopedBlock	2356	3916	-1560	main module prefix
+_arm64LibraryRecordConverter	_mehfn.mehc.arm64LibraryRecordConverter	7060	8624	-1564	main module prefix
+_arm64EmitWideTupleAssignment	_mehfn.mehc.arm64EmitWideTupleAssignment	12132	13700	-1568	main module prefix
+_arm64CachedScalarLocalNames	_mehfn.mehc.arm64CachedScalarLocalNames	1700	3272	-1572	main module prefix
+_arm64ClassDeallocs	_mehfn.mehc.arm64ClassDeallocs	6488	8060	-1572	main module prefix
+_arm64AssemblyNeedsRuntime	_mehfn.mehc.arm64AssemblyNeedsRuntime	2052	3632	-1580	main module prefix
+_mehfn.compiler.irDeclares	_mehfn.compiler.irDeclares	4052	5636	-1584	exact symbol
+_buildExternalSharedStdlib	_mehfn.mehc.buildExternalSharedStdlib	4788	6376	-1588	main module prefix
+_arm64CollectVariantMatch	_mehfn.mehc.arm64CollectVariantMatch	5516	7112	-1596	main module prefix
+_arm64MarkInterfaceImplementation	_mehfn.mehc.arm64MarkInterfaceImplementation	1480	3084	-1604	main module prefix
+_llvmToolPath	_mehfn.mehc.llvmToolPath	4548	6164	-1616	main module prefix
+_arm64CRC32	_mehfn.mehc.arm64CRC32	3332	4956	-1624	main module prefix
+_arm64EmitValueMatch	_mehfn.mehc.arm64EmitValueMatch	6632	8264	-1632	main module prefix
+_fetchModule	_mehfn.mehc.fetchModule	6552	8200	-1648	main module prefix
+_installPkg	_mehfn.mehc.installPkg	8936	10584	-1648	main module prefix
+_resolveModuleGraphText	_mehfn.mehc.resolveModuleGraphText	2152	3816	-1664	main module prefix
+_moduleHTTP	_mehfn.mehc.moduleHTTP	1972	3636	-1664	main module prefix
+_moduleLockText	_mehfn.mehc.moduleLockText	1400	3068	-1668	main module prefix
+_arm64EmitResultMatch	_mehfn.mehc.arm64EmitResultMatch	2788	4456	-1668	main module prefix
+_arm64AllocateFunctionLocals	_mehfn.mehc.arm64AllocateFunctionLocals	2864	4552	-1688	main module prefix
+_arm64CancellationTable	_mehfn.mehc.arm64CancellationTable	2116	3808	-1692	main module prefix
+_installTransaction	_mehfn.mehc.installTransaction	5744	7444	-1700	main module prefix
+_buildFlags	_mehfn.mehc.buildFlags	7596	9300	-1704	main module prefix
+_arm64LoopCachedNames	_mehfn.mehc.arm64LoopCachedNames	2328	4056	-1728	main module prefix
+_arm64MatchExpressionType	_mehfn.mehc.arm64MatchExpressionType	5456	7212	-1756	main module prefix
+_arm64StructZeros	_mehfn.mehc.arm64StructZeros	2972	4728	-1756	main module prefix
+_runHarnessModule	_mehfn.mehc.runHarnessModule	3520	5284	-1764	main module prefix
+_arm64CollectStringIteration	_mehfn.mehc.arm64CollectStringIteration	4204	5972	-1768	main module prefix
+_cachedModuleSources	_mehfn.mehc.cachedModuleSources	5356	7212	-1856	main module prefix
+_requiredLlvmTool	_mehfn.mehc.requiredLlvmTool	4184	6056	-1872	main module prefix
+_arm64CoroutineSpawn	_mehfn.mehc.arm64CoroutineSpawn	16056	17948	-1892	main module prefix
+_buildArm64Library	_mehfn.mehc.buildArm64Library	5684	7576	-1892	main module prefix
+_sourceVariantRank	_mehfn.mehc.sourceVariantRank	3964	5892	-1928	main module prefix
+_packagePlanSources	_mehfn.mehc.packagePlanSources	2236	4164	-1928	main module prefix
+_moduleArchive	_mehfn.mehc.moduleArchive	4592	6536	-1944	main module prefix
+_arm64CollectInterfaceMatch	_mehfn.mehc.arm64CollectInterfaceMatch	5792	7736	-1944	main module prefix
+_pruneRuntimeAssembly	_mehfn.mehc.pruneRuntimeAssembly	3216	5172	-1956	main module prefix
+_arm64CRecordUnpackPointerFields	_mehfn.mehc.arm64CRecordUnpackPointerFields	3072	5028	-1956	main module prefix
+_arm64CRecordUnpackFields	_mehfn.mehc.arm64CRecordUnpackFields	3104	5064	-1960	main module prefix
+_patchStackReserves	_mehfn.mehc.patchStackReserves	2976	4984	-2008	main module prefix
+_arm64LibraryRecordResults	_mehfn.mehc.arm64LibraryRecordResults	3680	5692	-2012	main module prefix
+_arm64NodeDepth	_mehfn.mehc.arm64NodeDepth	6520	8536	-2016	main module prefix
+_validateModuleGraph	_mehfn.mehc.validateModuleGraph	11584	13620	-2036	main module prefix
+_arm64EmitMapIteration	_mehfn.mehc.arm64EmitMapIteration	10944	13012	-2068	main module prefix
+_arm64CoroutineWrapper	_mehfn.mehc.arm64CoroutineWrapper	13868	15972	-2104	main module prefix
+_arm64CollectListIteration	_mehfn.mehc.arm64CollectListIteration	5004	7128	-2124	main module prefix
+_arm64CRecordPackFields	_mehfn.mehc.arm64CRecordPackFields	3400	5548	-2148	main module prefix
+_arm64BuildDecodedLocalCFG	_mehfn.mehc.arm64BuildDecodedLocalCFG	13584	15732	-2148	main module prefix
+_arm64CollectStringScopes	_mehfn.mehc.arm64CollectStringScopes	3852	6032	-2180	main module prefix
+_validateFreestandingElf	_mehfn.mehc.validateFreestandingElf	5516	7704	-2188	main module prefix
+_cmdDist	_mehfn.mehc.cmdDist	3664	5864	-2200	main module prefix
+_applyDeclarativeTargetPolicy	_mehfn.mehc.applyDeclarativeTargetPolicy	5376	7600	-2224	main module prefix
+_findBuiltTargets	_mehfn.mehc.findBuiltTargets	6056	8288	-2232	main module prefix
+_mehfn.compiler.collectManualRootDeferCells	_mehfn.compiler.collectManualRootDeferCells	7320	9676	-2356	exact symbol
+_arm64EmitVariantMatch	_mehfn.mehc.arm64EmitVariantMatch	8304	10708	-2404	main module prefix
+_arm64EmitInterfaceMatch	_mehfn.mehc.arm64EmitInterfaceMatch	7032	9440	-2408	main module prefix
+_rewriteAssemblyIdentifiers	_mehfn.mehc.rewriteAssemblyIdentifiers	3312	5744	-2432	main module prefix
+_arm64CollectStringScope	_mehfn.mehc.arm64CollectStringScope	3948	6428	-2480	main module prefix
+_arm64EmbeddedAssembly	_mehfn.mehc.arm64EmbeddedAssembly	4656	7172	-2516	main module prefix
+_mehfn.compiler.staleRuntimeDecl	_mehfn.compiler.staleRuntimeDecl	16900	19428	-2528	exact symbol
+_mehfn.compiler.scalarDeferLambdaSnapshotDeclarations	_mehfn.compiler.scalarDeferLambdaSnapshotDeclarations	3320	5852	-2532	exact symbol
+_arm64CollectMapIteration	_mehfn.mehc.arm64CollectMapIteration	5212	7748	-2536	main module prefix
+_verifyCachedModule	_mehfn.mehc.verifyCachedModule	21116	23712	-2596	main module prefix
+_mehfn.compiler.collectOrdinaryDeferSites	_mehfn.compiler.collectOrdinaryDeferSites	7956	10608	-2652	exact symbol
+_arm64SharedABI	_mehfn.mehc.arm64SharedABI	2576	5300	-2724	main module prefix
+_cacheKey	_mehfn.mehc.cacheKey	3328	6192	-2864	main module prefix
+_buildLibraryFunctionObjects	_mehfn.mehc.buildLibraryFunctionObjects	7568	10448	-2880	main module prefix
+_runBlockBinary	_mehfn.mehc.runBlockBinary	5572	8524	-2952	main module prefix
+_resolvedMehkTarget	_mehfn.mehc.resolvedMehkTarget	2036	5064	-3028	main module prefix
+_buildLibraryNativeObjects	_mehfn.mehc.buildLibraryNativeObjects	15292	18332	-3040	main module prefix
+_findInstalledMehLibraries	_mehfn.mehc.findInstalledMehLibraries	6516	9656	-3140	main module prefix
+_executableIrShards	_mehfn.mehc.executableIrShards	8444	11632	-3188	main module prefix
+_arm64QualifyCalls	_mehfn.mehc.arm64QualifyCalls	4828	8216	-3388	main module prefix
+_arm64ForwardFunctionStackValues	_mehfn.mehc.arm64ForwardFunctionStackValues	6236	9836	-3600	main module prefix
+_mehfn.compiler.scalarDeferMarkSourceLambda	_mehfn.compiler.scalarDeferMarkSourceLambda	2824	6468	-3644	exact symbol
+_resolvedMehkPlan	_mehfn.mehc.resolvedMehkPlan	2300	6016	-3716	main module prefix
+_mehfn.script.RunExPolicy	_mehfn.script.RunExPolicy	5912	9836	-3924	exact symbol
+_linkSharedLibrary	_mehfn.mehc.linkSharedLibrary	11456	15384	-3928	main module prefix
+_buildLibrary	_mehfn.mehc.buildLibrary	17304	21328	-4024	main module prefix
+_arm64SharedEntry	_mehfn.mehc.arm64SharedEntry	4184	8516	-4332	main module prefix
+_resolvedMehkProject	_mehfn.mehc.resolvedMehkProject	3412	7928	-4516	main module prefix
+_arm64MarkUsedInterfaceConversionsValue	_mehfn.mehc.arm64MarkUsedInterfaceConversionsValue	22508	27236	-4728	main module prefix
+_mehfn.compiler.scalarDeferCellStatements	_mehfn.compiler.scalarDeferCellStatements	10248	15276	-5028	exact symbol
+_repairCoroutineStackReserves	_mehfn.mehc.repairCoroutineStackReserves	9464	14528	-5064	main module prefix
+_planTargetConfiguration	_mehfn.mehc.planTargetConfiguration	5268	10744	-5476	main module prefix
+_buildEnclCore	_mehfn.mehc.buildEnclCore	14356	20224	-5868	main module prefix
+_anonymiseLlvmIr	_mehfn.mehc.anonymiseLlvmIr	10316	17308	-6992	main module prefix
+_buildCli	_mehfn.mehc.buildCli	16624	23900	-7276	main module prefix
+_arm64MarkReachableMemberCallsValue	_mehfn.mehc.arm64MarkReachableMemberCallsValue	25176	33432	-8256	main module prefix
+_checkItems	_mehfn.mehc.checkItems	2124	10644	-8520	main module prefix
+_enclContainer	_mehfn.mehc.enclContainer	28152	36784	-8632	main module prefix
+_emitIr	_mehfn.mehc.emitIr	14024	25796	-11772	main module prefix
+_arm64LibraryWrapper	_mehfn.mehc.arm64LibraryWrapper	13808	30484	-16676	main module prefix

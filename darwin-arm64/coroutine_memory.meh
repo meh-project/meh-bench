@@ -1,0 +1,30 @@
+class CoroutineMemoryBox
+{
+	label:string
+	fn init(v:int64) { self.label = "value" + v.str() }
+}
+fn coroutineMemoryWorker(box:CoroutineMemoryBox, text:string, values:[]int64, out:chan[int64])
+{
+	out <- len(box.label) + len(text) + len(values)
+}
+fn coroutineMemoryStep(i:int64) bool
+{
+	out = new(chan[int64])
+	box = new CoroutineMemoryBox(i)
+	text = "text" + i.str()
+	values = [i, i + 1]
+	handle = co coroutineMemoryWorker(box, text, values, out)
+	actual = <-out
+	wait(handle)
+	free(out)
+	ret actual == len(box.label) + len(text) + len(values)
+}
+fn main()
+{
+	for i = 0; i < 16000; i += 1
+	{
+		if !coroutineMemoryStep(i) { ret }
+	}
+	println("coroutine memory ok")
+	eprintln("coroutine memory stderr ok")
+}

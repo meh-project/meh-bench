@@ -1,0 +1,2 @@
+@mod provider
+fn Consume(value:take string) int64 { ret len(value) }

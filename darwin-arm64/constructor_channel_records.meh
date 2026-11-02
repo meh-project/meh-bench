@@ -1,0 +1,54 @@
+struct ConstructorChannelRecord { channel:chan[int64]; code:int64 }
+mut ConstructorChannelDeaths:int64
+
+class FallibleChannelHolder
+{
+	value:ConstructorChannelRecord
+	ownsChannel:bool
+	fn init(channel:take chan[int64], code:int64, ownsChannel:bool, fail:bool) error
+	{
+		self.value = new ConstructorChannelRecord{channel:channel, code:code}
+		self.ownsChannel = ownsChannel
+		if fail { ret error("channel constructor failed") }
+		ret nil
+	}
+	fn deinit()
+	{
+		if self.ownsChannel
+		{
+			close(self.value.channel)
+			free(self.value.channel)
+		}
+		ConstructorChannelDeaths += 1
+	}
+}
+
+fn main()
+{
+	nilChannels = new(map[string]chan[int64])
+	nilChannel, found = nilChannels["missing"]
+	if found { exit(1) }
+	empty, emptyError = new FallibleChannelHolder(take(nilChannel), 0, false, false)
+	if emptyError != nil or empty.value.channel != nilChannel { exit(2) }
+	free(empty)
+	free(nilChannels)
+	if ConstructorChannelDeaths != 1 { exit(3) }
+
+	channel = new(chan[int64], 1)
+	channel <- 42
+	holder, problem = new FallibleChannelHolder(take(channel), 37, true, false)
+	if problem != nil or holder.value.channel == nilChannel or holder.value.code != 37 { exit(4) }
+	if holder.value.channel.recv() != 42 { exit(5) }
+	free(holder)
+	if ConstructorChannelDeaths != 2 { exit(6) }
+
+	failedChannel = new(chan[int64], 1)
+	failedChannel <- 64
+	failed, failure = new FallibleChannelHolder(take(failedChannel), 51, true, true)
+	if failure == nil or failure.str() != "channel constructor failed" or failed.value.channel == nilChannel or failed.value.code != 51 { exit(7) }
+	if failed.value.channel.recv() != 64 { exit(8) }
+	free(failed)
+	if ConstructorChannelDeaths != 3 { exit(9) }
+
+	println("constructor channel records ok")
+}

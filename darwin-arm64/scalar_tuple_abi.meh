@@ -1,0 +1,179 @@
+@mod tupletest
+
+fn identity[T](value:T) T
+{
+	ret value
+}
+
+fn bump(value:int64) int64
+{
+	ret value + 1
+}
+
+fn sumPair[T](pair:T) int64
+{
+	first, second = pair
+	ret first + second
+}
+
+fn sumSeven[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, pair:T) int64
+{
+	first, second = pair
+	ret a + b + c + d + e + f + g + first + second
+}
+
+fn sumEight[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, pair:T) int64
+{
+	first, second = pair
+	ret a + b + c + d + e + f + g + h + first + second
+}
+
+fn sumScalarPair[T](pair:T) int64
+{
+	first, second = pair
+	ret int64(first) + int64(second)
+}
+
+fn sumScalarPairSeven[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, pair:T) int64
+{
+	first, second = pair
+	ret a + b + c + d + e + f + g + int64(first) + int64(second)
+}
+
+fn sumScalarPairEight[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, pair:T) int64
+{
+	first, second = pair
+	ret a + b + c + d + e + f + g + h + int64(first) + int64(second)
+}
+
+fn mixedSeven[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, pair:T) bool
+{
+	first, present = pair
+	ret first == 42 and present and a + b + c + d + e + f + g == 28
+}
+
+fn mixedEight[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, pair:T) bool
+{
+	first, present = pair
+	ret first == 42 and present and a + b + c + d + e + f + g + h == 36
+}
+
+fn floatPairSum[T](pair:T) float64
+{
+	first, second = pair
+	ret float64(first) + float64(second)
+}
+
+fn floatPairSeven[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, pair:T) float64
+{
+	first, second = pair
+	ret float64(a + b + c + d + e + f + g) + float64(first) + float64(second)
+}
+
+fn floatPairEight[T](a:int64, b:int64, c:int64, d:int64, e:int64, f:int64, g:int64, h:int64, pair:T) float64
+{
+	first, second = pair
+	ret float64(a + b + c + d + e + f + g + h) + float64(first) + float64(second)
+}
+
+fn floatPairRegisters[T](a:float64, b:float64, c:float64, d:float64, e:float64, f:float64, g:float64, h:float64, i:float64, pair:T) float64
+{
+	first, second = pair
+	ret a + b + c + d + e + f + g + h + i + float64(first) + float64(second)
+}
+
+fn nextFloat(value:float64) float64
+{
+	ret value + 0.5
+}
+
+fn Verify() int64
+{
+	pair = identity((bump(1), bump(19)))
+	if type(pair) != "tuple" { ret 1 }
+	first, second = pair
+	pair = identity((bump(first), bump(second + 1)))
+	total = sumPair(pair)
+	total += sumSeven(1, 2, 3, 4, 5, 6, 7, pair)
+	total += sumEight(1, 2, 3, 4, 5, 6, 7, 8, pair)
+	for index:int64 = 0; index < 2; index += 1
+	{
+		loopPair = identity((bump(index), bump(index + 9)))
+		loopFirst, loopSecond = loopPair
+		total += loopFirst + loopSecond
+	}
+	if total != 163 { ret 1 }
+	mixed = identity((bump(40), true))
+	mixedValue, mixedPresent = mixed
+	if mixedValue != 41 or !mixedPresent { ret 2 }
+	mixed = identity((mixedValue + 1, false))
+	mixedValue, mixedPresent = mixed
+	if mixedValue != 42 or mixedPresent { ret 3 }
+	mixed = identity((mixedValue, true))
+	mixedValue, mixedPresent = mixed
+	if !mixedSeven(1, 2, 3, 4, 5, 6, 7, mixed) { ret 4 }
+	if !mixedEight(1, 2, 3, 4, 5, 6, 7, 8, mixed) { ret 5 }
+	if mixedValue != 42 or !mixedPresent { ret 6 }
+	narrow = identity((int8(-12), uint16(513)))
+	narrowFirst, narrowSecond = narrow
+	if narrowFirst != -12 or narrowSecond != 513 or sumScalarPair(narrow) != 501 { ret 7 }
+	if sumScalarPairSeven(1, 2, 3, 4, 5, 6, 7, narrow) != 529 { ret 8 }
+	if sumScalarPairEight(1, 2, 3, 4, 5, 6, 7, 8, narrow) != 537 { ret 9 }
+	narrow = identity((int8(-7), uint16(600)))
+	narrowFirst, narrowSecond = narrow
+	if narrowFirst != -7 or narrowSecond != 600 { ret 10 }
+	wideFirst:int16 = 0
+	wideSecond:uint32 = 0
+	wideFirst, wideSecond = narrow
+	if wideFirst != -7 or wideSecond != 600 { ret 11 }
+	unsignedBool = identity((uint32(4294967295), false))
+	unsignedValue, unsignedPresent = unsignedBool
+	if unsignedValue != 4294967295 or unsignedPresent { ret 12 }
+	unsignedBool = identity((uint32(4000000000), true))
+	unsignedValue, unsignedPresent = unsignedBool
+	if unsignedValue != 4000000000 or !unsignedPresent { ret 13 }
+	boolFirst = identity((true, int64(-9223372036854775808)))
+	boolValue, signedExtreme = boolFirst
+	if !boolValue or signedExtreme != -9223372036854775808 { ret 14 }
+	boolFirst = identity((false, int64(9223372036854775807)))
+	boolValue, signedExtreme = boolFirst
+	if boolValue or signedExtreme != 9223372036854775807 { ret 15 }
+	wide = identity((int64(-9223372036854775808), uint64(18446744073709551615)))
+	signedExtreme, unsignedExtreme = wide
+	if signedExtreme != -9223372036854775808 or unsignedExtreme != 18446744073709551615 { ret 16 }
+	signedByte = identity((int32(-2147483648), uint8(255)))
+	signedWide, byteValue = signedByte
+	if signedWide != -2147483648 or byteValue != 255 { ret 17 }
+	floats = identity((nextFloat(0.75), nextFloat(2.0)))
+	floatFirst, floatSecond = floats
+	if floatFirst != 1.25 or floatSecond != 2.5 or floatPairSum(floats) != 3.75 { ret 18 }
+	if floatPairSeven(1, 2, 3, 4, 5, 6, 7, floats) != 31.75 { ret 19 }
+	if floatPairEight(1, 2, 3, 4, 5, 6, 7, 8, floats) != 39.75 { ret 20 }
+	if floatPairRegisters(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, floats) != 48.75 { ret 21 }
+	floats = identity((nextFloat(floatFirst), nextFloat(floatSecond)))
+	floatFirst, floatSecond = floats
+	if floatFirst != 1.75 or floatSecond != 3.0 { ret 22 }
+	for floatIndex:int64 = 0; floatIndex < 2; floatIndex += 1
+	{
+		floatLoopPair = identity((nextFloat(float64(floatIndex)), nextFloat(float64(floatIndex + 1))))
+		floatLoopFirst, floatLoopSecond = floatLoopPair
+		if floatLoopFirst + floatLoopSecond != float64(floatIndex * 2 + 2) { ret 23 }
+	}
+	mixedFloat = identity((int8(-12), nextFloat(0.75)))
+	mixedInt, mixedReal = mixedFloat
+	if mixedInt != -12 or mixedReal != 1.25 or floatPairSum(mixedFloat) != -10.75 { ret 24 }
+	reversedFloat = identity((float32(0.1), uint16(513)))
+	roundedReal, mixedUnsigned = reversedFloat
+	if roundedReal != float32(0.1) or mixedUnsigned != 513 { ret 25 }
+	boolFloat = identity((true, float32(2.25)))
+	floatPresent, boolReal = boolFloat
+	if !floatPresent or boolReal != 2.25 { ret 26 }
+	floatBool = identity((float32(1.5), false))
+	boolReal, floatPresent = floatBool
+	if boolReal != 1.5 or floatPresent { ret 27 }
+	widenedFirst:float64 = 0.0
+	widenedSecond:float64 = 0.0
+	widenedFirst, widenedSecond = narrow
+	if widenedFirst != -7.0 or widenedSecond != 600.0 { ret 28 }
+	ret 0
+}

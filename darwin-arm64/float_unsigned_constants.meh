@@ -1,0 +1,39 @@
+const UnsignedConstLater:uint64 = 9223372036854775808
+const UnsignedConstLaterFloat:float64 = UnsignedConstLater
+const UnsignedConstForward:float64 = UnsignedConstLaterFloat
+const UnsignedConstMaximum:uint64 = 18446744073709551615
+const UnsignedConstMaximumFloat:float64 = UnsignedConstMaximum
+const UnsignedConstByte:byte = 255
+const UnsignedConstByteFloat:float64 = UnsignedConstByte
+const UnsignedConstSmall:uint16 = 17 + 25
+const UnsignedConstSmallFloat:float64 = UnsignedConstSmall
+const UnsignedConstSigned:int8 = -17
+const UnsignedConstSignedFloat:float64 = UnsignedConstSigned
+mut UnsignedConstStored:float64 = UnsignedConstForward
+mut UnsignedConstStoredMaximum:float64 = UnsignedConstMaximumFloat
+mut UnsignedConstStoredSmall:float64 = UnsignedConstSmallFloat
+class UnsignedConstReader
+{
+	value:float64
+	fn init()
+	{
+		self.value = UnsignedConstForward
+		if self.value != 9223372036854775808.0 or UnsignedConstByteFloat != 255.0 { exit(1) }
+	}
+}
+mut UnsignedConstEarly:UnsignedConstReader = new UnsignedConstReader
+fn unsignedConstWork()
+{
+	if UnsignedConstForward != 9223372036854775808.0 or UnsignedConstStored != UnsignedConstForward { exit(2) }
+	if UnsignedConstMaximumFloat != 18446744073709551616.0 or UnsignedConstStoredMaximum != UnsignedConstMaximumFloat { exit(3) }
+	if UnsignedConstByteFloat != 255.0 or UnsignedConstSmallFloat != 42.0 or UnsignedConstStoredSmall != 42.0 { exit(4) }
+	if UnsignedConstSignedFloat != -17.0 or UnsignedConstEarly.value != UnsignedConstForward { exit(5) }
+	local:float64 = UnsignedConstForward
+	if local != 9223372036854775808.0 { exit(6) }
+}
+fn main()
+{
+	for i = 0; i < 100000; i += 1 { unsignedConstWork() }
+	UnsignedConstEarly = nil
+	println("float unsigned constants ok")
+}

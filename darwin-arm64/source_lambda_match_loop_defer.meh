@@ -1,0 +1,23 @@
+@mod source_lambda_match_loop_defer
+
+mut LambdaMatchDeferTrace: int64 = 0
+
+fn runMatchCapture() int64
+{
+	value: int64 = 42
+	callback = fn () int64 { ret match value { 42: 7; ?: 0 } }
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer { LambdaMatchDeferTrace = LambdaMatchDeferTrace * 10 + value }
+		value = 9
+	}
+	ret callback()
+}
+
+fn main() int64
+{
+	if runMatchCapture() != 7 or LambdaMatchDeferTrace != 99 { ret 1 }
+	println("source lambda match loop defer ok")
+	eprintln("source lambda match loop defer stderr ok")
+	ret 0
+}

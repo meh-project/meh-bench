@@ -1,0 +1,5 @@
+state	builder	kernel_root_peak_rss_bytes	kernel_root_peak_footprint_bytes	native_wait4_peak_rss_bytes	native_sampled_peak_rss_bytes	samples
+fresh	baseline	891584512	883704768	891584512	891584512	3762
+fresh	candidate	890568704	882705344	890568704	890568704	3397
+warm	baseline	842579968	835126208	842579968	842579968	2923
+warm	candidate	841498624	834110376	841498624	841498624	2710

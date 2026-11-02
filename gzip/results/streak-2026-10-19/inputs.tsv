@@ -1,0 +1,9 @@
+input	gzip	bytes	sha256	gzip_sha256
+/tmp/meh-compression-audit/mixed.input	/tmp/meh-gzip-streak-20261019/inputs/0.gz	7999998	f4bb112adf550b5c064a39fcd92c90767fb7542f3761065d612bc23b512e63f4	5f2e599d98bef00bf6c16ccbc8be8d4483f25e5fb296550bd199482434c22fab
+/tmp/meh-compression-audit/random.input	/tmp/meh-gzip-streak-20261019/inputs/1.gz	8000000	25aa61be41dd37e2658ede400050425f9d002a18a75b907fe4892030ef7630e0	41cc3290fd1609673d106b21c3969e41fb429dc966161e6ea02dc07e24cb5c72
+/tmp/meh-compression-audit/source.input	/tmp/meh-gzip-streak-20261019/inputs/2.gz	1262514	4732048ff71de35501a01bddfb704a88afebd0a7230312ac03afa4dc7eead570	25f64580749f9d1941e209432bc50459444256e59d506f6fd01dc7b5ead4a0b4
+/tmp/meh-compression-audit/text.input	/tmp/meh-gzip-streak-20261019/inputs/3.gz	8000000	02cac4a4a8ae829ea8a3e42af0936f5686ce39f6f032a9fa79bc8c4345bb16f1	905fd17d9bbb6ff8c3a711f587f40e4dae36bc90d1a2898e4b40763bb503fee0
+/tmp/meh-gzip-overlap-flush-20261018/periodic-1.input	/tmp/meh-gzip-streak-20261019/inputs/4.gz	8000000	0837ce62844f5b7a49e2dbcd4279c96c62f2939169b5bdda07ce90396b5149ef	c46e198cc1dd687be7ebd3ed8328fdea9a061c50832874ee952a5ed34731244a
+/tmp/meh-gzip-overlap-flush-20261018/periodic-3.input	/tmp/meh-gzip-streak-20261019/inputs/5.gz	8000000	5cbd40393b940b0f088ba8c8be70a30811fda751c2322b35fc04e79b45a27d99	b24f5018151a8cb9d2453c773d86793ca4ceac3fe45405df7b3ef82669f32eea
+/tmp/meh-gzip-overlap-flush-20261018/periodic-5.input	/tmp/meh-gzip-streak-20261019/inputs/6.gz	8000000	6da1ede8ae878843d9fd854f221003fa03e10e1131cd1786ce799bc493e3ccdf	a45f7b8f8f9a5a94119f6f1fcc16c38518269ce4e1346d2a18a3727041b3aa14
+/tmp/meh-gzip-overlap-flush-20261018/periodic-7.input	/tmp/meh-gzip-streak-20261019/inputs/7.gz	8000000	abe8cd35ae777cf081e49725a085c61b630ab31a1ecf371d1be73f436989e37c	d0c4ec6dadf65609845d7e1f00fdfd5085070b36c00a6df37cc1ac0d18566a8b

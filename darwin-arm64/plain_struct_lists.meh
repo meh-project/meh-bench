@@ -1,0 +1,111 @@
+mut StructListProbeDestroyed:int64
+class StructListProbe
+{
+	fn deinit() { StructListProbeDestroyed += 1 }
+}
+struct StructListValue
+{
+	label:string
+	value:int64
+	weight:float64
+	probe:StructListProbe
+	items:[]int64
+}
+struct StructListTree { label:string; children:[]StructListTree }
+class StructListHolder { values:[]StructListValue }
+mut StructListIndexes:int64
+fn structListIndex() int64 { StructListIndexes += 1; ret 0 }
+fn structListReplaceOwner(holder:StructListHolder) string
+{
+	holder.values = nil
+	ret "rooted receiver"
+}
+fn structListFactory(i:int64) []StructListValue
+{
+	value = new StructListValue
+	value.label = "payload" + i.str()
+	value.value = i
+	value.probe = new StructListProbe
+	value.items = [i, i + 1]
+	ret [value]
+}
+fn structListReplace(values:[]StructListValue) string
+{
+	replacement = new StructListValue
+	replacement.value = 42
+	replacement.label = "replacement"
+	values[0] = replacement
+	for i = 0; i < 32; i += 1 { append(values, replacement) }
+	ret "written after replacement"
+}
+fn structListCases() int64
+{
+	value = new StructListValue
+	value.label = "original" + " value"
+	value.value = 7
+	value.items = [3, 4]
+	values = [value]
+	value.label = "changed"
+	copy = values[0]
+	if copy.label != "original value" or copy.value != 7 { ret 1 }
+	copy.label = "private"
+	if values[0].label != "original value" { ret 2 }
+	values[0] = copy
+	copy.label = "changed again"
+	if values[0].label != "private" { ret 3 }
+	append(values, value)
+	values.append(values[0])
+	if len(values) != 3 or values[1].label != "changed" or values[2].label != "private" { ret 4 }
+	slice = values[0:2]
+	values[0] = value
+	if slice[0].label != "private" or slice[1].label != "changed" { ret 5 }
+	total:int64
+	for element = values
+	{
+		total += element.value
+		element.label = "loop copy"
+	}
+	if total != 21 or values[0].label != "changed" { ret 6 }
+	fresh = structListFactory(9)[0]
+	if fresh.label != "payload9" or fresh.items[1] != 10 or StructListProbeDestroyed != 0 { ret 7 }
+	if structListFactory(10)[0].label != "payload10" or StructListProbeDestroyed != 1 { ret 8 }
+	values[0].label = "field write"
+	values[0].value = 12
+	values[0].value += 3
+	values[0].label += " compound"
+	values[0].items = [8, 9]
+	values[0].weight = 1.5
+	if values[0].label != "field write compound" or values[0].value != 15 or values[0].items[1] != 9 or values[0].weight != 1.5 { ret 10 }
+	values[0].label = structListReplace(values)
+	if values[0].label != "written after replacement" or values[0].value != 42 or len(values) != 35 { ret 11 }
+	empty:[]StructListValue
+	emptyCopy = empty[:]
+	if len(emptyCopy) != 0 { ret 12 }
+	leaf = new StructListTree
+	leaf.label = "leaf"
+	branch = new StructListTree
+	branch.children = [leaf]
+	trees = [branch]
+	if trees[0].children[0].label != "leaf" { ret 13 }
+	for item = values
+	{
+		item.label = "discarded loop copy"
+		if item.value == 42 { break }
+	}
+	if values[0].label != "written after replacement" { ret 14 }
+	holder = new StructListHolder
+	holder.values = [value]
+	alias = holder.values
+	holder.values[structListIndex()].label = structListReplaceOwner(holder)
+	if holder.values != nil or alias[0].label != "rooted receiver" or StructListIndexes != 1 { ret 15 }
+	ret 0
+}
+fn main() int64
+{
+	status = structListCases()
+	if status != 0 { eprintln("plain struct list case " + status.str()); ret status }
+	if StructListProbeDestroyed != 2 { eprintln("plain struct list destruction count " + StructListProbeDestroyed.str()); ret 9 }
+	println("plain struct lists ok")
+	eprintln("plain struct lists stderr ok")
+	ret 0
+}

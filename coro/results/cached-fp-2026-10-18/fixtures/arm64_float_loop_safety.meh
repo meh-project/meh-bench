@@ -1,0 +1,41 @@
+@mod mehc
+@dot strings
+
+fn arm64CachedFloatUpdateSafe(fields:[]string, register:string, registers:map[string]string) bool
+{
+	if len(fields) < 2 or fields[1] != register + "," { ret false }
+	if len(fields) == 3 and fields[0] == "fmov" and fields[2] == "d0" { ret true }
+	if len(fields) != 4 or fields[2] != register + "," or
+		(fields[0] != "fadd" and fields[0] != "fsub" and fields[0] != "fmul" and fields[0] != "fdiv") { ret false }
+	if fields[3] == "d1" { ret true }
+	for _, source = registers { if fields[3] == source { ret true } }
+	ret false
+}
+
+fn arm64CachedFloatBodySafe(assembly:string, registers:map[string]string) bool
+{
+	for line = Split(assembly, "\n")
+	{
+		fields = Fields(line)
+		if len(fields) == 0 { continue }
+		op = fields[0]
+		if op == "bl" or op == "blr" { ret false }
+		// Structured vector loads can write several overlapping views.
+		if HasPrefix(op, "ld1") or HasPrefix(op, "ld2") or HasPrefix(op, "ld3") or HasPrefix(op, "ld4") { ret false }
+		for _, register = registers
+		{
+			for prefix = ["d", "s", "v", "q", "h", "b"]
+			{
+				alias = prefix + register[1:]
+				if len(fields) > 1 and (fields[1] == alias + "," or HasPrefix(fields[1], alias + "."))
+				{
+					if alias == register and arm64CachedFloatUpdateSafe(fields, register, registers) { continue }
+					if op != "str" and op != "stur" and op != "stp" and op != "fcmp" and op != "fcmpe" { ret false }
+				}
+				if (op == "ldp" or op == "ldnp") and len(fields) > 2 and fields[2] == alias + "," { ret false }
+			}
+		}
+	}
+	ret true
+}
+

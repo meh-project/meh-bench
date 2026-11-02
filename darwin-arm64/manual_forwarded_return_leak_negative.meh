@@ -1,0 +1,14 @@
+@manual
+@mod manual_forwarded_return_leak_negative_module
+class ManualForwardedReturnOwner { fn Read() int64 { ret 41 } }
+fn manualPair() int64, int64 { ret 1, 2 }
+fn leakOnForwardedReturn() int64, int64
+{
+	owner:ManualForwardedReturnOwner = new ManualForwardedReturnOwner
+	ret manualPair()
+}
+fn main()
+{
+	first, second = leakOnForwardedReturn()
+	if first != 1 or second != 2 { exit(1) }
+}

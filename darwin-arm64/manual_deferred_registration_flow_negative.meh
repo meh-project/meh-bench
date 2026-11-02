@@ -1,0 +1,17 @@
+@manual
+@mod raw_defer_manual_flow_probe
+
+fn rawFlowExpectedInt(value: int64) { }
+
+@unsafe
+fn rawFlowProbe()
+{
+	defer { rawExceptionReturn() }
+	rawFlowExpectedInt("must be rejected after deferred analysis")
+}
+
+@unsafe
+fn main()
+{
+	rawFlowProbe()
+}

@@ -1,0 +1,67 @@
+class Holder
+{
+	value:buffer
+	fn finish() []byte { ret self.value.freeze() }
+}
+
+fn make(capacity:int64) buffer { ret new buffer(capacity) }
+fn capacity() int64 { ret 1 }
+fn byteValue() int64 { ret 511 }
+fn replace(holder:Holder) int64
+{
+	holder.value = make(2)
+	ret 65
+}
+fn payload() []byte
+{
+	b = make(0)
+	b.appendByte(66)
+	b.appendByte(67)
+	data = b.freeze()
+	free(b)
+	ret data
+}
+
+fn main() int64
+{
+	b = new buffer(capacity())
+	if b.len() != 0 or b.cap() != 1 { ret 1 }
+	b.appendByte(byteValue())
+	b.append(payload())
+	if b.len() != 3 or b.cap() < 3 { ret 2 }
+	data = b.freeze()
+	if len(data) != 3 or data[0] != 255 or data[1] != 66 or data[2] != 67 { ret 3 }
+	if b.len() != 0 or b.cap() != 0 { ret 4 }
+	b.appendByte(68)
+	retainedCapacity = b.cap()
+	b.reset()
+	if b.len() != 0 or b.cap() != retainedCapacity or data[0] != 255 { ret 5 }
+	for i = 0; i < 20; i += 1 { b.appendByte(i) }
+	reused = b.freeze()
+	if len(reused) != 20 or reused[19] != 19 or data[2] != 67 { ret 6 }
+	free(b)
+	b = make(-1)
+	if b.cap() != 0 { ret 7 }
+	free(b)
+	holder = new Holder
+	holder.value = new buffer
+	original = holder.value
+	holder.value.appendByte(replace(holder))
+	if original.len() != 1 or holder.value.len() != 0 { ret 8 }
+	first = original.freeze()
+	if first[0] != 65 { ret 9 }
+	free(original)
+	holder.value.append(payload())
+	finished = holder.finish()
+	if len(finished) != 2 or finished[1] != 67 { ret 10 }
+	free(holder.value)
+	empty:buffer
+	empty.reset()
+	empty.appendByte(1)
+	empty.append(payload())
+	if empty.len() != 0 or empty.cap() != 0 or empty.freeze().len() != 0 { ret 11 }
+	free(empty)
+	println("buffers ok")
+	eprintln("buffers stderr ok")
+	ret 0
+}

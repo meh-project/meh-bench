@@ -1,0 +1,14 @@
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+Darwin arm64
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+Target: arm64-apple-darwin25.6.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+timeout (GNU coreutils) 9.12
+mehc (v0.74.0-dirty)
+mehc (v0.74.0-dirty)
+CPU: Apple M1 Max
+Memory bytes: 34359738368
+Logical CPUs: 10

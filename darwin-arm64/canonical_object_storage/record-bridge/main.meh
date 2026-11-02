@@ -1,0 +1,61 @@
+struct NarrowRecord
+{
+	s8:int8
+	s16:int16
+	u32:uint32
+	flag:bool
+	sentinel:int64
+	reserved0:int64
+	reserved1:int64
+	reserved2:int64
+	reserved3:int64
+	reserved4:int64
+	reserved5:int64
+	reserved6:int64
+	reserved7:int64
+	reserved8:int64
+	reserved9:int64
+	reserved10:int64
+	reserved11:int64
+	reserved12:int64
+	reserved13:int64
+	reserved14:int64
+	reserved15:int64
+}
+
+class RecordBox { value:NarrowRecord }
+extern fn poisonRecord(value:RecordBox) int64
+extern fn checkRecord(value:RecordBox) int64
+@impl c poisonRecord "oracle.c"
+@impl c checkRecord "oracle.c"
+
+extern fn makeNarrowRecord() NarrowRecord
+@impl c makeNarrowRecord "oracle.c"
+
+fn main()
+{
+	box = new RecordBox
+	box.value = new NarrowRecord
+	if poisonRecord(box) != 0 { exit(1) }
+	box.value.s8 = -1
+	box.value.s16 = -32768
+	box.value.u32 = uint32(0x80000000)
+	box.value.flag = true
+	box.value.sentinel = int64(0x1122334455667788)
+	if checkRecord(box) != 0
+	{
+		eprintln("canonical plain-record slots differ from the C shadow layout")
+		exit(2)
+	}
+	box.value = new NarrowRecord{s8:int8(-1), s16:int16(-32768), u32:uint32(0x80000000), flag:true, sentinel:int64(0x1122334455667788)}
+	if checkRecord(box) != 0 { exit(3) }
+	copy = box.value
+	copiedBox = new RecordBox
+	copiedBox.value = copy
+	if checkRecord(copiedBox) != 0 { exit(4) }
+	box.value = makeNarrowRecord()
+	if checkRecord(box) != 0 { exit(5) }
+	if box.value.s8 != -1 or box.value.s16 != -32768 or box.value.u32 != uint32(0x80000000) or !box.value.flag { exit(6) }
+	println("canonical record bridge ok")
+
+}

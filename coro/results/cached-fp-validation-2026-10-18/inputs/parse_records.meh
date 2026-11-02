@@ -1,0 +1,21 @@
+@inc text
+
+// Parse all fields rather than searching for delimiters alone. The cursor
+// methods exercise calls, byte bounds, branches and class field updates.
+fn main() int64
+{
+	total:int64 = 0
+	for repeat = 0; repeat < 100000; repeat += 1
+	{
+		s = new text.Scanner("123,456,789\n")
+		value:int64 = 0
+		for !s.eof()
+		{
+			b = s.advance()
+			if b >= 48 and b <= 57 { value = value * 10 + int64(b) - 48 }
+			else { total += value; value = 0 }
+		}
+	}
+	println(total)
+	ret 0
+}

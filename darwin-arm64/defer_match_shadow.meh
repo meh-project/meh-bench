@@ -1,0 +1,52 @@
+mut MatchShadowDeaths:int64
+mut MatchShadowBefore:int64 = -1
+
+class MatchShadowProbe
+{
+	id:int64
+	fn init(id:int64) { self.id = id }
+	fn deinit() { MatchShadowDeaths += 1 }
+}
+
+variant MatchShadowValue
+{
+	Probe(value:MatchShadowProbe)
+	Empty
+}
+
+fn makeMatchShadowValue(id:int64) MatchShadowValue
+{
+	ret MatchShadowValue.Probe(new MatchShadowProbe(id))
+}
+
+fn exerciseMatchShadowDefer()
+{
+	if true
+	{
+		value = new MatchShadowProbe(1)
+		defer {
+			if MatchShadowBefore != 1 { eprintln("outer match-shadow value survived block exit") }
+			match makeMatchShadowValue(2)
+			{
+				Probe(value): { if value.id != 2 { exit(2) } }
+				Empty(): {}
+			}
+			expressionValue = match makeMatchShadowValue(3)
+			{
+				Probe(value): value.id
+				Empty(): 0
+			}
+			if expressionValue != 3 { exit(3) }
+		}
+	}
+	MatchShadowBefore = MatchShadowDeaths
+}
+
+fn main() int64
+{
+	exerciseMatchShadowDefer()
+	if MatchShadowBefore != 1 or MatchShadowDeaths != 3 { ret 1 }
+	println("defer match shadow ok")
+	eprintln("defer match shadow stderr ok")
+	ret 0
+}

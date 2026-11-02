@@ -1,0 +1,11 @@
+fn main() int64
+{
+	value = new(waitgroup)
+	value.add(1)
+	value.done()
+	value.join()
+	if value.count() != 0 { ret 1 }
+	free(value)
+	println("waitgroup ok")
+	ret 0
+}

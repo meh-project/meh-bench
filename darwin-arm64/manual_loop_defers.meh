@@ -1,0 +1,733 @@
+@mod manual_loop_defers
+mut ManualLoopDeferTrace:string = ""
+mut ManualLoopDeferClassDeaths:int64 = 0
+mut ManualLoopDeferBranchConditionCalls:int64 = 0
+
+class ManualLoopDeferProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManualLoopDeferClassDeaths += 1 }
+}
+
+class ManualLoopDeferCoroutineOwner
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { ManualLoopDeferClassDeaths += 1 }
+}
+
+interface ManualLoopDeferReader { fn Read() int64 }
+struct ManualLoopDeferRecord { number:int64; text:string }
+
+class ManualLoopDeferReaderImpl
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn Read() int64 { ret self.value }
+	fn deinit() { ManualLoopDeferClassDeaths += 1 }
+}
+
+fn recordManualLoopDefer(value:string)
+{
+	ManualLoopDeferTrace += value
+}
+
+fn makeManualLoopDeferError(value:string) error
+{
+	ret error(value + " heap")
+}
+
+fn manualLoopDeferBorrowedCoroutineWorker(owner:borrow[ManualLoopDeferCoroutineOwner])
+{
+	owner.value += 1
+}
+
+@manual
+fn registerManualLoopDeferBorrowedCoroutine(owner:borrow[ManualLoopDeferCoroutineOwner])
+{
+	for iteration:int64 = 0; iteration < 1; iteration += 1
+	{
+		handle = co manualLoopDeferBorrowedCoroutineWorker(owner)
+		defer { wait(handle); println(owner.value.str()) }
+	}
+}
+
+fn manualLoopDeferFunctionFirst() int64 { ret 7 }
+fn manualLoopDeferFunctionLatest() int64 { ret 8 }
+
+fn manualLoopDeferBranchCondition(value:bool) bool
+{
+	ManualLoopDeferBranchConditionCalls += 1
+	ret value
+}
+
+@manual
+fn registerManualLoopDeferLambdaValue()
+{
+	captured = 1
+	callback = fn () int64 { ret captured }
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(callback().str())
+		captured += 1
+		callback = fn () int64 { ret captured }
+	}
+}
+
+@manual
+fn registerManualLoopDeferStringLambdaValue()
+{
+	captured = "first"
+	callback = fn () int64 { ret len(captured) }
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(callback().str())
+		captured += "x"
+		callback = fn () int64 { ret len(captured) }
+	}
+	// The callbacks keep their snapshots; release the manual source owner.
+	captured = ""
+}
+
+@manual
+fn registerManualLoopDeferFunctionValue()
+{
+	callback = manualLoopDeferFunctionFirst
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(callback().str())
+		callback = manualLoopDeferFunctionLatest
+	}
+}
+
+fn manualLoopDeferAnyTag(value:any) string
+{
+	box = map[string]any{"value":value}
+	probe, found = box["value":ManualLoopDeferProbe]
+	if found { ret probe.value.str() }
+	ret "bad"
+}
+
+@manual
+fn registerManualLoopDefers(returnEarly:bool)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer("A")
+		defer recordManualLoopDefer("B")
+	}
+	if returnEarly { ret }
+	ManualLoopDeferTrace += "X"
+}
+
+@manual
+fn registerManualLoopDeferCapture()
+{
+	captured:int64 = 65
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.str())
+		captured = 66
+	}
+}
+
+@manual
+fn registerManualLoopDeferInferredCapture()
+{
+	captured = 65
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.str())
+		captured = 66
+	}
+}
+
+@manual
+fn registerManualLoopDeferBranchHoistedCapture(useFirst:bool)
+{
+	if manualLoopDeferBranchCondition(useFirst) { captured = 71 } else { captured = 72 }
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.str())
+		captured += 1
+	}
+}
+
+@manual
+fn registerManualLoopDeferInferredStringCapture()
+{
+	captured = "first"
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured)
+		captured = "latest"
+	}
+}
+
+@manual
+fn registerManualLoopDeferParameter(captured:int64)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.str())
+		captured = 67
+	}
+}
+
+@manual
+fn registerManualLoopDeferStringParameter(captured:string)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured)
+		captured = "latest"
+	}
+}
+
+@manual
+fn registerManualLoopDeferInterfaceParameter(captured:ManualLoopDeferReader)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.Read().str())
+	}
+}
+
+@manual
+fn registerManualLoopDeferInterfaceLambdaParameter(captured:ManualLoopDeferReader)
+{
+	callback = fn () int64 { ret captured.Read() }
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(callback().str())
+	}
+}
+
+@manual
+fn registerManualLoopDeferBorrowedClassLambda(captured:borrow[ManualLoopDeferProbe])
+{
+	callback = fn () int64 { ret captured.value }
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(callback().str())
+		captured.value = 42
+	}
+}
+
+@manual
+fn registerManualLoopDeferAnyParameter(captured:any)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(manualLoopDeferAnyTag(captured))
+	}
+}
+
+@manual
+fn registerManualLoopDeferInferredAny(source:any)
+{
+	captured = source
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(manualLoopDeferAnyTag(captured))
+	}
+}
+
+@manual
+fn registerManualLoopDeferClassParameter(captured:ManualLoopDeferProbe)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.value.str())
+	}
+}
+
+@manual
+fn registerManualLoopDeferInferredNewClass()
+{
+	captured = new ManualLoopDeferProbe(92)
+	defer { free(captured) }
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.value.str())
+	}
+}
+
+@manual
+fn registerManualLoopDeferErrorParameter(captured:error)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.str())
+		captured = error("latest")
+	}
+}
+
+@manual
+fn registerManualLoopDeferListParameter(captured:[]string)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured[0])
+	}
+}
+
+@manual
+fn registerManualLoopDeferRecordParameter(captured:ManualLoopDeferRecord)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.text + captured.number.str())
+	}
+}
+
+@manual
+fn registerManualLoopDeferMapParameter(captured:map[string]string)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured["value"])
+	}
+}
+
+@manual
+fn registerManualLoopDeferSetParameter(captured:set[string])
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.contains("first").str())
+	}
+}
+
+@manual
+fn registerManualLoopDeferTakeStringParameter(captured:take string, returnEarly:bool) string
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured)
+		captured = "latest"
+		if returnEarly { ret captured }
+	}
+	ret captured
+}
+
+@manual
+fn registerManualLoopDeferTakeErrorParameter(captured:take error, returnEarly:bool)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		defer recordManualLoopDefer(captured.str())
+		captured = makeManualLoopDeferError("latest")
+		if returnEarly { ret }
+	}
+}
+
+@manual
+fn registerManualNestedLoopDeferCapture(returnEarly:bool)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured:int64 = 65 + iteration
+			defer recordManualLoopDefer(captured.str())
+			captured = 68 + iteration
+		}
+	}
+	if returnEarly { ret }
+}
+
+@manual
+fn registerManualSiblingNestedLoopDeferCaptures()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration == 0
+		{
+			left:int64 = 70
+			defer recordManualLoopDefer(left.str())
+			left = 71
+		}
+		else
+		{
+			right:int64 = 80
+			defer recordManualLoopDefer(right.str())
+			right = 81
+		}
+	}
+}
+
+@manual
+fn registerManualNestedFloatDeferCapture()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured:float64 = 1.25 + float64(iteration)
+			defer recordManualLoopDefer(captured.str())
+			captured = 2.5 + float64(iteration)
+		}
+	}
+}
+
+@manual
+fn registerManualNestedBooleanDeferCapture()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured:bool = false
+			defer recordManualLoopDefer(captured.str())
+			captured = iteration == 1
+		}
+	}
+}
+
+@manual
+fn registerManualNestedStringDeferCapture()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured:string = "item " + iteration.str()
+			defer recordManualLoopDefer(captured)
+		}
+	}
+}
+
+@manual
+fn registerManualNestedClassDeferCapture()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured:ManualLoopDeferProbe = new ManualLoopDeferProbe(90 + iteration)
+			defer recordManualLoopDefer(captured.value.str())
+		}
+	}
+}
+
+@manual
+fn registerManualNestedCollectionDeferCaptures()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			capturedList:[]string = new([]string)
+			append(capturedList, "L" + iteration.str())
+			defer recordManualLoopDefer(capturedList[0])
+			capturedMap:map[string]string = new(map[string]string)
+			capturedMap["key"] = "M" + iteration.str()
+			defer recordManualLoopDefer(capturedMap["key"])
+			capturedSet:set[string] = new(set[string])
+			capturedSet.add("S")
+			defer recordManualLoopDefer(capturedSet.contains("S").str())
+		}
+	}
+}
+
+@manual
+fn registerManualNestedInferredCollectionDeferCaptures()
+{
+	sourceList:[]string = new([]string)
+	append(sourceList, "L")
+	sourceMap:map[string]string = new(map[string]string)
+	sourceMap["key"] = "M"
+	sourceSet:set[string] = new(set[string])
+	sourceSet.add("S")
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			capturedList = sourceList
+			defer recordManualLoopDefer(capturedList[0])
+			capturedMap = sourceMap
+			defer recordManualLoopDefer(capturedMap["key"])
+			capturedSet = sourceSet
+			defer recordManualLoopDefer(capturedSet.contains("S").str())
+		}
+	}
+	free(sourceList)
+	free(sourceMap)
+	free(sourceSet)
+}
+
+@manual
+fn registerManualNestedInferredErrorDeferCapture()
+{
+	problem:error = error("failure")
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured = problem
+			defer recordManualLoopDefer(captured.str())
+		}
+	}
+}
+
+@manual
+fn registerManualNestedErrorReplacementDeferCapture()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured:error = error("initial")
+			defer recordManualLoopDefer(captured.str())
+			captured = error("latest " + iteration.str())
+		}
+	}
+}
+
+@manual
+fn registerManualNestedInferredRecordDeferCapture(source:ManualLoopDeferRecord)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured = source
+			defer recordManualLoopDefer(captured.text + captured.number.str())
+		}
+	}
+}
+
+@manual
+fn registerManualNestedInferredClassDeferCapture(source:ManualLoopDeferProbe)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured = source
+			defer recordManualLoopDefer(captured.value.str())
+		}
+	}
+}
+
+@manual
+fn registerManualNestedInterfaceDeferCapture()
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured:ManualLoopDeferReader = new ManualLoopDeferReaderImpl(99 + iteration)
+			defer recordManualLoopDefer(captured.Read().str())
+		}
+	}
+}
+
+@manual
+fn registerManualNestedInferredInterfaceDeferCapture(source:ManualLoopDeferReader)
+{
+	for iteration:int64 = 0; iteration < 2; iteration += 1
+	{
+		if iteration >= 0
+		{
+			captured = source
+			defer recordManualLoopDefer(captured.Read().str())
+		}
+	}
+}
+
+fn main()
+{
+	registerManualLoopDefers(true)
+	if ManualLoopDeferTrace != "BABA" { exit(1) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDefers(false)
+	if ManualLoopDeferTrace != "XBABA" { exit(2) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferCapture()
+	if ManualLoopDeferTrace != "6666" { exit(3) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferInferredCapture()
+	if ManualLoopDeferTrace != "6666" { exit(7) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferBranchConditionCalls = 0
+	registerManualLoopDeferBranchHoistedCapture(true)
+	if ManualLoopDeferTrace != "7373" or ManualLoopDeferBranchConditionCalls != 1 { exit(39) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferBranchConditionCalls = 0
+	registerManualLoopDeferBranchHoistedCapture(false)
+	if ManualLoopDeferTrace != "7474" or ManualLoopDeferBranchConditionCalls != 1 { exit(40) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferInferredStringCapture()
+	if ManualLoopDeferTrace != "latestlatest" { exit(15) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferParameter(65)
+	if ManualLoopDeferTrace != "6767" { exit(4) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferStringParameter("first")
+	if ManualLoopDeferTrace != "latestlatest" { exit(16) }
+	ManualLoopDeferTrace = ""
+	returnedTakeString:string = registerManualLoopDeferTakeStringParameter("first", false)
+	if returnedTakeString != "latest" or ManualLoopDeferTrace != "latestlatest" { exit(43) }
+	ManualLoopDeferTrace = ""
+	returnedTakeString = registerManualLoopDeferTakeStringParameter("first", true)
+	if returnedTakeString != "latest" or ManualLoopDeferTrace != "latest" { exit(44) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferTakeErrorParameter(makeManualLoopDeferError("initial"), false)
+	if ManualLoopDeferTrace != "latest heaplatest heap" { exit(45) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferTakeErrorParameter(makeManualLoopDeferError("initial"), true)
+	if ManualLoopDeferTrace != "latest heap" { exit(46) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	source = new ManualLoopDeferReaderImpl(97)
+	registerManualLoopDeferInterfaceParameter(source)
+	free(source)
+	if ManualLoopDeferTrace != "9797" or ManualLoopDeferClassDeaths != 1 { exit(21) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	source = new ManualLoopDeferReaderImpl(97)
+	registerManualLoopDeferInterfaceLambdaParameter(source)
+	free(source)
+	if ManualLoopDeferTrace != "9797" or ManualLoopDeferClassDeaths != 1 { exit(41) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	borrowedLambdaOwner = new ManualLoopDeferProbe(30)
+	registerManualLoopDeferBorrowedClassLambda(borrowedLambdaOwner)
+	if ManualLoopDeferTrace != "4242" or ManualLoopDeferClassDeaths != 0 { exit(47) }
+	free(borrowedLambdaOwner)
+	if ManualLoopDeferClassDeaths != 1 { exit(48) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	anyOwner:any = new ManualLoopDeferProbe(96)
+	registerManualLoopDeferAnyParameter(anyOwner)
+	if ManualLoopDeferTrace != "9696" or ManualLoopDeferClassDeaths != 0
+	{
+		eprintln("any defer trace: " + ManualLoopDeferTrace + " deaths: " + ManualLoopDeferClassDeaths.str())
+		exit(23)
+	}
+	anyOwner = nil
+	if ManualLoopDeferClassDeaths != 1 { exit(24) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	anyOwner = new ManualLoopDeferProbe(93)
+	registerManualLoopDeferInferredAny(anyOwner)
+	if ManualLoopDeferTrace != "9393" or ManualLoopDeferClassDeaths != 0 { exit(34) }
+	anyOwner = nil
+	if ManualLoopDeferClassDeaths != 1 { exit(35) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	classOwner = new ManualLoopDeferProbe(94)
+	registerManualLoopDeferClassParameter(classOwner)
+	if ManualLoopDeferTrace != "9494" or ManualLoopDeferClassDeaths != 0 { exit(25) }
+	free(classOwner)
+	if ManualLoopDeferClassDeaths != 1 { exit(26) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	registerManualLoopDeferInferredNewClass()
+	if ManualLoopDeferTrace != "9292" or ManualLoopDeferClassDeaths != 1 { exit(36) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferErrorParameter(error("first"))
+	if ManualLoopDeferTrace != "latestlatest" { exit(27) }
+	ManualLoopDeferTrace = ""
+	listOwner = ["first"]
+	registerManualLoopDeferListParameter(listOwner)
+	if ManualLoopDeferTrace != "firstfirst" { exit(28) }
+	free(listOwner)
+	ManualLoopDeferTrace = ""
+	recordOwner:ManualLoopDeferRecord = new ManualLoopDeferRecord{number:9, text:"record"}
+	registerManualLoopDeferRecordParameter(recordOwner)
+	if ManualLoopDeferTrace != "record9record9" { exit(29) }
+	ManualLoopDeferTrace = ""
+	mapOwner = map[string]string{"value":"mapped"}
+	registerManualLoopDeferMapParameter(mapOwner)
+	if ManualLoopDeferTrace != "mappedmapped" { exit(30) }
+	free(mapOwner)
+	ManualLoopDeferTrace = ""
+	setOwner = new(set[string])
+	setOwner.add("first")
+	registerManualLoopDeferSetParameter(setOwner)
+	if ManualLoopDeferTrace != "truetrue" { exit(31) }
+	free(setOwner)
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferFunctionValue()
+	if ManualLoopDeferTrace != "88" { exit(32) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferLambdaValue()
+	if ManualLoopDeferTrace != "33" { exit(33) }
+	ManualLoopDeferTrace = ""
+	registerManualLoopDeferStringLambdaValue()
+	if ManualLoopDeferTrace != "77" { exit(37) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedLoopDeferCapture(true)
+	if ManualLoopDeferTrace != "6968"
+	{
+		eprintln("nested manual trace: " + ManualLoopDeferTrace)
+		exit(5)
+	}
+	ManualLoopDeferTrace = ""
+	registerManualNestedLoopDeferCapture(false)
+	if ManualLoopDeferTrace != "6968" { exit(6) }
+	ManualLoopDeferTrace = ""
+	registerManualSiblingNestedLoopDeferCaptures()
+	if ManualLoopDeferTrace != "8171" { exit(8) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedFloatDeferCapture()
+	if ManualLoopDeferTrace != "3.52.5" { exit(9) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedBooleanDeferCapture()
+	if ManualLoopDeferTrace != "truefalse" { exit(10) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedStringDeferCapture()
+	if ManualLoopDeferTrace != "item 1item 0" { exit(11) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	registerManualNestedClassDeferCapture()
+	if ManualLoopDeferTrace != "9190" or ManualLoopDeferClassDeaths != 2 { exit(12) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedCollectionDeferCaptures()
+	if ManualLoopDeferTrace != "trueM1L1trueM0L0"
+	{
+		eprintln("nested manual collection trace: " + ManualLoopDeferTrace)
+		exit(13)
+	}
+	ManualLoopDeferTrace = ""
+	registerManualNestedInferredCollectionDeferCaptures()
+	if ManualLoopDeferTrace != "trueMLtrueML" { exit(18) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedInferredErrorDeferCapture()
+	if ManualLoopDeferTrace != "failurefailure" { exit(19) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedErrorReplacementDeferCapture()
+	if ManualLoopDeferTrace != "latest 1latest 0" { exit(38) }
+	ManualLoopDeferTrace = ""
+	registerManualNestedInferredRecordDeferCapture(new ManualLoopDeferRecord{number:9, text:"record"})
+	if ManualLoopDeferTrace != "record9record9" { exit(20) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	inferredClassOwner:ManualLoopDeferProbe = new ManualLoopDeferProbe(95)
+	registerManualNestedInferredClassDeferCapture(inferredClassOwner)
+	free(inferredClassOwner)
+	if ManualLoopDeferTrace != "9595" or ManualLoopDeferClassDeaths != 1 { exit(22) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	registerManualNestedInterfaceDeferCapture()
+	if ManualLoopDeferTrace != "10099" or ManualLoopDeferClassDeaths != 2 { exit(14) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	inferredInterfaceOwner:ManualLoopDeferReaderImpl = new ManualLoopDeferReaderImpl(98)
+	registerManualNestedInferredInterfaceDeferCapture(inferredInterfaceOwner)
+	free(inferredInterfaceOwner)
+	if ManualLoopDeferTrace != "9898" or ManualLoopDeferClassDeaths != 1 { exit(17) }
+	ManualLoopDeferTrace = ""
+	ManualLoopDeferClassDeaths = 0
+	coroutineOwner = new ManualLoopDeferCoroutineOwner(41)
+	registerManualLoopDeferBorrowedCoroutine(coroutineOwner)
+	if coroutineOwner.value != 42 or ManualLoopDeferClassDeaths != 0 { exit(45) }
+	free(coroutineOwner)
+	if ManualLoopDeferClassDeaths != 1 { exit(46) }
+	println("manual loop defers ok")
+	eprintln("manual loop defers stderr ok")
+}

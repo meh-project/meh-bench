@@ -1,0 +1,22 @@
+/tmp/meh-arm64-resume-20261020/bloat-review/main-relative-rpaths/selfhost/stages/third  :
+section                 size         addr
+__text              10845880   4294969536
+__stubs                  132   4305815416
+__stub_helper            144   4305815548
+__const                 5304   4305815696
+__literals               104   4305821008
+__cstring               2181   4305821112
+__unwind_info           4344   4305823296
+__eh_frame              2244   4305827640
+__got                     16   4305829888
+__const               478056   4305829904
+__mod_init_func           16   4306307960
+__la_symbol_ptr           88   4306321408
+__data                   360   4306321504
+__thread_vars             24   4306321864
+__thread_bss              32   4306321888
+__common                 296   4306321920
+__bss                     17   4306322216
+Total               11339238
+
+

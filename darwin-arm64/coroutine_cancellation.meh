@@ -1,0 +1,36 @@
+@mod coroutine_cancellation
+
+fn cancellationSelector(a:chan[int64], b:chan[int64], ready:chan[int64])
+{
+	ready <- 1
+	select { case <-a: nil; case <-b: nil }
+}
+
+fn cancelChild(handle:int64)
+{
+	cancel(handle)
+	if !wait(handle, 1000) { exit(1) }
+}
+
+fn main()
+{
+	a = new(chan[int64])
+	b = new(chan[int64])
+	ready = new(chan[int64], 1)
+	for round = 0; round < 100; round += 1
+	{
+		handle = co cancellationSelector(a, b, ready)
+		<-ready
+		sleep(1)
+		cancelChild(handle)
+		handle = co cancellationSelector(a, b, ready)
+		<-ready
+		sleep(1)
+		if !cancel(handle, 1000) { exit(2) }
+		wait(handle)
+	}
+	free(a)
+	free(b)
+	free(ready)
+	println("coroutine cancellation ok")
+}

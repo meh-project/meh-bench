@@ -1,0 +1,127 @@
+variant ScalarValue
+{
+	Signed(value:int64)
+	Empty
+}
+variant TripleValue
+{
+	Values(first:int64, second:int64, third:int64)
+	Empty
+}
+variant FloatValue
+{
+	Single(value:float32)
+	Double(value:float64)
+	Empty
+}
+variant BoolTriple
+{
+	Values(first:bool, second:bool, third:bool)
+	Empty
+}
+mut ScalarVariantArgumentCount:int64
+fn scalarVariantArgument(value:int64) int64
+{
+	ScalarVariantArgumentCount += 1
+	ret value + ScalarVariantArgumentCount
+}
+variant NarrowValues
+{
+	Values(s8:int8, s16:int16, s32:int32, u8:uint8, u16:uint16, u32:uint32, u64:uint64)
+	Empty
+}
+@unsafe
+fn scalarPayload(value:ScalarValue) int64
+{
+	ret rawLoad64(rawAddr(value), 4)
+}
+@unsafe
+fn triplePayloads(value:TripleValue) int64
+{
+	if rawLoad64(rawAddr(value), 4) != 3 or rawLoad64(rawAddr(value), 12) != 17 or rawLoad64(rawAddr(value), 20) != 29 { ret 0 }
+	ret 1
+}
+@unsafe
+fn floatPayload(value:FloatValue) int64
+{
+	ret rawLoad64(rawAddr(value), 4)
+}
+@unsafe
+fn boolPayloads(value:BoolTriple) int64
+{
+	returnValue:int64 = rawLoad8(rawAddr(value), 4) + rawLoad8(rawAddr(value), 5) * 10 + rawLoad8(rawAddr(value), 6) * 100
+	ret returnValue
+}
+@unsafe
+fn narrowPayloads(value:NarrowValues) bool
+{
+	ret rawLoad64(rawAddr(value), 4) == -7 and rawLoad64(rawAddr(value), 12) == -300 and rawLoad64(rawAddr(value), 20) == -70000 and rawLoad64(rawAddr(value), 28) == 250 and rawLoad64(rawAddr(value), 36) == 60000 and rawLoad64(rawAddr(value), 44) == 4000000000 and rawLoadU64(rawAddr(value), 52) == 18446744073709551615
+}
+@unsafe
+fn hasBorrowedAddress(value:borrow[ScalarValue], expected:uint64) bool
+{
+	ret rawAddr(value) == expected
+}
+@unsafe
+fn returnedBorrowIsOwned(value:ScalarValue) bool
+{
+	borrowedResult = borrowScalar(value)
+	ret rawAddr(borrowedResult) != rawAddr(value) and scalarPayload(borrowedResult) == -17
+}
+
+@unsafe
+fn readScalar(value:ScalarValue) int64 { ret scalarPayload(value) }
+fn ownScalar(value:ScalarValue) ScalarValue { ret value }
+fn borrowScalar(value:borrow[ScalarValue]) borrow(value) ScalarValue { ret value }
+fn makeScalar() ScalarValue { ret ScalarValue.Signed(-17) }
+
+@unsafe
+fn main() int64
+{
+	original:ScalarValue = ScalarValue.Signed(-17)
+	if scalarPayload(original) != -17 or readScalar(original) != -17 { ret 1 }
+	copy = ownScalar(original)
+	if rawAddr(copy) == rawAddr(original) { ret 2 }
+	if scalarPayload(copy) != -17 { ret 2 }
+	if !hasBorrowedAddress(original, rawAddr(original)) { ret 18 }
+	if !returnedBorrowIsOwned(original) { ret 3 }
+	returned = makeScalar()
+	if scalarPayload(returned) != -17 { ret 4 }
+	original = ScalarValue.Empty()
+	if rawLoad32(rawAddr(original), 0) != 1 { ret 5 }
+	if scalarPayload(copy) != -17 or scalarPayload(returned) != -17 { ret 6 }
+
+	triple = TripleValue.Values(scalarVariantArgument(2), scalarVariantArgument(15), scalarVariantArgument(26))
+	if ScalarVariantArgumentCount != 3 { ret 20 }
+	if triplePayloads(triple) != 1 { ret 7 }
+	if rawLoad32(rawAddr(triple), 0) != 0 { ret 8 }
+	emptyTriple = TripleValue.Empty()
+	if rawLoad32(rawAddr(emptyTriple), 0) != 1 { ret 9 }
+
+	single = FloatValue.Single(float32(1.25))
+	double = FloatValue.Double(2.5)
+	if floatPayload(single) != 4608308318706860032 { ret 10 }
+	if floatPayload(double) != 4612811918334230528 { ret 11 }
+
+	flags = BoolTriple.Values(false, true, true)
+	if boolPayloads(flags) != 110 { ret 12 }
+	narrow = NarrowValues.Values(int8(-7), int16(-300), int32(-70000), uint8(250), uint16(60000), uint32(4000000000), uint64(18446744073709551615))
+	if !narrowPayloads(narrow) { ret 19 }
+
+	values = new(map[string]ScalarValue)
+	values["key"] = ScalarValue.Signed(-41)
+	loaded, found = values["key"]
+	if !found or scalarPayload(loaded) != -41 { ret 13 }
+	values["key"] = ScalarValue.Signed(-73)
+	loaded = values["key"]
+	if scalarPayload(loaded) != -73 { ret 14 }
+	delete(values, "key")
+	if len(values) != 0 { ret 15 }
+	values["key"] = ScalarValue.Empty()
+	loaded, found = values["key"]
+	if !found { ret 16 }
+	if rawLoad32(rawAddr(loaded), 0) != 1 { ret 17 }
+	println("scalar variants ok")
+	eprintln("scalar variants stderr ok")
+	ret 0
+}

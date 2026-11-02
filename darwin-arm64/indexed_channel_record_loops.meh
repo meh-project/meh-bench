@@ -1,0 +1,11 @@
+struct IndexedChannelRecord { channel:chan[int64]; code:int64 }
+fn main()
+{
+	channel = new(chan[int64], 1)
+	values = [new IndexedChannelRecord{channel:channel, code:47}]
+	sum = 0
+	for index, value = values { sum += index + value.code }
+	free(channel)
+	if sum != 47 { exit(1) }
+	println("indexed channel record loops ok")
+}

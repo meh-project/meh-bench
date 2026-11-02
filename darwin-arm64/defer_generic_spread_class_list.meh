@@ -1,0 +1,35 @@
+@mod defer_generic_spread_class_list
+
+mut DeferSpreadClassTrace: int64 = 0
+mut DeferSpreadClassDrops: int64 = 0
+
+class DeferSpreadClass
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { DeferSpreadClassDrops += 1 }
+}
+
+fn firstDeferSpreadClass[T](values: ...T) T { ret values[0] }
+
+@manual
+fn captureDeferSpreadClasses()
+{
+	for index: int64 = 1; index <= 2; index += 1
+	{
+		selected = firstDeferSpreadClass([new DeferSpreadClass(index)]...)
+		defer
+		{
+			DeferSpreadClassTrace = DeferSpreadClassTrace * 10 + selected.value
+			free(selected)
+		}
+	}
+}
+
+fn main()
+{
+	captureDeferSpreadClasses()
+	println(DeferSpreadClassTrace.str())
+	println(DeferSpreadClassDrops.str())
+	eprintln("generic class spread defer stderr ok")
+}

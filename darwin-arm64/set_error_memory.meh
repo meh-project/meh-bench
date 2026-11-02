@@ -1,0 +1,20 @@
+fn main() int64
+{
+	for i = 0; i < 400000; i += 1
+	{
+		values = new(set[error])
+		key = error("error" + i.str())
+		values.add(key)
+		values.add(key)
+		if len(values) != 1 or !values.contains(key) { ret 1 }
+		for value = values
+		{
+			values.delete(value)
+			if value.str() != "error" + i.str() { ret 2 }
+		}
+		if len(values) != 0 { ret 3 }
+	}
+	println("set error memory ok")
+	eprintln("set error memory stderr ok")
+	ret 0
+}

@@ -1,0 +1,6 @@
+scalar union initialisers: none passed with zero leaks
+scalar union initialisers: address passed with zero leaks
+scalar union initialisers: undefined passed with zero leaks
+scalar union initialisers: thread passed with zero leaks
+scalar union initialisers: invalid fields rejected promptly with source locations
+scalar union initialisers: unsupported aggregate fields rejected with source locations

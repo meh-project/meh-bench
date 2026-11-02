@@ -1,0 +1,40 @@
+@mod manual_deferred_member_assignment_transfer
+
+mut deaths: int64 = 0
+mut trace: int64 = 0
+
+class DeferredMemberTransferOwner
+{
+	id: int64
+	fn init(id: int64) { self.id = id }
+	fn deinit() { deaths += 1; trace = trace * 10 + self.id }
+}
+
+@auto fn consumeDeferredMemberTransferOwner(value: take DeferredMemberTransferOwner)
+{
+	free(value)
+}
+
+@manual fn runDeferredMemberTransfer(flag: bool)
+{
+	owner: DeferredMemberTransferOwner = new DeferredMemberTransferOwner(1)
+	if flag
+	{
+		defer consumeDeferredMemberTransferOwner(owner)
+	}
+	owner.id += 1
+	if !flag
+	{
+		free(owner)
+	}
+}
+
+fn main()
+{
+	runDeferredMemberTransfer(true)
+	if deaths != 1 or trace != 2 { exit(1) }
+	runDeferredMemberTransfer(false)
+	if deaths != 2 or trace != 22 { exit(2) }
+	println("manual deferred member assignment transfer ok")
+	eprintln("manual deferred member assignment transfer stderr ok")
+}

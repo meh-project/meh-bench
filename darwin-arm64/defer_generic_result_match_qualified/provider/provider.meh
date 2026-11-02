@@ -1,0 +1,8 @@
+@mod provider
+mut Calls:int64 = 0
+fn Pair[T](value:T, fail:bool) T,error
+{
+	Calls += 1
+	if fail { ret 0, error("failed") }
+	ret value, nil
+}

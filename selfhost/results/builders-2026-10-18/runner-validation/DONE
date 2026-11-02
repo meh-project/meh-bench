@@ -1,0 +1,1 @@
+Apple and LLVM archive readers produce identical hashes for all ten runtime objects; invalid sample counts rejected; Bash syntax passes

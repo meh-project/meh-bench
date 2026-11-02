@@ -1,0 +1,27 @@
+@mod defer_generic_result_match_str_bindings
+
+fn genericResultStrPair[T](value: T, fail: bool) T, error
+{
+	if fail { ret 0, error("failed") }
+	ret value, nil
+}
+
+fn captureGenericResultMatchStrInitializers()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		text = match genericResultStrPair(index + 10, index == 1)
+		{
+			OK(result, _): result.str()
+			Err(_, problem): problem.str()
+		}
+		defer { println(text) }
+	}
+}
+
+fn main()
+{
+	captureGenericResultMatchStrInitializers()
+	println("generic result match string bindings defer ok")
+	eprintln("generic result match string bindings defer stderr ok")
+}

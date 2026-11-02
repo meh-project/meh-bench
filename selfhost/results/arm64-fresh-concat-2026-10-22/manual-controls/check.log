@@ -1,0 +1,2 @@
+baseline: manual operatorChain 12 concat, 0 append
+candidate: manual operatorChain 12 concat, 0 append

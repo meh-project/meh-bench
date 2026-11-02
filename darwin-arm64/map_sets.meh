@@ -1,0 +1,112 @@
+mut MapSetEvaluations:int64
+mut MapSetHolderDeaths:int64
+mut GlobalMapSets:map[string]set[string]
+class MapSetHolder
+{
+	values:map[string]set[string]
+	fn deinit() { MapSetHolderDeaths += 1 }
+}
+fn makeMapSet(tag:string) set[string]
+{
+	values = new(set[string])
+	for i = 0; i < 16; i += 1 { values.add(tag + i.str()) }
+	ret values
+}
+fn mapSetSource(values:map[string]set[string]) map[string]set[string]
+{
+	MapSetEvaluations += 1
+	ret values
+}
+fn escapedMapSet() set[string]
+{
+	for _, value = map[string]set[string]{ "return":makeMapSet("return") } { ret value }
+	exit(1)
+	ret new(set[string])
+}
+fn replaceMapSetField(holder:MapSetHolder) string
+{
+	holder.values = new(map[string]set[string])
+	ret "field"
+}
+fn replaceGlobalMapSets() string
+{
+	GlobalMapSets = new(map[string]set[string])
+	ret "global"
+}
+fn mapSetRound()
+{
+	value = makeMapSet("local")
+	values = map[string]set[string]{ "value":value, "empty":new(set[string]) }
+	value = new(set[string])
+	copy, found = values["value"]
+	if !found or !copy.contains("local0") { exit(2) }
+	copy.add("shared")
+	if !values["value"].contains("shared") { exit(3) }
+	delete(values, "value")
+	if !copy.contains("local15") { exit(4) }
+	copy = new(set[string])
+	copy, found = values["missing"]
+	if found { exit(5) }
+	copy, found = values["empty"]
+	if !found or len(copy) != 0 { exit(6) }
+	values["owned"] = makeMapSet("owned")
+	copy = values["owned"]
+	_, found = values["owned"]
+	delete(values, "owned")
+	if !found or !copy.contains("owned0") { exit(7) }
+	copy = new(set[string])
+	values["loop"] = makeMapSet("loop")
+	key = "outer"
+	value = new(set[string])
+	for key, value = mapSetSource(values)
+	{
+		if key == "empty" { if len(value) != 0 { exit(8) }; continue }
+		delete(values, key)
+		values = new(map[string]set[string])
+		if !value.contains("loop0") { exit(9) }
+		continue
+	}
+	if key != "outer" or len(value) != 0 { exit(10) }
+	value = escapedMapSet()
+	if !value.contains("return0") { exit(11) }
+	value = new(set[string])
+	holder = new MapSetHolder
+	holder.values = map[string]set[string]{ "field":makeMapSet("field") }
+	copy = holder.values[replaceMapSetField(holder)]
+	if !copy.contains("field0") { exit(12) }
+	copy = new(set[string])
+	GlobalMapSets = map[string]set[string]{ "global":makeMapSet("global") }
+	copy = GlobalMapSets[replaceGlobalMapSets()]
+	if !copy.contains("global0") { exit(13) }
+	copy = new(set[string])
+	nested = map[string]map[string]set[string]{ "inner":map[string]set[string]{ "set":makeMapSet("nested") } }
+	copy = nested["inner"]["set"]
+	nested = new(map[string]map[string]set[string])
+	if !copy.contains("nested0") { exit(14) }
+	copy = new(set[string])
+	flags = new(set[bool])
+	flags.add(true)
+	flagMap = map[int64]set[bool]{ 1:flags }
+	flags = new(set[bool])
+	flags, found = flagMap[1]
+	delete(flagMap, 1)
+	if !found or !flags.contains(true) { exit(15) }
+	floats = new(set[float64])
+	floats.add(1.5)
+	floatMap = map[bool]set[float64]{ true:floats }
+	floats = new(set[float64])
+	floats, found = floatMap[true]
+	delete(floatMap, true)
+	if !found or !floats.contains(1.5) { exit(16) }
+	empty:map[string]set[string]
+	for _, value = empty { exit(17) }
+	empty = new(map[string]set[string])
+	for _, _ = empty { exit(18) }
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { mapSetRound() }
+	if MapSetEvaluations != 10000 or MapSetHolderDeaths != 10000 { exit(19) }
+	println("map sets ok")
+	eprintln("map sets stderr ok")
+}

@@ -1,0 +1,11 @@
+A00421.25
+red|{}|word|%
+ff 00000042 +7 a    |    b
+-7:1.25:word
+ 1.25|0007
+::boom
+[1, -2, 3] [true, false] {"a": 1, "b": 2}
+   owned 7|own
+dynamic
+loop 1
+loop 2

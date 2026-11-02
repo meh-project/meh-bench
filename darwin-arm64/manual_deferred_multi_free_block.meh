@@ -1,0 +1,96 @@
+@manual
+@mod manual_deferred_block_multi_free_next
+
+mut MultiFreeDeaths: int64 = 0
+mut MultiFreeTrace: int64 = 0
+
+class MultiFreeProbe
+{
+	id: int64
+	fn init(id: int64) { self.id = id }
+	fn deinit() { MultiFreeDeaths += 1; MultiFreeTrace = MultiFreeTrace * 10 + self.id }
+}
+
+fn multiFreeLifo() int64
+{
+	first: MultiFreeProbe = new MultiFreeProbe(1)
+	second: MultiFreeProbe = new MultiFreeProbe(2)
+	last: MultiFreeProbe = new MultiFreeProbe(3)
+	items: map[string]int64 = new(map[string]int64)
+	items["answer"] = 42
+	words: set[string] = new(set[string])
+	words.add("alive")
+	defer { free(first); free(second); free(items); free(words) }
+	defer { free(last) }
+	if first.id != 1 or second.id != 2 or len(items) != 1 or !words.contains("alive") { ret 1 }
+	ret 0
+}
+
+fn multiFreeReplace() int64
+{
+	owner: MultiFreeProbe = new MultiFreeProbe(4)
+	guard: MultiFreeProbe = new MultiFreeProbe(10)
+	defer { free(owner); free(guard) }
+	free(owner)
+	owner = new MultiFreeProbe(5)
+	if owner.id != 5 or guard.id != 10 { ret 2 }
+	ret 0
+}
+
+fn multiFreeReturn(early: bool) int64
+{
+	owner: MultiFreeProbe = new MultiFreeProbe(6)
+	guard: MultiFreeProbe = new MultiFreeProbe(7)
+	defer { free(owner); free(guard) }
+	if early { ret 1 }
+	if owner.id != 6 or guard.id != 7 { ret 3 }
+	ret 0
+}
+
+fn multiFreeShadowReturn() int64
+{
+	owner: MultiFreeProbe = new MultiFreeProbe(7)
+	guard: MultiFreeProbe = new MultiFreeProbe(9)
+	defer { free(owner); free(guard) }
+	if true
+	{
+		owner: MultiFreeProbe = new MultiFreeProbe(8)
+		if owner.id != 8
+		{
+			free(owner)
+			ret 4
+		}
+		if guard.id != 9
+		{
+			free(owner)
+			ret 5
+		}
+		free(owner)
+		ret 2
+	}
+	ret 0
+}
+
+fn multiFreeSharedAlias()
+{
+	owner: MultiFreeProbe = new MultiFreeProbe(11)
+	alias: MultiFreeProbe = share(owner)
+	other: MultiFreeProbe = new MultiFreeProbe(12)
+	defer { free(owner); free(alias); free(other) }
+	if owner.id != 11 or alias.id != 11 or other.id != 12 { MultiFreeTrace = -99 }
+}
+
+fn main()
+{
+	MultiFreeDeaths = 0
+	MultiFreeTrace = 0
+	if multiFreeLifo() != 0 or MultiFreeDeaths != 3 or MultiFreeTrace != 312 { exit(1) }
+	if multiFreeReplace() != 0 or MultiFreeDeaths != 6 { exit(2) }
+	if multiFreeReturn(true) != 1 or MultiFreeDeaths != 8 { exit(3) }
+	if multiFreeReturn(false) != 0 or MultiFreeDeaths != 10 { exit(4) }
+	if multiFreeShadowReturn() != 2 or MultiFreeDeaths != 13 { exit(5) }
+	multiFreeSharedAlias()
+	if MultiFreeDeaths != 15 or MultiFreeTrace < 0 { exit(6) }
+	println("manual deferred multi-free block ok")
+	eprintln("manual deferred multi-free block stderr ok")
+}

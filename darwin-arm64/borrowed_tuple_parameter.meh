@@ -1,0 +1,17 @@
+@mod borrowed_tuple_parameter
+mut Destroyed:int64
+class BorrowedTupleParameterProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() { Destroyed += 1 } }
+fn inspectBorrowedPair[T](pair:borrow[T]) int64 {
+	probe, text = pair
+	ret probe.value + len(text)
+}
+fn inspectLocalPair() {
+	pair = (new BorrowedTupleParameterProbe(1), "x")
+	if inspectBorrowedPair(pair) != 2 { exit(1) }
+	if Destroyed != 0 { exit(2) }
+}
+fn main() {
+	inspectLocalPair()
+	if Destroyed != 1 { exit(3) }
+	println("borrowed tuple parameter ok: " + Destroyed.str())
+}

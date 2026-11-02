@@ -1,0 +1,12 @@
+passed native scoped close broadcast
+passed native state transitions
+passed llvm coro_arena_stress
+passed llvm stack_migration
+passed llvm frame_root_homes
+passed llvm select_unbuffered_direct
+passed llvm scoped_owner_cancel
+passed llvm scoped close broadcast
+passed llvm state transitions
+passed darwin_arm64_coroutine_arguments
+passed darwin_arm64_coroutine_scalar_inline
+passed coro_context_abi

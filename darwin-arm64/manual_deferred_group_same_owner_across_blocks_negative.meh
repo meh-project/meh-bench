@@ -1,0 +1,10 @@
+@manual
+@mod manual_defer_group_duplicate_sites
+class GroupDuplicateSitesOwner { fn Read() int64 { ret 1 } }
+fn runGroupDuplicateSites()
+{
+	owner:GroupDuplicateSitesOwner = new GroupDuplicateSitesOwner
+	defer { free(owner) }
+	defer { free(owner) }
+}
+fn main() { runGroupDuplicateSites() }

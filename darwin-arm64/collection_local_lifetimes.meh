@@ -1,0 +1,94 @@
+mut collectionGlobal:[]string
+fn collectionPublish()
+{
+	items = ["global" + " list"]
+	collectionGlobal = items
+}
+fn collectionForward(items:[]string) []string { ret items }
+fn collectionBorrow(items:[]string) borrow(items) []string { ret items }
+fn collectionInspect(items:borrow[[]string]) int64 { ret len(items) }
+fn collectionInspectOwned(items:[]string) int64 { ret len(items) }
+fn collectionRebind(items:borrow[[]string]) int64
+{
+	items = ["replacement" + " argument"]
+	ret len(items[0])
+}
+fn collectionPair(items:[]string) []string, int64 { ret items, len(items) }
+fn collectionBytes() []byte { ret bytes(4096) }
+fn collectionMap() map[string]string
+{
+	values = new(map[string]string)
+	values["key"] = "fresh" + " map"
+	ret values
+}
+fn collectionClosure() fn () int64
+{
+	items = ["captured" + " list"]
+	ret fn () int64 { ret len(items[0]) }
+}
+interface CollectionInspector { fn inspect(items:[]string) int64 }
+class CollectionMethods
+{
+	fn inspect(items:[]string) int64 { ret len(items[0]) }
+	fn rebind(items:[]string) int64
+	{
+		items = ["method" + " replacement"]
+		ret len(items[0])
+	}
+}
+
+fn main() int64
+{
+	collectionPublish()
+	root = ["root" + " list"]
+	alias = collectionForward(root)
+	root = ["replaced" + " list"]
+	if alias[0] != "root list" { ret 1 }
+	root, alias = alias, root
+	if root[0] != "root list" or alias[0] != "replaced list" { ret 2 }
+	root[0] = "updated" + " list"
+	if collectionInspect(root) != 1 or collectionRebind(root) != 20 or root[0] != "updated list" { ret 3 }
+	owned = collectionBorrow(["borrowed" + " temporary"])
+	nested = collectionBorrow(collectionBorrow(["nested" + " temporary"]))
+	if owned[0] != "borrowed temporary" or nested[0] != "nested temporary" { ret 4 }
+	paired, count = collectionPair(["pair" + " result"])
+	if count != 1 or paired[0] != "pair result" { ret 5 }
+	_, count = collectionPair(["discarded" + " result"])
+	if count != 1 { ret 6 }
+	collectionForward(["unused" + " result"])
+	_, count = ["unused" + " literal"], 7
+	if count != 7 or len(collectionBytes()) != 4096 { ret 7 }
+	values = new(map[string]string)
+	values["key"] = "map" + " value"
+	mapAlias = values
+	free(values)
+	if mapAlias["key"] != "map value" { ret 8 }
+	methods = new CollectionMethods
+	if methods.inspect(["method" + " argument"]) != 15 or methods.rebind(root) != 18 or root[0] != "updated list" { ret 9 }
+	inspector:CollectionInspector = methods
+	if inspector.inspect(["interface" + " argument"]) != 18 { ret 10 }
+	callback:fn ([]string) int64 = collectionInspectOwned
+	if callback(["function" + " argument"]) != 1 { ret 11 }
+	closure = collectionClosure()
+	if closure() != 13 { ret 12 }
+	for items = [["nested" + " item"]]
+	{
+		if items[0] != "nested item" { ret 13 }
+	}
+	for item = collectionForward(["iterated" + " temporary"])
+	{
+		if item != "iterated temporary" { ret 14 }
+	}
+	for i = 0; i < 1000; i += 1
+	{
+		fresh = collectionForward(["reused" + " allocation"])
+		if fresh[0] != "reused allocation" or owned[0] != "borrowed temporary" or paired[0] != "pair result" or closure() != 13 { ret 15 }
+	}
+	if len(collectionGlobal) != 1 or collectionGlobal[0] != "global list" { ret 16 }
+	empty:[]string
+	if len(empty) != 0 or empty.len() != 0 { ret 17 }
+	if len(collectionMap()) != 1 or collectionMap().len() != 1 or collectionBytes().len() != 4096 { ret 18 }
+	println("collection local lifetimes ok")
+	eprintln("collection local lifetimes stderr ok")
+	ret 0
+}

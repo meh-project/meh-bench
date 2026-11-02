@@ -1,0 +1,21 @@
+extern fn llabs(value:int64) int64
+
+fn pressure(count:int64) int64
+{
+	a:int64 = 1; b:int64 = 2; c:int64 = 3; d:int64 = 4
+	e:int64 = 5; f:int64 = 6; g:int64 = 7; h:int64 = 8
+	j:int64 = 9; k:int64 = 10; l:int64 = 11; m:int64 = 12
+	for i = 0; i < count; i += 1
+	{
+		delta = llabs(i % 31 - 15)
+		a = (a * 3 + delta) % 65521; b = (b * 5 + delta) % 65521
+		c = (c * 7 + delta) % 65521; d = (d * 11 + delta) % 65521
+		e = (e * 13 + delta) % 65521; f = (f * 17 + delta) % 65521
+		g = (g * 19 + delta) % 65521; h = (h * 23 + delta) % 65521
+		j = (j * 29 + delta) % 65521; k = (k * 31 + delta) % 65521
+		l = (l * 37 + delta) % 65521; m = (m * 41 + delta) % 65521
+	}
+	ret a + b + c + d + e + f + g + h + j + k + l + m
+}
+
+fn main() { println(pressure(2000000)) }

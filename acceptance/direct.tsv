@@ -1,0 +1,19 @@
+# id	platform	arch	backends	scope	timeout_seconds	kind	entry
+darwin-interface-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/iface.meh
+darwin-channel-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/chan.meh
+darwin-qualified-matrix	darwin	arm64	direct	host	180	meh-test	tests/lang/matrix/qualified.meh
+darwin-list-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/list.meh
+darwin-string-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/string.meh
+darwin-scalar-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/scalar.meh
+darwin-struct-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/struct.meh
+darwin-map-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/map.meh
+darwin-buffer-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/buffer.meh
+darwin-set-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/set.meh
+darwin-sync-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/sync.meh
+darwin-free-builtins-matrix	darwin	arm64	direct	host	120	meh-test	tests/lang/matrix/free.meh
+darwin-variadic-calls	darwin	arm64	direct	host	120	meh-test	tests/toolchain/varargs.meh
+darwin-variadic-ownership	darwin	arm64	direct	host	180	meh-run-leakcheck	tests/toolchain/varargs_managed.meh
+darwin-stack-arguments	darwin	arm64	direct+llvm	host	180	darwin-check	check_stack_arguments
+darwin-dynamic-loop-defers	darwin	arm64	direct+llvm	host	180	darwin-check	check_dynamic_loop_defers
+darwin-select-channels	darwin	arm64	direct	host	300	darwin-check	check_select_channels
+darwin-raw-string-slots	darwin	arm64	direct+llvm	host	300	raw-string-slots	darwin-arm64-raw-string-slots

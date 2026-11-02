@@ -1,0 +1,222 @@
+diff --git a/mehc/arm64_runtime_inputs.meh b/mehc/arm64_runtime_inputs.meh
+new file mode 100644
+index 00000000..2744548a
+--- /dev/null
++++ b/mehc/arm64_runtime_inputs.meh
+@@ -0,0 +1,186 @@
++@dot os
++@dot strings
++@dot json
++@dot compiler
++@dot syntax
++@mod mehc
++
++// Discovery records supplement, rather than replace, ordinary content keys.
++// Only the generated runtime wrapper uses them; unsupported analysis effects
++// and every missing or malformed record fall back to the full frontend.
++fn arm64RuntimeInputPath(primary:string, o:BuildOptions) string
++{
++	if o.freestanding or !o.libraryWholeObject or o.sharedLibrary or o.libraryNameOverride != "meh_runtime" { ret "" }
++	if Base(primary) != "meh_runtime_static.meh" or primary != PathJoin(dirOf(o.output), "meh_runtime_static.meh") { ret "" }
++	ret PathJoin(dirOf(primary), "inputs-draft.json")
++}
++
++// Observe candidate paths even when absent, so a new earlier import or target
++// variant invalidates discovery. Contents are checked by the ordinary key.
++fn arm64RuntimeWatch(path:string) string, bool
++{
++	out = cacheField(path)
++	if !Exists(path) { ret out + "missing", true }
++	if !Isdir(path) { ret out + "file", true }
++	entries, err = Readdir(path)
++	if err != nil { ret "", false }
++	out += "directory"
++	for entry = SortStrings(entries)
++	{
++		full = PathJoin(path, entry)
++		if HasSuffix(entry, ".meh") or Isdir(full) { out += cacheField(entry) + cacheField(Isdir(full).str()) }
++	}
++	ret out, true
++}
++
++fn arm64RuntimeDiscovery(record:JsonValue, primary:string, stdlib:string) string, bool
++{
++	absolute, err = AbsPath(primary)
++	if err != nil or record.Get("primary").Str() != absolute { ret "", false }
++	base = Dir(absolute)
++	root = workspaceRoot(base)
++	out = cacheField(root)
++	// Additional wrapper siblings may introduce build blocks or module graphs.
++	// Leave those nonstandard cache directories to the ordinary frontend.
++	files = cacheWorkspaceFiles(base)
++	if len(files) != 1 or files[0] != absolute or Exists(PathJoin(base, "meh.mod")) { ret "", false }
++	dirs = record.Get("directories")
++	imports = record.Get("imports")
++	if !dirs.IsArray() or !imports.IsArray() { ret "", false }
++	paths = new(map[string]bool)
++	for i = 0; i < dirs.Len(); i += 1
++	{
++		if !dirs.At(i).IsString() { ret "", false }
++		paths[dirs.At(i).Str()] = true
++	}
++	for i = 0; i < imports.Len(); i += 1
++	{
++		item = imports.At(i)
++		if !item.Get("name").IsString() or !item.Get("base").IsString() { ret "", false }
++		name = item.Get("name").Str()
++		dir = item.Get("base").Str()
++		if HasPrefix(name, "./")
++		{
++			stem = PathJoin(dir, Substring(name, 2, len(name) - 2))
++			paths[stem] = true; paths[stem + ".meh"] = true
++			continue
++		}
++		if IndexOf(name, "/") < 0 and IndexOf(name, "\\") < 0
++		{
++			module = StdlibModulePath(name, stdlib)
++			out += cacheField(name) + cacheField(module)
++			if len(module) > 0 { paths[module] = true }
++		}
++		// Both inc and dot sites watch all project candidates. Over-invalidation
++		// is preferable to duplicating the resolver's precedence decisions.
++		if len(root) > 0 { paths[PathJoin(root, name)] = true; paths[PathJoin(root, name + ".meh")] = true }
++		for
++		{
++			paths[PathJoin(dir, name)] = true; paths[PathJoin(dir, name + ".meh")] = true
++			if len(root) == 0 or dir == root { break }
++			up = Dir(dir)
++			if up == dir or len(up) == 0 { break }
++			dir = up
++		}
++		paths[PathJoin(stdlib, name)] = true; paths[PathJoin(stdlib, name + ".meh")] = true
++	}
++	ordered = new([]string)
++	for path, _ = paths { append(ordered, path) }
++	for path = SortStrings(ordered)
++	{
++		observation, ok = arm64RuntimeWatch(path)
++		if !ok { ret "", false }
++		out += cacheField(observation)
++	}
++	ret out, true
++}
++
++fn arm64RememberRuntimeInputs(primary:string, o:BuildOptions, a:Analyzer, sources:[]string, flags:string)
++{
++	path = arm64RuntimeInputPath(primary, o)
++	if len(path) == 0 or len(a.moduleSources) > 0 or len(a.embedNodes) > 0 or len(a.dynlibs) > 0 { ret }
++	for n = a.moduleItems
++	{
++		if n.kind != N.Directive { continue }
++		if n.text != "mod" and n.text != "inc" and n.text != "dot" and n.text != "testinc" and n.text != "asm" and n.text != "impl" and n.text != "link" { ret }
++	}
++	record = NewObject()
++	record.Set("version", NewString("1"))
++	absolute, err = AbsPath(primary)
++	if err != nil { ret }
++	record.Set("primary", NewString(absolute))
++	record.Set("flags", NewString(flags))
++	record.Set("key", NewString(cacheKey(sources, flags)))
++	inputs = NewArray(); directories = NewArray(); imports = NewArray()
++	seen = new(map[string]bool)
++	for source = sources
++	{
++		inputs.Append(NewString(source))
++		dir, dirErr = AbsPath(Dir(source))
++		if dirErr != nil { ret }
++		if !seen[dir] { seen[dir] = true; directories.Append(NewString(dir)) }
++	}
++	names = new([]string)
++	for name, _ = a.importSites { append(names, name) }
++	for name = SortStrings(names)
++	{
++		n = a.importSites[name]
++		dir = Dir(absolute)
++		if len(n.source) > 0
++		{
++			dir, err = AbsPath(Dir(n.source))
++			if err != nil { ret }
++		}
++		item = NewObject(); item.Set("name", NewString(name)); item.Set("base", NewString(dir)); imports.Append(item)
++	}
++	record.Set("sources", inputs); record.Set("directories", directories); record.Set("imports", imports)
++	fingerprint, ok = arm64RuntimeDiscovery(record, primary, stdlibOrDiePath(o.stdlib))
++	if !ok { ret }
++	record.Set("discovery", NewString(fingerprint))
++	writeCacheText(path, Marshal(record), "runtime input discovery")
++}
++
++fn arm64TryRuntimeInputs(primary:string, o:BuildOptions, request:string) bool
++{
++	text, err = Readfile(PathJoin(dirOf(primary), "inputs.json"))
++	if err != nil { ret false }
++	record, parseErr = json.Parse(text)
++	if parseErr != nil or !record.IsObject() or record.Get("version").Str() != "1" or record.Get("request").Str() != request { ret false }
++	cachedKey, keyErr = Readfile(PathJoin(buildCacheDir(primary, false, o), stemName(o.output) + ".key"))
++	if keyErr != nil or !record.Get("key").IsString() or Trim(cachedKey) != record.Get("key").Str() { ret false }
++	fingerprint, ok = arm64RuntimeDiscovery(record, primary, stdlibOrDiePath(o.stdlib))
++	if !ok or !record.Get("discovery").IsString() or record.Get("discovery").Str() != fingerprint { ret false }
++	header, headerErr = Readfile(PathJoin(dirOf(o.output), "meh_runtime.h"))
++	if headerErr != nil or !record.Get("header").IsString() or record.Get("header").Str() != hashStr(header)
++	{
++		// The ordinary static cache requires a header but does not repair a
++		// damaged existing one. Rebuild rather than blessing its current bytes.
++		o.force = true
++		ret false
++	}
++	values = record.Get("sources")
++	if !values.IsArray() or values.Len() == 0 or !record.Get("flags").IsString() { ret false }
++	sources = new([]string)
++	for i = 0; i < values.Len(); i += 1
++	{
++		if !values.At(i).IsString() { ret false }
++		source = values.At(i).Str()
++		_, readErr = Readfile(source)
++		if readErr != nil { ret false }
++		append(sources, source)
++	}
++	ret cacheArtifact(buildCacheDir(primary, false, o), stemName(o.output), o.output, sources, record.Get("flags").Str(), selectedTarget(o), true)
++}
++
++fn arm64SealRuntimeInputs(primary:string, o:BuildOptions, request:string)
++{
++	path = arm64RuntimeInputPath(primary, o)
++	text, err = Readfile(path)
++	if err != nil { ret }
++	record, parseErr = json.Parse(text)
++	if parseErr != nil or !record.IsObject() { ret }
++	header, headerErr = Readfile(PathJoin(dirOf(o.output), "meh_runtime.h"))
++	if headerErr != nil { ret }
++	record.Set("request", NewString(request)); record.Set("header", NewString(hashStr(header)))
++	writeCacheText(PathJoin(dirOf(primary), "inputs.json"), Marshal(record), "runtime inputs")
++}
+diff --git a/mehc/arm64_runtime_library.meh b/mehc/arm64_runtime_library.meh
+index 288c5a9a..4cff8715 100644
+--- a/mehc/arm64_runtime_library.meh
++++ b/mehc/arm64_runtime_library.meh
+@@ -42,7 +42,13 @@ fn buildDarwinArm64StaticRuntime(o:BuildOptions) string, int64
+ 	text = "@inc runtime\n@mod runtime\nfn MehCompilerABI() int64 { ret " + compilerAbiValue().str() + " }\n"
+ 	if Writefile(source, text) != nil { diagnosticMessage("error: could not write static runtime wrapper"); ret "", 1 }
+ 	no.output = PathJoin(cache, "libmeh_runtime.a")
++	request = key + cacheField(no.sourceDirectory.str())
++	if arm64TryRuntimeInputs(source, no, request) { reportBuildCached(no.output, no); ret no.output, 0 }
++	draft = arm64RuntimeInputPath(source, no)
++	Remove(draft)
++	canSeal = !Exists(draft)
+ 	rc = cmdBuildSharedMehLibrary([source], no)
+ 	if rc != 0 { ret "", rc }
++	if canSeal { arm64SealRuntimeInputs(source, no, request) }
+ 	ret no.output, 0
+ }
+diff --git a/mehc/build_core.meh b/mehc/build_core.meh
+index 3a503232..ac76ae93 100644
+--- a/mehc/build_core.meh
++++ b/mehc/build_core.meh
+@@ -1659,6 +1659,7 @@ fn buildItems(items:[]Node, primary:string, specPath:string, o:BuildOptions) int
+ 		}
+ 	}
+ 	if !o.freestanding { flags = buildFlags(o) + cacheField(libraryName) + cacheField(a.moduleName) + cacheField(libraryMode.str()) + cacheField(Base(outPath)) }
++	arm64RememberRuntimeInputs(primary, o, a, sources, flags)
+ 	if !objectOnly and !o.force and !o.freestanding
+ 	{
+ 		// Direct debug bundles need the linked objects, which are removed

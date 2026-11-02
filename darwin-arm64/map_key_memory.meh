@@ -1,0 +1,15 @@
+fn main() int64
+{
+	values = new(map[string]int64)
+	values["kept"] = 42
+	for i = 0; i < 400000; i += 1
+	{
+		value, found = values["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str()]
+		if found or value != 0 { ret 1 }
+		value = values["ke" + "pt"]
+		if value != 42 { ret 2 }
+	}
+	println("map key memory ok")
+	eprintln("map key memory stderr ok")
+	ret 0
+}

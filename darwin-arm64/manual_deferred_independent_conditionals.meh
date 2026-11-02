@@ -1,0 +1,38 @@
+@mod manual_deferred_independent_conditionals
+
+mut deaths: int64 = 0
+mut notes: int64 = 0
+
+class IndependentConditionalOwner
+{
+	fn deinit() { deaths += 1 }
+}
+
+@auto fn consumeIndependentConditionalOwner(value: take IndependentConditionalOwner)
+{
+	free(value)
+}
+
+@auto fn recordIndependentConditionalNote()
+{
+	notes += 1
+}
+
+@manual fn runIndependentConditionals(transfer: bool, unrelated: bool)
+{
+	owner: IndependentConditionalOwner = new IndependentConditionalOwner
+	if transfer { defer consumeIndependentConditionalOwner(owner) }
+	if unrelated { defer recordIndependentConditionalNote() }
+	if !transfer { free(owner) }
+}
+
+fn main()
+{
+	runIndependentConditionals(true, true)
+	runIndependentConditionals(true, false)
+	runIndependentConditionals(false, true)
+	runIndependentConditionals(false, false)
+	if deaths != 4 or notes != 2 { exit(1) }
+	println("independent manual defer conditions ok")
+	eprintln("independent manual defer conditions stderr ok")
+}

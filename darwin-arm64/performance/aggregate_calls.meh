@@ -1,0 +1,25 @@
+struct Sample { first:int64; second:int64; third:int64 }
+
+fn sample(value:int64) Sample
+{
+	ret new Sample{first:value, second:value + 1, third:value + 2}
+}
+
+fn combine(left:Sample, right:Sample, bias:int64) Sample
+{
+	ret new Sample{first:left.first + right.third, second:left.second + right.second,
+		third:left.third + right.first + bias}
+}
+
+fn checksum(count:int64) int64
+{
+	total:int64 = 0
+	for i = 0; i < count; i += 1
+	{
+		value = combine(sample(i % 251), combine(sample(i % 127), sample(i % 31), 3), 7)
+		total += value.first + value.second + value.third
+	}
+	ret total
+}
+
+fn main() { println(checksum(2000000)) }

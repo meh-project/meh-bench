@@ -1,0 +1,3 @@
+cohort	warm_pairs	baseline_median_s	candidate_median_s	paired_median_change_pct	paired_p025_pct	paired_p975_pct	baseline_median_reported_maxrss_bytes	candidate_median_reported_maxrss_bytes	baseline_median_job_user_s	baseline_median_job_system_s	candidate_median_job_user_s	candidate_median_job_system_s
+compiler-pairs	7	96.460000000	96.690000000	0.217548949	0.093138777	0.384136213	923975680.000000000	924041216.000000000	91.65	4.95	91.59	5.07
+compiler-confirmation	15	96.350000000	96.260000000	-0.167032049	-0.526913937	0.239558379	923959296.000000000	924041216.000000000	91.61	4.84	91.58	4.87

@@ -1,0 +1,8 @@
+@mod invalid_call_argument
+fn makeInitialValue(seed:int64) int64 { ret seed }
+fn invalidCallArgument()
+{
+	value = makeInitialValue("bad")
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value + index } }
+}
+fn main() { invalidCallArgument() }

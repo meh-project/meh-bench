@@ -1,0 +1,25 @@
+@mod inferred_name_numeric_chain
+fn runNumericNames(early:bool) int64
+{
+	unrelated = 901
+	if unrelated != 901 { exit(10) }
+	a:int64 = 3
+	b = a
+	c = b
+	for index:int64 = 0; index < 2; index += 1
+	{
+		value = index
+		defer { b += value + 1; c += b; println("deferred=" + value.str() + ":" + b.str() + ":" + c.str()) }
+	}
+	a = 40
+	b = 50
+	c = 60
+	if early { ret c }
+	ret c
+}
+fn main()
+{
+	if runNumericNames(true) != 60 or runNumericNames(false) != 60 { exit(1) }
+	println("inferred numeric name cells ok")
+	eprintln("inferred numeric name cells stderr ok")
+}

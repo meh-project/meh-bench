@@ -1,0 +1,49 @@
+@mod defer_generic_index_argument
+
+mut GenericIndexTrace: int64 = 0
+mut GenericMapIndexTrace: int64 = 0
+mut GenericStringIndexTrace: int64 = 0
+
+fn identity[T](value: T) T { ret value }
+
+fn captureIndexedGenericValues()
+{
+	values: []int64 = [10, 20]
+	for index: int64 = 0; index < len(values); index += 1
+	{
+		value = identity(values[index])
+		defer { GenericIndexTrace = GenericIndexTrace * 10 + value }
+	}
+}
+
+fn captureGenericMapIndexes()
+{
+	values: map[int64]uint8 = map[int64]uint8{ 0: 65, 1: 66 }
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = identity(values[index])
+		defer { GenericMapIndexTrace = GenericMapIndexTrace * 100 + int64(value) }
+	}
+}
+
+fn captureGenericStringIndexes()
+{
+	value: string = "AB"
+	for index: int64 = 0; index < 2; index += 1
+	{
+		item = identity(value[index])
+		defer { GenericStringIndexTrace = GenericStringIndexTrace * 100 + int64(item) }
+	}
+}
+
+fn main()
+{
+	captureIndexedGenericValues()
+	if GenericIndexTrace != 210 { exit(1) }
+	captureGenericMapIndexes()
+	if GenericMapIndexTrace != 6665 { exit(2) }
+	captureGenericStringIndexes()
+	if GenericStringIndexTrace != 6665 { exit(3) }
+	println("defer generic index argument ok")
+	eprintln("defer generic index argument stderr ok")
+}

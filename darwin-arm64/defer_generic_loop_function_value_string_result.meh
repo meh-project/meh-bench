@@ -1,0 +1,32 @@
+@mod defer_generic_loop_function_value_string_result
+
+mut FunctionValueLoopStringTrace: string = ""
+
+fn makeFunctionValueLoopString(value: int64) string
+{
+	ret value.str()
+}
+
+fn identityFunctionValueLoopString[T](value: T) T
+{
+	ret value
+}
+
+fn captureFunctionValueLoopStrings()
+{
+	factory: fn (int64) string = makeFunctionValueLoopString
+	for index: int64 = 1; index <= 2; index += 1
+	{
+		value = identityFunctionValueLoopString(factory(index))
+		defer { FunctionValueLoopStringTrace += value }
+	}
+}
+
+fn main()
+{
+	captureFunctionValueLoopStrings()
+	if FunctionValueLoopStringTrace != "21" { exit(1) }
+	FunctionValueLoopStringTrace = ""
+	println("defer generic loop function value string result ok")
+	eprintln("defer generic loop function value string result stderr ok")
+}

@@ -1,0 +1,2 @@
+@mod provider
+fn privateInitialValue(seed:int64) int64 { ret seed }

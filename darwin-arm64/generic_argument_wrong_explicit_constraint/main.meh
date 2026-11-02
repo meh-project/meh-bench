@@ -1,0 +1,3 @@
+@mod main
+fn IntegerOnly[T:integer](value:T) T { ret value }
+fn main() { _ = IntegerOnly[string]("bad") }

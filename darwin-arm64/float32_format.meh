@@ -1,0 +1,41 @@
+mut Float32FormatCalls:int64
+mut Float32FormatDeaths:int64
+mut Float32FormatGlobal:float32 = 1.25
+class Float32FormatBox
+{
+	value:float32
+	fn init(value:float32) { self.value = value }
+	fn render() string { ret format("{:.2f}", self.value) }
+	fn deinit() { Float32FormatDeaths += 1 }
+}
+fn float32FormatValue(value:float32) float32 { Float32FormatCalls += 1; ret value }
+fn float32FormatTemplate() string { Float32FormatCalls += 10; ret "{}:{}:{:.2f}" }
+fn float32FormatPair(value:float32) string, error { ret format("{:.2f}", value), nil }
+fn float32FormatRound()
+{
+	Float32FormatCalls = 0
+	text = format(float32FormatTemplate(), format("{:.2f}", float32FormatValue(float32(1.25))), float32FormatValue(float32(2.5)), float32FormatValue(float32(3.75)))
+	if text != "1.25:2.5:3.75" or Float32FormatCalls != 13 { exit(1) }
+	box = new Float32FormatBox(float32(4.25))
+	if box.render() != "4.25" { exit(2) }
+	if format("{} {:.2f}", Float32FormatGlobal, new Float32FormatBox(float32(5.5)).value) != "1.25 5.50" { exit(3) }
+	returned, problem = float32FormatPair(float32(6.25))
+	if returned != "6.25" or problem != nil { exit(4) }
+}
+fn main()
+{
+	if format("{} {} {}", float32(1.25), float32(2.5), float32(3.75)) != "1.25 2.5 3.75" { exit(5) }
+	if format("{:.3a} {:+08.2f}", float32(1.5), float32(-1.5)) != "0x1.800p+0 -0001.50" { exit(6) }
+	narrow = float32(0.1)
+	if format("{:.17g}", narrow) != format("{:.17g}", float64(narrow)) { exit(7) }
+	unrounded:float32 = 16777217
+	if format("{:.0f}", unrounded) != "16777217" or format("{:.0f}", float32(unrounded)) != "16777216" { exit(8) }
+	zero = float32(-0.0)
+	notNumber = float32(nan())
+	positive = float32(inf(1))
+	negative = float32(inf(-1))
+	if format("{}:{}:{}:{}", zero, notNumber, positive, negative) != format("{}:{}:{}:{}", float64(zero), float64(notNumber), float64(positive), float64(negative)) { exit(9) }
+	for i = 0; i < 10000; i += 1 { float32FormatRound() }
+	if Float32FormatDeaths != 20000 { exit(10) }
+	println("float32 format ok")
+}

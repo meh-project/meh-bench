@@ -1,0 +1,4 @@
+configuration	wall_s	user_s	system_s	bsd_peak_rss_bytes	sampled_compiler_peak_rss_bytes	sampled_tree_peak_rss_bytes	samples	executable_bytes	loaded_section_bytes
+baseline	122.31	116.33	5.47	973144064	973144064	1136001024	1457	11700432	11349193
+candidate	113.84	107.93	5.43	972537856	903315456	1132036096	1351	11700432	11348618
+llvm	335.19	414.33	12.34	6552174592	6497566720	10703323136	3942	25266960	25004125

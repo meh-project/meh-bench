@@ -1,0 +1,34 @@
+// The deep expressions enlarge direct frames enough to force migration from
+// the default coroutine arena while channel runtime calls hold value addresses.
+fn channelStackReceive(c:chan[int64], done:chan[int64])
+{
+	value = c.recv()
+	if 1 + (2 + (3 + (4 + 5))) != 15 { exit(1) }
+	done <- value
+}
+
+fn channelStackSend(c:chan[int64])
+{
+	if 1 + (2 + (3 + (4 + 5))) != 15 { exit(2) }
+	c.send(9)
+}
+
+fn main()
+{
+	for index = 0; index < 2000; index += 1
+	{
+		c = new(chan[int64])
+		done = new(chan[int64], 1)
+		receiver = co channelStackReceive(c, done)
+		select { case c <- 8: nil }
+		if done.recv() != 8 { exit(3) }
+		wait(receiver)
+		sender = co channelStackSend(c)
+		if c.recv() != 9 { exit(4) }
+		wait(sender)
+		free(c)
+		free(done)
+	}
+	println("channel stack migration ok")
+	eprintln("channel stack migration stderr ok")
+}

@@ -1,0 +1,11 @@
+isolated compiler/tool/library installation passed
+darwin_arm64_asan: started
+darwin_arm64_asan: passed
+darwin_arm64_ubsan: started
+darwin_arm64_ubsan: passed
+direct_tsan: started
+direct_tsan: passed
+darwin_arm64_machine_pipeline: started
+darwin_arm64_machine_pipeline: passed
+darwin_arm64_runtime_pipeline_cache: started
+darwin_arm64_runtime_pipeline_cache: passed

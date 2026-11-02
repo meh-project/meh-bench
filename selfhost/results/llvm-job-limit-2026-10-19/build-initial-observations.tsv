@@ -1,0 +1,5 @@
+cohort	builder	initial_wall_s	initial_job_user_s	initial_job_system_s	reported_maxrss_bytes	executable_bytes
+compiler-pairs	baseline	107.98	102.47	5.35	971751424	11597168
+compiler-pairs	candidate	107.67	102.52	5.13	971767808	11597168
+compiler-confirmation	baseline	108.16	102.47	5.54	971751424	11597168
+compiler-confirmation	candidate	108.55	102.70	5.53	971767808	11597168

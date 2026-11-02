@@ -1,0 +1,40 @@
+@mod defer_generic_nullable_result_match_loop
+
+class NullableResultBox
+{
+	value: int64
+}
+
+fn genericNullableResultPair[T](value: T, fail: bool) T, error
+{
+	if fail { ret value, error("failed") }
+	ret value, nil
+}
+
+fn identityNullableResult[T](value: T) T
+{
+	ret value
+}
+
+fn captureNullableResultLoop()
+{
+	box = new NullableResultBox
+	box.value = 7
+	for i: int64 = 0; i < 2; i += 1
+	{
+		value = identityNullableResult(match genericNullableResultPair(box, i == 1)
+		{
+			OK(result, _): result
+			Err(_): nil
+		})
+		defer { if value != nil { println(value.value) } }
+	}
+	free(box)
+}
+
+fn main()
+{
+	captureNullableResultLoop()
+	println("nullable generic result-match loop defer ok")
+	eprintln("nullable generic result-match loop defer stderr ok")
+}

@@ -1,0 +1,2 @@
+Verified 704 same-path control and programme resource payload files after independent extraction. Caches and Mach-O/archive binaries omitted; recorded identities retained.
+resource-evidence.tgz 9887031 bytes SHA256 94c481897336595225524bb6ae426388f538c7fe29f4bdbc1debd6439d9e3769

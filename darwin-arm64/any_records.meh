@@ -1,0 +1,62 @@
+mut AnyRecordDeaths:int64
+interface AnyRecordReader { fn read() int64 }
+class AnyRecordProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn read() int64 { ret self.code }
+	fn deinit() { AnyRecordDeaths += 1 }
+}
+struct AnyRecordLeaf { reader:AnyRecordReader }
+struct AnyRecordValue { leaf:AnyRecordLeaf; callback:fn (int64) int64; boxed:any; tag:string; tokens:[]string; code:int64 }
+fn makeAnyRecord(code:int64) AnyRecordValue
+{
+	probe = new AnyRecordProbe(code)
+	ret new AnyRecordValue{leaf:new AnyRecordLeaf{reader:probe}, callback:fn (extra:int64) int64 { ret probe.code + extra }, boxed:probe, tag:"record", tokens:["token"], code:code}
+}
+fn anyRecordRound()
+{
+	value = makeAnyRecord(7)
+	boxed:any = value
+	value.code = 99
+	value.tag = "changed"
+	value.tokens = ["changed"]
+	value = new AnyRecordValue
+	values = map[string]any{ "value":boxed, "wrong":int64(8), "nil":nil }
+	boxed = nil
+	copy, found = values["value":AnyRecordValue]
+	if !found or copy.code != 7 or copy.tag != "record" or copy.tokens[0] != "token" { exit(1) }
+	copy.code = 9
+	copy.leaf.reader = nil
+	copy.callback = nil
+	original, found = values["value":AnyRecordValue]
+	if !found { exit(8) }
+	delete(values, "value")
+	if original.code != 7 or original.leaf.reader.read() != 7 or original.callback(1) != 8 { exit(2) }
+	for key = ["missing", "wrong", "nil"]
+	{
+		zero, found = values[key:AnyRecordValue]
+		if found or zero.code != 0 or zero.leaf.reader != nil or zero.callback != nil or zero.boxed != nil or len(zero.tag) != 0 or len(zero.tokens) != 0 { exit(3) }
+		_, found = values[key:AnyRecordValue]
+		if found { exit(4) }
+	}
+	items:[]any = [makeAnyRecord(8)]
+	append(items, makeAnyRecord(9))
+	for _, item = items
+	{
+		values["item"] = item
+		copy, found = values["item":AnyRecordValue]
+		if !found or copy.leaf.reader.read() != copy.code or copy.callback(1) != copy.code + 1 { exit(5) }
+		_, found = values["item":AnyRecordValue]
+		if !found { exit(6) }
+		delete(values, "item")
+	}
+	items = nil
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { anyRecordRound() }
+	if AnyRecordDeaths != 30000 { println(AnyRecordDeaths); exit(7) }
+	println("any records ok")
+	eprintln("any records stderr ok")
+}

@@ -1,0 +1,35 @@
+mut ResultChannelDeaths:int64
+
+class ResultChannelProbe
+{
+	fn deinit() { ResultChannelDeaths += 1 }
+}
+
+struct ResultChannelRecord
+{
+	channel:chan[int64]
+	probe:ResultChannelProbe
+}
+
+fn makeRecord() ResultChannelRecord, error
+{
+	ret new ResultChannelRecord{channel:new(chan[int64], 1), probe:new ResultChannelProbe}, nil
+}
+
+fn inspect()
+{
+	match makeRecord()
+	{
+		OK(value):
+		{
+			value.channel.send(63)
+			if value.channel.recv() != 63 { exit(3) }
+			free(value.channel)
+			value = new ResultChannelRecord
+		}
+		Err(_): exit(2)
+	}
+	if ResultChannelDeaths != 1 { exit(4) }
+}
+
+fn main() { inspect(); println("result match channel records ok") }

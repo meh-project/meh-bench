@@ -1,0 +1,56 @@
+mut ListLiteralCreated:int64
+mut ListLiteralDestroyed:int64
+mut LiteralNumbers:[]int64 = [1, 2, 3]
+mut LiteralStrings:[]string = ["first", "second"]
+mut LiteralFloats:[]float64 = [1.25, -2.5]
+mut LiteralBytes:[]byte = [0, 255]
+mut LiteralNarrow:[]int8 = [-128, 127]
+mut LiteralBools:[]bool = [true, false]
+mut LiteralNested:[][]string = [["inner"]]
+mut LiteralRecords:[]GlobalListRecord = [new GlobalListRecord{ text:"record" }]
+mut LiteralObjects:[]GlobalListProbe = [new GlobalListProbe(7)]
+mut UnreadListLiteral:[]GlobalListProbe = [new GlobalListProbe(11)]
+
+struct GlobalListRecord { text:string }
+
+class GlobalListProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value; ListLiteralCreated += 1 }
+	fn deinit() { ListLiteralDestroyed += 1 }
+}
+fn listLiteralWork(i:int64)
+{
+	original = LiteralStrings
+	LiteralStrings = ["payload " + i.str(), "replacement"]
+	if original[1] != "second" or LiteralStrings[1] != "replacement" { exit(1) }
+	LiteralStrings = ["first", "second"]
+	LiteralObjects = [new GlobalListProbe(i)]
+	if LiteralObjects[0].value != i { exit(2) }
+	LiteralNumbers = [i, i + 1]
+	append(LiteralNumbers, i + 2)
+	if LiteralNumbers[0] != i or LiteralNumbers[2] != i + 2 { exit(3) }
+}
+fn main() int64
+{
+	if len(LiteralNumbers) != 3 or LiteralNumbers[1] != 2 { exit(4) }
+	if len(LiteralStrings) != 2 or LiteralStrings[1] != "second" { exit(5) }
+	if LiteralFloats[0] != 1.25 or LiteralFloats[1] != -2.5 { exit(6) }
+	if LiteralBytes[0] != 0 or LiteralBytes[1] != 255 { exit(7) }
+	if LiteralNarrow[0] != -128 or LiteralNarrow[1] != 127 { exit(8) }
+	if !LiteralBools[0] or LiteralBools[1] { exit(9) }
+	if LiteralNested[0][0] != "inner" or LiteralObjects[0].value != 7 or ListLiteralCreated != 2 { exit(10) }
+	if len(LiteralRecords) != 1 or LiteralRecords[0].text != "record" { exit(14) }
+	record = LiteralRecords[0]
+	record.text = "private"
+	if LiteralRecords[0].text != "record" { exit(15) }
+	alias = LiteralNumbers
+	LiteralNumbers[1] = 9
+	if alias[1] != 9 { exit(11) }
+	for i = 0; i < 100000; i += 1 { listLiteralWork(i) }
+	if ListLiteralCreated != 100002 or ListLiteralDestroyed != 100000 { exit(12) }
+	LiteralObjects = nil
+	if ListLiteralDestroyed != 100001 { exit(13) }
+	println("global list literals ok")
+	ret 0
+}

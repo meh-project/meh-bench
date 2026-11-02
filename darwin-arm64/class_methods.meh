@@ -1,0 +1,29 @@
+class NumberBox
+{
+	value:int64
+	fn read() int64 { ret self.value }
+	fn add(delta:int64) int64 { ret self.value + delta }
+}
+
+// This same-named method must remain unreachable from NumberBox.read().
+class OtherBox
+{
+	fn read() int64
+	{
+		unused:float32 = 1.0
+		ret 0
+	}
+}
+
+fn main() int64
+{
+	box = new NumberBox
+	box.value = 41
+	if box.read() != 41 or box.add(1) != 42 { ret 1 }
+	other = new NumberBox
+	other.value = 41
+	alias = box
+	if box == other or !(box != other) or box != alias { ret 2 }
+	println("class method call ok")
+	ret 0
+}

@@ -1,0 +1,20 @@
+@mod inferred_name_bool_chain
+fn runBooleanNames() bool
+{
+	flag:bool = true
+	b = flag
+	c = b
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { b = !b; c = !c; println("deferred=" + b.str() + ":" + c.str()) }
+	}
+	b = false
+	c = true
+	ret c
+}
+fn main()
+{
+	if !runBooleanNames() { exit(1) }
+	println("inferred bool name cells ok")
+	eprintln("inferred bool name cells stderr ok")
+}

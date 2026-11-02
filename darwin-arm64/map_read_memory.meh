@@ -1,0 +1,74 @@
+mut MemoryReadDestroyed:int64
+class MemoryReadProbe
+{
+	label:string
+	fn deinit() { MemoryReadDestroyed += 1 }
+}
+fn memoryReadTexts(i:int64) map[string]string
+{
+	values = new(map[string]string)
+	values["key"] = "payload" + i.str()
+	ret values
+}
+fn memoryReadLists(i:int64) map[int64][]string
+{
+	values = new(map[int64][]string)
+	values[1] = ["payload" + i.str()]
+	ret values
+}
+fn memoryReadNested(i:int64) map[int64]map[string]string
+{
+	values = new(map[int64]map[string]string)
+	values[1] = memoryReadTexts(i)
+	ret values
+}
+fn memoryReadErrors(i:int64) map[int64]error
+{
+	values = new(map[int64]error)
+	values[1] = error("problem" + i.str())
+	ret values
+}
+fn memoryReadObjects(i:int64) map[int64]MemoryReadProbe
+{
+	values = new(map[int64]MemoryReadProbe)
+	probe = new MemoryReadProbe
+	probe.label = "object" + i.str()
+	values[1] = probe
+	ret values
+}
+fn memoryReadCases() int64
+{
+	for i = 0; i < 100000; i += 1
+	{
+		text, found = memoryReadTexts(i)["key"]
+		if !found or len(text) < 8 { ret 1 }
+		text = memoryReadTexts(i)["key"]
+		if len(text) < 8 { ret 2 }
+		list, found = memoryReadLists(i)[1]
+		if !found or len(list) != 1 or list[0] != text { ret 3 }
+		list = memoryReadLists(i)[1]
+		if list[0] != text { ret 4 }
+		nested = memoryReadNested(i)[1]
+		if nested["key"] != text { ret 5 }
+		problem, found = memoryReadErrors(i)[1]
+		if !found or problem == nil or len(problem.str()) < 8 { ret 6 }
+		probe, found = memoryReadObjects(i)[1]
+		if !found or len(probe.label) < 7 { ret 7 }
+		_, _ = memoryReadTexts(i)["key"]
+		_, _ = memoryReadLists(i)[1]
+		append(memoryReadLists(i)[1], "added")
+		memoryReadLists(i)[1].append("added")
+		delete(memoryReadTexts(i), "ke" + "y")
+		memoryReadTexts(i).delete("ke" + "y")
+	}
+	ret 0
+}
+fn main() int64
+{
+	status = memoryReadCases()
+	if status != 0 { ret status }
+	if MemoryReadDestroyed != 100000 { ret 8 }
+	println("map read memory ok")
+	eprintln("map read memory stderr ok")
+	ret 0
+}

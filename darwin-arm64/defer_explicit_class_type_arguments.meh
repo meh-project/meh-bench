@@ -1,0 +1,34 @@
+@mod defer_explicit_class_type_arguments
+
+mut ExplicitClassDeferTrace: int64 = 0
+mut ExplicitClassDeferDeaths: int64 = 0
+
+class ExplicitClassDeferProbe
+{
+	value: int64
+	fn init(value: int64) { self.value = value }
+	fn deinit() { ExplicitClassDeferDeaths += 1 }
+}
+
+fn identityExplicitClass[T](value: T) T { ret value }
+
+@manual
+fn captureExplicitClassResults()
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		value = identityExplicitClass[ExplicitClassDeferProbe](new ExplicitClassDeferProbe(index + 1))
+		defer {
+			ExplicitClassDeferTrace = ExplicitClassDeferTrace * 10 + value.value
+			free(value)
+		}
+	}
+}
+
+fn main()
+{
+	captureExplicitClassResults()
+	if ExplicitClassDeferTrace != 21 or ExplicitClassDeferDeaths != 2 { exit(1) }
+	println("defer explicit class type arguments ok")
+	eprintln("defer explicit class type arguments stderr ok")
+}

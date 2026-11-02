@@ -1,0 +1,39 @@
+diff --git a/stdlib/runtime/coro.meh b/stdlib/runtime/coro.meh
+index 91d72975..0c5f593a 100644
+--- a/stdlib/runtime/coro.meh
++++ b/stdlib/runtime/coro.meh
+@@ -2097 +2097 @@ fn coroTraceEnqueueDecision(coro:uint64)
+-fn coroEnqueueMode(coro:uint64, wake:bool, seed:bool) bool
++fn coroEnqueue(coro:uint64, wake:bool) bool
+@@ -2109,9 +2108,0 @@ fn coroEnqueueMode(coro:uint64, wake:bool, seed:bool) bool
+-	// The first spawned coroutine must be visible to a background worker. If
+-	// it stayed on this worker's local queue, an immediate blocking syscall by
+-	// its parent could prevent the worker pool from ever starting.
+-	if seed
+-	{
+-		meh_sched_publish_global(worker, coro, coro, 1, 0)
+-		if runtimeDiagnosticsEnabled { schedStatsAdd(SchedStatsSeedPublication, 1) }
+-		ret true
+-	}
+@@ -2134,5 +2124,0 @@ fn coroEnqueueMode(coro:uint64, wake:bool, seed:bool) bool
+-fn coroEnqueue(coro:uint64, wake:bool) bool
+-{
+-	ret coroEnqueueMode(coro, wake, false)
+-}
+-
+@@ -2142 +2128,14 @@ fn coroEnqueueSpawn(coro:uint64) bool
+-	ret coroEnqueueMode(coro, false, seed)
++	if !seed { ret coroEnqueue(coro, false) }
++	// The first spawned coroutine must be visible to a background worker. If
++	// it stayed on this worker's local queue, an immediate blocking syscall by
++	// its parent could prevent the worker pool from ever starting.
++	if runtimeDiagnosticsEnabled { coroTraceEnqueueDecision(coro) }
++	worker = meh_tls_worker_get()
++	if worker != uint(0) { worker = rawLoadPtr(worker, 0) }
++	meh_sched_publish_global(worker, coro, coro, 1, 0)
++	if runtimeDiagnosticsEnabled
++	{
++		if worker == uint(0) { schedStatsAdd(SchedStatsOrdinaryPublication, 1) }
++		else { schedStatsAdd(SchedStatsSeedPublication, 1) }
++	}
++	ret true

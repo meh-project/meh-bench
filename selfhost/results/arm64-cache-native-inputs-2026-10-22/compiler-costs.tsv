@@ -1,0 +1,3 @@
+role	executable_bytes	loaded_section_bytes	buildItems_entry_frame_bytes
+baseline	9732208	8734518	3248
+fixed	9732208	8730400	3280

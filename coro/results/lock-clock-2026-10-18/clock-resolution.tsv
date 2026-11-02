@@ -1,0 +1,3 @@
+clock	reported_resolution_ns	reads	zero_deltas	backwards	min_positive_ns	max_positive_ns	non_microsecond_deltas
+CLOCK_MONOTONIC	1000	200000	195370	0	1000	7000	0
+CLOCK_MONOTONIC_RAW	42	200000	108842	0	41	5791	91158

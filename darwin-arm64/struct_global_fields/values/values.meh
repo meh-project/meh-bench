@@ -1,0 +1,27 @@
+@mod values
+
+struct Leaf { code:int64; label:string }
+struct Record { leaf:Leaf }
+mut Value:Record
+mut Initial:Record = new Record{leaf:new Leaf{code:17, label:"initial"}}
+
+fn Replace() int64
+{
+	Value = new Record
+	ret 7
+}
+
+fn Check() int64
+{
+	if Initial.leaf.code != 17 or Initial.leaf.label != "initial" { ret 5 }
+	Value.leaf.code = Replace()
+	if Value.leaf.code != 7 { ret 1 }
+	copy = Value
+	copy.leaf.code = 9
+	if Value.leaf.code != 7 { ret 2 }
+	(Value).leaf.code += Replace()
+	if Value.leaf.code != 14 { ret 3 }
+	Value.leaf.label = "imported"
+	if Value.leaf.label != "imported" { ret 4 }
+	ret 0
+}

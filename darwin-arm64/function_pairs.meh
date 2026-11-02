@@ -1,0 +1,70 @@
+mut Calls:int64
+
+class Holder
+{
+	callback:fn (int64) []byte, error
+}
+
+fn success(size:int64) []byte, error
+{
+	Calls += 100
+	data = bytes(size)
+	for i = 0; i < size; i += 1 { data[i] = byte(i + 1) }
+	ret data, nil
+}
+
+fn failure(size:int64) []byte, error { Calls += 100; ret bytes(0), error("entropy failed") }
+fn current(holder:Holder) Holder { Calls += 1; ret holder }
+fn argument(size:int64) int64 { Calls += 10; ret size }
+
+fn forward(callback:fn (int64) []byte, error, size:int64) []byte, error
+{
+	data, err = callback(size)
+	ret data, err
+}
+
+fn main() int64
+{
+	callback = success
+	data, err = callback(argument(4))
+	if Calls != 110 or err != nil or len(data) != 4 or data[3] != 4 { ret 1 }
+	callback = failure
+	data, err = callback(5)
+	if Calls != 210 or err == nil or err.str() != "entropy failed" or len(data) != 0 { ret 2 }
+	callback = fn (size:int64) []byte, error { ret bytes(size), nil }
+	data, err = callback(3)
+	if err != nil or len(data) != 3 { ret 3 }
+	data, err = forward(success, 6)
+	if err != nil or len(data) != 6 or data[5] != 6 { ret 4 }
+	data, err = forward(failure, 6)
+	if err == nil or err.str() != "entropy failed" or len(data) != 0 { ret 5 }
+	holder = new Holder
+	holder.callback = success
+	Calls = 0
+	data, err = current(holder).callback(argument(5))
+	if Calls != 111 or err != nil or len(data) != 5 or data[4] != 5 { ret 6 }
+	holder.callback = failure
+	_, err = holder.callback(1)
+	if err == nil or err.str() != "entropy failed" { ret 7 }
+	holder.callback = success
+	data, _ = holder.callback(2)
+	if len(data) != 2 or data[1] != 2 { ret 8 }
+	Calls = 0
+	_, _ = holder.callback(2)
+	if Calls != 100 { ret 9 }
+	i = 0
+	for i < 3
+	{
+		loopData, loopError = holder.callback(i + 1)
+		if loopError != nil or len(loopData) != i + 1 { ret 10 }
+		i += 1
+	}
+	if Calls != 400 { ret 11 }
+	data, err = (holder.callback)(3)
+	if err != nil or len(data) != 3 or data[2] != 3 { ret 12 }
+	data, err = (callback)(2)
+	if err != nil or len(data) != 2 { ret 13 }
+	println("function pairs ok")
+	eprintln("function pairs stderr ok")
+	ret 0
+}

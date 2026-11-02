@@ -1,0 +1,42 @@
+mut ClassFieldMemoryDestroyed:int64
+
+class ClassMemoryLeaf
+{
+	text:string
+	data:[]byte
+	fn init(payload:string) { self.text = "leaf" + payload; self.data = bytes(4096) }
+	fn deinit() { ClassFieldMemoryDestroyed += 1 }
+}
+
+class ClassMemoryParent
+{
+	child:ClassMemoryLeaf
+	other:ClassMemoryLeaf
+	fn init(payload:string)
+	{
+		self.child = new ClassMemoryLeaf(payload)
+		self.other = new ClassMemoryLeaf(payload)
+	}
+}
+
+fn classFieldWork(payload:string) int64
+{
+	parent = new ClassMemoryParent(payload)
+	parent.child = parent.child
+	parent.child = new ClassMemoryLeaf(payload)
+	parent.other = nil
+	if len(parent.child.text) != 4100 or len(parent.child.data) != 4096 { ret 1 }
+	free(parent)
+	ret 0
+}
+
+fn main() int64
+{
+	payload = "abcdefghijklmnop"
+	for i = 0; i < 8; i += 1 { payload = payload + payload }
+	for i = 0; i < 20000; i += 1 { if classFieldWork(payload) != 0 { ret 1 } }
+	if ClassFieldMemoryDestroyed != 60000 { ret 2 }
+	println("class field memory ok")
+	eprintln("class field memory stderr ok")
+	ret 0
+}

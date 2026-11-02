@@ -1,0 +1,5 @@
+workload	workers	median_change_pct	p95_change_pct	rss_change_pct
+fanout	1	-2.241	-3.390	-0.095
+spawnlocal	1	-0.212	-1.011	0.007
+fanout	10	-1.186	-0.733	3.173
+pingpong	10	0.623	-2.552	0.813

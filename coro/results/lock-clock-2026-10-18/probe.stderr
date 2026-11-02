@@ -1,0 +1,8 @@
+MEHLOCKPROFILE 2
+clock_source CLOCK_MONOTONIC_RAW
+clock_resolution_ns 42
+rate 1
+untracked_hook_calls 0
+clock_errors 0
+lock 102274000 kind=state acquisitions=40000 failures=0 polls=0 wait_samples=40000 wait_ns=27670128 wait_max_ns=107250 hold_samples=40000 hold_ns=1203030 hold_max_ns=1125
+end 1

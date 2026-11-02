@@ -1,0 +1,38 @@
+// Seed a whole multiple of each short period, then copy complete words from
+// the output already produced. Word stores never cross the history-ring end.
+fn gzipInflateShortMatch(window:uint64, dst:uint64, windowPos:int64, amount:int64, distance:int64)
+{
+	copyDistance:int64 = 8
+	if distance == 3 { copyDistance = 9 }
+	else if distance > 4 { copyDistance = distance * 2 }
+	done:int64 = 0
+	for done < copyDistance and done < amount
+	{
+		value = rawLoad8(window, (windowPos - distance + 32768) & 32767)
+		rawStore8(dst, done, value)
+		rawStore8(window, windowPos, value)
+		done += 1
+		windowPos = (windowPos + 1) & 32767
+	}
+	src = dst - uint(copyDistance)
+	for done < amount
+	{
+		for done + 8 <= amount and windowPos <= 32760
+		{
+			value = rawLoad64(src, done)
+			rawStore64(dst, done, value)
+			rawStore64(window, windowPos, value)
+			done += 8
+			windowPos = (windowPos + 8) & 32767
+		}
+		if done < amount
+		{
+			value = rawLoad8(src, done)
+			rawStore8(dst, done, value)
+			rawStore8(window, windowPos, value)
+			done += 1
+			windowPos = (windowPos + 1) & 32767
+		}
+	}
+}
+

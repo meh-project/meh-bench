@@ -1,0 +1,2 @@
+mut coroArenaLock:uint64 = 7
+fn main() { println("{}", coroArenaLock) }

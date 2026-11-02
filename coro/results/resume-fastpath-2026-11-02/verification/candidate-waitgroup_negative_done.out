@@ -1,0 +1,7 @@
+runtime: waitgroup Done when the counter is already zero
+runtime: backtrace:
+  #0 at 4342433820
+  #1 at 4342220296
+  #2 at 4342220536
+  #3 at 4342386944
+  #4 at 4342490220

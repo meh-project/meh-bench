@@ -1,0 +1,32 @@
+fn keepError(value:error) error { ret value }
+class ErrorKeyHolder
+{
+	value:error
+	fn init(value:error) { self.value = value }
+	fn get() error { ret self.value }
+}
+fn main() int64
+{
+	values = new(set[error])
+	key = error("error" + int64(42).str())
+	values.add(key)
+	values.add(key)
+	if len(values) != 1 or !values.contains(key) { ret 1 }
+	values.delete(key)
+	if key.str() != "error42" { ret 2 }
+	values.add(key)
+	for value = values
+	{
+		values.delete(value)
+		if value.str() != "error42" { ret 3 }
+	}
+	if len(values) != 0 or key.str() != "error42" { ret 4 }
+	alias = key
+	copy = keepError(alias)
+	holder = new ErrorKeyHolder(copy)
+	returned = holder.get()
+	if returned.str() != "error42" or copy.str() != "error42" { ret 5 }
+	println("set error keys ok")
+	eprintln("set error keys stderr ok")
+	ret 0
+}

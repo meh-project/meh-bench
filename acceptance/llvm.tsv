@@ -1,0 +1,9 @@
+# id	platform	arch	backends	scope	timeout_seconds	kind	entry
+darwin-interface-matrix	darwin	arm64	llvm	host	120	meh-test	tests/lang/matrix/iface.meh
+darwin-external-runtime-interface-dealloc	darwin	arm64	llvm	host	120	external-runtime	llvm_external_runtime_interface_dealloc
+darwin-variadic-calls	darwin	arm64	llvm	host	120	meh-test	tests/toolchain/varargs.meh
+darwin-variadic-ownership	darwin	arm64	llvm	host	180	meh-run-leakcheck	tests/toolchain/varargs_managed.meh
+darwin-map-tuple-values-llvm	darwin	arm64	llvm	host	300	llvm-tuple-regression	map_tuple_values
+darwin-channel-tuple-values-llvm	darwin	arm64	llvm	host	300	llvm-tuple-regression	channel_tuple_values
+darwin-cancelled-frame-ownership-llvm	darwin	arm64	llvm	host	420	llvm-cancellation-regression	cancelled_frame_ownership
+darwin-channel-cancellation-ownership-llvm	darwin	arm64	llvm	host	420	llvm-cancellation-regression	channel_cancellation_ownership

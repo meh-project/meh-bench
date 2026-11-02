@@ -1,0 +1,90 @@
+mut ScalarCallbackTrace: string = ""
+fn scalarCallbackMatches(label: int64, delta: int64, expectedFlag: bool, flag: bool, s8: int8, s16: int16, s32: int32, s64: int64, u8: uint8, u16: uint16, u32: uint32, u64: uint64, f32: float32, f64: float64, nativeInt: int, nativeUint: uint, octet: byte, codepoint: rune) bool
+{
+ ret flag == expectedFlag and s8 == int8(5 + label + delta) and s16 == int16(15 + label + delta) and s32 == int32(25 + label + delta) and s64 == 35 + label + delta and u8 == uint8(45 + label + delta) and u16 == uint16(55 + label + delta) and u32 == uint32(65 + label + delta) and u64 == uint64(75 + label + delta) and f32 == float32(1.5) + float32(label) + float32(delta) and f64 == 2.5 + float64(label) + float64(delta) and nativeInt == int(85 + label + delta) and nativeUint == uint(95 + label + delta) and octet == byte(105 + label + delta) and codepoint == rune(115 + label + delta)
+}
+fn scalarCallbackTransfers()
+{
+ ScalarCallbackTrace = ""
+ for index: int64 = 0; index < 2; index += 1
+ {
+  label: int64 = index
+  flag: bool = false
+  s8: int8 = 0
+  s16: int16 = 0
+  s32: int32 = 0
+  s64: int64 = 0
+  u8: uint8 = 0
+  u16: uint16 = 0
+  u32: uint32 = 0
+  u64: uint64 = 0
+  f32: float32 = 0.0
+  f64: float64 = 0.0
+  nativeInt: int = 0
+  nativeUint: uint = 0
+  octet: byte = 0
+  codepoint: rune = 0
+  defer {
+   if !scalarCallbackMatches(label, 20, false, move(flag), take(s8), move(s16), take(s32), move(s64), take(u8), move(u16), take(u32), move(u64), take(f32), move(f64), take(nativeInt), move(nativeUint), take(octet), move(codepoint)) { exit(31) }
+   flag = true
+   s8 = int8(35 + label)
+   s16 = int16(45 + label)
+   s32 = int32(55 + label)
+   s64 = 65 + label
+   u8 = uint8(75 + label)
+   u16 = uint16(85 + label)
+   u32 = uint32(95 + label)
+   u64 = uint64(105 + label)
+   f32 = float32(1.5) + float32(label) + float32(30.0)
+   f64 = 32.5 + float64(label)
+   nativeInt = int(115 + label)
+   nativeUint = uint(125 + label)
+   octet = byte(135 + label)
+   codepoint = rune(145 + label)
+   ScalarCallbackTrace += "A" + label.str() + ";"
+  }
+  defer {
+   if !scalarCallbackMatches(label, 10, true, take(flag), move(s8), take(s16), move(s32), take(s64), move(u8), take(u16), move(u32), take(u64), move(f32), take(f64), move(nativeInt), take(nativeUint), move(octet), take(codepoint)) { exit(32) }
+   flag = false
+   s8 = int8(25 + label)
+   s16 = int16(35 + label)
+   s32 = int32(45 + label)
+   s64 = 55 + label
+   u8 = uint8(65 + label)
+   u16 = uint16(75 + label)
+   u32 = uint32(85 + label)
+   u64 = uint64(95 + label)
+   f32 = float32(1.5) + float32(label) + float32(20.0)
+   f64 = 22.5 + float64(label)
+   nativeInt = int(105 + label)
+   nativeUint = uint(115 + label)
+   octet = byte(125 + label)
+   codepoint = rune(135 + label)
+   ScalarCallbackTrace += "B" + label.str() + ";"
+  }
+  flag = true
+  s8 = int8(15 + label)
+  s16 = int16(25 + label)
+  s32 = int32(35 + label)
+  s64 = 45 + label
+  u8 = uint8(55 + label)
+  u16 = uint16(65 + label)
+  u32 = uint32(75 + label)
+  u64 = uint64(85 + label)
+  f32 = float32(1.5) + float32(label) + float32(10.0)
+  f64 = 12.5 + float64(label)
+  nativeInt = int(95 + label)
+  nativeUint = uint(105 + label)
+  octet = byte(115 + label)
+  codepoint = rune(125 + label)
+  if !scalarCallbackMatches(label, 10, true, flag, s8, s16, s32, s64, u8, u16, u32, u64, f32, f64, nativeInt, nativeUint, octet, codepoint) { exit(33) }
+ }
+}
+fn main()
+{
+ scalarCallbackTransfers()
+ if ScalarCallbackTrace != "B1;A1;B0;A0;" { exit(1) }
+ ScalarCallbackTrace = ""
+ println("scalar callback transfers ok")
+ eprintln("scalar callback transfers stderr ok")
+}

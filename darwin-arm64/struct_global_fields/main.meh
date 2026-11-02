@@ -1,0 +1,7 @@
+@inc ./values
+
+fn main()
+{
+	if values.Check() != 0 { exit(1) }
+	println("imported struct global fields ok")
+}

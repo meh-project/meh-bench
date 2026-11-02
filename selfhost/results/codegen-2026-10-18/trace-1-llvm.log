@@ -1,0 +1,70 @@
+BUILD /Users/orb/src/meh/mehc: starting
+MEH_PHASE BEGIN 1792291728114ms /Users/orb/src/meh/mehc/mehkfile analyse
+MEH_PHASE BEGIN 1792291728114ms /Users/orb/src/meh/mehc/mehkfile module-load
+MEH_PHASE END 1792291728501ms 387ms ok /Users/orb/src/meh/mehc/mehkfile module-load
+MEH_PHASE BEGIN 1792291728501ms /Users/orb/src/meh/mehc/mehkfile resolve
+MEH_PHASE END 1792291728526ms 25ms ok /Users/orb/src/meh/mehc/mehkfile resolve
+MEH_PHASE END 1792291728773ms 659ms ok /Users/orb/src/meh/mehc/mehkfile analyse
+MEH_PHASE BEGIN 1792291729635ms /Users/orb/src/meh/mehc/./arm64_any.meh build-blocks
+MEH_PHASE END 1792291729635ms 0ms ok /Users/orb/src/meh/mehc/./arm64_any.meh build-blocks
+MEH_PHASE BEGIN 1792291729636ms /Users/orb/src/meh/mehc/./arm64_any.meh analyse
+MEH_PHASE BEGIN 1792291729636ms /Users/orb/src/meh/mehc/./arm64_any.meh module-load
+MEH_PHASE END 1792291731424ms 1788ms ok /Users/orb/src/meh/mehc/./arm64_any.meh module-load
+MEH_PHASE BEGIN 1792291731424ms /Users/orb/src/meh/mehc/./arm64_any.meh resolve
+MEH_PHASE END 1792291731597ms 173ms ok /Users/orb/src/meh/mehc/./arm64_any.meh resolve
+MEH_PHASE END 1792291733212ms 3576ms ok /Users/orb/src/meh/mehc/./arm64_any.meh analyse
+BUILD /Users/orb/src/meh/mehc/./arm64_any.meh -> /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: compiling
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: generating LLVM IR
+MEH_PHASE BEGIN 1792291733227ms /Users/orb/src/meh/mehc/./arm64_any.meh ir
+MEH_PHASE BEGIN 1792291739258ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-register
+MEH_PHASE END 1792291740120ms 862ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-register
+MEH_PHASE BEGIN 1792291740120ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-declarations
+MEH_PHASE END 1792291740127ms 7ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-declarations
+MEH_PHASE BEGIN 1792291740127ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-globals
+MEH_PHASE END 1792291740131ms 4ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-globals
+MEH_PHASE BEGIN 1792291740131ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-top-level
+MEH_PHASE END 1792291740134ms 3ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-top-level
+MEH_PHASE BEGIN 1792291740134ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-functions
+MEH_PHASE END 1792291857445ms 117311ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-functions
+MEH_PHASE BEGIN 1792291857446ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-finalise
+MEH_PHASE END 1792291857609ms 163ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-finalise
+MEH_PHASE BEGIN 1792291857609ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-join
+MEH_PHASE END 1792291857843ms 234ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-join
+MEH_PHASE BEGIN 1792291857845ms /Users/orb/src/meh/mehc/./arm64_any.meh ir-anonymise
+MEH_PHASE BEGIN 1792291857845ms ir anonymise-scan
+MEH_PHASE END 1792291869356ms 11511ms ok ir anonymise-scan
+MEH_PHASE BEGIN 1792291869356ms ir anonymise-internalise
+MEH_PHASE END 1792291881163ms 11807ms ok ir anonymise-internalise
+MEH_PHASE BEGIN 1792291881163ms ir anonymise-rewrite
+MEH_PHASE END 1792291897596ms 16433ms ok ir anonymise-rewrite
+MEH_PHASE END 1792291897634ms 39789ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir-anonymise
+MEH_PHASE END 1792291897634ms 164407ms ok /Users/orb/src/meh/mehc/./arm64_any.meh ir
+MEH_METRIC 228616110 bytes /Users/orb/src/meh/mehc/./arm64_any.meh ir-bytes
+MEH_METRIC 5721970 lines /Users/orb/src/meh/mehc/./arm64_any.meh ir-lines
+MEH_METRIC 6255 functions /Users/orb/src/meh/mehc/./arm64_any.meh ir-functions
+MEH_METRIC 7 instances /Users/orb/src/meh/mehc/./arm64_any.meh generic-instances
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: optimising LLVM IR
+MEH_PHASE BEGIN 1792291903302ms /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc opt
+MEH_PHASE END 1792292035620ms 132318ms ok /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc opt
+MEH_METRIC 115826256 bytes /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T//mehc-build-11433-1792291903217332000/mehc-1792291903217512000.bc optimised-ir-bytes
+MEH_PHASE BEGIN 1792292035628ms /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc partition
+MEH_PHASE END 1792292036969ms 1341ms ok /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc partition
+MEH_METRIC 10 shards /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc llvm-shards
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: generating native object
+MEH_PHASE BEGIN 1792292036970ms /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc llc
+MEH_PHASE END 1792292049953ms 12983ms ok /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc llc
+MEH_METRIC 34967640 bytes /var/folders/5z/y3j28hyn6hv01p399x9lwmp00000gn/T//mehc-build-11433-1792291903217332000/mehc-1792291903217512000-0.o object-bytes
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: preparing runtime
+MEH_PHASE BEGIN 1792292050110ms /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc runtime
+MEH_PHASE END 1792292050110ms 0ms ok /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc runtime
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: compiling native sources
+MEH_PHASE BEGIN 1792292050113ms /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc native-sources
+MEH_PHASE END 1792292051112ms 999ms ok /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc native-sources
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: linking
+MEH_PHASE BEGIN 1792292051248ms /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc link
+MEH_PHASE END 1792292051404ms 156ms ok /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc link
+MEH_PHASE BEGIN 1792292051409ms /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc finalise
+BUILD /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc: linked
+MEH_METRIC 25117728 bytes /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc binary-bytes
+MEH_PHASE END 1792292051643ms 234ms ok /tmp/meh-codegen-overhaul/preserved-carriers/compiler-codegen-2026-10-18/llvm-mehc finalise
+BUILD SUCCEEDED: /Users/orb/src/meh/mehc

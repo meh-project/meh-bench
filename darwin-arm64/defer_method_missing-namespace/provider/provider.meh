@@ -1,0 +1,2 @@
+@mod provider
+fn Available() int64 { ret 1 }

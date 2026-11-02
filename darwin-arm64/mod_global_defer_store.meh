@@ -1,0 +1,21 @@
+@auto
+@mod scalar_defer_mod_global
+
+mut DeferredGlobalCount: int64 = 0
+
+fn registerGlobalWrites()
+{
+	DeferredGlobalCount = 0
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer { DeferredGlobalCount = DeferredGlobalCount + 1 }
+	}
+}
+
+fn main()
+{
+	registerGlobalWrites()
+	if DeferredGlobalCount != 2 { exit(1) }
+	println("mod global defer store ok")
+	eprintln("mod global defer store stderr ok")
+}

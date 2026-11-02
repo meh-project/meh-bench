@@ -1,0 +1,3 @@
+role	builder_bytes	builder_section_bytes	output_bytes	output_section_bytes	kernel_peak_rss_bytes	native_periodic_max_rss_bytes	kernel_peak_footprint_bytes	ps_root_max_rss_bytes	ps_tree_max_rss_bytes	root_samples	tree_samples	build_entry_frame_bytes	statement_entry_frame_bytes	private_use_entry_frame_bytes
+baseline	9732208	8734518	8957472	8743506	851640320	851640320	844153768	769982464	952401920	2535	267	7200	2464	544
+candidate	9534272	8534296	8759296	8543442	851738624	849887232	844317608	771162112	944553984	2512	261	7200	2464	544

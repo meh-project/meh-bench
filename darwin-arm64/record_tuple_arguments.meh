@@ -1,0 +1,92 @@
+@mod recordtuplearguments
+
+mut Destroyed:int64
+class ArgumentProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+struct ArgumentLeaf { label:string; probe:ArgumentProbe }
+struct ArgumentRecord { leaf:ArgumentLeaf; label:string }
+
+fn fresh(value:int64) ArgumentRecord
+{
+	leaf = new(ArgumentLeaf)
+	leaf.label = "leaf-" + value.str()
+	leaf.probe = new ArgumentProbe(value)
+	record = new(ArgumentRecord)
+	record.leaf = leaf
+	record.label = "record-" + value.str()
+	ret record
+}
+fn ignore[T](pair:T) {}
+fn identity[T](pair:T) T { ret pair }
+fn borrowed[T](pair:borrow[T]) borrow(pair) T { ret pair }
+fn around[T](before:int64, pair:borrow[T], after:int64) int64, borrow(pair) T, int64 { ret before, pair, after }
+fn replace[T](pair:borrow[T], replacement:T) { pair = replacement }
+
+fn checkOwningCalls()
+{
+	pair = (fresh(11), int64(1))
+	ignore(pair)
+	if Destroyed != 0 { exit(1) }
+	record, marker = pair
+	if record.label != "record-11" or record.leaf.label != "leaf-11" or record.leaf.probe.value != 11 or marker != 1 { exit(2) }
+	record.label = "changed"
+	record.leaf.label = "changed leaf"
+	copy = identity(pair)
+	pair = (fresh(22), int64(2))
+	kept, keptMarker = copy
+	if kept.label != "record-11" or kept.leaf.label != "leaf-11" or keptMarker != 1 or Destroyed != 0 { exit(3) }
+	discarded = identity(copy)
+	_, _ = discarded
+	if Destroyed != 0 { exit(4) }
+}
+
+fn checkBorrowedResults()
+{
+	view = borrowed((fresh(33), int64(3)))
+	record, marker = view
+	if record.leaf.probe.value != 33 or record.label != "record-33" or marker != 3 or Destroyed != 2 { exit(5) }
+	before, multi, after = around(7, (fresh(44), int64(4)), 8)
+	second, secondMarker = multi
+	if before != 7 or after != 8 or second.leaf.probe.value != 44 or secondMarker != 4 or Destroyed != 2 { exit(6) }
+	_, _, _ = around(9, (fresh(55), int64(5)), 10)
+	if Destroyed != 3 { exit(7) }
+}
+
+fn checkBorrowedReplacement()
+{
+	source = (fresh(66), int64(6))
+	view = borrowed(source)
+	replace(source, (fresh(77), int64(7)))
+	if Destroyed != 6 { exit(8) }
+	record, marker = source
+	kept, keptMarker = view
+	if record.leaf.probe.value != 66 or kept.leaf.probe.value != 66 or marker != 6 or keptMarker != 6 { exit(9) }
+}
+
+fn checkSharedTuple()
+{
+	source = (fresh(88), int64(8))
+	copy = share(source)
+	source = (fresh(99), int64(9))
+	if Destroyed != 7 { eprintln("shared tuple early destructions: " + Destroyed.str()); exit(16) }
+	record, marker = copy
+	if record.leaf.probe.value != 88 or record.label != "record-88" or marker != 8 { exit(17) }
+}
+
+fn main()
+{
+	checkOwningCalls()
+	if Destroyed != 2 { exit(13) }
+	checkBorrowedResults()
+	if Destroyed != 5 { exit(14) }
+	checkBorrowedReplacement()
+	if Destroyed != 7 { exit(15) }
+	checkSharedTuple()
+	if Destroyed != 9 { exit(18) }
+	println("record tuple arguments ok")
+	eprintln("record tuple arguments stderr ok")
+}

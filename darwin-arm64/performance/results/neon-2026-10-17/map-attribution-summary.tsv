@@ -1,0 +1,4 @@
+pipeline	samples	median_wall_s	peak_rss_bytes
+stack	15	0.214000	2129920
+neon	15	0.003500	2097152
+locals	15	0.214000	2080768

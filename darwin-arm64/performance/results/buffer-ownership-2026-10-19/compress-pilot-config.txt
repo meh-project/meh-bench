@@ -1,0 +1,6 @@
+rounds=15
+inputs=22
+baseline=compress-baseline
+candidate=compress-final
+baseline_compiler=/tmp/meh-auto-inline-20261018/hygienic/fixpoint/third
+candidate_compiler=/tmp/meh-buffer-freeze-20261018/fixpoint/second

@@ -1,0 +1,38 @@
+diff --git a/stdlib/gzip/incremental.meh b/stdlib/gzip/incremental.meh
+index c65972ff..a3518dbe 100644
+--- a/stdlib/gzip/incremental.meh
++++ b/stdlib/gzip/incremental.meh
+@@ -607,9 +607,14 @@ extend class GzipInflateState
+ 				ret produced, self.err
+ 			}
+ 			lc = sym - 257
+-			extra = inflateBitsFast(rawAddr(self.br), self.lextra[lc])
+-			if extra < 0 { extra = self.br.bits(self.lextra[lc]) }
+-			length = self.lbase[lc] + extra
++			// State owns the fixed RFC tables; symbols are validated before reads.
++			// Load item addresses here so stored blocks and resumed copies skip them.
++			tableItems = rawLoadPtr(rawAddr(self.lextra), 24)
++			extraBits = rawLoad64(tableItems, lc * 8)
++			extra = inflateBitsFast(rawAddr(self.br), extraBits)
++			if extra < 0 { extra = self.br.bits(extraBits) }
++			tableItems = rawLoadPtr(rawAddr(self.lbase), 24)
++			length = rawLoad64(tableItems, lc * 8) + extra
+ 			if self.br.err != nil
+ 			{
+ 				self.err = self.br.err
+@@ -632,9 +637,12 @@ extend class GzipInflateState
+ 				self.err = error("gzip: invalid distance code")
+ 				ret produced, self.err
+ 			}
+-			extra = inflateBitsFast(rawAddr(self.br), self.dextra[d])
+-			if extra < 0 { extra = self.br.bits(self.dextra[d]) }
+-			distance = self.dbase[d] + extra
++			tableItems = rawLoadPtr(rawAddr(self.dextra), 24)
++			extraBits = rawLoad64(tableItems, d * 8)
++			extra = inflateBitsFast(rawAddr(self.br), extraBits)
++			if extra < 0 { extra = self.br.bits(extraBits) }
++			tableItems = rawLoadPtr(rawAddr(self.dbase), 24)
++			distance = rawLoad64(tableItems, d * 8) + extra
+ 			if self.br.err != nil
+ 			{
+ 				self.err = self.br.err

@@ -1,0 +1,347 @@
+@mod cancelled_frame_ownership
+@asm darwin/arm64 "frame_query.s"
+
+extern fn CancelledFramePointer() uint64
+
+mut CancelledFrameDeaths:int64
+mut CancelledFrameDefers:int64
+mut CancelledFrameFailures:int64
+mut CancelledFrameTargetCalls:int64
+
+class CancelledFramePayload
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { CancelledFrameDeaths += 1 }
+}
+
+struct CancelledFrameLeaf { label:string; item:CancelledFramePayload }
+struct CancelledFrameRecord { leaf:CancelledFrameLeaf; words:[]string }
+
+fn parkedLocal(ready:chan[int64], gate:chan[int64])
+{
+	defer { CancelledFrameDefers += 1 }
+	owned = new CancelledFramePayload(11)
+	ready.send(1)
+	gate.recv()
+	if owned.value != 11 { CancelledFrameFailures += 1 }
+}
+
+fn normalReturn(ready:chan[int64], gate:chan[int64])
+{
+	defer { CancelledFrameDefers += 1 }
+	owned = new CancelledFramePayload(12)
+	ready.send(1)
+	gate.recv()
+	if owned.value != 12 { CancelledFrameFailures += 1 }
+}
+
+fn parkedCopySend(channel:chan[CancelledFramePayload], ready:chan[int64])
+{
+	owned = new CancelledFramePayload(21)
+	ready.send(1)
+	channel.send(owned)
+}
+
+fn parkedMoveSend(channel:chan[CancelledFramePayload], ready:chan[int64])
+{
+	owned = new CancelledFramePayload(22)
+	ready.send(1)
+	channel.send(move(owned))
+}
+
+fn parkedMoveThenReassign(channel:chan[CancelledFramePayload], ready:chan[int64], gate:chan[int64])
+{
+	owned = new CancelledFramePayload(23)
+	channel.send(move(owned))
+	owned = new CancelledFramePayload(24)
+	ready.send(1)
+	gate.recv()
+	if owned.value != 24 { CancelledFrameFailures += 1 }
+}
+
+fn parkedBorrowedArgument(owned:borrow[CancelledFramePayload], ready:chan[int64], gate:chan[int64])
+{
+	ready.send(1)
+	gate.recv()
+	if owned.value != 25 { CancelledFrameFailures += 1 }
+}
+
+fn parkedBorrowedCall(owned:borrow[CancelledFramePayload], ready:chan[int64], gate:chan[int64])
+{
+	defer { CancelledFrameDefers += 1 }
+	ready.send(1)
+	gate.recv()
+	if owned.value != 26 { CancelledFrameFailures += 1 }
+}
+
+fn borrowedCallTemporaryOwner(ready:chan[int64], gate:chan[int64])
+{
+	defer { CancelledFrameDefers += 1 }
+	owned = new CancelledFramePayload(26)
+	parkedBorrowedCall(move(owned), ready, gate)
+}
+
+fn parkedLaterScalarArgument(ready:chan[int64], gate:chan[int64]) int64
+{
+	defer { CancelledFrameDefers += 1 }
+	ready.send(1)
+	gate.recv()
+	ret 27
+}
+
+fn borrowedArgumentTarget(owned:borrow[CancelledFramePayload], marker:int64)
+{
+	CancelledFrameTargetCalls += 1
+	if owned.value != 28 or marker != 27 { CancelledFrameFailures += 1 }
+}
+
+fn callerCancelledBeforeDispatch(ready:chan[int64], gate:chan[int64])
+{
+	defer { CancelledFrameDefers += 1 }
+	owned = new CancelledFramePayload(28)
+	borrowedArgumentTarget(move(owned), parkedLaterScalarArgument(ready, gate))
+}
+
+fn parkedManagedString(ready:chan[int64], gate:chan[int64])
+{
+	text = "cancelled " + "managed string"
+	ready.send(1)
+	gate.recv()
+	if text != "cancelled managed string" { CancelledFrameFailures += 1 }
+}
+
+fn parkedManagedList(ready:chan[int64], gate:chan[int64])
+{
+	items = [new CancelledFramePayload(51), new CancelledFramePayload(52)]
+	ready.send(1)
+	gate.recv()
+	if items[0].value != 51 or items[1].value != 52 { CancelledFrameFailures += 1 }
+}
+
+fn parkedNestedAggregate(ready:chan[int64], gate:chan[int64])
+{
+	leaf = new(CancelledFrameLeaf)
+	leaf.label = "nested record"
+	leaf.item = new CancelledFramePayload(61)
+	record = new(CancelledFrameRecord)
+	record.leaf = leaf
+	record.words = ["record " + "list"]
+	aggregate = ((record, new CancelledFramePayload(62)), ("nested " + "tuple", [new CancelledFramePayload(63)]))
+	ready.send(1)
+	gate.recv()
+	first, second = aggregate
+	recordValue, tuplePayload = first
+	textValue, listValue = second
+	if recordValue.leaf.label != "nested record" or recordValue.words[0] != "record list" or
+		recordValue.leaf.item.value != 61 or tuplePayload.value != 62 or textValue != "nested tuple" or
+		listValue[0].value != 63 { CancelledFrameFailures += 1 }
+}
+
+fn deepestPark(ready:chan[int64], gate:chan[int64])
+{
+	deep = new CancelledFramePayload(34)
+	ready.send(1)
+	gate.recv()
+	if deep.value != 34 { CancelledFrameFailures += 1 }
+}
+
+fn middlePark(ready:chan[int64], gate:chan[int64])
+{
+	middle = new CancelledFramePayload(33)
+	if true
+	{
+		scoped = new CancelledFramePayload(32)
+		deepestPark(ready, gate)
+		if scoped.value != 32 { CancelledFrameFailures += 1 }
+	}
+	if middle.value != 33 { CancelledFrameFailures += 1 }
+}
+
+fn nestedPark(ready:chan[int64], gate:chan[int64])
+{
+	outer = new CancelledFramePayload(31)
+	middlePark(ready, gate)
+	if outer.value != 31 { CancelledFrameFailures += 1 }
+}
+
+// Keep a scalar live across each recursive call. The frame-address assertion
+// below proves that this grows the stack after the owned local is created.
+fn recursiveArenaGrowth(depth:int64, seed:int64) int64
+{
+	levelValue = seed + depth
+	if depth == 0 { ret levelValue }
+	childValue = recursiveArenaGrowth(depth - 1, levelValue)
+	ret childValue + levelValue
+}
+
+fn migratedPark(ready:chan[int64], gate:chan[int64])
+{
+	defer { CancelledFrameDefers += 1 }
+	owned = new CancelledFramePayload(41)
+	// Encode the address so stack relocation cannot update the saved integer.
+	beforeFrame = CancelledFramePointer() >> 4
+	if recursiveArenaGrowth(128, 0) != 715520 { CancelledFrameFailures += 1 }
+	afterFrame = CancelledFramePointer() >> 4
+	if beforeFrame == afterFrame { CancelledFrameFailures += 1 }
+	ready.send(1)
+	gate.recv()
+	if owned.value != 41 { CancelledFrameFailures += 1 }
+}
+
+fn expectCounts(name:string, beforeDeaths:int64, deathDelta:int64, beforeDefers:int64, deferDelta:int64)
+{
+	if CancelledFrameDeaths != beforeDeaths + deathDelta or CancelledFrameDefers != beforeDefers + deferDelta
+	{
+		CancelledFrameFailures += 1
+		eprintln(name + ": deaths expected=" + (beforeDeaths + deathDelta).str() + " got=" + CancelledFrameDeaths.str() +
+			"; defers expected=" + (beforeDefers + deferDelta).str() + " got=" + CancelledFrameDefers.str())
+	}
+}
+
+fn cancelParked(handle:int64)
+{
+	if !cancel(handle, 1000) { CancelledFrameFailures += 1 }
+	if !wait(handle, 1000) { CancelledFrameFailures += 1 }
+}
+
+fn checkBorrowedArgument(owned:borrow[CancelledFramePayload], ready:chan[int64], gate:chan[int64])
+{
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedBorrowedArgument(owned, ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("borrowed coroutine argument", beforeDeaths, 0, beforeDefers, 0)
+	if owned.value != 25 { CancelledFrameFailures += 1 }
+}
+
+fn main() int64
+{
+	ready = new(chan[int64], 1)
+	gate = new(chan[int64])
+	channel = new(chan[CancelledFramePayload])
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedLocal(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("parked local", beforeDeaths, 1, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co normalReturn(ready, gate)
+	ready.recv()
+	gate.send(1)
+	if !wait(handle, 1000) { CancelledFrameFailures += 1 }
+	expectCounts("normal return", beforeDeaths, 1, beforeDefers, 1)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedCopySend(channel, ready)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("copied channel payload", beforeDeaths, 1, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedMoveSend(channel, ready)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("moved channel payload", beforeDeaths, 1, beforeDefers, 0)
+
+	buffered = new(chan[CancelledFramePayload], 1)
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedMoveThenReassign(buffered, ready, gate)
+	ready.recv()
+	sleep(1)
+	received = buffered.recv()
+	if received.value != 23 { CancelledFrameFailures += 1 }
+	cancelParked(handle)
+	expectCounts("moved payload then reassigned local", beforeDeaths, 1, beforeDefers, 0)
+	received = nil
+	expectCounts("drop received moved payload", beforeDeaths, 2, beforeDefers, 0)
+	free(buffered)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	borrowedOwner = new CancelledFramePayload(25)
+	checkBorrowedArgument(borrowedOwner, ready, gate)
+	borrowedOwner = nil
+	expectCounts("release caller-owned borrowed argument", beforeDeaths, 1, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co borrowedCallTemporaryOwner(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("borrowed call temporary cancelled", beforeDeaths, 1, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	beforeTargetCalls = CancelledFrameTargetCalls
+	handle = co callerCancelledBeforeDispatch(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("borrowed pre-dispatch argument temporary", beforeDeaths, 1, beforeDefers, 0)
+	if CancelledFrameTargetCalls != beforeTargetCalls { CancelledFrameFailures += 1 }
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedManagedString(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("managed string", beforeDeaths, 0, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedManagedList(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("managed class list", beforeDeaths, 2, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co parkedNestedAggregate(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("managed nested tuple and record", beforeDeaths, 3, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co nestedPark(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("nested frames and scope", beforeDeaths, 4, beforeDefers, 0)
+
+	beforeDeaths = CancelledFrameDeaths
+	beforeDefers = CancelledFrameDefers
+	handle = co migratedPark(ready, gate)
+	ready.recv()
+	sleep(1)
+	cancelParked(handle)
+	expectCounts("migrated parked frame", beforeDeaths, 1, beforeDefers, 0)
+
+	free(channel)
+	free(gate)
+	free(ready)
+	if CancelledFrameFailures != 0
+	{
+		eprintln("cancelled frame ownership failures=" + CancelledFrameFailures.str() + " deaths=" + CancelledFrameDeaths.str() + " defers=" + CancelledFrameDefers.str())
+		ret 1
+	}
+	println("cancelled frame ownership ok")
+	ret 0
+}

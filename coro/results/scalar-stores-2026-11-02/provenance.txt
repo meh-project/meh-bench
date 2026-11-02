@@ -1,0 +1,32 @@
+Base implementation: 583190aa (retained call-aware scratch-copy cleanup).
+Base evidence/technique queue: 016d93ec.
+Frozen source tree: 6257bd8b plus candidate.patch; 6257bd8b changes TODO only.
+Installed toolchain and runtime sources unchanged.
+
+Audit build uses instrument.rb over baseline source in audit-source. It prints
+memory-liveness findings after existing allocation without changing output.
+Ten stores in eight full-provider functions qualify; only three of these
+functions are linked into the unchanged ping-pong executable. Provider and
+linked instruction counts are recorded independently.
+
+Typed corpus is compiled from working-tree sources by the verified previous
+compiler with native and LLVM backends. It emits machine fragments checked by
+independent assemblers and C execution. Candidate is then built in three frozen
+generations. The verified final third generation supplies all candidate runtime
+validation and benchmark executables. Fresh LLVM controls use that compiler.
+
+The extended native runtime suite is repeated; the argument/protected-mode
+harnesses also exercise LLVM. The unchanged LLVM backend's entire runtime suite
+is not repeated separately. The prior experiment records that complete pass.
+
+The user relaxed the original 5% ping-pong speed-up retention threshold: a small
+positive compiler cleanup may remain if correct, without claiming a measured
+speed-up. Any >5% latency/RSS regression still receives an extra 21-pair check.
+
+Implementation retained as c6f3d75f after correctness/fixpoint and both measurement
+sets plus the additional 21-pair fanout comparison passed. The test comment was
+clarified after corpus execution; executable test code was unchanged.
+
+CPU sampling ran with approved macOS process-inspection access. The first control
+capture contained no stacks; it is retained, and a sixth alternating pair supplies
+five populated control captures. No timing samples were discarded.

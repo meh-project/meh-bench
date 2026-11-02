@@ -1,0 +1,95 @@
+--- a/mehc/arm64_machine_rewrite.meh
++++ b/mehc/arm64_machine_rewrite.meh
+@@ -29,7 +29,7 @@
+ 	ret true
+ }
+ 
+-fn arm64LocalRegisterBank(assembly:string, simd:bool) []string
++fn arm64LocalUsedRegisters(assembly:string) map[string]bool
+ {
+ 	used = new(map[string]bool)
+ 	for line = Split(assembly, "\n")
+@@ -37,6 +37,12 @@
+ 		for character = [",", "[", "]", "!", "{", "}"] { line = Replace(line, character, " ") }
+ 		for field = Fields(line) { used[arm64MachineRegisterIdentity(Split(field, ".")[0])] = true }
+ 	}
++	ret used
++}
++
++fn arm64LocalRegisterBank(assembly:string, simd:bool) []string
++{
++	used = arm64LocalUsedRegisters(assembly)
+ 	bank = new([]string)
+ 	if simd
+ 	{
+@@ -57,6 +63,49 @@
+ 	ret bank
+ }
+ 
++// Volatile homes require a complete call-free body. Unknown operations keep
++// the preserved bank; the body cannot suspend or relocate after defining them.
++fn arm64LocalVolatileSafe(f:Arm64MachineFunction) bool
++{
++	for op = f.operations
++	{
++		if op.control == 4 or op.control == 5 { ret false }
++		if op.control != 0 or op.instruction.kind != Arm64MachineKind.Boundary { continue }
++		text = Trim(op.instruction.text)
++		if len(text) == 0 or HasSuffix(text, ":") or text == "// meh local frame exit" { continue }
++		code = Fields(text)[0]
++		if code != "cmp" and code != "cmn" and code != "tst" and code != "fcmp" { ret false }
++	}
++	ret true
++}
++
++fn arm64LocalAllocationBank(assembly:string, simd:bool, leaf:bool) []string
++{
++	bank = new([]string)
++	if leaf
++	{
++		used = arm64LocalUsedRegisters(assembly)
++		if simd
++		{
++			for number = 0; number <= 31; number += 1
++			{
++				if number >= 8 and number <= 15 { continue }
++				if !used["v" + number.str()] { append(bank, "d" + number.str()) }
++			}
++		}
++		else
++		{
++			// Exclude linker scratch, platform and coroutine registers entirely.
++			for number = 0; number <= 15; number += 1
++			{
++				if !used["x" + number.str()] { append(bank, "x" + number.str()) }
++			}
++		}
++	}
++	for register = arm64LocalRegisterBank(assembly, simd) { append(bank, register) }
++	ret bank
++}
++
+ fn arm64AllocateLocalHomes(assembly:string, frameSize:int64, minimumBytes:int64, offsets:[]int64, banks:[]int64) Arm64LocalAllocation
+ {
+ 	r = new Arm64LocalAllocation
+@@ -78,8 +127,9 @@
+ 		if view == "xzr" and i.kind == Arm64MachineKind.Store { continue }
+ 		if (f.locals[id].bank == 0 and view[:1] != "x") or (f.locals[id].bank == 1 and view[:1] != "d") { ret r }
+ 	}
+-	gprs = arm64LocalRegisterBank(assembly, false)
+-	simd = arm64LocalRegisterBank(assembly, true)
++	leaf = arm64LocalVolatileSafe(f)
++	gprs = arm64LocalAllocationBank(assembly, false, leaf)
++	simd = arm64LocalAllocationBank(assembly, true, leaf)
+ 	arm64ColourLocals(f, len(gprs), len(simd))
+ 	if !arm64LocalAllocationValid(f, len(gprs), len(simd)) { ret r }
+ 	registers = new(map[int64]string)
+@@ -92,7 +142,7 @@
+ 		registers[id] = register
+ 		alreadySaved = false
+ 		for prior = r.saved { if prior == register { alreadySaved = true; break } }
+-		if !alreadySaved { append(r.saved, register) }
++		if !alreadySaved and arm64MachinePreservedScalar(register) { append(r.saved, register) }
+ 	}
+ 	pieces = new([]string)
+ 	for op = f.operations

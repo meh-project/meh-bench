@@ -1,0 +1,54 @@
+mut NestedMemoryDestroyed:int64
+class NestedMemoryProbe
+{
+	done:bool
+	fn deinit() { self.done = true; NestedMemoryDestroyed += 1 }
+}
+struct NestedMemoryLeaf { text:string; probe:NestedMemoryProbe; bytes:[]byte }
+struct NestedMemoryMiddle { leaf:NestedMemoryLeaf }
+struct NestedMemoryOuter { middle:NestedMemoryMiddle }
+class NestedMemoryHolder { value:NestedMemoryOuter }
+
+fn nestedMemoryHolder(i:int64) NestedMemoryHolder
+{
+	holder = new NestedMemoryHolder
+	leaf = new NestedMemoryLeaf
+	leaf.text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" + i.str()
+	leaf.probe = new NestedMemoryProbe
+	leaf.bytes = [byte(1), byte(2)]
+	middle = new NestedMemoryMiddle
+	middle.leaf = leaf
+	outer = new NestedMemoryOuter
+	outer.middle = middle
+	holder.value = outer
+	ret holder
+}
+
+fn nestedMemoryCases() int64
+{
+	for i = 0; i < 50000; i += 1
+	{
+		holder = nestedMemoryHolder(i)
+		copy = holder.value
+		copy.middle.leaf.text = "private" + i.str()
+		values = [copy]
+		values[0].middle.leaf.text = "indexed" + i.str()
+		if holder.value.middle.leaf.text == copy.middle.leaf.text { ret 1 }
+		if values[0].middle.leaf.text != "indexed" + i.str() { ret 2 }
+		slice = values[:]
+		for value = slice { if value.middle.leaf.bytes[1] != byte(2) { ret 3 }; continue }
+		fresh = nestedMemoryHolder(i).value.middle.leaf
+		if len(fresh.text) < 65 { ret 4 }
+	}
+	ret 0
+}
+
+fn main() int64
+{
+	status = nestedMemoryCases()
+	if status != 0 { eprintln("nested struct memory case " + status.str()); ret status }
+	if NestedMemoryDestroyed != 100000 { eprintln("nested memory destruction count " + NestedMemoryDestroyed.str()); ret 5 }
+	println("nested struct memory ok")
+	eprintln("nested struct memory stderr ok")
+	ret 0
+}

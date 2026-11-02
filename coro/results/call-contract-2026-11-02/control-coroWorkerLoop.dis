@@ -1,0 +1,433 @@
+000000010003557c <_mehfn.coroWorkerLoop>:
+10003557c:     	cbz	x28, 0x100035634 <_mehfn.coroWorkerLoop+0xb8>
+100035580:     	subs	x9, sp, #0x360
+100035584:     	b.lo	0x100035590 <_mehfn.coroWorkerLoop+0x14>
+100035588:     	cmp	x9, x28
+10003558c:     	b.hs	0x100035634 <_mehfn.coroWorkerLoop+0xb8>
+100035590:     	sub	sp, sp, #0xa0
+100035594:     	stp	x29, x30, [sp, #0x90]
+100035598:     	add	x29, sp, #0x90
+10003559c:     	str	x8, [sp, #0x80]
+1000355a0:     	str	x0, [sp]
+1000355a4:     	str	d0, [sp, #0x40]
+1000355a8:     	str	x1, [sp, #0x8]
+1000355ac:     	str	d1, [sp, #0x48]
+1000355b0:     	str	x2, [sp, #0x10]
+1000355b4:     	str	d2, [sp, #0x50]
+1000355b8:     	str	x3, [sp, #0x18]
+1000355bc:     	str	d3, [sp, #0x58]
+1000355c0:     	str	x4, [sp, #0x20]
+1000355c4:     	str	d4, [sp, #0x60]
+1000355c8:     	str	x5, [sp, #0x28]
+1000355cc:     	str	d5, [sp, #0x68]
+1000355d0:     	str	x6, [sp, #0x30]
+1000355d4:     	str	d6, [sp, #0x70]
+1000355d8:     	str	x7, [sp, #0x38]
+1000355dc:     	str	d7, [sp, #0x78]
+1000355e0:     	mov	x0, #0x360              ; =864
+1000355e4:     	bl	0x100048ea8 <_meh_morestack>
+1000355e8:     	ldr	x0, [sp]
+1000355ec:     	ldr	d0, [sp, #0x40]
+1000355f0:     	ldr	x1, [sp, #0x8]
+1000355f4:     	ldr	d1, [sp, #0x48]
+1000355f8:     	ldr	x2, [sp, #0x10]
+1000355fc:     	ldr	d2, [sp, #0x50]
+100035600:     	ldr	x3, [sp, #0x18]
+100035604:     	ldr	d3, [sp, #0x58]
+100035608:     	ldr	x4, [sp, #0x20]
+10003560c:     	ldr	d4, [sp, #0x60]
+100035610:     	ldr	x5, [sp, #0x28]
+100035614:     	ldr	d5, [sp, #0x68]
+100035618:     	ldr	x6, [sp, #0x30]
+10003561c:     	ldr	d6, [sp, #0x70]
+100035620:     	ldr	x7, [sp, #0x38]
+100035624:     	ldr	d7, [sp, #0x78]
+100035628:     	ldr	x8, [sp, #0x80]
+10003562c:     	ldp	x29, x30, [sp, #0x90]
+100035630:     	add	sp, sp, #0xa0
+100035634:     	sub	sp, sp, #0x60
+100035638:     	str	x29, [sp, #0x50]
+10003563c:     	str	x30, [sp, #0x58]
+100035640:     	mov	x29, sp
+100035644:     	add	x29, x29, #0x50
+100035648:     	str	x0, [sp]
+10003564c:     	mov	x0, x1
+100035650:     	str	x1, [sp, #0x8]
+100035654:     	mov	x11, x0
+100035658:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+10003565c:     	add	x9, x9, #0x8
+100035660:     	ldr	x0, [x9]
+100035664:     	mov	x12, x0
+100035668:     	mov	x0, x11
+10003566c:     	mov	x1, x12
+100035670:     	bl	0x100041344 <_mehfn.coroWorkerPrepare>
+100035674:     	ldr	x0, [sp, #0x8]
+100035678:     	ldr	x0, [x0]
+10003567c:     	mov	x11, x0
+100035680:     	bl	0x10001809c <_mehfn.schedWorkerDequeue>
+100035684:     	str	x0, [sp, #0x10]
+100035688:     	cbnz	x0, 0x100035744 <_mehfn.coroWorkerLoop+0x1c8>
+10003568c:     	bl	0x100033a20 <_mehfn.coroDeadlockSlow>
+100035690:     	ldr	x0, [sp, #0x8]
+100035694:     	bl	0x100017b80 <_mehfn.coroWorkerWait>
+100035698:     	str	x0, [sp, #0x10]
+10003569c:     	cbnz	x0, 0x100035720 <_mehfn.coroWorkerLoop+0x1a4>
+1000356a0:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+1000356a4:     	add	x9, x9, #0x1f8
+1000356a8:     	ldr	x0, [x9]
+1000356ac:     	cbnz	x0, 0x1000356c4 <_mehfn.coroWorkerLoop+0x148>
+1000356b0:     	mov	x0, #0x0                ; =0
+1000356b4:     	cmp	x0, #0x0
+1000356b8:     	cset	x0, ne
+1000356bc:     	b	0x10003570c <_mehfn.coroWorkerLoop+0x190>
+1000356c0:     	b	0x1000356c4 <_mehfn.coroWorkerLoop+0x148>
+1000356c4:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+1000356c8:     	add	x9, x9, #0x1f8
+1000356cc:     	ldr	x0, [x9]
+1000356d0:     	mov	x1, x0
+1000356d4:     	mov	x0, #0x0                ; =0
+1000356d8:     	mov	x9, x1
+1000356dc:     	mov	x10, #0x0               ; =0
+1000356e0:     	ldaxr	x11, [x9]
+1000356e4:     	add	x12, x11, x10
+1000356e8:     	stlxr	w13, x12, [x9]
+1000356ec:     	cbnz	w13, 0x1000356e0 <_mehfn.coroWorkerLoop+0x164>
+1000356f0:     	mov	x0, x12
+1000356f4:     	mov	x9, x0
+1000356f8:     	mov	x0, #0x0                ; =0
+1000356fc:     	cmp	x9, x0
+100035700:     	cset	x0, ne
+100035704:     	cmp	x0, #0x0
+100035708:     	cset	x0, ne
+10003570c:     	cmp	x0, #0x0
+100035710:     	cset	x0, ne
+100035714:     	cbz	x0, 0x100035720 <_mehfn.coroWorkerLoop+0x1a4>
+100035718:     	b	0x100035bf8 <_mehfn.coroWorkerLoop+0x67c>
+10003571c:     	b	0x100035720 <_mehfn.coroWorkerLoop+0x1a4>
+100035720:     	ldr	x0, [sp, #0x10]
+100035724:     	cbnz	x0, 0x100035730 <_mehfn.coroWorkerLoop+0x1b4>
+100035728:     	b	0x100035674 <_mehfn.coroWorkerLoop+0xf8>
+10003572c:     	b	0x100035730 <_mehfn.coroWorkerLoop+0x1b4>
+100035730:     	ldr	x0, [sp, #0x8]
+100035734:     	mov	x9, x0
+100035738:     	mov	x0, #0x1                ; =1
+10003573c:     	str	x0, [x9, #0x40]
+100035740:     	b	0x100035744 <_mehfn.coroWorkerLoop+0x1c8>
+100035744:     	ldr	x0, [sp, #0x10]
+100035748:     	mov	x1, x0
+10003574c:     	mov	x2, x0
+100035750:     	mov	x0, #0x0                ; =0
+100035754:     	mov	x9, x2
+100035758:     	cmp	x9, x0
+10003575c:     	cset	x0, eq
+100035760:     	cbz	x0, 0x10003576c <_mehfn.coroWorkerLoop+0x1f0>
+100035764:     	mov	x0, #0x0                ; =0
+100035768:     	b	0x100035784 <_mehfn.coroWorkerLoop+0x208>
+10003576c:     	ldr	x0, [x1, #0x98]
+100035770:     	mov	x2, x0
+100035774:     	mov	x0, #0x0                ; =0
+100035778:     	mov	x9, x2
+10003577c:     	cmp	x9, x0
+100035780:     	cset	x0, ne
+100035784:     	cbnz	x0, 0x10003579c <_mehfn.coroWorkerLoop+0x220>
+100035788:     	mov	x0, #0x0                ; =0
+10003578c:     	cmp	x0, #0x0
+100035790:     	cset	x0, ne
+100035794:     	b	0x1000357b8 <_mehfn.coroWorkerLoop+0x23c>
+100035798:     	b	0x10003579c <_mehfn.coroWorkerLoop+0x220>
+10003579c:     	ldr	x0, [x1, #0x30]
+1000357a0:     	mov	x9, x0
+1000357a4:     	mov	x0, #0x0                ; =0
+1000357a8:     	cmp	x9, x0
+1000357ac:     	cset	x0, lt
+1000357b0:     	cmp	x0, #0x0
+1000357b4:     	cset	x0, ne
+1000357b8:     	cmp	x0, #0x0
+1000357bc:     	cset	x0, ne
+1000357c0:     	cmp	x0, #0x0
+1000357c4:     	cset	x0, ne
+1000357c8:     	str	x0, [sp, #0x18]
+1000357cc:     	mov	x0, #0x0                ; =0
+1000357d0:     	cmp	x0, #0x0
+1000357d4:     	cset	x0, ne
+1000357d8:     	str	x0, [sp, #0x20]
+1000357dc:     	ldr	x0, [sp, #0x18]
+1000357e0:     	cbnz	x0, 0x100035980 <_mehfn.coroWorkerLoop+0x404>
+1000357e4:     	ldr	x0, [sp, #0x10]
+1000357e8:     	mov	x11, x0
+1000357ec:     	mov	x0, #0x6c               ; =108
+1000357f0:     	mov	x9, x11
+1000357f4:     	add	x0, x9, x0
+1000357f8:     	ldr	w0, [x0]
+1000357fc:     	mov	x11, x0
+100035800:     	mov	x0, #0x8                ; =8
+100035804:     	mov	x9, x11
+100035808:     	and	x0, x9, x0
+10003580c:     	cbz	x0, 0x100035980 <_mehfn.coroWorkerLoop+0x404>
+100035810:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100035814:     	add	x9, x9, #0x290
+100035818:     	ldrb	w9, [x9]
+10003581c:     	cbnz	x9, 0x100035824 <_mehfn.coroWorkerLoop+0x2a8>
+100035820:     	b	0x1000358ac <_mehfn.coroWorkerLoop+0x330>
+100035824:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100035828:     	add	x9, x9, #0x138
+10003582c:     	ldr	x0, [x9]
+100035830:     	cbz	x0, 0x1000358ac <_mehfn.coroWorkerLoop+0x330>
+100035834:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100035838:     	add	x9, x9, #0x138
+10003583c:     	ldr	x0, [x9]
+100035840:     	mov	x3, x0
+100035844:     	mov	x1, x0
+100035848:     	ldr	w0, [x1]
+10003584c:     	cbz	x0, 0x100035858 <_mehfn.coroWorkerLoop+0x2dc>
+100035850:     	yield
+100035854:     	b	0x100035848 <_mehfn.coroWorkerLoop+0x2cc>
+100035858:     	mov	x0, x1
+10003585c:     	mov	x2, x0
+100035860:     	mov	x0, #0x1                ; =1
+100035864:     	mov	x9, x2
+100035868:     	mov	x10, #0x0               ; =0
+10003586c:     	mov	x11, #0x1               ; =1
+100035870:     	ldaxr	w12, [x9]
+100035874:     	cmp	w12, w10
+100035878:     	b.ne	0x100035888 <_mehfn.coroWorkerLoop+0x30c>
+10003587c:     	stlxr	w13, w11, [x9]
+100035880:     	cbnz	w13, 0x100035870 <_mehfn.coroWorkerLoop+0x2f4>
+100035884:     	b	0x10003588c <_mehfn.coroWorkerLoop+0x310>
+100035888:     	clrex
+10003588c:     	sxtw	x0, w12
+100035890:     	mov	x2, x0
+100035894:     	cbnz	x0, 0x1000358a0 <_mehfn.coroWorkerLoop+0x324>
+100035898:     	b	0x1000358a8 <_mehfn.coroWorkerLoop+0x32c>
+10003589c:     	b	0x1000358a0 <_mehfn.coroWorkerLoop+0x324>
+1000358a0:     	yield
+1000358a4:     	b	0x100035848 <_mehfn.coroWorkerLoop+0x2cc>
+1000358a8:     	b	0x1000358ac <_mehfn.coroWorkerLoop+0x330>
+1000358ac:     	ldr	x0, [sp, #0x10]
+1000358b0:     	ldr	x0, [x0, #0x30]
+1000358b4:     	mov	x11, x0
+1000358b8:     	mov	x1, x0
+1000358bc:     	mov	x9, x0
+1000358c0:     	mov	x0, #0x0                ; =0
+1000358c4:     	cmp	x9, x0
+1000358c8:     	b.lt	0x100035950 <_mehfn.coroWorkerLoop+0x3d4>
+1000358cc:     	mov	x0, x1
+1000358d0:     	mov	x2, x0
+1000358d4:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+1000358d8:     	add	x9, x9, #0x258
+1000358dc:     	ldr	x0, [x9]
+1000358e0:     	mov	x9, x2
+1000358e4:     	cmp	x9, x0
+1000358e8:     	cset	x0, lt
+1000358ec:     	cbz	x0, 0x100035950 <_mehfn.coroWorkerLoop+0x3d4>
+1000358f0:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+1000358f4:     	add	x9, x9, #0x270
+1000358f8:     	ldr	x0, [x9]
+1000358fc:     	cbz	x0, 0x100035950 <_mehfn.coroWorkerLoop+0x3d4>
+100035900:     	adrp	x9, 0x100050000 <_var.coroShareThreshold>
+100035904:     	add	x9, x9, #0x270
+100035908:     	ldr	x0, [x9]
+10003590c:     	mov	x2, x0
+100035910:     	mov	x0, x1
+100035914:     	mov	x9, x0
+100035918:     	mov	x0, #0x8                ; =8
+10003591c:     	mul	x0, x9, x0
+100035920:     	mov	x10, x0
+100035924:     	mov	x9, x2
+100035928:     	add	x9, x9, x10
+10003592c:     	ldr	x0, [x9]
+100035930:     	mov	x9, x0
+100035934:     	mov	x0, #0x0                ; =0
+100035938:     	cmp	x9, x0
+10003593c:     	cset	x0, ne
+100035940:     	cmp	x0, #0x0
+100035944:     	cset	x0, ne
+100035948:     	b	0x10003595c <_mehfn.coroWorkerLoop+0x3e0>
+10003594c:     	b	0x100035950 <_mehfn.coroWorkerLoop+0x3d4>
+100035950:     	mov	x0, #0x0                ; =0
+100035954:     	cmp	x0, #0x0
+100035958:     	cset	x0, ne
+10003595c:     	cmp	x0, #0x0
+100035960:     	cset	x0, ne
+100035964:     	cmp	x0, #0x0
+100035968:     	cset	x0, ne
+10003596c:     	str	x0, [sp, #0x20]
+100035970:     	cbnz	x0, 0x10003597c <_mehfn.coroWorkerLoop+0x400>
+100035974:     	bl	0x100013ed0 <_mehfn.coroStateLockExit>
+100035978:     	b	0x10003597c <_mehfn.coroWorkerLoop+0x400>
+10003597c:     	b	0x100035980 <_mehfn.coroWorkerLoop+0x404>
+100035980:     	ldr	x0, [sp, #0x20]
+100035984:     	cbz	x0, 0x1000359cc <_mehfn.coroWorkerLoop+0x450>
+100035988:     	ldr	x0, [sp, #0x8]
+10003598c:     	ldr	x1, [sp, #0x10]
+100035990:     	bl	0x100015938 <_mehfn.coroWorkerCancelRecycle>
+100035994:     	cmp	x0, #0x0
+100035998:     	cset	x0, ne
+10003599c:     	cmp	x0, #0x0
+1000359a0:     	cset	x0, ne
+1000359a4:     	str	x0, [sp, #0x28]
+1000359a8:     	bl	0x100013ed0 <_mehfn.coroStateLockExit>
+1000359ac:     	ldr	x0, [sp, #0x28]
+1000359b0:     	cbz	x0, 0x1000359c0 <_mehfn.coroWorkerLoop+0x444>
+1000359b4:     	ldr	x0, [sp, #0x10]
+1000359b8:     	bl	0x10001d9f8 <_mehfn.coroCancelScheduleCleanup>
+1000359bc:     	b	0x1000359c0 <_mehfn.coroWorkerLoop+0x444>
+1000359c0:     	bl	0x10002e928 <_mehfn.coroWorkerFlushPending>
+1000359c4:     	b	0x100035674 <_mehfn.coroWorkerLoop+0xf8>
+1000359c8:     	b	0x1000359cc <_mehfn.coroWorkerLoop+0x450>
+1000359cc:     	ldr	x0, [sp, #0x8]
+1000359d0:     	ldr	x1, [sp, #0x10]
+1000359d4:     	ldr	x2, [sp]
+1000359d8:     	bl	0x100025a68 <_mehfn.coroWorkerRun>
+1000359dc:     	bl	0x10002e928 <_mehfn.coroWorkerFlushPending>
+1000359e0:     	str	xzr, [sp, #0x30]
+1000359e4:     	mov	x0, #0x0                ; =0
+1000359e8:     	cmp	x0, #0x0
+1000359ec:     	cset	x0, ne
+1000359f0:     	str	x0, [sp, #0x38]
+1000359f4:     	ldr	x0, [sp, #0x10]
+1000359f8:     	ldr	w0, [x0, #0x40]
+1000359fc:     	str	x0, [sp, #0x30]
+100035a00:     	ldr	x0, [sp, #0x18]
+100035a04:     	cbnz	x0, 0x100035a54 <_mehfn.coroWorkerLoop+0x4d8>
+100035a08:     	ldr	x0, [sp, #0x30]
+100035a0c:     	mov	x9, x0
+100035a10:     	mov	x0, #0x3                ; =3
+100035a14:     	cmp	x9, x0
+100035a18:     	b.ne	0x100035a54 <_mehfn.coroWorkerLoop+0x4d8>
+100035a1c:     	ldr	x0, [sp, #0x10]
+100035a20:     	mov	x11, x0
+100035a24:     	mov	x0, #0x0                ; =0
+100035a28:     	cmp	x0, #0x0
+100035a2c:     	cset	x0, ne
+100035a30:     	mov	x12, x0
+100035a34:     	ldr	x0, [sp, #0x30]
+100035a38:     	mov	x13, x0
+100035a3c:     	mov	x0, x11
+100035a40:     	mov	x1, x12
+100035a44:     	mov	x2, x13
+100035a48:     	bl	0x10002f1e8 <_mehfn.coroWorkerResume>
+100035a4c:     	str	x0, [sp, #0x30]
+100035a50:     	b	0x100035adc <_mehfn.coroWorkerLoop+0x560>
+100035a54:     	ldr	x0, [sp, #0x18]
+100035a58:     	cbz	x0, 0x100035a94 <_mehfn.coroWorkerLoop+0x518>
+100035a5c:     	ldr	x0, [sp, #0x10]
+100035a60:     	mov	x11, x0
+100035a64:     	mov	x0, #0x0                ; =0
+100035a68:     	cmp	x0, #0x0
+100035a6c:     	cset	x0, ne
+100035a70:     	mov	x12, x0
+100035a74:     	ldr	x0, [sp, #0x30]
+100035a78:     	mov	x13, x0
+100035a7c:     	mov	x0, x11
+100035a80:     	mov	x1, x12
+100035a84:     	mov	x2, x13
+100035a88:     	bl	0x10002f1e8 <_mehfn.coroWorkerResume>
+100035a8c:     	str	x0, [sp, #0x30]
+100035a90:     	b	0x100035adc <_mehfn.coroWorkerLoop+0x560>
+100035a94:     	bl	0x100036f84 <_mehfn.coroStateLockEnter>
+100035a98:     	mov	x0, #0x1                ; =1
+100035a9c:     	cmp	x0, #0x0
+100035aa0:     	cset	x0, ne
+100035aa4:     	str	x0, [sp, #0x38]
+100035aa8:     	ldr	x0, [sp, #0x10]
+100035aac:     	mov	x11, x0
+100035ab0:     	mov	x0, #0x1                ; =1
+100035ab4:     	cmp	x0, #0x0
+100035ab8:     	cset	x0, ne
+100035abc:     	mov	x12, x0
+100035ac0:     	ldr	x0, [sp, #0x30]
+100035ac4:     	mov	x13, x0
+100035ac8:     	mov	x0, x11
+100035acc:     	mov	x1, x12
+100035ad0:     	mov	x2, x13
+100035ad4:     	bl	0x10002f1e8 <_mehfn.coroWorkerResume>
+100035ad8:     	str	x0, [sp, #0x30]
+100035adc:     	ldr	x0, [sp, #0x30]
+100035ae0:     	mov	x9, x0
+100035ae4:     	mov	x0, #0x1                ; =1
+100035ae8:     	cmp	x9, x0
+100035aec:     	b.ne	0x100035b14 <_mehfn.coroWorkerLoop+0x598>
+100035af0:     	ldr	x0, [sp, #0x38]
+100035af4:     	cbz	x0, 0x100035b00 <_mehfn.coroWorkerLoop+0x584>
+100035af8:     	bl	0x100013ed0 <_mehfn.coroStateLockExit>
+100035afc:     	b	0x100035b00 <_mehfn.coroWorkerLoop+0x584>
+100035b00:     	ldr	x0, [sp, #0x8]
+100035b04:     	ldr	x1, [sp, #0x10]
+100035b08:     	bl	0x10002dbdc <_mehfn.coroWorkerRecycle>
+100035b0c:     	b	0x100035674 <_mehfn.coroWorkerLoop+0xf8>
+100035b10:     	b	0x100035b14 <_mehfn.coroWorkerLoop+0x598>
+100035b14:     	mov	x0, #0x0                ; =0
+100035b18:     	cmp	x0, #0x0
+100035b1c:     	cset	x0, ne
+100035b20:     	str	x0, [sp, #0x48]
+100035b24:     	ldr	x0, [sp, #0x30]
+100035b28:     	mov	x9, x0
+100035b2c:     	mov	x0, #0x3                ; =3
+100035b30:     	cmp	x9, x0
+100035b34:     	b.ne	0x100035b58 <_mehfn.coroWorkerLoop+0x5dc>
+100035b38:     	ldr	x0, [sp, #0x8]
+100035b3c:     	ldr	x1, [sp, #0x10]
+100035b40:     	bl	0x10002dbdc <_mehfn.coroWorkerRecycle>
+100035b44:     	mov	x0, #0x1                ; =1
+100035b48:     	cmp	x0, #0x0
+100035b4c:     	cset	x0, ne
+100035b50:     	str	x0, [sp, #0x48]
+100035b54:     	b	0x100035ba4 <_mehfn.coroWorkerLoop+0x628>
+100035b58:     	ldr	x0, [sp, #0x30]
+100035b5c:     	mov	x9, x0
+100035b60:     	mov	x0, #0x2                ; =2
+100035b64:     	cmp	x9, x0
+100035b68:     	b.ne	0x100035ba4 <_mehfn.coroWorkerLoop+0x628>
+100035b6c:     	ldr	x0, [sp, #0x18]
+100035b70:     	cbz	x0, 0x100035ba4 <_mehfn.coroWorkerLoop+0x628>
+100035b74:     	ldr	x0, [sp, #0x8]
+100035b78:     	ldr	x0, [x0]
+100035b7c:     	mov	x11, x0
+100035b80:     	mov	x1, x0
+100035b84:     	cbnz	x0, 0x100035b94 <_mehfn.coroWorkerLoop+0x618>
+100035b88:     	mov	x0, #0x0                ; =0
+100035b8c:     	b	0x100035b98 <_mehfn.coroWorkerLoop+0x61c>
+100035b90:     	b	0x100035b94 <_mehfn.coroWorkerLoop+0x618>
+100035b94:     	ldr	x0, [x1, #0x8]
+100035b98:     	cbnz	x0, 0x100035ba4 <_mehfn.coroWorkerLoop+0x628>
+100035b9c:     	bl	0x100033a20 <_mehfn.coroDeadlockSlow>
+100035ba0:     	b	0x100035ba4 <_mehfn.coroWorkerLoop+0x628>
+100035ba4:     	ldr	x0, [sp, #0x38]
+100035ba8:     	cbz	x0, 0x100035bb4 <_mehfn.coroWorkerLoop+0x638>
+100035bac:     	bl	0x100013ed0 <_mehfn.coroStateLockExit>
+100035bb0:     	b	0x100035bb4 <_mehfn.coroWorkerLoop+0x638>
+100035bb4:     	ldr	x0, [sp, #0x30]
+100035bb8:     	mov	x9, x0
+100035bbc:     	mov	x0, #0x4                ; =4
+100035bc0:     	cmp	x9, x0
+100035bc4:     	b.ne	0x100035be4 <_mehfn.coroWorkerLoop+0x668>
+100035bc8:     	ldr	x0, [sp, #0x10]
+100035bcc:     	bl	0x10001d9f8 <_mehfn.coroCancelScheduleCleanup>
+100035bd0:     	mov	x0, #0x1                ; =1
+100035bd4:     	cmp	x0, #0x0
+100035bd8:     	cset	x0, ne
+100035bdc:     	str	x0, [sp, #0x48]
+100035be0:     	b	0x100035be4 <_mehfn.coroWorkerLoop+0x668>
+100035be4:     	ldr	x0, [sp, #0x48]
+100035be8:     	cbz	x0, 0x100035bf4 <_mehfn.coroWorkerLoop+0x678>
+100035bec:     	bl	0x10002e928 <_mehfn.coroWorkerFlushPending>
+100035bf0:     	b	0x100035bf4 <_mehfn.coroWorkerLoop+0x678>
+100035bf4:     	b	0x100035674 <_mehfn.coroWorkerLoop+0xf8>
+100035bf8:     	ldr	x0, [sp, #0x8]
+100035bfc:     	ldr	x0, [x0, #0x10]
+100035c00:     	mov	x11, x0
+100035c04:     	bl	0x10003b980 <_mehfn.coroArenaWorkerFlush>
+100035c08:     	ldr	x0, [sp, #0x8]
+100035c0c:     	ldr	x0, [x0, #0x8]
+100035c10:     	mov	x11, x0
+100035c14:     	bl	0x100015a88 <_mehfn.coroSlabWorkerFlush>
+100035c18:     	ldr	x0, [sp, #0x8]
+100035c1c:     	ldr	x0, [x0, #0x8]
+100035c20:     	mov	x11, x0
+100035c24:     	bl	0x1000255e8 <_mehfn.coroPoolScopeRecordRelease>
+100035c28:     	ldr	x29, [sp, #0x50]
+100035c2c:     	ldr	x30, [sp, #0x58]
+100035c30:     	add	sp, sp, #0x60
+100035c34:     	ret
+

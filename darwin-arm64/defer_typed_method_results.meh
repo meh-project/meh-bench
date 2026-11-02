@@ -1,0 +1,74 @@
+@auto
+@mod defer_method_variant_probe
+
+mut MethodVariantCalls: int64 = 0
+mut MethodVariantArgumentCalls: int64 = 0
+mut MethodVariantTrace: int64 = 0
+
+fn nextMethodArgument(index: int64) int64
+{
+	MethodVariantArgumentCalls += 1
+	ret index
+}
+
+class TypedMethodInitializer
+{
+	fn BoolValue(index: int64) bool { MethodVariantCalls += 1; ret index == 0 }
+	fn NarrowValue(index: int64) int8 { MethodVariantCalls += 1; ret int8(120) + int8(index) }
+	fn HighValue(index: int64) uint64 { MethodVariantCalls += 1; ret uint64(0x8000000000000000) + uint64(index) }
+	fn FloatValue(index: int64) float32 { MethodVariantCalls += 1; ret float32(1.5) + float32(index) }
+}
+
+fn captureTypedMethodResults()
+{
+	source: TypedMethodInitializer = new TypedMethodInitializer
+	for index: int64 = 0; index < 2; index += 1
+	{
+		label: int64 = index
+		capturedBool = source.BoolValue(nextMethodArgument(index))
+		initialBool = capturedBool
+		capturedNarrow = source.NarrowValue(nextMethodArgument(index))
+		initialNarrow = capturedNarrow
+		capturedHigh = source.HighValue(nextMethodArgument(index))
+		initialHigh = capturedHigh
+		capturedFloat = source.FloatValue(nextMethodArgument(index))
+		initialFloat = capturedFloat
+		defer {
+			if MethodVariantCalls != 8 or MethodVariantArgumentCalls != 8 { exit(31) }
+			if label == 0
+			{
+				if !initialBool or initialNarrow != int8(120) or initialHigh != uint64(0x8000000000000000) or initialFloat != float32(1.5) or capturedBool != initialBool or capturedNarrow != int8(41) or capturedHigh != uint64(0x8000000000000101) or capturedFloat != float32(11.0) { exit(32) }
+			}
+			else
+			{
+				if initialBool or initialNarrow != int8(121) or initialHigh != uint64(0x8000000000000001) or initialFloat != float32(2.5) or capturedBool != initialBool or capturedNarrow != int8(42) or capturedHigh != uint64(0x8000000000000102) or capturedFloat != float32(12.0) { exit(33) }
+			}
+			MethodVariantTrace = MethodVariantTrace * 10 + label + 1
+		}
+		defer {
+			if MethodVariantCalls != 8 or MethodVariantArgumentCalls != 8 { exit(34) }
+			capturedBool = !capturedBool
+			capturedNarrow += int8(1)
+			capturedHigh += uint64(1)
+			capturedFloat += float32(0.5)
+		}
+		capturedBool = !initialBool
+		capturedNarrow = int8(40) + int8(label)
+		capturedHigh = uint64(0x8000000000000100) + uint64(label)
+		capturedFloat = float32(10.5) + float32(label)
+	}
+}
+
+fn main()
+{
+	MethodVariantCalls = 0
+	MethodVariantArgumentCalls = 0
+	MethodVariantTrace = 0
+	captureTypedMethodResults()
+	if MethodVariantCalls != 8 { exit(51) }
+	if MethodVariantArgumentCalls != 8 { exit(52) }
+	if MethodVariantTrace != 21 { exit(53) }
+	MethodVariantTrace = 0
+	println("defer typed method results ok")
+	eprintln("defer typed method results stderr ok")
+}

@@ -1,0 +1,39 @@
+@mod defer_take_nullable_set_parameter_cells
+
+mut TakeNullableSetDeferTrace: string = ""
+
+fn makeTakeNullableSetDeferProbe(value: int64) set[string]
+{
+	values = new(set[string])
+	values.add(value.str())
+	ret values
+}
+
+@manual
+fn captureTakeNullableSetDefer(values: take[set[string]]?, returnEarly: bool)
+{
+	for index: int64 = 0; index < 2; index += 1
+	{
+		defer {
+			if values == nil { TakeNullableSetDeferTrace += "nil;" }
+			else if values.contains("11") { TakeNullableSetDeferTrace += "latest;" }
+			else { exit(1) }
+			values = nil
+		}
+		values = makeTakeNullableSetDeferProbe(10 + index)
+		if returnEarly and index == 1 { ret }
+	}
+}
+
+fn main()
+{
+	TakeNullableSetDeferTrace = ""
+	captureTakeNullableSetDefer(nil, false)
+	if TakeNullableSetDeferTrace != "latest;nil;" { exit(2) }
+	TakeNullableSetDeferTrace = ""
+	captureTakeNullableSetDefer(makeTakeNullableSetDeferProbe(1), true)
+	if TakeNullableSetDeferTrace != "latest;nil;" { exit(3) }
+	TakeNullableSetDeferTrace = ""
+	println("defer take nullable set parameter cells ok")
+	eprintln("defer take nullable set parameter cells stderr ok")
+}

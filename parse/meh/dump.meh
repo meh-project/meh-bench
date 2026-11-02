@@ -1,0 +1,39 @@
+@inc os
+@mod main
+@inc syntax
+
+// Parses a single Meh file with the syntax module's own front end and prints
+// the canonical dump, so the harness can diff it against `meh dump-ast`.
+// The exit code mirrors the compiler: 1 when the file does not parse.
+
+fn main() int64
+{
+	args = argv
+	if len(args) < 1
+	{
+		println("usage: dump <file.meh>")
+		ret 1
+	}
+	content, rerr = os.Readfile(args[0])
+	if rerr != nil
+	{
+		println("error: " + rerr.str())
+		ret 1
+	}
+	d, derr = syntax.DumpAst(content)
+	if derr != nil
+	{
+		println("error: " + derr.str())
+		ret 1
+	}
+	// Write raw: print/println run the output through the format engine, which
+	// would strip any {...} inside the dump's string literals.
+	outfd = os.StdoutFd()
+	_, werr = os.WriteStr(outfd, d)
+	if werr != nil
+	{
+		ret 1
+	}
+	os.Flush(outfd)
+	ret 0
+}

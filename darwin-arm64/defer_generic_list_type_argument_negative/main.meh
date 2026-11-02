@@ -1,0 +1,7 @@
+@mod main
+fn Length[T](items:T) int64 { ret len(items) }
+fn main()
+{
+	value = Length[[]int64]("wrong")
+	for index:int64 = 0; index < 2; index += 1 { defer println(value) }
+}

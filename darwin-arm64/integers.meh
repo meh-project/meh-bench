@@ -1,0 +1,57 @@
+fn eight(a:int8, b:uint8, c:int16, d:uint16, e:int32, f:uint32, g:int64, h:uint64) uint64
+{
+	if a == int8(-2) and b == byte(250) and c == int16(-300) and d == uint16(60000) and
+		e == int32(-70000) and f == uint32(4000000000) and g == -9 and h == uint64(-1)
+	{
+		ret h / uint64(3)
+	}
+	ret 0
+}
+
+fn main() int64
+{
+	u:byte = 255
+	u += 1
+	if u == 0 { println("unsigned wrap") }
+	s:int8 = int8(255)
+	if s == -1 and int64(s) == -1 and uint64(uint8(s)) == 255 { println("narrow and widen") }
+	if uint8(511) == 255 and int16(uint16(65535)) == -1 and rune(-2) == -2 { println("conversion") }
+	if uint64(-1) > uint64(1) and uint64(1) < uint64(-1) and uint64(1) <= uint64(1) and uint64(-1) >= uint64(1) { println("unsigned comparisons") }
+	if int8(-3) < int8(2) and int16(2) > int16(-3) and int32(-3) <= int32(-3) and int64(2) >= int64(2) { println("signed comparisons") }
+	if uint64(-1) / uint64(3) == 6148914691236517205 and uint64(-1) % uint64(3) == 0 { println("unsigned division") }
+	if int64(-7) / 3 == -2 and int64(-7) % 3 == -1 { println("signed division") }
+	signedOdd:int64 = -3
+	signedEven:int64 = -4
+	unsignedOdd:uint64 = 3
+	unsignedEven:uint64 = 4
+	if signedOdd % 2 == 0 { ret 20 }
+	if signedEven % 2 != 0 { ret 21 }
+	if unsignedOdd % 2 == 0 { ret 22 }
+	if unsignedEven % 2 != 0 { ret 23 }
+	if signedOdd % 2 != 0 and signedEven % 2 == 0 and unsignedOdd % 2 != 0 and unsignedEven % 2 == 0 { println("modulo parity branches") }
+	quotient:uint32 = uint32(100)
+	quotient /= uint32(4)
+	quotient %= uint32(7)
+	if quotient == 4 and uint(uintptr(quotient)) == 4 { println("unsigned compound and aliases") }
+	bits:uint64 = uint64(10)
+	bits &= uint64(14)
+	bits |= uint64(1)
+	bits ^= uint64(3)
+	bits <<= uint64(2)
+	bits >>= uint64(1)
+	if bits == 16 and (uint64(6) & uint64(3)) == 2 and (uint64(6) | uint64(3)) == 7 and (uint64(6) ^ uint64(3)) == 5 { println("bitwise") }
+	if (int64(-16) >> 2) == -4 and (uint64(16) >> uint64(2)) == 4 and (uint64(3) << uint64(2)) == 12 { println("shifts") }
+	value:int16 = 12
+	value += 5
+	value -= 2
+	value *= 3
+	value /= 5
+	value %= 4
+	if value == 1 and -value == -1 and ~value == -2 { println("signed compound and unary") }
+	if uint8(-uint8(1)) == 255 and uint8(~uint8(0)) == 255 and int(value) == 1 { println("unsigned unary") }
+	total:uint8 = 0
+	for index:uint8 = 0; index < 4; index += 1 { total += index }
+	if total == 6 { println("compound loop update") }
+	if eight(int8(-2), byte(250), int16(-300), uint16(60000), int32(-70000), uint32(4000000000), -9, uint64(-1)) == 6148914691236517205 { println("eight arguments") }
+	ret 0
+}

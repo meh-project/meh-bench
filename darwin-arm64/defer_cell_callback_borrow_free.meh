@@ -1,0 +1,10 @@
+class CallbackBorrowedFreeProbe { fn Read() int64 { ret 1 } }
+fn borrowCallbackFree(value: borrow[CallbackBorrowedFreeProbe]) borrow(value) CallbackBorrowedFreeProbe { ret value }
+fn runCallbackBorrowedFree()
+{
+ owner: CallbackBorrowedFreeProbe = new CallbackBorrowedFreeProbe
+ alias: CallbackBorrowedFreeProbe = borrowCallbackFree(owner)
+ for index: int64 = 0; index < 1; index += 1 { defer { free(owner) } }
+ _ = alias.Read()
+}
+fn main() { runCallbackBorrowedFree() }

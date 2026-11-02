@@ -1,0 +1,23 @@
+@mod grouped_receiver_method_defer
+mut GroupedMethodCalls:int64 = 0
+class GroupedMethodOwner
+{
+	fn Read(value:int64) int64 { GroupedMethodCalls += 1; ret value + 1 }
+}
+fn runGroupedReceiverMethod() int64
+{
+	owner:GroupedMethodOwner = new GroupedMethodOwner
+	value = (owner).Read(4)
+	for index:int64 = 0; index < 2; index += 1
+	{
+		defer { value = (owner).Read(value); println("grouped=" + value.str()) }
+	}
+	value = 100
+	ret value
+}
+fn main()
+{
+	if runGroupedReceiverMethod() != 100 or GroupedMethodCalls != 3 { exit(1) }
+	println("grouped receiver method defer ok")
+	eprintln("grouped receiver method defer stderr ok")
+}

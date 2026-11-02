@@ -1,0 +1,11 @@
+@mod manual_borrowed_tuple_parameter_rejected
+class ManualBorrowedTupleProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() {} }
+@manual
+fn inspectManualPair[T](pair:T) int64 {
+	probe, text = pair
+	ret probe.value + len(text)
+}
+fn main() {
+	pair = (new ManualBorrowedTupleProbe(1), "x")
+	if inspectManualPair(pair) != 2 { exit(1) }
+}

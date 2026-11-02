@@ -1,0 +1,1 @@
+local arithmetic, comparison-branch and call-argument checks: direct and LLVM outputs match

@@ -1,0 +1,25 @@
+@mod helpers
+
+mut ExportedCount:int16 = 4
+mut ExportedReady:bool = true
+mut ExportedZero:uint32
+
+fn Update(delta:int16) int64
+{
+	ExportedCount += delta
+	ExportedZero = uint32(ExportedCount)
+	ExportedReady = false
+	ret int64(ExportedCount) + int64(ExportedZero)
+}
+
+fn IsReady() bool
+{
+	ret ExportedReady
+}
+
+fn Shadow(ExportedCount:int64) int64
+{
+	ret ExportedCount
+}
+
+mut UnusedText:string = "not referenced"

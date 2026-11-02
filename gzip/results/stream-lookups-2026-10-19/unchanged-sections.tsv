@@ -1,0 +1,3 @@
+baseline	candidate	dump_sha256	dump_bytes
+baseline	production-final	bf26e40dece8d8f55d202b3c7f95624162847252a3704f5ec2bb785dcc81bec6	660874
+compress-baseline	compress-final	08797fec92dc421438380034695737ba26cfa3ad09c19f943295223ef28ec4a7	904039

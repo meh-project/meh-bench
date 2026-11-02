@@ -1,0 +1,59 @@
+@mod mapscalarwidetuplevalues
+
+fn makeMap[T](value:T) map[string]T
+{
+	ret map[string]T{"key":value}
+}
+
+fn mapKey() string { ret "key" }
+
+fn verifySix[T](values:map[string]T)
+{
+	current = values["key"]
+	a, b, c, d, e, f = current
+	if a != 1 or b != 2 or c != 3 or d != 4 or e != 5 or f != 6 { exit(1) }
+	lookedUp, found = values[mapKey()]
+	if !found { exit(2) }
+	a, b, c, d, e, f = lookedUp
+	if a != 1 or b != 2 or c != 3 or d != 4 or e != 5 or f != 6 { exit(3) }
+	count = 0
+	for key, value = values
+	{
+		if key != "key" { exit(4) }
+		a, b, c, d, e, f = value
+		if a != 1 or b != 2 or c != 3 or d != 4 or e != 5 or f != 6 { exit(5) }
+		count += 1
+	}
+	if count != 1 { exit(6) }
+}
+
+fn verifySeven[T](values:map[string]T)
+{
+	current = values["key"]
+	a, b, c, d, e, f, g = current
+	if a != 11 or b != 12 or c != 13 or d != 14 or e != 15 or f != 16 or g != 17 { exit(7) }
+	lookedUp, found = values[mapKey()]
+	if !found { exit(8) }
+	a, b, c, d, e, f, g = lookedUp
+	if a != 11 or b != 12 or c != 13 or d != 14 or e != 15 or f != 16 or g != 17 { exit(9) }
+	count = 0
+	for key, value = values
+	{
+		if key != "key" { exit(10) }
+		a, b, c, d, e, f, g = value
+		if a != 11 or b != 12 or c != 13 or d != 14 or e != 15 or f != 16 or g != 17 { exit(11) }
+		count += 1
+	}
+	if count != 1 { exit(12) }
+}
+
+fn main()
+{
+	six = makeMap((int64(1), int64(2), int64(3), int64(4), int64(5), int64(6)))
+	six["key"] = (int64(1), int64(2), int64(3), int64(4), int64(5), int64(6))
+	verifySix(six)
+	seven = makeMap((int64(11), int64(12), int64(13), int64(14), int64(15), int64(16), int64(17)))
+	seven["key"] = (int64(11), int64(12), int64(13), int64(14), int64(15), int64(16), int64(17))
+	verifySeven(seven)
+	println("six- and seven-word scalar tuple maps ok")
+}

@@ -1,0 +1,8 @@
+@mod inferred_invalid_float_bitwise
+fn invalidFloatBitwise()
+{
+	source:float64 = 3.5
+	value = source
+	for index:int64 = 0; index < 1; index += 1 { defer { _ = value & 1 } }
+}
+fn main() { invalidFloatBitwise() }

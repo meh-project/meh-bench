@@ -1,0 +1,129 @@
+mut AnyMapLoopDeaths:int64
+mut AnyMapLoopEvaluations:int64
+mut GlobalAnyLoopMap:map[string]any
+class AnyMapLoopProbe
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { AnyMapLoopDeaths += 1 }
+}
+class AnyMapLoopHolder { values:map[string]any }
+fn anyMapLoopCode(value:any) int64
+{
+	copy = map[string]any{ "value":value }
+	probe, found = copy["value":AnyMapLoopProbe]
+	if !found { exit(1) }
+	ret probe.code
+}
+fn anyMapLoopSource(values:map[string]any) map[string]any
+{
+	AnyMapLoopEvaluations += 1
+	ret values
+}
+fn returnAnyMapLoopBinding() any
+{
+	for _, value = map[string]any{ "return":new AnyMapLoopProbe(3) } { ret value }
+	exit(2)
+	ret nil
+}
+fn anyMapLoopRound()
+{
+	values = map[string]any{ "int":int64(-7), "bool":true, "float":float64(1.5), "string":"text", "list":["token"], "nil":nil, "probe":new AnyMapLoopProbe(1) }
+	key = 91
+	value = "outer"
+	count = 0
+	for key, value = anyMapLoopSource(values)
+	{
+		delete(values, key)
+		copy = map[string]any{ "value":value }
+		if key == "int"
+		{
+			number, found = copy["value":int64]
+			if !found or number != -7 { exit(3) }
+		}
+		else if key == "bool"
+		{
+			flag, found = copy["value":bool]
+			if !found or !flag { exit(4) }
+		}
+		else if key == "float"
+		{
+			number, found = copy["value":float64]
+			if !found or number != 1.5 { exit(5) }
+		}
+		else if key == "string"
+		{
+			text, found = copy["value":string]
+			if !found or text != "text" { exit(6) }
+		}
+		else if key == "list"
+		{
+			tokens, found = copy["value":[]string]
+			if !found or tokens[0] != "token" { exit(7) }
+		}
+		else if key == "nil" { if value != nil { exit(8) } }
+		else if key == "probe" { if anyMapLoopCode(value) != 1 { exit(9) } }
+		else { exit(10) }
+		count += 1
+		continue
+	}
+	if count != 7 or key != 91 or value != "outer" { exit(11) }
+	escaped:any
+	values = map[string]any{ "break":new AnyMapLoopProbe(2) }
+	for key, value = values { escaped = value; delete(values, key); break }
+	if anyMapLoopCode(escaped) != 2 { exit(12) }
+	escaped = nil
+	escaped = returnAnyMapLoopBinding()
+	if anyMapLoopCode(escaped) != 3 { exit(13) }
+	escaped = nil
+	values = map[string]any{ "replace":new AnyMapLoopProbe(4) }
+	for _, value = values
+	{
+		values = new(map[string]any)
+		if anyMapLoopCode(value) != 4 { exit(14) }
+	}
+	outer = map[string]any{ "outer":new AnyMapLoopProbe(5) }
+	inner = map[string]any{ "inner":new AnyMapLoopProbe(6) }
+	for key, value = outer
+	{
+		for key, value = inner
+		{
+			if key != "inner" or anyMapLoopCode(value) != 6 { exit(15) }
+			value = nil
+			probe, found = inner[key:AnyMapLoopProbe]
+			if !found or probe.code != 6 { exit(16) }
+		}
+		if key != "outer" or anyMapLoopCode(value) != 5 { exit(17) }
+	}
+	outer = new(map[string]any)
+	inner = new(map[string]any)
+	values = map[string]any{ "discard":new AnyMapLoopProbe(7) }
+	for _, _ = values { values = new(map[string]any); break }
+	holder = new AnyMapLoopHolder
+	holder.values = map[string]any{ "field":new AnyMapLoopProbe(8) }
+	for key, value = holder.values
+	{
+		holder.values = new(map[string]any)
+		if key != "field" or anyMapLoopCode(value) != 8 { exit(18) }
+		break
+	}
+	GlobalAnyLoopMap = map[string]any{ "global":new AnyMapLoopProbe(9) }
+	for _, value = GlobalAnyLoopMap
+	{
+		GlobalAnyLoopMap = new(map[string]any)
+		if anyMapLoopCode(value) != 9 { exit(19) }
+	}
+	empty:map[string]any
+	for _, value = empty { exit(20) }
+	empty = new(map[string]any)
+	for _, value = empty { exit(21) }
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1 { anyMapLoopRound() }
+	if AnyMapLoopDeaths != 90000 or AnyMapLoopEvaluations != 10000 { println(AnyMapLoopDeaths); println(AnyMapLoopEvaluations); exit(22) }
+	empty:map[string]any
+	GlobalAnyLoopMap = empty
+	println("any map iteration ok")
+	eprintln("any map iteration stderr ok")
+}

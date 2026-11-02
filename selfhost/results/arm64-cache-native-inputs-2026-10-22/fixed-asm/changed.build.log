@@ -1,0 +1,4 @@
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh: starting
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh -> /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/fixed-asm/program: compiling
+BUILD /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/fixed-asm/cache/runtime-static/2a8434ef/libmeh_runtime.a: up to date (cached)
+BUILD SUCCEEDED: /Users/orb/src/meh/.bench-work/evidence/arm64-cache-assets/project/main.meh

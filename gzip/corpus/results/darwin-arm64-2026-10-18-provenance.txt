@@ -1,0 +1,59 @@
+Host: Apple M1 Max, Darwin arm64, macOS 26.7.1 (25G241), 16 KiB pages.
+Samples: 15 rotating interleaved runs per input/operation/variant; no filtering.
+Reference: Go 1.27.2 compress/gzip BestCompression, no filename or mtime.
+C++: Homebrew clang 23.1.3, -O2 -std=c++26, system zlib 1.2.12, level 6.
+Go: go1.27.2 darwin/arm64, default compression.
+Meh: -O2 --runtime full --static-runtime --static-stdlib, explicit checkout stdlib.
+Native and LLVM use the same verified compiler:
+e4a6f478872bb0957932f6629c61fca511e3405e85590cb28a77ee98dd3cac2c
+Compiler source: b30ee6054c8c3ef43eb5864f09fb22271c680493.
+The carrier variant uses the separate register-allocation experiment:
+735be047b645b155f2b7ffe1fc34760877fc124c575951bed62b763d3c3777bb
+
+base library sources: 8296196b, including the backwards-match correction.
+meh/carrier/llvm: same library sources plus the adaptive Huffman tables.
+Other library sources match; both sides include the correctness correction.
+907 bundled text functions match; 3 Huffman functions change, 1 is added.
+The meh and carrier bundled runtime objects have all 911 text functions equal.
+External input hashes are in ../inputs.sha256; internal input hashes below.
+Summary RSS is the median of per-process peak RSS; raw samples retain bytes.
+The first external summary was converted from raw-byte RSS to KiB after timing.
+All memory displays use KiB=1024 bytes, never rounded whole MiB.
+Internal and external cohorts are separate; do not compare absolute medians
+against previous studies using other compressed reference streams.
+42e47bb017dfb756629f834b86556bcd86b6fa76b012277b828039ac5a614e4d  compress_base
+7cf12fa5b064d9cbd15b96adf8e87b5ba784e71cdd7f2e536f3e6bba3a6a9050  decompress_base
+2a06772c63b0ca8cb113c8e91b4c51e814cd34d79fc380f9d35d7d8caba5c556  gunzip_stream_base
+a914231b8af95ae110d848158f531d93398da40dc8b89b5d0fab791fb35e7832  compress_meh
+6fa3f43fe6af5b9b0cfe8804820ded4121fb99f89917f6a31475702de9e219e7  decompress_meh
+2a22ccf130ea24d797f68be8e952aedbe6b629998cb9e724dc28172182cc1082  gunzip_stream_meh
+b40276799e26a97fc90488255149604d575b8363dd676b782cebde9a61a6b3d8  compress_carrier
+e1b06829cb73d825a716b7536343b2ce56ac6c3a7dff90fc62d5bdeb8f7c6ac7  decompress_carrier
+68658469db6cd1333a4a6fa44e1cb608ab4dd9b2af59138ab66fb48d76172399  gunzip_stream_carrier
+4193be43d97b5538a79d851c3803ae08d40faf74d317142cef7f4af53be7921c  compress_llvm
+fbc2e8c66e28b7dd0680053c482f6fe56d77ea007d8a3647e868421b22f77c14  decompress_llvm
+9e9dc70d195ba54cfcaeafd3823afcdead145cb951a9bee7d27fe852c6d3306a  gunzip_stream_llvm
+08611510648f885692e748bc33723d0e969c50d58020967c58052c7eb10f5c5a  compress_cpp
+7ad5c4554b9869dece4f14e7105385801d2bf243df39fe0f7d210907415135e1  decompress_cpp
+1cc2e779eca6279206ed1125b8d132e065d78ccbe60bd6d378e9ff34308dabfa  gunzip_stream_cpp
+d3f1d894d725bf3620a305f9c47b023a3a782a3b5d43df3e6b2dc2cc3b1e50a9  compress_go
+d265cf6952a400aec09de53fb13f697b2202b217e8bacfb10dbd6f520d188bf4  decompress_go
+6f8cd84e752d582f91082483b5723bab3cfd5106145208524bf42f81ed1b2642  gunzip_stream_go
+7467306ee0feed4971260f3c87421154a05be571d944e9cb021a5713700c38f0  canterbury/alice29.txt
+eaa3526fe53859f34ecdf255712f9ecf0b2c903451d4755b2edaa2e2599cb0fc  canterbury/asyoulik.txt
+e0cd21cef5b6c4069461e949be100080c3ce887de6f1dd8626c480528efaaf61  canterbury/cp.html
+85d73e354cc50cec76cb5a50537cf8dc035f8cbb8480f9e1cbe2f7d6c23393c7  canterbury/fields.c
+1b0805dfc0ae706b35aac2bb4e15f02485efd24dda5dbd29de7b2f84d1a88c15  canterbury/grammar.lsp
+9af47239ca29dfe20e633f80bbbb9a4cc9783d0803d7b2b5626f42e4c3790420  canterbury/kennedy.xls
+5314ba1dbb03f471df88bec6cd120a938ef60d0fd3511c5c1dce61bf7463245f  canterbury/lcet10.txt
+07e2e0b461af78c7c647cb53dab39de560198e16f799b4516eccf0fbd69f764c  canterbury/plrabn12.txt
+0ec3a75089bb52342813496b17e51377bc9eba3cb519a444d67025354841d650  canterbury/ptt5
+ee5733cd76ecc2f9d8ff156adc3c02a7a851051dcf43a2d56ff4ee4ff606bdb3  canterbury/sum
+c58aeb5d2d1e12751d47e7412b45784405fc30a5671b03d480fa05776e183619  canterbury/xargs.1
+fe9e5eb9be1bfda9614ce41bf035d440e16117275e2055962e548fc3fb3e4caf  aozora/haru-to-shura.utf8.txt
+ec16614e3e5a03cd39f83d0bf07314897b76eaaf74f685b8a621abc356514770  aozora/tsuki-ni-hoeru.utf8.txt
+b5df6549d5c734e5a86b617cf8462fc5fb4ecc9a135aa2dc5b53c4a847f0bc50  oracc/saa01.utf8.txt
+f4bb112adf550b5c064a39fcd92c90767fb7542f3761065d612bc23b512e63f4  internal/mixed
+25aa61be41dd37e2658ede400050425f9d002a18a75b907fe4892030ef7630e0  internal/random
+4732048ff71de35501a01bddfb704a88afebd0a7230312ac03afa4dc7eead570  internal/source
+02cac4a4a8ae829ea8a3e42af0936f5686ce39f6f032a9fa79bc8c4345bb16f1  internal/text

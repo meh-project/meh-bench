@@ -1,0 +1,81 @@
+diff --git a/mehc/arm64_backend.meh b/mehc/arm64_backend.meh
+index ee61c0c1..b0a0d30d 100644
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -4749,6 +4749,7 @@ fn arm64EmitReturnFromDeferredBody(n:Node, s:Arm64State, epilogue:string)
+ 	{
+ 		lrOffset = s.frameSize - 8
+ 		frameEpilogue = "  ldr x29, [sp, #" + (lrOffset - 8).str() + "]\n  ldr x30, [sp, #" + lrOffset.str() + "]\n" + arm64StackAdjust(s.frameSize, false)
++		if s.optimiseMachine { frameEpilogue = arm64FrameExitMarker }
+ 	}
+ 	if len(n.parts) == 0 and len(s.resultTypes) == 0
+ 	{
+@@ -6783,6 +6784,7 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 		}
+ 		frameEpilogue = "  ldr x29, [sp, #" + (lrOffset - 8).str() + "]\n  ldr x30, [sp, #" + lrOffset.str() + "]\n" + arm64StackAdjust(s.frameSize, false)
+ 		epilogue = frameEpilogue
++		if s.optimiseMachine { epilogue = arm64FrameExitMarker }
+ 		append(sourcePieces, arm64RegisterCancellationFrame(s))
+ 		if s.coroutineScopeSlot >= 0 { append(sourcePieces, "  bl _mehfn.coroScopeFrame\n  str x0, [sp, #" + (s.coroutineScopeSlot * 8).str() + "]\n  bl _mehfn.coroScopePush\n") }
+ 		prefixCalls = s.tsanUserFunction or (s.usesCoroutines and sig.module != "runtime")
+@@ -6805,9 +6807,8 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 		if s.optimiseMachine or s.allocateLocals { instructionInfo = new Arm64FunctionInstructions }
+ 		if s.allocateLocals and stackWord == 0
+ 		{
+-			marker = "// meh local frame exit\n"
+ 			prefix = Join(sourcePieces[prologuePiece + 1:], "")
+-			body = Replace(s.out, frameEpilogue, marker)
++			body = s.out
+ 			allocation = arm64AllocateFunctionLocals(prefix + body, allocationScope, s, instructionInfo)
+ 			if allocation.applied and allocation.frameSize <= 32760
+ 			{
+@@ -6825,20 +6826,20 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 				if stackCheckPiece >= 0 { sourcePieces[stackCheckPiece] = arm64CoroutineStackCheck(s.frameSize, s) }
+ 				for piece = prologuePiece + 1; piece < len(sourcePieces); piece += 1 { sourcePieces[piece] = "" }
+ 				frameEpilogue = arm64MachineFrameEpilogue(s.frameSize)
+-				s.out = Replace(allocation.assembly, marker, restores + frameEpilogue)
++				frameEpilogue = restores + frameEpilogue
++				s.out = allocation.assembly
+ 			}
+ 		}
+ 		if s.optimiseMachine and !allocatedLocals and stackWord == 0 and s.cancellationFrameSlot < 0 and
+ 			!Contains(s.out, "_mehfn.coroFrameRegister") and !Contains(s.out, "_mehfn.coroFrameForget")
+ 		{
+-			body = Replace(s.out, frameEpilogue, "")
++			body = s.out
+ 			prefix = Join(sourcePieces[prologuePiece + 1:], "")
+ 			compactSize = arm64FunctionFrameSize(prefix + body, s.localCount * 8, s.frameSize, instructionInfo)
+ 			if compactSize < s.frameSize
+ 			{
+ 				s.frameSize = compactSize
+ 				newEpilogue = arm64MachineFrameEpilogue(compactSize)
+-				s.out = Replace(s.out, frameEpilogue, newEpilogue)
+ 				frameEpilogue = newEpilogue
+ 				sourcePieces[prologuePiece] = arm64MachineFramePrologue(compactSize)
+ 				if stackCheckPiece >= 0 { sourcePieces[stackCheckPiece] = arm64CoroutineStackCheck(compactSize, s) }
+@@ -6848,8 +6849,10 @@ fn buildDarwinArm64(a:Analyzer, items:[]Node, libraryItems:[]Node, libraryMode:b
+ 		if !allocatedLocals and !s.debugInfo and !prefixCalls and !Contains(s.out, "  bl ") and !Contains(s.out, "  blr ")
+ 		{
+ 			sourcePieces[prologuePiece] = arm64StackAdjust(s.frameSize, true)
+-			s.out = Replace(s.out, frameEpilogue, arm64StackAdjust(s.frameSize, false))
++			if s.optimiseMachine { frameEpilogue = arm64StackAdjust(s.frameSize, false) }
++			else { s.out = Replace(s.out, frameEpilogue, arm64StackAdjust(s.frameSize, false)) }
+ 		}
++		if s.optimiseMachine { s.out = Replace(s.out, arm64FrameExitMarker, frameEpilogue) }
+ 		if s.optimiseMachine { s.out = arm64ForwardFunctionStackValues(s.out, s.frameSize, instructionInfo) }
+ 		instructionInfo = nil
+ 		append(sourcePieces, s.out)
+diff --git a/mehc/arm64_machine_policy.meh b/mehc/arm64_machine_policy.meh
+index e4180b6b..8e976288 100644
+--- a/mehc/arm64_machine_policy.meh
++++ b/mehc/arm64_machine_policy.meh
+@@ -1,6 +1,9 @@
+ @mod mehc
+ @dot os
+ 
++// Resolve compiler-owned exits once, after allocation and frame compaction.
++const arm64FrameExitMarker:string = "// meh local frame exit\n"
++
+ // The comparison selector is internal and does not change backend selection
+ // or the required tools. Include its pipeline revision in artefact identities.
+ fn arm64MachinePipeline() string

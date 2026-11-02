@@ -1,0 +1,52 @@
+@mod nested_managed_tuple_manual_parameter
+
+mut NestedManualDeaths:int64
+class NestedManualProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { NestedManualDeaths += 1 }
+}
+
+class NestedManualOtherProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { NestedManualDeaths += 1 }
+}
+
+@manual
+fn releaseProbe(probe:take NestedManualProbe)
+{
+	free(probe)
+}
+
+@manual
+fn consume[T](value:take T) int64
+{
+	moved = take(value)
+	pair, marker = moved
+	inner = take(pair)
+	probe, other = inner
+	if probe.value != 41 or other.value != 43 { exit(1) }
+	releaseProbe(take(probe))
+	releaseOtherProbe(take(other))
+	take(moved)
+	take(inner)
+	ret marker
+}
+
+@manual
+fn releaseOtherProbe(probe:take NestedManualOtherProbe)
+{
+	free(probe)
+}
+
+fn main()
+{
+	value = ((new NestedManualProbe(41), new NestedManualOtherProbe(43)), int64(42))
+	marker = consume(take(value))
+	temporaryMarker = consume(((new NestedManualProbe(41), new NestedManualOtherProbe(43)), int64(42)))
+	if marker != 42 or temporaryMarker != 42 or NestedManualDeaths != 4 { exit(2) }
+	println("nested managed tuple manual parameter ok")
+}

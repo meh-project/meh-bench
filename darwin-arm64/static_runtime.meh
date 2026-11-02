@@ -1,0 +1,34 @@
+@inc ansi
+@inc strings
+@inc os
+
+class StaticRuntimeItem
+{
+	text:string
+	fn init(text:string) { self.text = text }
+	fn read() string, error { ret self.text, nil }
+}
+interface StaticRuntimeReader { fn read() string, error }
+
+fn main() int64
+{
+	text = "static" + " runtime"
+	values = [2, 3]
+	values[1] += len(text)
+	if values[1] != 17 { ret 1 }
+	if ansi.CursorUp(2) != "\e[2A" { ret 2 }
+	if strings.Repeat("ab", 3) != "ababab" { ret 3 }
+	reader:StaticRuntimeReader = new StaticRuntimeItem(text)
+	result, err = reader.read()
+	if err != nil or result != text { ret 4 }
+	if len(argv) != 1 or argv[0] != "static-argument" { ret 5 }
+	if os.Setenv("MEH_STATIC_RUNTIME_FIXTURE", "shared state") != nil { ret 6 }
+	value, found = os.Getenv("MEH_STATIC_RUNTIME_FIXTURE")
+	if !found or value != "shared state" { ret 7 }
+	if os.Unsetenv("MEH_STATIC_RUNTIME_FIXTURE") != nil { ret 8 }
+	_, found = os.Getenv("MEH_STATIC_RUNTIME_FIXTURE")
+	if found { ret 9 }
+	println("static runtime ok")
+	eprintln("static runtime stderr ok")
+	ret 0
+}

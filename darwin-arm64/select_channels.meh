@@ -1,0 +1,162 @@
+mut SelectDeaths:int64
+mut SelectTrace:int64
+interface SelectNamed { fn name() string }
+class SelectItem
+{
+	label:string
+	fn init(label:string) { self.label = label }
+	fn name() string { ret self.label }
+	fn deinit() { SelectDeaths += 1 }
+}
+fn selectChannel(c:chan[float64]) chan[float64]
+{
+	SelectTrace = SelectTrace * 10 + 1
+	ret c
+}
+fn selectValue() uint64
+{
+	SelectTrace = SelectTrace * 10 + 2
+	ret 18446744073709551615
+}
+fn selectManaged()
+{
+	items = new(chan[SelectItem], 1)
+	blocked = new(chan[SelectItem])
+	select
+	{
+		case items <- new SelectItem("chosen"): nil
+		case blocked <- new SelectItem("unused"): exit(1)
+	}
+	n:SelectNamed = new SelectItem("old")
+	select
+	{
+		case n = <-items:
+		{
+			local = new SelectItem("local")
+			if local.name() != "local" or n.name() != "chosen" { exit(2) }
+		}
+		default: exit(3)
+	}
+	n = nil
+	select { case blocked <- new SelectItem("default"): exit(4); default: nil }
+	items <- new SelectItem("discarded")
+	select { case <-items: nil }
+	free(items)
+	free(blocked)
+}
+fn selectBuffered()
+{
+	values = new(chan[float64], 1)
+	SelectTrace = 0
+	select { case selectChannel(values) <- selectValue(): nil }
+	if SelectTrace != 12 { exit(5) }
+	v = 0.0
+	select { case v = <-values: nil }
+	if v != 18446744073709551616.0 { exit(6) }
+	close(values)
+	select { case v = <-values: nil }
+	if v != 0.0 { exit(7) }
+	free(values)
+	strings = new(chan[string], 1)
+	lists = new(chan[[]int64], 1)
+	other = new(chan[string])
+	select { case strings <- "received " + "string": nil }
+	s = "previous"
+	select { case s = <-strings: nil; case s = <-other: exit(8); default: exit(9) }
+	if s != "received string" { exit(10) }
+	select { case lists <- [1, 2, 3]: nil }
+	l = [9]
+	select { case l = <-lists: nil }
+	if len(l) != 3 or l[2] != 3 { exit(11) }
+	free(strings)
+	free(lists)
+	free(other)
+}
+fn selectScalars()
+{
+	narrow = new(chan[int8], 1)
+	bits = new(chan[bool], 1)
+	emptyChannel = new(chan[int8])
+	select { case narrow <- int8(-7): nil }
+	v:int64 = 0
+	select
+	{
+		default: exit(22)
+		case v = <-emptyChannel: exit(23)
+		case v = <-narrow: nil
+		case bits <- true: nil
+	}
+	// Either ready operation may win. Drain the other deterministically.
+	if v == 0 { select { case v = <-narrow: nil } }
+	else { select { case bits <- true: nil } }
+	b = false
+	select { case b = <-bits: nil }
+	if v != -7 or !b { exit(24) }
+	floated = 0.0
+	select { case narrow <- int8(-9): nil }
+	select { case floated = <-narrow: nil }
+	if floated != -9.0 { exit(25) }
+	free(emptyChannel)
+	free(narrow)
+	free(bits)
+}
+fn selectWorker(c:chan[int64], other:chan[int64])
+{
+	v = 0
+	select { case v = <-c: nil; case v = <-other: exit(12) }
+	select { case c <- v + 1: nil; case other <- 99: exit(13) }
+}
+fn selectBlocking()
+{
+	c = new(chan[int64])
+	other = new(chan[int64])
+	handle = co selectWorker(c, other)
+	select { case c <- 41: nil }
+	v = 0
+	select { case v = <-c: nil; case v = <-other: exit(14) }
+	if v != 42 { exit(15) }
+	wait(handle)
+	free(c)
+	free(other)
+}
+fn selectReturn(c:chan[string], blocked:chan[string]) string
+{
+	v = ""
+	select
+	{
+		case v = <-c: ret v
+		case blocked <- "unselected " + "return": exit(16)
+	}
+	ret "bad"
+}
+fn main()
+{
+	for round = 0; round < 10000; round += 1
+	{
+		selectManaged()
+		selectBuffered()
+		selectScalars()
+	}
+	if SelectDeaths != 60000 { println("deaths {}", SelectDeaths); exit(17) }
+	for round = 0; round < 1000; round += 1 { selectBlocking() }
+	c = new(chan[string], 1)
+	blocked = new(chan[string])
+	for round = 0; round < 10000; round += 1
+	{
+		c <- "early return"
+		if selectReturn(c, blocked) != "early return" { exit(18) }
+		select
+		{
+			case blocked <- "unselected " + "continue": exit(19)
+			default:
+			{
+				select { default: continue }
+			}
+		}
+		exit(20)
+	}
+	for { select { default: break }; exit(21) }
+	free(c)
+	free(blocked)
+	println("select channels ok")
+}

@@ -1,0 +1,30 @@
+struct PairChannelRecord { channel:chan[int64]; code:int64 }
+interface PairSource
+{
+	fn read() PairChannelRecord, PairChannelRecord
+	fn mixed() PairChannelRecord, int64
+}
+class PairReader
+{
+	fn read() PairChannelRecord, PairChannelRecord
+	{
+		ret new PairChannelRecord{channel:new(chan[int64], 1), code:31}, new PairChannelRecord{channel:new(chan[int64], 1), code:32}
+	}
+	fn mixed() PairChannelRecord, int64
+	{
+		ret new PairChannelRecord{channel:new(chan[int64], 1), code:40}, 23
+	}
+}
+fn main()
+{
+	source:PairSource = new PairReader
+	first, second = source.read()
+	if first.code + second.code != 63 { exit(1) }
+	free(first.channel)
+	free(second.channel)
+	record, value = source.mixed()
+	if record.code + value != 63 { exit(2) }
+	free(record.channel)
+	source = nil
+	println("interface channel record pairs ok")
+}

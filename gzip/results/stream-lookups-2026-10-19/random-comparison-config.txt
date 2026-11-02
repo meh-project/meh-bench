@@ -1,0 +1,7 @@
+rounds=75
+warmups=2
+input=/tmp/meh-compression-audit/random.input
+reference=/tmp/meh-stream-table-pointers-20261019/inputs/1.gz
+bytes=8000000
+Go=default gzip
+zlib=level 6

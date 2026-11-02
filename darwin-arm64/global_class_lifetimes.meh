@@ -1,0 +1,39 @@
+mut GlobalClassDestroyed:int64
+class GlobalClassItem
+{
+	text:string
+	data:[]byte
+	fn init(text:string) { self.text = text; self.data = bytes(32) }
+	fn deinit() { GlobalClassDestroyed += 1 }
+}
+mut GlobalClassRoot:GlobalClassItem = nil
+mut GlobalClassOther:GlobalClassItem = nil
+
+fn globalClassWork()
+{
+	before = GlobalClassDestroyed
+	GlobalClassRoot = new GlobalClassItem("first" + " item")
+	alias = GlobalClassRoot
+	GlobalClassRoot = GlobalClassRoot
+	GlobalClassRoot = nil
+	if alias.text != "first item" or GlobalClassDestroyed != before { exit(1) }
+	GlobalClassRoot = new GlobalClassItem("second" + " item")
+	GlobalClassRoot = new GlobalClassItem("third" + " item")
+	if GlobalClassDestroyed != before + 1 { exit(2) }
+	other = GlobalClassRoot
+	GlobalClassRoot, GlobalClassOther = GlobalClassOther, GlobalClassRoot
+	GlobalClassOther = GlobalClassOther
+	GlobalClassOther = nil
+	if other.text != "third item" or GlobalClassDestroyed != before + 1 { exit(3) }
+	alias = nil
+	other = nil
+	if GlobalClassDestroyed != before + 3 { exit(4) }
+}
+
+fn main() int64
+{
+	for i = 0; i < 10000; i += 1 { globalClassWork() }
+	if GlobalClassDestroyed != 30000 { ret 5 }
+	println("global class lifetimes ok")
+	ret 0
+}

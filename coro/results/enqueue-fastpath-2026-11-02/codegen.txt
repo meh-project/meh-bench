@@ -1,0 +1,14 @@
+Native balanced, same verified compiler and static linkage on both sides.
+Control coroFlushPendingWakes calls coroEnqueue, which stages the third
+argument (seed=false), reserves a 32-byte frame and calls coroEnqueueMode.
+Candidate coroFlushPendingWakes calls coroEnqueue containing the ordinary
+queue implementation directly. The seed argument and branch are absent.
+The ordinary implementation keeps a 112-byte frame; its wrapper is gone.
+The seed-capable spawn wrapper grows from 32 to 64 bytes. Measure fanout/local
+spawn and RSS to detect any cost from that extra transient frame space.
+All generated stack-growth checks remain. No register-allocation change.
+Source equivalence: trace precedes TLS lookup once; absent-worker publication
+still counts OrdinaryPublication. Seed publication with a worker still counts
+SeedPublication. Spawns do not call coroSchedulerWake from this function;
+ordinary wake requests, owner-local/FIFO ordering, thresholds and publication
+payloads retain the existing implementation.

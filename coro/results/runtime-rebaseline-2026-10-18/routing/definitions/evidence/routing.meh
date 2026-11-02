@@ -1,0 +1,75 @@
+@inc os
+@inc benchmark
+
+// Exercise numerical leaves inside a coroutine-bearing program. Keep scheduler
+// fanout/spawnwarm measurements separate: these loops measure generated code.
+fn NumericLeafInteger(seed:int64, count:int64) int64
+{
+	a = seed; b = seed + 1; total:int64 = 0
+	for i = 0; i < count; i += 1
+	{
+		total += a
+		a, b = b, a
+		total += b
+	}
+	ret total + a * 100 + b
+}
+
+fn NumericLeafFloat(seed:float64, count:int64) float64
+{
+	a = seed; b = seed + 0.5
+	for i = 0; i < count; i += 1 { a += b; b += 0.25 }
+	ret a + b
+}
+
+fn NumericLeafWorker(family:int64, count:int64, done:chan[int64], events:chan[int64])
+{
+	worker = benchmark.CoroWorkerIdentity()
+	events <- worker * 2
+	if family == 0
+	{
+		integerExpected = count * 7 + 304
+		if count % 2 != 0 { integerExpected = count * 7 + 402 }
+		if NumericLeafInteger(3, count) != integerExpected { exit(1) }
+	}
+	else
+	{
+		n = float64(count)
+		floatExpected = n * (n - 1.0) * 0.125 + n * 1.75 + 2.5
+		if NumericLeafFloat(1.0, count) != floatExpected { exit(2) }
+	}
+	events <- worker * 2 + 1
+	done <- 1
+}
+
+fn main()
+{
+	count = os.Envint("BENCH_COUNT", 8000000)
+	family = os.Envint("BENCH_FAMILY", 0)
+	if count < 1 or count > 16000000 or family < 0 or family > 1 { exit(3) }
+	done = new(chan[int64], 4)
+	events = new(chan[int64], 8)
+	warm = os.Envint("BENCH_WARM_POOL", 0)
+	if warm != 0 and warm != 1 { exit(5) }
+	if warm == 1 and benchmark.CoroPoolStart() < 0 { exit(6) }
+	previous = benchmark.CoroForcePublication()
+	started = nano()
+	a = co NumericLeafWorker(family, count, done, events)
+	b = co NumericLeafWorker(family, count, done, events)
+	c = co NumericLeafWorker(family, count, done, events)
+	d = co NumericLeafWorker(family, count, done, events)
+	total = <-done + <-done + <-done + <-done
+	wait(a); wait(b); wait(c); wait(d)
+	elapsed = nano() - started
+	benchmark.CoroRestorePublication(previous)
+	observed = new([]int64)
+	for i = 0; i < 8; i += 1 { append(observed, <-events) }
+	close(events); free(events)
+	close(done); free(done)
+	if total != 4 { exit(4) }
+	println("numeric leaf {} {} -> {}", family, count, total)
+	println("bench_time_ns {}", elapsed)
+	println("bench_peak_rss_bytes {}", os.PeakRSS())
+	println("routing warm {} share {} take {}", warm, os.Envint("MEH_DIAGNOSTIC_SHARE_THRESHOLD", 256), os.Envint("MEH_DIAGNOSTIC_TAKE_BATCH", 256))
+	println("routing_events {} {} {} {} {} {} {} {}", observed[0], observed[1], observed[2], observed[3], observed[4], observed[5], observed[6], observed[7])
+}

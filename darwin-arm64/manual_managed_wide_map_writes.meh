@@ -1,0 +1,54 @@
+@mod manual_managed_wide_map_writes
+
+mut Destroyed:int64
+
+class ManualWideWriteProbe
+{
+	value:int64
+	fn init(value:int64) { self.value = value }
+	fn deinit() { Destroyed += 1 }
+}
+
+fn makeWideWriteMap[T](value:T) map[string]T
+{
+	ret map[string]T{"seed":value}
+}
+
+@manual
+fn writeManualWideMap[T](values:map[string]T, source:take T)
+{
+	values["transferred"] = take(source)
+}
+
+@manual
+fn iterateManualWideMap[T](values:map[string]T)
+{
+	for key, row = values
+	{
+		first, label, second = row
+		if key == "seed" and (first.value != 1 or label != "seed" or second.value != 2) { exit(2) }
+		if key == "transferred" and (first.value != 3 or label != "transferred" or second.value != 4) { exit(3) }
+	}
+	if Destroyed != 0 { eprintln("iteration destructions: " + Destroyed.str()); exit(5) }
+}
+
+fn exerciseManualWideMap()
+{
+	values = makeWideWriteMap((new ManualWideWriteProbe(1), "seed", new ManualWideWriteProbe(2)))
+	source = (new ManualWideWriteProbe(3), "transferred", new ManualWideWriteProbe(4))
+	writeManualWideMap(values, take(source))
+	if Destroyed != 0 { eprintln("map write destructions: " + Destroyed.str()); exit(4) }
+	iterateManualWideMap(values)
+	delete(values, "seed")
+	if Destroyed != 2 { eprintln("seed destructions: " + Destroyed.str()); exit(6) }
+	delete(values, "transferred")
+	if Destroyed != 4 { eprintln("map write destructions: " + Destroyed.str()); exit(7) }
+	free(take(values))
+}
+
+fn main()
+{
+	exerciseManualWideMap()
+	if Destroyed != 4 { eprintln("manual map destructions: " + Destroyed.str()); exit(8) }
+	println("manual managed wide map writes ok: " + Destroyed.str())
+}

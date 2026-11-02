@@ -1,0 +1,73 @@
+mut ManualRecordDeaths:int64
+mut ManualRecordCode:int64
+mut ManualRecordGlobal:ManualRecord
+
+class ManualRecordPayload
+{
+	code:int64
+	fn init(code:int64) { self.code = code }
+	fn deinit() { ManualRecordDeaths += 1 }
+}
+
+struct ManualRecord { code:int64; payload:ManualRecordPayload }
+
+@manual
+fn manualRecordTake(value:take ManualRecord)
+{
+	ManualRecordGlobal = move(value)
+}
+
+class ManualRecordTarget
+{
+	fn take(value:take ManualRecord)
+	{
+		ManualRecordGlobal = move(value)
+	}
+}
+
+@manual
+fn manualRecordBorrow(value:borrow[ManualRecord])
+{
+	ManualRecordCode = value.code
+}
+
+fn checkTransferredRecord(code:int64, deaths:int64) int64
+{
+	if ManualRecordDeaths != deaths { ret 1 }
+	if ManualRecordGlobal.code != code or ManualRecordGlobal.payload == nil { ret 2 }
+	ManualRecordGlobal.payload = nil
+	if ManualRecordDeaths != deaths + 1 { ret 3 }
+	ret 0
+}
+
+fn main() int64
+{
+	source = new ManualRecord{code:1, payload:new ManualRecordPayload(1)}
+	task = co manualRecordTake(take(source))
+	wait(task)
+	if ManualRecordDeaths != 0 { println("manual take released caller owner"); exit(10) }
+	if checkTransferredRecord(1, 0) != 0 { exit(10) }
+
+	target = new ManualRecordTarget
+	source = new ManualRecord{code:2, payload:new ManualRecordPayload(2)}
+	task = co target.take(take(source))
+	wait(task)
+	if checkTransferredRecord(2, 1) != 0 { exit(11) }
+
+	// A borrowed caller local remains the owner's; only a temporary is
+	// released by the wrapper after the manual borrower returns.
+	source = new ManualRecord{code:3, payload:new ManualRecordPayload(3)}
+	task = co manualRecordBorrow(source)
+	wait(task)
+	if ManualRecordDeaths != 2 or ManualRecordCode != 3 { exit(12) }
+	source.payload = nil
+	if ManualRecordDeaths != 3 { exit(13) }
+
+	task = co manualRecordBorrow(new ManualRecord{code:4, payload:new ManualRecordPayload(4)})
+	wait(task)
+	if ManualRecordDeaths != 4 or ManualRecordCode != 4 { exit(14) }
+
+	println("manual record coroutines ok")
+	eprintln("manual record coroutines stderr ok")
+	ret 0
+}

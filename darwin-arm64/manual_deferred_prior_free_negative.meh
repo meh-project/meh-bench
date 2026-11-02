@@ -1,0 +1,10 @@
+@manual
+@mod manual_deferred_prior_free_negative_module
+class ManualPriorFreeOwner { fn Read() int64 { ret 41 } }
+fn runManualPriorFree()
+{
+	owner:ManualPriorFreeOwner = new ManualPriorFreeOwner
+	defer { free(owner) }
+	free(owner)
+}
+fn main() { runManualPriorFree() }

@@ -1,0 +1,133 @@
+mut SyncGlobalMutex:mutex
+mut SyncGlobalGroup:waitgroup
+mut SyncInitialMutex:mutex = new mutex
+mut SyncInitialGroup:waitgroup = new waitgroup
+
+struct SyncHandles
+{
+	mu:mutex
+	group:waitgroup
+}
+
+class SyncCounter
+{
+	mu:mutex
+	value:int64
+}
+
+fn syncMakeMutex() mutex { ret new mutex }
+fn syncMakeGroup() waitgroup { ret new waitgroup }
+fn syncGroupIdentity(group:waitgroup) waitgroup { ret group }
+fn syncNestedAmount() int64 { ret 1 + 2 }
+
+fn syncUseMutex(mu:mutex) bool
+{
+	if !mu.trylock() { ret false }
+	mu.unlock()
+	ret true
+}
+
+fn syncFinish(group:waitgroup)
+{
+	group.done()
+}
+
+fn syncIncrement(counter:SyncCounter, group:waitgroup, iterations:int64)
+{
+	for i = 0; i < iterations; i += 1
+	{
+		counter.mu.lock()
+		counter.value += 1
+		counter.mu.unlock()
+	}
+	group.done()
+}
+
+fn main() int64
+{
+	if !SyncInitialMutex.trylock() { ret 12 }
+	SyncInitialMutex.unlock()
+	SyncInitialGroup.add(1)
+	SyncInitialGroup.done()
+	SyncInitialGroup.join()
+	free(SyncInitialMutex)
+	free(SyncInitialGroup)
+	// Typed locals begin zeroed. Moving a handle transfers its sole free duty.
+	localMutex:mutex
+	localMutex = syncMakeMutex()
+	movedMutex = move(localMutex)
+	if !syncUseMutex(movedMutex) { ret 1 }
+	if !movedMutex.trylock() { ret 2 }
+	if movedMutex.trylock() { movedMutex.unlock(); ret 3 }
+	movedMutex.unlock()
+	free(movedMutex)
+
+	// Class fields also start nil and must be explicitly initialised.
+	counter = new SyncCounter
+	counter.mu = syncMakeMutex()
+	if !syncUseMutex(counter.mu) { ret 4 }
+
+	// Copying a plain record copies the underlying runtime-handle pointers.
+	handles = new SyncHandles
+	handles.mu = syncMakeMutex()
+	handles.group = syncMakeGroup()
+	aliases = handles
+	aliases.mu.lock()
+	handles.mu.unlock()
+	aliases.group.add(1)
+	if handles.group.count() != 1 { ret 5 }
+	handles.group.done()
+	aliases.group.join()
+	if aliases.group.count() != 0 { ret 6 }
+	free(handles.mu)
+	free(handles.group)
+
+	// Parameters and results carry the same opaque handle. A nested argument
+	// call must preserve the receiver while evaluating its argument.
+	group = syncMakeGroup()
+	forwarded = syncGroupIdentity(group)
+	forwarded.add(syncNestedAmount())
+	if group.count() != 3 { ret 7 }
+	group.done()
+	group.done()
+	forwarded.done()
+	if group.count() != 0 { ret 8 }
+	group.join()
+	free(group)
+
+	// A zero-count waitgroup is reusable, and join blocks until each child done.
+	reused = syncMakeGroup()
+	for batch = 0; batch < 2; batch += 1
+	{
+		reused.add(1)
+		child = co syncFinish(reused)
+		reused.join()
+		wait(child)
+		if reused.count() != 0 { ret 9 }
+	}
+	free(reused)
+
+	// Global handles remain explicitly owned; the counter remains alive until
+	// all scoped workers have completed and their waitgroup reports zero.
+	SyncGlobalMutex = syncMakeMutex()
+	SyncGlobalGroup = syncMakeGroup()
+	if !syncUseMutex(SyncGlobalMutex) { ret 10 }
+	SyncGlobalGroup.add(4)
+	pool
+	{
+		co syncIncrement(counter, SyncGlobalGroup, 2500)
+		co syncIncrement(counter, SyncGlobalGroup, 2500)
+		co syncIncrement(counter, SyncGlobalGroup, 2500)
+		co syncIncrement(counter, SyncGlobalGroup, 2500)
+		SyncGlobalGroup.join()
+	}
+	if counter.value != 10000 or SyncGlobalGroup.count() != 0 { ret 11 }
+	free(SyncGlobalMutex)
+	free(SyncGlobalGroup)
+	free(counter.mu)
+	free(counter)
+
+	println("synchronisation handles ok: {}", 10000)
+	eprintln("synchronisation handles stderr ok")
+	ret 0
+}

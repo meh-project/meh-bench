@@ -1,0 +1,100 @@
+@inc gzip
+@inc io
+@inc os
+
+@impl c auditMemoryCopy "copy.c"
+extern fn auditMemoryCopy(dst:uint64, src:uint64, count:int64)
+
+@unsafe
+fn copyMemory(data:[]byte, buf:[]byte, pos:int64, count:int64)
+{
+	src = rawLoadPtr(rawAddr(data), 24) + uint(pos)
+	dst = rawLoadPtr(rawAddr(buf), 24)
+	auditMemoryCopy(dst, src, count)
+}
+
+class MemorySource
+{
+	data:[]byte
+	pos:int64
+	fn init(data:[]byte) { self.data = data; self.pos = 0 }
+	fn read(buf:[]byte) int64, error
+	{
+		count = len(buf)
+		if count > len(self.data) - self.pos { count = len(self.data) - self.pos }
+		copyMemory(self.data, buf, self.pos, count)
+		self.pos += count
+		ret count, nil
+	}
+}
+
+class CountingSource
+{
+	source:io.Reader
+	calls:int64
+	bytes:int64
+	fn init(source:io.Reader) { self.source = source; self.calls = 0; self.bytes = 0 }
+	fn read(buf:[]byte) int64, error
+	{
+		self.calls += 1
+		n, e = self.source.read(buf)
+		self.bytes += n
+		ret n, e
+	}
+}
+
+fn directCopy(reader:gzip.GzipReader, size:int64) int64, error
+{
+	buf = bytes(size)
+	total:int64 = 0
+	for
+	{
+		n, e = reader.read(buf)
+		if e != nil { ret total, e }
+		if n == 0 { ret total, nil }
+		total += n
+	}
+	ret total, nil
+}
+
+fn run(source:io.Reader, mode:string) int64, int64, error
+{
+	start = nano()
+	n:int64 = 0
+	e:error = nil
+	if mode == "copy" { n, e = io.Copy(io.Discard(), source) }
+	else
+	{
+		reader = gzip.NewReader(source)
+		if mode == "direct32" { n, e = directCopy(reader, 32768) }
+		else if mode == "direct64" { n, e = directCopy(reader, 65536) }
+		else if mode == "direct256" { n, e = directCopy(reader, 262144) }
+		else { n, e = io.Copy(io.Discard(), reader) }
+	}
+	ret n, nano() - start, e
+}
+
+fn main()
+{
+	if len(argv) != 2 { exit(2) }
+	mode = argv[0]
+	file, e = os.Open(argv[1], "r")
+	if e != nil { eprintln("{}", e.str()); exit(1) }
+	source:io.Reader = file
+	if mode == "memory"
+	{
+		data, e = os.ReadfileBytes(argv[1])
+		if e != nil { eprintln("{}", e.str()); exit(1) }
+		source = new MemorySource(data)
+	}
+	counter = new CountingSource(source)
+	if mode == "count" { source = counter }
+	n, elapsed, e = run(source, mode)
+	closeError = file.close()
+	if e != nil { eprintln("{}", e.str()); exit(1) }
+	if closeError != nil { eprintln("{}", closeError.str()); exit(1) }
+	eprintln("bench_time_ns {}", elapsed)
+	eprintln("bench_peak_rss_bytes {}", os.PeakRSS())
+	eprintln("source_calls {} source_bytes {}", counter.calls, counter.bytes)
+	println(n)
+}

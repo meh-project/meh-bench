@@ -1,0 +1,18 @@
+@mod scalar_globals_main
+@inc ./helpers
+
+mut PrimaryCount:int16 = 1 + 1
+mut PrimaryReady:bool
+
+fn main() int64
+{
+	PrimaryCount += 1
+	PrimaryReady = true
+	if PrimaryReady and helpers.IsReady()
+	{
+		println("scalar globals ok")
+	}
+	value = helpers.Update(2) + helpers.Shadow(41) + int64(PrimaryCount)
+	if value != 56 { ret 1 }
+	ret 0
+}

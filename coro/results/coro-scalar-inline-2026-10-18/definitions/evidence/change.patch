@@ -1,0 +1,13 @@
+diff --git a/mehc/arm64_scalar_calls.meh b/mehc/arm64_scalar_calls.meh
+index 3c7a93e6..51f34d1b 100644
+--- a/mehc/arm64_scalar_calls.meh
++++ b/mehc/arm64_scalar_calls.meh
+@@ -57,7 +57,7 @@ fn arm64InlineScalarSubstitute(n:Node, bindings:map[string]Node) Node
+ 
+ fn arm64TryInlineScalarCall(n:Node, sig:FnSig, s:Arm64State, depth:int64) string, bool
+ {
+-	if s.currentFunction == nil or s.debugInfo or s.profileSymbols or s.tsan or s.ubsan or s.usesCoroutines or sig == nil or
++	if s.currentFunction == nil or s.debugInfo or s.profileSymbols or s.tsan or s.ubsan or sig == nil or
+ 		n.kind != N.Call or n.text == "" or len(n.parts) == 0 or len(n.parts) > 8 or
+ 		len(n.extra) != 0 or len(n.more) != 0 or len(n.tail) != 0 or
+ 		arm64CExtern(sig) or arm64MehABIExtern(sig) or sig.isExtern or len(sig.typeParams) != 0 or

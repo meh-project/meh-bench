@@ -1,0 +1,17 @@
+@manual
+@mod manual_defer_group_borrowed_parameter
+class GroupBorrowedOwner { fn Read() int64 { ret 1 } }
+fn runGroupBorrowed(value:borrow[GroupBorrowedOwner])
+{
+	owner:GroupBorrowedOwner = new GroupBorrowedOwner
+	defer {
+		free(owner)
+		free(value)
+	}
+}
+fn main()
+{
+	owner = new GroupBorrowedOwner
+	runGroupBorrowed(owner)
+	free(owner)
+}

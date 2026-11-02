@@ -1,0 +1,2 @@
+28 suite runs passed (seven suites, native/LLVM control/candidate).
+Six separately built negative waitgroup runs produced expected aborts.

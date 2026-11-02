@@ -1,0 +1,22 @@
+@mod manual_wide_tuple_call_transfer
+mut ManualWideDeaths:int64
+class ManualWideProbe { value:int64; fn init(value:int64) { self.value = value }; fn deinit() { ManualWideDeaths += 1 } }
+
+fn consumeManualWide[T](value:take T)
+{
+	first, text, last = value
+	if first.value != 1 or text != "wide" or last.value != 2 { exit(1) }
+}
+
+@manual
+fn transferManualWide[T](value:take T)
+{
+	consumeManualWide(take(value))
+}
+
+fn main()
+{
+	transferManualWide((new ManualWideProbe(1), "wide", new ManualWideProbe(2)))
+	if ManualWideDeaths != 2 { println("manual wide transfer destruction count {}", ManualWideDeaths); exit(2) }
+	println("manual wide tuple call transfer ok")
+}

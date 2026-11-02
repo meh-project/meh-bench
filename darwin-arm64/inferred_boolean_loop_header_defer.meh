@@ -1,0 +1,43 @@
+@mod inferred_boolean_loop_header_defer
+mut InferredBooleanLoopHeaderTrace:string = ""
+
+fn recordInferredBooleanLoopHeader(value:bool)
+{
+	InferredBooleanLoopHeaderTrace += value.str() + ","
+}
+
+fn captureInferredBooleanLoopHeader(returnEarly:bool)
+{
+	for active = true; active; active = false
+	{
+		defer recordInferredBooleanLoopHeader(active)
+		if returnEarly { ret }
+	}
+	if active { exit(3) }
+}
+
+fn captureRepeatedBooleanLoopHeader()
+{
+	iterations = 0
+	for active = true; active; active = iterations < 3
+	{
+		iterations += 1
+		defer recordInferredBooleanLoopHeader(active)
+	}
+	if active or iterations != 3 { exit(4) }
+}
+
+fn main()
+{
+	captureInferredBooleanLoopHeader(false)
+	if InferredBooleanLoopHeaderTrace != "false," { exit(1) }
+	InferredBooleanLoopHeaderTrace = ""
+	captureInferredBooleanLoopHeader(true)
+	if InferredBooleanLoopHeaderTrace != "true," { exit(2) }
+	InferredBooleanLoopHeaderTrace = ""
+	captureRepeatedBooleanLoopHeader()
+	if InferredBooleanLoopHeaderTrace != "false,false,false," { exit(5) }
+	println("inferred boolean loop header defer ok")
+	eprintln("inferred boolean loop header defer stderr ok")
+	InferredBooleanLoopHeaderTrace = ""
+}

@@ -1,0 +1,342 @@
+--- a/mehc/arm64_backend.meh
++++ b/mehc/arm64_backend.meh
+@@ -3869,6 +3869,21 @@
+ 		arithmetic = arm64FloatArithmetic(n.text)
+ 		localRHS = arm64FloatLocalRHS(n.parts[1], s)
+ 		cachedLeft = arm64CachedFloatLeftOperand(n.parts[0], s)
++		if s.optimiseMachine and len(arithmetic) > 0 and len(cachedLeft) > 0
++		{
++			// Both cached operands are widened float64 locals. Their evaluation
++			// has no side effects; keep their source order and the d0 result ABI.
++			cachedRight = arm64CachedFloatLeftOperand(n.parts[1], s)
++			if len(cachedRight) > 0 { ret arm64FloatArithmeticOperands(n.text, cachedLeft, cachedRight) }
++			if n.parts[1].kind == N.FloatLit
++			{
++				if n.text == "/" and n.parts[1].text == "2.0"
++				{
++					ret "  fmov d1, #0.5\n" + arm64FloatArithmeticOperands("*", cachedLeft, "d1")
++				}
++				ret arm64FloatLiteralRegister(n.parts[1], "d1", s) + arm64FloatArithmeticOperands(n.text, cachedLeft, "d1")
++			}
++		}
+ 		if len(arithmetic) > 0 and len(cachedLeft) > 0 and n.parts[1].kind != N.FloatLit and len(localRHS) == 0 and arm64CachedFloatLoopExpression(n.parts[1], s)
+ 		{
+ 			// Pure RHS evaluation leaves the loop's cached left value unchanged.
+@@ -4840,6 +4855,7 @@
+ 	cachedNames = arm64LoopCachedNames(n, induction, s)
+ 	floatNames = arm64FloatLoopNames(n, induction, s)
+ 	if s.burstFunction and arm64NodeHasNestedLoop(n) { induction = ""; cachedNames = new([]string); floatNames = new([]string) }
++	uncachedStart = len(s.out)
+ 	parentRegisters = s.scalarRegisters
+ 	parentFloatRegisters = s.floatRegisters
+ 	arm64EmitStatements(init, s, epilogue, loopBreakLabel, loopContinueLabel)
+@@ -4866,8 +4882,24 @@
+ 	cachedBodyStart = len(s.out)
+ 	s.out = s.out + startLabel + ":\n" + arm64BranchFalse(n.extra[0], endLabel, s)
+ 	arm64EmitLoopBodyScope(n.text2 + ".body", n.tail, s, epilogue, endLabel, updateLabel)
+-	if len(induction) > 0 and !arm64CachedInductionBodySafe(s.out[cachedBodyStart:], s.scalarRegisters) { s.error = "Darwin/arm64 cached integer loop clobbers a reserved register at " + s.sourcePath + ":" + n.line.str() }
+-	if len(floatNames) > 0 and !arm64CachedFloatBodySafe(s.out[cachedBodyStart:], s.floatRegisters) { s.error = "Darwin/arm64 cached floating loop clobbers a reserved register at " + s.sourcePath + ":" + n.line.str() }
++	integerSafe = len(induction) == 0 or arm64CachedInductionBodySafe(s.out[cachedBodyStart:], s.scalarRegisters)
++	floatSafe = len(floatNames) == 0 or arm64CachedFloatBodySafe(s.out[cachedBodyStart:], s.floatRegisters)
++	if s.usesCoroutines and (!integerSafe or !floatSafe) and len(s.error) == 0
++	{
++		// Numerical eligibility excludes cleanup, addresses and calls. Discard
++		// only assembly; monotonic labels and literal-pool entries remain valid.
++		// Disable this category while regenerating to avoid retrying the cache.
++		s.out = s.out[:uncachedStart]
++		s.scalarRegisters = parentRegisters
++		s.floatRegisters = parentFloatRegisters
++		allocateLocals = s.allocateLocals
++		s.allocateLocals = false
++		arm64EmitForStatement(n, s, epilogue, loopBreakLabel, loopContinueLabel)
++		s.allocateLocals = allocateLocals
++		ret
++	}
++	if !integerSafe { s.error = "Darwin/arm64 cached integer loop clobbers a reserved register at " + s.sourcePath + ":" + n.line.str() }
++	if !floatSafe { s.error = "Darwin/arm64 cached floating loop clobbers a reserved register at " + s.sourcePath + ":" + n.line.str() }
+ 	s.out = s.out + updateLabel + ":\n"
+ 	if len(induction) > 0 { s.out += "  add x11, x11, #1\n" }
+ 	else { arm64EmitStatements(n.more, s, epilogue, loopBreakLabel, loopContinueLabel) }
+@@ -5142,6 +5174,11 @@
+ 					append(value.parts, n.parts[1])
+ 				}
+ 				if !arm64CanAssign(t, value, s) and !arm64ResultAssignable(t, arm64ExprType(value, s), s) { s.error = "Darwin/arm64 direct backend requires a compatible floating assignment at " + s.sourcePath + ":" + n.line.str(); ret }
++				if isLocal and n.kind == N.Compound
++				{
++					direct = arm64CachedFloatCompound(n, s)
++					if len(direct) > 0 { s.out += direct; continue }
++				}
+ 				s.out += arm64Expr(value, s, 1) + arm64ConvertResult(t, arm64ExprType(value, s))
+ 				if isLocal { s.out += arm64StoreFloatLocal(targetNode.text, arm64Slot(s, targetNode.text), s) }
+ 				else { s.out += arm64GlobalStore(globalKey, t, s); s.usedGlobals[globalKey] = true }
+@@ -6060,7 +6097,7 @@
+ 	s.profileSymbols = o.profileSymbols
+ 	s.optimiseMachine = arm64EnableMachinePipeline(o)
+ 	s.allocateLocals = arm64EnableLocalAllocation(o)
+-	s.vectorLoops = s.allocateLocals and arm64MachinePipeline() == "neon-v3"
++	s.vectorLoops = s.allocateLocals and arm64MachinePipeline() == "neon-v7"
+ 	s.debugPath = a.primaryPath
+ 	s.libraryMode = libraryMode
+ 	s.libraryName = libraryName
+--- /dev/null
++++ b/mehc/arm64_coroutine_numeric_loops.meh
+@@ -0,0 +1,98 @@
++@mod mehc
++@dot compiler
++
++// This first coroutine loop-cache category admits only complete numerical
++// functions without calls, address operations, managed values or cleanup.
++// Generated loop checks still validate every physical register write.
++fn arm64CoroutineNumericLoopType(t:SType) bool
++{
++	ret t != nil and t.width == 64 and (t.kind == TK.Int or t.kind == TK.Float)
++}
++
++fn arm64CoroutineNumericLoopExpression(n:Node, s:Arm64State) bool
++{
++	if !arm64CachedFloatLoopExpression(n, s) { ret false }
++	// Casts can introduce checked helper calls. Integer constant division can
++	// also use scratch registers reserved by the loop cache; keep its fallback.
++	if n.kind == N.Call { ret false }
++	if n.kind == N.Binary and (n.text == "/" or n.text == "%") and
++		arm64ExprType(n.parts[0], s).kind != TK.Float and arm64ExprType(n.parts[1], s).kind != TK.Float { ret false }
++	for part = n.parts { if !arm64CoroutineNumericLoopExpression(part, s) { ret false } }
++	ret true
++}
++
++fn arm64CoroutineNumericLoopStatements(nodes:[]Node, s:Arm64State) bool
++{
++	for n = nodes
++	{
++		if n.kind == N.CommentLine { continue }
++		if n.kind == N.If
++		{
++			if len(n.parts) != 1 or len(n.tail) != 0 or !arm64CoroutineNumericLoopExpression(n.parts[0], s) or
++				!arm64CoroutineNumericLoopScope(n.text2 + ".then", n.extra, s) or !arm64CoroutineNumericLoopScope(n.text2 + ".else", n.more, s) { ret false }
++			continue
++		}
++		if n.kind == N.For
++		{
++			if n.flag or len(n.parts) != 1 or len(n.extra) != 1 or len(n.more) != 1 or
++				!arm64CoroutineNumericLoopStatements(n.parts, s) or !arm64CoroutineNumericLoopExpression(n.extra[0], s) or
++				!arm64CoroutineNumericLoopStatements(n.more, s) or !arm64CoroutineNumericLoopScope(n.text2 + ".body", n.tail, s) { ret false }
++			continue
++		}
++		if n.kind == N.Break or n.kind == N.Continue
++		{
++			if len(n.parts) != 0 or len(n.extra) != 0 or len(n.more) != 0 or len(n.tail) != 0 { ret false }
++			continue
++		}
++		if len(n.more) != 0 or len(n.tail) != 0 { ret false }
++		if n.kind == N.Return
++		{
++			if len(n.extra) != 0 or len(n.parts) != 1 or !arm64CoroutineNumericLoopExpression(n.parts[0], s) { ret false }
++			continue
++		}
++		if n.kind == N.VarDecl
++		{
++			if n.flag or n.value != 0 or len(n.parts) != 1 or len(n.extra) > 1 or
++				!arm64CoroutineNumericLoopType(s.localTypes[n.text]) or !arm64CoroutineNumericLoopExpression(n.parts[0], s) { ret false }
++			if len(n.extra) == 1 and n.extra[0].kind != N.Type { ret false }
++			continue
++		}
++		if (n.kind != N.Assign and n.kind != N.Compound) or len(n.parts) != 2 or len(n.extra) != 0 or n.parts[0].kind != N.Name or
++			!arm64CoroutineNumericLoopType(s.localTypes[n.parts[0].text]) or !arm64CoroutineNumericLoopExpression(n.parts[1], s) { ret false }
++		if n.kind == N.Compound
++		{
++			t = s.localTypes[n.parts[0].text]
++			if t.kind == TK.Float { if len(arm64FloatArithmetic(n.text)) == 0 { ret false } }
++			else if !arm64SupportedOperator(n.text, false) or n.text == "/" or n.text == "%" { ret false }
++		}
++	}
++	ret true
++}
++
++fn arm64CoroutineNumericLoopScope(key:string, nodes:[]Node, s:Arm64State) bool
++{
++	scope = s.blockScopes[key]
++	if scope == nil { ret false }
++	for _, t = scope.types { if !arm64CoroutineNumericLoopType(t) { ret false } }
++	parentLocals = s.locals
++	parentTypes = s.localTypes
++	s.locals = scope.locals
++	s.localTypes = scope.types
++	valid = arm64CoroutineNumericLoopStatements(nodes, s)
++	s.locals = parentLocals
++	s.localTypes = parentTypes
++	ret valid
++}
++
++fn arm64CoroutineNumericLoopFunction(s:Arm64State) bool
++{
++	function = s.currentFunction
++	sig = s.currentSignature
++	if !s.allocateLocals or s.cancellationFrameSlot >= 0 or s.coroutineScopeSlot >= 0 or
++		function == nil or sig == nil or function.kind != N.Function or
++		len(sig.results) != 1 or !arm64CoroutineNumericLoopType(sig.results[0]) or
++		arm64InlineScalarNodeCount(function, 256) > 256 { ret false }
++	for t = sig.params { if !arm64CoroutineNumericLoopType(t) { ret false } }
++	for _, t = s.localTypes { if !arm64CoroutineNumericLoopType(t) { ret false } }
++	ret arm64CoroutineNumericLoopStatements(function.tail, s)
++}
+--- a/mehc/arm64_float_lists.meh
++++ b/mehc/arm64_float_lists.meh
+@@ -47,12 +47,17 @@
+ 
+ fn arm64FloatArithmeticOperands(op:string, left:string, right:string) string
+ {
++	ret arm64FloatArithmeticDestination(op, "d0", left, right)
++}
++
++fn arm64FloatArithmeticDestination(op:string, destination:string, left:string, right:string) string
++{
+ 	match op
+ 	{
+-		case "+": ret "  fadd d0, " + left + ", " + right + "\n"
+-		case "-": ret "  fsub d0, " + left + ", " + right + "\n"
+-		case "*": ret "  fmul d0, " + left + ", " + right + "\n"
+-		case "/": ret "  fdiv d0, " + left + ", " + right + "\n"
++		case "+": ret "  fadd " + destination + ", " + left + ", " + right + "\n"
++		case "-": ret "  fsub " + destination + ", " + left + ", " + right + "\n"
++		case "*": ret "  fmul " + destination + ", " + left + ", " + right + "\n"
++		case "/": ret "  fdiv " + destination + ", " + left + ", " + right + "\n"
+ 		default: ret ""
+ 	}
+ }
+--- a/mehc/arm64_float_loop_cache.meh
++++ b/mehc/arm64_float_loop_cache.meh
+@@ -112,31 +112,6 @@
+ 	ret result
+ }
+ 
+-fn arm64CachedFloatBodySafe(assembly:string, registers:map[string]string) bool
+-{
+-	for line = Split(assembly, "\n")
+-	{
+-		fields = Fields(line)
+-		if len(fields) == 0 { continue }
+-		op = fields[0]
+-		if op == "bl" or op == "blr" { ret false }
+-		for _, register = registers
+-		{
+-			for prefix = ["d", "s", "v", "q", "h", "b"]
+-			{
+-				alias = prefix + register[1:]
+-				if len(fields) > 1 and (fields[1] == alias + "," or StrHasPrefix(fields[1], alias + "."))
+-				{
+-					if alias == register and op == "fmov" and len(fields) == 3 and fields[2] == "d0" { continue }
+-					if op != "str" and op != "stur" and op != "stp" and op != "fcmp" and op != "fcmpe" { ret false }
+-				}
+-				if (op == "ldp" or op == "ldnp") and len(fields) > 2 and fields[2] == alias + "," { ret false }
+-			}
+-		}
+-	}
+-	ret true
+-}
+-
+ fn arm64StoreFloatLocal(name:string, slot:int64, s:Arm64State) string
+ {
+ 	register = s.floatRegisters[name]
+--- /dev/null
++++ b/mehc/arm64_float_loop_safety.meh
+@@ -0,0 +1,41 @@
++@mod mehc
++@dot strings
++
++fn arm64CachedFloatUpdateSafe(fields:[]string, register:string, registers:map[string]string) bool
++{
++	if len(fields) < 2 or fields[1] != register + "," { ret false }
++	if len(fields) == 3 and fields[0] == "fmov" and fields[2] == "d0" { ret true }
++	if len(fields) != 4 or fields[2] != register + "," or
++		(fields[0] != "fadd" and fields[0] != "fsub" and fields[0] != "fmul" and fields[0] != "fdiv") { ret false }
++	if fields[3] == "d1" { ret true }
++	for _, source = registers { if fields[3] == source { ret true } }
++	ret false
++}
++
++fn arm64CachedFloatBodySafe(assembly:string, registers:map[string]string) bool
++{
++	for line = Split(assembly, "\n")
++	{
++		fields = Fields(line)
++		if len(fields) == 0 { continue }
++		op = fields[0]
++		if op == "bl" or op == "blr" { ret false }
++		// Structured vector loads can write several overlapping views.
++		if HasPrefix(op, "ld1") or HasPrefix(op, "ld2") or HasPrefix(op, "ld3") or HasPrefix(op, "ld4") { ret false }
++		for _, register = registers
++		{
++			for prefix = ["d", "s", "v", "q", "h", "b"]
++			{
++				alias = prefix + register[1:]
++				if len(fields) > 1 and (fields[1] == alias + "," or HasPrefix(fields[1], alias + "."))
++				{
++					if alias == register and arm64CachedFloatUpdateSafe(fields, register, registers) { continue }
++					if op != "str" and op != "stur" and op != "stp" and op != "fcmp" and op != "fcmpe" { ret false }
++				}
++				if (op == "ldp" or op == "ldnp") and len(fields) > 2 and fields[2] == alias + "," { ret false }
++			}
++		}
++	}
++	ret true
++}
++
+--- a/mehc/arm64_loop_induction.meh
++++ b/mehc/arm64_loop_induction.meh
+@@ -30,7 +30,7 @@
+ {
+ 	sig = s.currentSignature
+ 	if s.statementBindings or sig == nil or sig.isExtern or sig.naked or sig.noreturn or sig.unsafe or len(sig.typeParams) != 0 or arm64CExtern(sig) or arm64MehABIExtern(sig) or
+-		s.debugInfo or s.profileSymbols or s.tsan or s.ubsan or s.usesCoroutines or len(s.scalarRegisters) != 0 or
++		s.debugInfo or s.profileSymbols or s.tsan or s.ubsan or (s.usesCoroutines and !arm64CoroutineNumericLoopFunction(s)) or len(s.scalarRegisters) != 0 or
+ 		len(outerBreak) != 0 or len(outerContinue) != 0 or n.flag or len(n.parts) != 1 or len(n.extra) != 1 or len(n.more) != 1 or
+ 		arm64InlineScalarNodeCount(n, 128) > 128
+ 	{
+--- a/mehc/arm64_machine_policy.meh
++++ b/mehc/arm64_machine_policy.meh
+@@ -6,9 +6,9 @@
+ fn arm64MachinePipeline() string
+ {
+ 	mode, _ = Getenv("MEH_ARM64_PIPELINE")
+-	if len(mode) == 0 or mode == "neon" { ret "neon-v3" }
+-	if mode == "stack" { ret "stack-v6" }
+-	if mode == "locals" { ret "locals-v4" }
++	if len(mode) == 0 or mode == "neon" { ret "neon-v7" }
++	if mode == "stack" { ret "stack-v10" }
++	if mode == "locals" { ret "locals-v8" }
+ 	if mode == "legacy" { ret "legacy" }
+ 	diagnosticMessage("error: unknown MEH_ARM64_PIPELINE '" + mode + "'; choose legacy, stack, locals or neon")
+ 	diagnosticExit(1)
+@@ -28,7 +28,7 @@
+ 	mode = arm64MachinePipeline()
+ 	// Preserved-register saves can increase code size. Keep the size policy's
+ 	// existing scratch compaction until allocation has a code-size cost model.
+-	ret arm64EnableMachinePipeline(o) and policy.name != "size" and (mode == "locals-v4" or mode == "neon-v3")
++	ret arm64EnableMachinePipeline(o) and policy.name != "size" and (mode == "locals-v8" or mode == "neon-v7")
+ }
+ 
+ fn arm64MachineFramePrologue(size:int64) string
+--- a/mehc/arm64_scalar_floats.meh
++++ b/mehc/arm64_scalar_floats.meh
+@@ -46,3 +46,21 @@
+ 	if t == nil or t.kind != TK.Float or t.width != 64 { ret "" }
+ 	ret s.floatRegisters[n.text]
+ }
++
++// A compound statement has no expression result. Pure cached operands can
++// update the float64 home directly without staging through the result ABI.
++fn arm64CachedFloatCompound(n:Node, s:Arm64State) string
++{
++	if !s.optimiseMachine or n.kind != N.Compound or len(n.parts) != 2 or
++		n.parts[0].kind != N.Name { ret "" }
++	target = arm64CachedFloatLeftOperand(n.parts[0], s)
++	if len(target) == 0 or len(arm64FloatArithmetic(n.text)) == 0 { ret "" }
++	right = arm64CachedFloatLeftOperand(n.parts[1], s)
++	if len(right) > 0 { ret arm64FloatArithmeticDestination(n.text, target, target, right) }
++	if n.parts[1].kind != N.FloatLit { ret "" }
++	if n.text == "/" and n.parts[1].text == "2.0"
++	{
++		ret "  fmov d1, #0.5\n" + arm64FloatArithmeticDestination("*", target, target, "d1")
++	}
++	ret arm64FloatLiteralRegister(n.parts[1], "d1", s) + arm64FloatArithmeticDestination(n.text, target, target, "d1")
++}

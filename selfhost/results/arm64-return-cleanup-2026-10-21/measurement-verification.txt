@@ -1,0 +1,2 @@
+Verified 234 measurement and broader-correctness payload files after independent extraction. Caches and Mach-O/archive binaries omitted; recorded identities retained.
+measurement-evidence.tgz 402705 bytes SHA256 1d58b54e0dfc8560aa7512779f17c6817b3ef82a9ba4b3c7e7a9ea8865dea47b
