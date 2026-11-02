@@ -2,7 +2,7 @@
 # Sourced by runners; resolve overrides before any runner changes directory.
 bench_path_error() { printf 'error: %s; set %s\n' "$1" "$2" >&2; }
 MEH_BENCH_ROOT=${MEH_BENCH_ROOT:-$_bench_checkout}
-if [ ! -d "$MEH_BENCH_ROOT/selfhost" ]; then
+if [ ! -d "$MEH_BENCH_ROOT/selfhost" ] || [ ! -d "$MEH_BENCH_ROOT/darwin-arm64" ]; then
 	bench_path_error "benchmark checkout missing: $MEH_BENCH_ROOT" MEH_BENCH_ROOT
 	exit 1
 fi

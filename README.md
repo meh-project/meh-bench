@@ -25,7 +25,7 @@ Run helper regressions with `bash tests/selfhost_phase_summary_test.sh`,
 `bash tests/performance_medians_test.sh`,
 `bash tests/performance_fixture_selection_test.sh`,
 `bash tests/coro_lock_summary_test.sh` and `bash selfhost/evidence-store-test.sh`.
-The fixture-selection regression requires Darwin/arm64 and compiler helpers.
+`bash tests/paths_test.sh` checks checkout discovery and diagnostics. The fixture-selection regression requires Darwin/arm64 and compiler helpers.
 Use `darwin-arm64/run.sh --list` or `acceptance/run-direct.sh --list` to select
 bounded checks. Measurements retain their existing flags and sample counts.
 

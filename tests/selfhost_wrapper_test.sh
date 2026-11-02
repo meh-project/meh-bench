@@ -31,4 +31,3 @@ TMPDIR="$tmp" MEH_SELFHOST_SKIP_TIMING=1 MEHC="$TEST_COMPILER" \
 	bash "$bench/selfhost/run.sh" >"$tmp/wrapper.log" 2>&1
 [ "$(wc -l <"$TEST_LOG" | tr -d ' ')" = 3 ]
 grep -qx 'timing: skipped' "$tmp/wrapper.log"
-
