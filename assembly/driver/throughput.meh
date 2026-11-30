@@ -1,0 +1,160 @@
+@inc args
+@inc macho
+@inc macholink
+@inc os
+@inc strings
+
+fn timedCommand(words:[]string, log:string) int64, error
+{
+	start = runtimeMonotonic()
+	result, e = os.Run(words)
+	elapsed = int64(runtimeMonotonic() - start)
+	if e != nil { ret 0, e }
+	failure = os.Writefile(log, result[0] + result[1])
+	if failure != nil { ret 0, failure }
+	if result[2] != "0" { ret 0, error(words[0] + " failed (" + result[2] + ")\n" + result[0] + result[1]) }
+	ret elapsed, nil
+}
+
+fn throughputFixture(count:int64, target:string) string
+{
+	lines = [".text", "#ifndef VALUE", "#define VALUE 23", "#endif"]
+	for i = 0; i < count; i += 1
+	{
+		label = "_bench_" + i.str()
+		if i == 0 { label = "_bench_probe" }
+		instruction = "\tmov x0, #VALUE"
+		returnOp = "\tret"
+		if target == "darwin-amd64" { instruction = "\tmovl $VALUE, %eax"; returnOp = "\tretq" }
+		append(lines, ".p2align 2")
+		append(lines, ".globl " + label)
+		append(lines, label + ":")
+		append(lines, instruction)
+		if i + 1 == count { append(lines, returnOp) }
+		else
+		{
+			branch = "\tb "; if target == "darwin-amd64" { branch = "\tjmp " }
+			append(lines, branch + "_bench_" + (i + 1).str())
+		}
+	}
+	ret strings.Join(lines, "\n") + "\n"
+}
+
+fn preparedMachLink(target:string, objectPath:string, output:string) int64, error
+{
+	data, e = os.ReadfileBytes(objectPath)
+	if e != nil { ret 0, e }
+	amd64 = target == "darwin-amd64"
+	obj:macho.Object
+	addresses:[]uint64
+	if amd64 { obj, addresses, e = macho.DecodeAMD64WithAddresses(data) }
+	else { obj, addresses, e = macho.DecodeARM64WithAddresses(data) }
+	if e != nil { ret 0, e }
+	unit = new macholink.Unit(objectPath, obj)
+	unit.inputAddresses = addresses
+	unit.amd64 = amd64
+	options = new macholink.LinkImageOptions
+	options.image.amd64 = amd64
+	options.image.minOS = 15 << 16
+	options.image.sdk = 15 << 16
+	options.image.uuid = bytes(16)
+	options.image.uuid[0] = 1
+	options.entry = "_bench_probe"
+	inputs = [macholink.ObjectInput(unit)]
+	start = runtimeMonotonic()
+	image, e = macholink.LinkImage(inputs, options)
+	elapsed = int64(runtimeMonotonic() - start)
+	if e != nil { ret elapsed, e }
+	ret elapsed, writeBytes(output, image)
+}
+
+fn cachedBuild(dir:string, target:string, phase:string, value:int64) int64, error
+{
+	words = ["/usr/bin/env", "MEH_CACHE_DIR=" + os.PathJoin(dir, "cache"), "MEH_TRACE_PHASES=1"]
+	for word = baseBuild(os.PathJoin(dir, "fixture.meh"), target) { append(words, word) }
+	image = os.PathJoin(dir, "image")
+	record = os.PathJoin(dir, phase + ".json")
+	log = os.PathJoin(dir, phase + ".log")
+	for word = ["--strip", "never", "--record", record, "-D", "VALUE=" + value.str(), "-o", image] { append(words, word) }
+	elapsed, e = timedCommand(words, log)
+	if e != nil { ret elapsed, e }
+	model, failure = readJSON(record)
+	if failure != nil { ret elapsed, failure }
+	imageReused = false
+	assemblyReused = false
+	compiled = false
+	for row = model.Get("events").arr
+	{
+		if row.Get("kind").s == "reuse-object" and row.Get("from").s == os.PathJoin(dir, "fixture.S") and row.Get("detail").s == "assembly"
+		{
+			assemblyReused = true
+		}
+		if row.Get("to").s != image { continue }
+		if row.Get("kind").s == "reuse" { imageReused = true }
+		if row.Get("kind").s == "compile" { compiled = true }
+	}
+	diagnostics, e = os.Readfile(log)
+	if e != nil { ret elapsed, e }
+	diagnosticReuse = strings.Contains(diagnostics, image + ": up to date (cached)")
+	if (phase == "warm") != (imageReused or assemblyReused) or imageReused != diagnosticReuse or imageReused == compiled
+	{
+		ret elapsed, error("unexpected cache reuse for " + phase + "; see " + record + " and " + log)
+	}
+
+	if assemblyReused { println("  verified fixture assembly object reuse and relink") }
+	else if imageReused { println("  verified complete image cache reuse") }
+	_, e = imageInfo(image, target)
+	if e != nil { ret elapsed, e }
+	result, e = os.Run([image])
+	if e != nil { ret elapsed, e }
+	if result[2] != value.str() { ret elapsed, error(phase + " fixture returned " + result[2] + ", expected " + value.str()) }
+	ret elapsed, nil
+}
+
+fn throughputBuilds(opt:args.ArgParser) error
+{
+	target = opt.getStr("target")
+	count, _ = opt.getInt("functions")
+	if !macTarget(target) { ret error("throughput requires a Mac target") }
+	if count != 16 and count != 256 and count != 4096 { ret error("--functions must be 16, 256 or 4096") }
+	dir, e = workDir(opt.getPosStr("dir"), "throughput")
+	if e != nil { ret e }
+	path = os.PathJoin(dir, "fixture.S")
+	source = throughputFixture(count, target)
+	e = os.Writefile(path, source)
+	if e != nil { ret e }
+	e = includeSource(os.PathJoin(dir, "fixture.meh"), target, "fixture.S")
+	if e != nil { ret e }
+	start = runtimeMonotonic()
+	data, e = nativeObject(path, source, target, new([]string))
+	elapsed = int64(runtimeMonotonic() - start)
+	if e != nil { ret e }
+	objectPath = os.PathJoin(dir, "fixture.o")
+	e = writeBytes(objectPath, data)
+	if e != nil { ret e }
+	println("{} {} functions", target, count)
+	println("  standalone nativeasm {} ns ({} bytes)", elapsed, len(data))
+	expanded = os.PathJoin(dir, "fixture.llvm.s")
+	_, e = command([tool("clang", "CLANG"), "-E", "-P", "-x", "assembler-with-cpp", path, "-o", expanded])
+	if e != nil { ret e }
+	llvmTime, e = timedCommand([llvm("mc"), "-triple=" + targetTriple(target), "-filetype=obj", "-o", os.PathJoin(dir, "llvm.o"), expanded], os.PathJoin(dir, "llvm-assembly.log"))
+	if e != nil { ret e }
+	println("  standalone LLVM MC {} ns", llvmTime)
+	linkTime, e = preparedMachLink(target, objectPath, os.PathJoin(dir, "prepared-image"))
+	if e != nil { ret e }
+	println("  prepared Mach-O link {} ns", linkTime)
+	for phase = ["cold", "warm", "invalidated"]
+	{
+		value = 23
+		if phase == "invalidated" { value = 47 }
+		buildTime, e = cachedBuild(dir, target, phase, value)
+		if e != nil { ret e }
+		println("  compiler {} {} ns", phase, buildTime)
+	}
+	peSource, e = fixtureSource("windows-amd64")
+	if e != nil { ret e }
+	peObject = os.PathJoin(dir, "pe-probe.o")
+	e = fixtureObject(peObject, peSource, "windows-amd64", ["VALUE=23"])
+	if e != nil { ret e }
+	ret peLinks(dir, peObject)
+}

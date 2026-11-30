@@ -1,0 +1,328 @@
+@inc args
+@inc json
+@inc os
+@inc sort
+@inc strings
+
+fn selectedTargets(target:string) []string, error
+{
+	if target == "" { ret macTargets(), nil }
+	if !macTarget(target) { ret new([]string), error("unknown Mac target: " + target) }
+	ret [target], nil
+}
+
+fn properties(text:string) map[string]string
+{
+	out = new(map[string]string)
+	for line = strings.SplitLines(text)
+	{
+		key, value, ok = strings.Cut(line, "=")
+		if ok { out[key] = value }
+	}
+	ret out
+}
+
+fn actualCases(target:string, names:[]string) []BenchCase
+{
+	out = new([]BenchCase)
+	for item = cases()
+	{
+		if item.target != "" and item.target != cpu(target) { continue }
+		if len(names) == 0 { append(out, item); continue }
+		for name = names { if item.name == name { append(out, item); break } }
+	}
+	ret out
+}
+
+fn reportSamples(row:json.JsonValue) []float64
+{
+	values = new([]float64)
+	if !row.Get("ns").IsArray() { ret values }
+	for item = row.Get("ns").arr
+	{
+		sample, valid = parseInt(item.s)
+		if !valid or sample <= 0 { ret new([]float64) }
+		append(values, float64(sample))
+	}
+	ret values
+}
+
+fn medianSorted(values:[]float64) float64
+{
+	ret (values[(len(values) - 1) / 2] + values[len(values) / 2]) / 2.0
+}
+
+fn median(values:[]float64) float64
+{
+	sorted = sort.Sorted(values)
+	ret medianSorted(sorted)
+}
+
+fn captureImage(path:string, target:string, items:[]BenchCase, count:int64, prefix:[]string) json.JsonValue, error
+{
+	words = new([]string)
+	for word = prefix { append(words, word) }
+	append(words, path)
+	append(words, "--count")
+	append(words, count.str())
+	for item = items { append(words, "--case"); append(words, item.name) }
+	text, e = command(words)
+	if e != nil { ret nil, e }
+	model, failure = json.Parse(text)
+	if failure != nil { ret nil, failure }
+	mode = "native"
+	if target == "darwin-amd64" { mode = "rosetta" }
+	if model.Get("schema").s != "asm-bench/image/v1" or model.Get("arch").s != cpu(target) or model.Get("execution").s != mode
+	{
+		ret nil, error("unexpected architecture or execution mode for " + target + ": " + model.Get("execution").s)
+	}
+	rows = model.Get("cases")
+	if !rows.IsArray() or rows.Len() != len(items) { ret nil, error("workload returned unexpected case inventory") }
+	for i, row = rows.arr
+	{
+		item = items[i]
+		if row.Get("case").s != item.name or row.Get("checksum").s != item.checksum.str() or number(row, "work") != item.work or len(reportSamples(row)) != count
+		{
+			ret nil, error("invalid workload result for " + target + "/" + item.name)
+		}
+	}
+	ret model, nil
+}
+
+fn hostMetadata() string, error
+{
+	model, e = command(["/usr/sbin/sysctl", "-n", "hw.model", "hw.memsize", "hw.ncpu", "kern.osversion"])
+	if e != nil { ret "", e }
+	kernel, failure = command(["/usr/bin/uname", "-srm"])
+	if failure != nil { ret "", failure }
+	ret strings.Trim(kernel + model), nil
+}
+
+fn runImages(opt:args.ArgParser) error
+{
+	targets, e = selectedTargets(opt.getStr("target"))
+	if e != nil { ret e }
+	mode = opt.getStr("opt")
+	if mode != "balanced" and mode != "size" { ret error("--opt must be balanced or size") }
+	count, _ = opt.getInt("count")
+	if opt.getBool("quick") and !opt.wasSet("count") { count = 3 }
+	if count < 1 or count > 1000 { ret error("--count must be 1..1000") }
+	names = opt.getStrList("case")
+	for name = names
+	{
+		item, known = caseNamed(name)
+		if !known or (len(targets) == 1 and item.target != "" and item.target != cpu(targets[0]))
+		{
+			ret error("unavailable case: " + name)
+		}
+	}
+	if opt.getBool("list")
+	{
+		if opt.getStr("json") != "" { ret error("--list does not produce a timing report") }
+		for target = targets { for item = actualCases(target, names) { println("{} {}", target, item.name) } }
+		ret nil
+	}
+	host, hostError = hostMetadata()
+	if hostError != nil { ret hostError }
+	report = json.NewObject()
+	setText(report, "schema", "asm-bench/run/v1")
+	setText(report, "host", host)
+	rows = json.NewArray()
+	report.Set("images", rows)
+	for target = targets
+	{
+		items = actualCases(target, names)
+		if len(items) == 0 { continue }
+		path = imagePath(opt.getPosStr("dir"), target, mode)
+		info, inspectError = imageInfo(path, target)
+		if inspectError != nil { ret inspectError }
+		provenance, sourceError = os.Readfile(os.PathJoin(os.Dir(path), "provenance.txt"))
+		if sourceError != nil { ret sourceError }
+		fields = properties(provenance)
+		if fields["definitions"] == "" or fields["policy"] == "" or fields["opt"] != mode or fields["target"] != target
+		{
+			ret error("invalid build provenance for " + path)
+		}
+		result, runError = captureImage(path, target, items, count, new([]string))
+		if runError != nil { ret runError }
+		setText(result, "target", target)
+		setText(result, "opt", mode)
+		setText(result, "definitions", fields["definitions"])
+		setText(result, "policy", fields["policy"])
+		setText(result, "compiler", fields["compiler-version"])
+		setText(result, "provenance", provenance)
+		result.Set("size", sizeSummary(info))
+		rows.Append(result)
+		println("{} {} ({})", target, mode, result.Get("execution").s)
+		for row = result.Get("cases").arr
+		{
+			println("  {} median={} ns checksum={}", row.Get("case").s, median(reportSamples(row)), row.Get("checksum").s)
+		}
+	}
+	showArchitectures(report)
+	path = opt.getStr("json")
+	if path != "" { ret os.Writefile(path, json.Marshal(report) + "\n") }
+	ret nil
+}
+
+fn findImage(report:json.JsonValue, target:string, mode:string) json.JsonValue
+{
+	for row = report.Get("images").arr
+	{
+		if row.Get("target").s == target and (mode == "" or row.Get("opt").s == mode) { ret row }
+	}
+	ret nil
+}
+
+fn findCase(image:json.JsonValue, name:string) json.JsonValue
+{
+	for row = image.Get("cases").arr { if row.Get("case").s == name { ret row } }
+	ret nil
+}
+
+fn sameWork(a:json.JsonValue, b:json.JsonValue) bool
+{
+	ret number(a, "work") > 0 and number(a, "work") == number(b, "work") and
+		a.Get("checksum").s != "" and a.Get("checksum").s == b.Get("checksum").s
+}
+
+fn showArchitectures(report:json.JsonValue)
+{
+	arm = findImage(report, "darwin-arm64", "")
+	amd = findImage(report, "darwin-amd64", "")
+	if arm == nil or amd == nil or arm.Get("execution").s != "native" or amd.Get("execution").s != "rosetta" or
+		arm.Get("definitions").s != amd.Get("definitions").s or arm.Get("opt").s != amd.Get("opt").s { ret }
+	println("Native ARM64 / Rosetta amd64 medians (ns)")
+	for left = arm.Get("cases").arr
+	{
+		name = left.Get("case").s
+		right = findCase(amd, name)
+		if right == nil or !sameWork(left, right) { continue }
+		a = reportSamples(left); b = reportSamples(right)
+		if len(a) != 0 and len(b) != 0 { println("  {} {} / {} (amd64/arm64 {}x)", name, median(a), median(b), median(b) / median(a)) }
+	}
+}
+
+// Port the seeded 10,000-resample percentile method from the existing
+// self-host paired median report. Pair changes by sample ordinal.
+fn medianInterval(before:[]float64, after:[]float64) float64, float64, float64
+{
+	changes = new([]float64)
+	for i, value = before { append(changes, 100.0 * (after[i] / value - 1.0)) }
+	draw = new([]float64)
+	for _ = changes { append(draw, 0.0) }
+	resampled = new([]float64)
+	seed:uint64 = 20261019
+	for sample = 0; sample < 10000; sample += 1
+	{
+		for i = 0; i < len(draw); i += 1
+		{
+			seed = seed * uint64(6364136223846793005) + uint64(1442695040888963407)
+			draw[i] = changes[int64((seed >> 32) % uint64(len(changes)))]
+		}
+		sort.Sort(draw)
+		append(resampled, medianSorted(draw))
+	}
+	sort.Sort(resampled)
+	ret median(changes), resampled[249], resampled[9749]
+}
+
+fn compareRuns(opt:args.ArgParser) error
+{
+	before, e = readJSON(opt.getPosStr("before"))
+	if e != nil { ret e }
+	after, failure = readJSON(opt.getPosStr("after"))
+	if failure != nil { ret failure }
+	for report = [before, after]
+	{
+		if report.Get("schema").s != "asm-bench/run/v1" or !report.Get("images").IsArray() or report.Get("images").Len() == 0
+		{
+			ret error("expected asm-bench run --json reports")
+		}
+	}
+	for left = before.Get("images").arr
+	{
+		target = left.Get("target").s
+		mode = left.Get("opt").s
+		right = findImage(after, target, mode)
+		if right == nil { println("{} {} missing from after report", target, mode); continue }
+		println("{} {}", target, mode)
+		println("  compiler {} -> {}", left.Get("compiler").s, right.Get("compiler").s)
+		showSizes(left.Get("size"), right.Get("size"))
+		if before.Get("host").s == "" or before.Get("host").s != after.Get("host").s or
+			left.Get("definitions").s == "" or left.Get("definitions").s != right.Get("definitions").s or
+			left.Get("policy").s == "" or left.Get("policy").s != right.Get("policy").s or
+			left.Get("execution").s == "" or left.Get("execution").s != right.Get("execution").s
+		{
+			println("  Timing unavailable: host, case definitions, build policy or execution mode differs")
+			continue
+		}
+		for old = left.Get("cases").arr
+		{
+			name = old.Get("case").s
+			current = findCase(right, name)
+			if current == nil or !sameWork(old, current) { println("  {} timing unavailable: case or workload differs", name); continue }
+			a = reportSamples(old); b = reportSamples(current)
+			if len(a) == 0 or len(b) == 0 { ret error("invalid sample data for " + name) }
+			print("  {} median {} -> {} ns", name, median(a), median(b))
+			if len(a) != len(b) { println(" (interval needs equal sample counts)"); continue }
+			change, lower, upper = medianInterval(a, b)
+			label = "inconclusive"
+			if lower > 0.0 { label = "slowdown signal" }
+			else if upper < 0.0 { label = "speedup signal" }
+			println(" change={}% interval=[{}, {}]% {}", change, lower, upper, label)
+		}
+	}
+	println("Before")
+	showArchitectures(before)
+	println("After")
+	showArchitectures(after)
+	ret nil
+}
+
+fn profileImage(opt:args.ArgParser) error
+{
+	target = opt.getStr("target")
+	name = opt.getStr("case")
+	item, exists = caseNamed(name)
+	if !macTarget(target) or !exists or (item.target != "" and item.target != cpu(target))
+	{
+		ret error("profile requires a Mac --target and an available --case")
+	}
+	trace = opt.getStr("trace")
+	if trace != "memory" and trace != "coroutine" { ret error("--trace must be memory or coroutine") }
+	path = imagePath(opt.getPosStr("dir"), target, "balanced")
+	_, e = imageInfo(path, target)
+	if e != nil { ret e }
+	imageDir = os.Dir(path)
+	provenance, e = os.Readfile(os.PathJoin(imageDir, "provenance.txt"))
+	if e != nil { ret e }
+	fields = properties(provenance)
+	if fields["definitions"] == "" or fields["definitions"] != os.Envstr("ASM_BENCH_DEFINITIONS", "")
+	{
+		ret error("workload definitions have changed since " + path + " was built")
+	}
+	dir, e = workDir(imageDir, "profile-" + name)
+	if e != nil { ret e }
+	profile = os.PathJoin(dir, "image")
+	words = baseBuild(os.PathJoin(os.Envstr("ASM_BENCH_SOURCE", ""), "workload"), target)
+	for word = ["--runtime", "full", "--strip", "never", "-O", "balanced", "-o", profile] { append(words, word) }
+	_, e = timedCommand(words, os.PathJoin(dir, "build.log"))
+	if e != nil { ret e }
+	_, e = imageInfo(profile, target)
+	if e != nil { ret e }
+	out = os.PathJoin(dir, name + "." + trace)
+	capture = out + ".trace"
+	prefix = ["/usr/bin/env", "MEH_MEMORY_TRACE_OUTPUT=" + capture, "MEH_MEMORY_TRACE_MAX_EVENTS=4096", "MEH_MEMORY_TRACE_MAX_OBJECTS=8192"]
+	if trace == "coroutine"
+	{
+		prefix = ["/usr/bin/env", "MEH_CORO_TRACE_OUTPUT=" + capture, "MEH_CORO_TRACE_MAX_EVENTS=4096", "MEH_CORO_TRACE_SAMPLE_RATE=1"]
+	}
+	_, failure = captureImage(profile, target, [item], 1, prefix)
+	if failure != nil { ret failure }
+	decoded, decodeError = command([tool("mehprof", "MEHPROF"), capture])
+	if decodeError != nil { ret decodeError }
+	e = os.Writefile(out + ".json", decoded)
+	if e == nil { println(out + ".json") }
+	ret e
+}

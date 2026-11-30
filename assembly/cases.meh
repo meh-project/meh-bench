@@ -1,0 +1,33 @@
+// Checksums are from the scalar reference formulas for the fixed inputs.
+struct BenchCase
+{
+	name:string
+	target:string
+	work:int64
+	checksum:int64
+	functions:[]string
+}
+
+fn cases() []BenchCase
+{
+	ret [
+		new BenchCase{name:"integer", work:262144, checksum:17, functions:["integerKernel"]},
+		new BenchCase{name:"float", work:262144, checksum:4587520, functions:["floatKernel"]},
+		new BenchCase{name:"predictable", work:262144, checksum:4063322, functions:["predictableKernel"]},
+		new BenchCase{name:"mixed", work:262144, checksum:-131072, functions:["mixedKernel"]},
+		new BenchCase{name:"indexed", work:262144, checksum:33423360, functions:["indexedKernel"]},
+		new BenchCase{name:"strided", work:262144, checksum:32243712, functions:["stridedKernel"]},
+		new BenchCase{name:"register", work:65536, checksum:2172518400, functions:["registerKernel", "registerArgs"]},
+		new BenchCase{name:"stack", work:65536, checksum:2193260544, functions:["stackKernel", "stackArgs", "registerArgs"]},
+		new BenchCase{name:"returns", work:65536, checksum:80773120, functions:["returnsKernel", "multipleReturns"]},
+		new BenchCase{name:"interface", work:65536, checksum:2146238464, functions:["interfaceKernel", "StepCounter.step"]},
+		new BenchCase{name:"ownership", work:4096, checksum:199680, functions:["ownershipKernel"]},
+		new BenchCase{name:"allocation", work:4096, checksum:522240, functions:["allocationKernel"]},
+		new BenchCase{name:"channel", work:2048, checksum:2096128, functions:["channelKernel", "channelPartner"]},
+		new BenchCase{name:"arm-address", target:"arm64", work:65536, checksum:2192834560, functions:["armAddressKernel"]},
+		new BenchCase{name:"arm-select", target:"arm64", work:65536, checksum:34308096, functions:["armSelectKernel"]},
+		new BenchCase{name:"amd-address", target:"amd64", work:65536, checksum:7929856, functions:["amdAddressKernel"]},
+		new BenchCase{name:"amd-condition", target:"amd64", work:65536, checksum:32768, functions:["amdConditionKernel"]},
+		new BenchCase{name:"amd-abi", target:"amd64", work:65536, checksum:2274033664, functions:["stackKernel", "returnsKernel", "stackArgs", "multipleReturns"]},
+	]
+}

@@ -1,0 +1,2 @@
+fn architecture() string { ret "arm64" }
+fn execution() string { ret "native" }

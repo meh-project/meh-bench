@@ -1,0 +1,92 @@
+@inc json
+@inc os
+@inc strings
+
+fn hasReportValue(rows:json.JsonValue, key:string, value:string) bool
+{
+	for row = rows.arr { if row.Get(key).s == value { ret true } }
+	ret false
+}
+
+fn peLinks(dir:string, member:string) error
+{
+	for name = ["pe-consumer", "pe-export", "pe-unused"]
+	{
+		text, e = fixture(name)
+		if e != nil { ret e }
+		path = os.PathJoin(dir, name + ".o")
+		e = fixtureObject(path, text, "windows-amd64", new([]string))
+		if e != nil { ret e }
+	}
+	archive = os.PathJoin(dir, "members.lib")
+	unused = os.PathJoin(dir, "pe-unused.o")
+	_, e = command([llvm("ar"), "rcs", archive, member, unused])
+	if e != nil { ret e }
+	dll = os.PathJoin(dir, "bench.dll")
+	imports = os.PathJoin(dir, "imports.lib")
+	mld, e = peLinker()
+	if e != nil { ret e }
+	dllWords = [mld, "--pe", "--dll", "--export", "bench_export", "--implib", imports, "-o", dll, os.PathJoin(dir, "pe-export.o")]
+	dllTime, e = timedCommand(dllWords, os.PathJoin(dir, "dll-link.log"))
+	if e != nil { ret e }
+	exe = os.PathJoin(dir, "bench.exe")
+	linkWords = [mld, "--pe", "--entry", "start", "--profile-symbols", "-o", exe, os.PathJoin(dir, "pe-consumer.o"), archive, imports]
+	archiveTime, e = timedCommand(linkWords, os.PathJoin(dir, "archive-import-link.log"))
+	if e != nil { ret e }
+	println("  PE DLL-link {} ns; archive/import-link {} ns", dllTime, archiveTime)
+	library, failure = mob(dll)
+	if failure != nil { ret failure }
+	image, failure = mob(exe)
+	if failure != nil { ret failure }
+	llvmDLL, failure = command([llvm("readobj"), "--coff-exports", dll])
+	if failure != nil { ret failure }
+	llvmEXE, failure = command([llvm("readobj"), "--coff-imports", "--unwind", exe])
+	if failure != nil { ret failure }
+	if !library.Get("dll").b or !hasReportValue(library.Get("symbols"), "name", "bench_export") or
+		!hasReportValue(image.Get("symbols"), "importFrom", "bench.dll") or
+		hasReportValue(image.Get("symbols"), "name", "bench_unused") or image.Get("unwindRanges").Len() < 2 or
+		!strings.Contains(llvmDLL, "Name: bench_export") or !strings.Contains(llvmEXE, "bench.dll") or
+		!strings.Contains(llvmEXE, "bench_export") or !strings.Contains(llvmEXE, "ALLOC_SMALL")
+	{
+		ret error("PE exports, imports, selective archive resolution or SEH differ from expectations")
+	}
+	e = os.Writefile(dll + ".readobj", llvmDLL)
+	if e != nil { ret e }
+	ret os.Writefile(exe + ".readobj", llvmEXE)
+}
+
+fn guestCheck(dir:string, runner:string) error
+{
+	source, e = fixture("guest-arm64")
+	if e != nil { ret e }
+	start = os.PathJoin(dir, "guest.o")
+	e = fixtureObject(start, source, "linux-arm64", new([]string))
+	if e != nil { ret e }
+	image = os.PathJoin(dir, "guest.elf")
+	linker = tool("ld.lld", "LD_LLD")
+	_, e = command([linker, "-static", "-e", "_start", "-o", image, start, os.PathJoin(dir, "defined.native.o")])
+	if e != nil { ret e }
+	model, failure = mob(image)
+	if failure != nil { ret failure }
+	if model.Get("format").s != "ELF" or number(model, "machine") != 183 or model.Get("dependencies").Len() != 0
+	{
+		ret error("expected a static ARM64 ELF guest image")
+	}
+	result, e = command([runner, image])
+	if e != nil { ret e }
+	if strings.Trim(result) != "4242" { ret error("ARM64 Linux guest checksum mismatch: " + strings.Trim(result)) }
+	println("PASS ARM64 Linux guest checksum 4242")
+	ret nil
+}
+
+fn peLinker() string, error
+{
+	override = os.Envstr("MLD", "")
+	if override != "" { ret override, nil }
+	compiler = os.Envstr("MEH_COMPILER_ROOT", "")
+	output = os.PathJoin(os.Envstr("ASM_BENCH_TOOLS", ""), "mld")
+	if os.Exists(output) { ret output, nil }
+	_, e = command([os.Envstr("MEHC", "mehc"), "build", os.PathJoin(compiler, "tools/mld"),
+		"--stdlib", os.PathJoin(compiler, "stdlib"), "--static-runtime", "--static-stdlib", "-o", output])
+	ret output, e
+}

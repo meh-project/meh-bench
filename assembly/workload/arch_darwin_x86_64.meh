@@ -1,0 +1,34 @@
+fn architecture() string { ret "amd64" }
+
+@unsafe
+fn execution() string
+{
+	// Darwin's CTL_SYSCTL/NAME2OID resolves the per-process translation flag.
+	// Use the runtime syscall ABI so this workload can also use coroutines.
+	name = "sysctl.proc_translated"
+	nameBytes = strbytes(name)
+	query = rawAlloc(8)
+	mib = rawAlloc(96)
+	buffer = rawAlloc(16)
+	key = rawAlloc(len(nameBytes))
+	defer rawFree(query)
+	defer rawFree(mib)
+	defer rawFree(buffer)
+	defer rawFree(key)
+	for i, b = nameBytes { rawStore8(key, i, uint(b)) }
+	rawStore32(query, 0, 0)
+	rawStore32(query, 4, 3)
+	rawStore64(buffer, 8, 96)
+	if syscall(SyscallSysctl, query, 2, mib, buffer + 8, key, uint(len(nameBytes))) == 0
+	{
+		components = uint(rawLoad64(buffer, 8) / 4)
+		rawStore32(buffer, 0, 0)
+		rawStore64(buffer, 8, 4)
+		if syscall(SyscallSysctl, mib, components, buffer, buffer + 8, 0, 0) == 0
+		{
+			if rawLoad32(buffer, 0) == 1 { ret "rosetta" }
+			ret "native"
+		}
+	}
+	ret "unknown"
+}

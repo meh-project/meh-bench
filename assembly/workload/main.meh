@@ -1,0 +1,95 @@
+@inc args
+@inc json
+@inc os
+
+fn execute(name:string, n:int64, input:[]int64, parts:[]string, stepper:Stepper) int64
+{
+	match name
+	{
+		case "integer": ret integerKernel(n)
+		case "float": ret floatKernel(n)
+		case "predictable": ret predictableKernel(n)
+		case "mixed": ret mixedKernel(n, input)
+		case "indexed": ret indexedKernel(n, input)
+		case "strided": ret stridedKernel(n, input)
+		case "register": ret registerKernel(n)
+		case "stack": ret stackKernel(n)
+		case "returns": ret returnsKernel(n)
+		case "interface": ret interfaceKernel(n, stepper)
+		case "ownership": ret ownershipKernel(n, parts)
+		case "allocation": ret allocationKernel(n)
+		case "channel": ret channelKernel(n)
+		case "arm-address": ret armAddressKernel(n, input)
+		case "arm-select": ret armSelectKernel(n, input)
+		case "amd-address": ret amdAddressKernel(n, input)
+		case "amd-condition": ret amdConditionKernel(n, input)
+		case "amd-abi": ret stackKernel(n) + returnsKernel(n)
+	}
+	ret -1
+}
+
+fn measure(opt:args.ArgParser) error
+{
+	count, _ = opt.getInt("count")
+	if opt.getBool("quick") and !opt.wasSet("count") { count = 3 }
+	if count < 1 or count > 1000 { ret error("--count must be 1..1000") }
+	selected = new(map[string]bool)
+	for name = opt.getStrList("case") { selected[name] = false }
+	input = new([]int64)
+	for i = 0; i < 256; i += 1 { append(input, (i * 73 + 19) & 255) }
+	parts = ["a", "bb", "cccc", "dddddd"]
+	result = json.NewObject()
+	result.Set("schema", json.NewString("asm-bench/image/v1"))
+	result.Set("arch", json.NewString(architecture()))
+	result.Set("execution", json.NewString(execution()))
+	rows = json.NewArray()
+	result.Set("cases", rows)
+	for item = cases()
+	{
+		if item.target != "" and item.target != architecture() { continue }
+		if len(selected) != 0
+		{
+			_, wanted = selected[item.name]
+			if !wanted { continue }
+			selected[item.name] = true
+		}
+		if opt.getBool("list") { println(item.name); continue }
+		row = json.NewObject()
+		row.Set("case", json.NewString(item.name))
+		row.Set("work", json.NewNumber(float64(item.work)))
+		row.Set("checksum", json.NewString(item.checksum.str()))
+		samples = json.NewArray()
+		row.Set("ns", samples)
+		rows.Append(row)
+		for i = 0; i <= count; i += 1
+		{
+			counter = new StepCounter
+			counter.value = 7
+			stepper:Stepper = counter
+			start = runtimeMonotonic()
+			actual = execute(item.name, item.work, input, parts, stepper)
+			elapsed = runtimeMonotonic() - start
+			if actual != item.checksum
+			{
+				ret error(item.name + ": expected checksum " + item.checksum.str() + ", got " + actual.str())
+			}
+			if i > 0 { samples.Append(json.NewString(elapsed.str())) }
+		}
+	}
+	for name, found = selected { if !found { ret error("unknown case for " + architecture() + ": " + name) } }
+	if opt.getBool("list") { ret nil }
+	ret os.WriteAllStr(os.StdoutFd(), json.Marshal(result) + "\n")
+}
+
+fn main() int64
+{
+	root = new args.Command("asm-workload", "Run fixed instruction and ABI workloads")
+	root.addInt("", "count", "Samples per case", 15)
+	root.addStrList("", "case", "Select a case (repeatable)")
+	root.addFlag("", "quick", "Use three samples")
+	root.addFlag("", "list", "List available cases")
+	root.setHandler(fn (opt:args.ArgParser, _:[]string) error { ret measure(opt) })
+	e = args.RunApp(root, argv)
+	if e != nil { eprintln("asm-workload: {}", e.str()); ret 1 }
+	ret 0
+}

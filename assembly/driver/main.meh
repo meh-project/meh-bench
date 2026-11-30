@@ -1,0 +1,124 @@
+@inc args
+@inc json
+@inc os
+@inc strings
+
+fn tool(name:string, override:string) string
+{
+	ret os.Envstr(override, name)
+}
+
+fn llvm(name:string) string
+{
+	ret os.PathJoin(os.Envstr("LLVM_BIN", ""), "llvm-" + name)
+}
+
+fn command(words:[]string) string, error
+{
+	result, e = os.Run(words)
+	if e != nil { ret "", error(words[0] + ": " + e.str()) }
+	if result[2] != "0"
+	{
+		ret "", error(strings.Join(words, " ") + " exited " + result[2] + "\n" + result[1] + result[0])
+	}
+	ret result[0], nil
+}
+
+fn readJSON(path:string) json.JsonValue, error
+{
+	data, e = os.Readfile(path)
+	if e != nil { ret nil, e }
+	model, failure = json.Parse(data)
+	if failure != nil { ret nil, error(path + ": " + failure.str()) }
+	ret model, nil
+}
+
+fn setText(row:json.JsonValue, key:string, value:string) { row.Set(key, json.NewString(value)) }
+fn setInt(row:json.JsonValue, key:string, value:int64) { row.Set(key, json.NewNumber(float64(value))) }
+
+fn number(row:json.JsonValue, key:string) int64
+{
+	value = row.Get(key)
+	if value.IsNumber() { ret int64(value.n) }
+	if value.IsString() { ret atoi(value.s) }
+	ret 0
+}
+
+fn imagePath(dir:string, target:string, opt:string) string
+{
+	ret os.PathJoin(os.PathJoin(os.PathJoin(dir, target), opt), "image")
+}
+
+fn macTargets() []string { ret ["darwin-arm64", "darwin-amd64"] }
+fn macTarget(target:string) bool { ret target == "darwin-arm64" or target == "darwin-amd64" }
+
+fn cpu(target:string) string
+{
+	if target == "darwin-arm64" or target == "linux-arm64" { ret "arm64" }
+	ret "amd64"
+}
+
+fn caseNamed(name:string) BenchCase, bool
+{
+	for item = cases() { if item.name == name { ret item, true } }
+	ret new BenchCase, false
+}
+
+fn directoryCommand(name:string, description:string) args.Command
+{
+	child = new args.Command(name, description)
+	child.addPos("dir", "Artefact directory", true)
+	ret child
+}
+
+fn main() int64
+{
+	root = new args.Command("asm-bench", "Inspect and measure native code generation")
+	inspect = directoryCommand("inspect", "Inspect both optimisation modes without executing them")
+	inspect.addStr("", "case", "Show one case's functions", "")
+	inspect.addFlag("", "asm", "Print emitted and linked assembly for the selected case")
+	inspect.addFlag("", "full-asm", "Disassemble all executable sections")
+	inspect.setHandler(fn (opt:args.ArgParser, _:[]string) error { ret inspectImages(opt) })
+	root.addCommand(inspect)
+
+	run = directoryCommand("run", "Measure verified workloads")
+	run.addStr("", "target", "darwin-arm64 or darwin-amd64", "")
+	run.addStr("", "opt", "balanced or size", "balanced")
+	run.addStrList("", "case", "Select a case (repeatable)")
+	run.addInt("", "count", "Samples per case", 15)
+	run.addFlag("", "quick", "Use three samples")
+	run.addFlag("", "list", "List cases by target")
+	run.addStr("", "json", "Write raw samples and build metadata to FILE", "")
+	run.setHandler(fn (opt:args.ArgParser, _:[]string) error { ret runImages(opt) })
+	root.addCommand(run)
+
+	compare = new args.Command("compare", "Compare reports from two compiler builds")
+	compare.addPos("before", "Earlier JSON timing report", true)
+	compare.addPos("after", "Later JSON timing report", true)
+	compare.setHandler(fn (opt:args.ArgParser, _:[]string) error { ret compareRuns(opt) })
+	root.addCommand(compare)
+
+	profile = directoryCommand("profile", "Record one case in a separate traced run")
+	profile.addStr("", "target", "darwin-arm64 or darwin-amd64", "")
+	profile.addStr("", "case", "Case to trace", "")
+	profile.addStr("", "trace", "memory or coroutine", "memory")
+	profile.setHandler(fn (opt:args.ArgParser, _:[]string) error { ret profileImage(opt) })
+	root.addCommand(profile)
+
+	check = directoryCommand("check", "Compare fixture encodings and metadata with LLVM")
+	check.addStrList("", "target", "darwin-arm64, darwin-amd64, linux-amd64, windows-amd64 or linux-arm64")
+	check.addStr("", "guest-runner", "Execute the ARM64 ELF in an existing Linux guest", "")
+	check.addStr("", "mas", "Working standalone ARM64 assembler", "")
+	check.setHandler(fn (opt:args.ArgParser, _:[]string) error { ret checkFixtures(opt) })
+	root.addCommand(check)
+
+	throughput = directoryCommand("throughput", "Measure assembly, prepared links and cached builds")
+	throughput.addStr("", "target", "darwin-arm64 or darwin-amd64", "darwin-arm64")
+	throughput.addInt("", "functions", "16, 256 or 4096 functions", 256)
+	throughput.setHandler(fn (opt:args.ArgParser, _:[]string) error { ret throughputBuilds(opt) })
+	root.addCommand(throughput)
+
+	e = args.RunApp(root, argv)
+	if e != nil { eprintln("asm-bench: {}", e.str()); ret 1 }
+	ret 0
+}

@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+_bench_checkout=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+source "${MEH_BENCH_ROOT:-$_bench_checkout}/paths.sh"
+source "$MEH_BENCH_ROOT/compiler.sh"
+bench_resolve_compiler MEHC
+MEHC=$(cd "$(dirname "$MEHC")" && pwd -P)/$(basename "$MEHC")
+export MEHC TMPDIR=/tmp/meh-build
+export ASM_BENCH_SOURCE="$MEH_BENCH_ROOT/assembly"
+export MACOSX_DEPLOYMENT_TARGET=15.0
+if [[ -z ${LLVM_BIN:-} && -n ${MEH_LLVM_PREFIX:-} ]]; then export LLVM_BIN="$MEH_LLVM_PREFIX/bin"; fi
+export LC_ALL=C
+export ASM_BENCH_WORKER_POLICY="macOS 15.0, 1 worker, static Meh providers"
+unset MEH_MEMORY_TRACE_OUTPUT MEH_CORO_TRACE_OUTPUT MEH_PROFILE_OUTPUT MEH_BACKEND
+
+benchmark_definitions() {
+	(cd "$ASM_BENCH_SOURCE" && shasum -a 256 cases.meh workload/*.meh | shasum -a 256)
+}
+
+case "${1:-}" in
+	''|-h|--help|help)
+		cat <<'USAGE'
+Usage: asm-bench build DIR
+       asm-bench inspect DIR [--case NAME --asm | --full-asm]
+       asm-bench run DIR [--target TARGET] [--opt MODE] [--list] [--case NAME ...]
+                         [--count N | --quick] [--json FILE]
+       asm-bench compare BEFORE AFTER
+       asm-bench profile DIR --target TARGET --case NAME [--trace memory|coroutine]
+       asm-bench check DIR [--target TARGET ...] [--mas PATH] [--guest-runner PATH]
+       asm-bench throughput DIR [--target TARGET] [--functions 16|256|4096]
+USAGE
+		exit 0 ;;
+esac
+
+mkdir -p "$TMPDIR"
+if [[ $1 == build || $1 == profile ]]; then
+	ASM_BENCH_DEFINITIONS=$(benchmark_definitions)
+	export ASM_BENCH_DEFINITIONS
+fi
+if [[ $1 == build ]]; then
+	[[ $# == 2 ]] || { echo 'usage: asm-bench build DIR' >&2; exit 2; }
+	mkdir -p -- "$(dirname -- "$2")"
+	parent=$(cd "$(dirname -- "$2")" && pwd -P)
+	dir=$parent/$(basename -- "$2")
+	[[ $dir == /private/tmp/meh-build/* || $dir == /tmp/meh-build/* ]] &&
+		[[ ! -e $dir && ! -L $dir ]] || { echo 'build DIR must be a new path under /tmp/meh-build' >&2; exit 2; }
+	stage=$(mktemp -d "$parent/.asm-bench.XXXXXX")
+	trap 'rm -rf -- "$stage"' EXIT
+	mkdir "$stage/cache"
+	for target in arm64 amd64; do
+		arch=$target
+		[[ $arch != amd64 ]] || arch=x86_64
+		for opt in balanced size; do
+			out=$stage/darwin-$target/$opt
+			mkdir -p "$out"
+			flags=(--stdlib "$MEH_COMPILER_ROOT/stdlib" --static-runtime --static-stdlib
+				--workers 1 --macos-version 15.0 --strip never --emit-asm -T "darwin/$arch" -O "$opt")
+			{
+				printf 'target=%s\nopt=%s\n' "darwin-$target" "$opt"
+				printf "policy=%s\n" "$ASM_BENCH_WORKER_POLICY"
+				printf 'compiler=%s\n' "$MEHC"
+				printf "compiler-version="; "$MEHC" --version
+				printf "compiler-revision="; git -C "$MEH_COMPILER_ROOT" rev-parse HEAD
+				printf "definitions=%s\n" "$ASM_BENCH_DEFINITIONS"
+				printf 'flags='; printf '%q ' "${flags[@]}"; printf '\n'
+				(cd "$ASM_BENCH_SOURCE" && shasum -a 256 cases.meh workload/*.meh)
+				shasum -a 256 "$MEHC"
+			} >"$out/provenance.txt"
+			MEH_CACHE_DIR="$stage/cache" "$MEHC" build "$ASM_BENCH_SOURCE/workload" "${flags[@]}" \
+				--record "$out/decisions.json" -o "$out/image" >"$out/build.log" 2>&1 || {
+				cat "$out/build.log" >&2; exit 1;
+			}
+			test -s "$out/image.s"
+			printf 'Built darwin-%s/%s\n' "$target" "$opt"
+		done
+	done
+	rm -rf -- "$stage/cache"
+	mv -- "$stage" "$dir"
+	exit 0
+fi
+
+# Each invocation owns its executable, while the compiler cache can be reused.
+stage=$(mktemp -d "$TMPDIR/asm-driver.XXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+export MEH_CACHE_DIR="$TMPDIR/asm-bench-tool-cache"
+export ASM_BENCH_TOOLS="$stage"
+"$MEHC" build "$ASM_BENCH_SOURCE/driver" --stdlib "$MEH_COMPILER_ROOT/stdlib" \
+	--static-runtime --static-stdlib -o "$stage/asm-bench" >"$stage/build.log" 2>&1 || {
+	cat "$stage/build.log" >&2; exit 1;
+}
+"$stage/asm-bench" "$@"

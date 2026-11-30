@@ -80,6 +80,7 @@ backend metadata remain to be added.
 
 | directory | what it measures | how to run |
 |-----------|------------------|------------|
+| assembly/ | native code size, optimisation, encoding and throughput | [asm-bench](assembly/README.md) |
 | compiler/ | compiler clean build and cache fast path | compiler/run.sh |
 | selfhost/ | mehc fixpoint and self-build timing | selfhost/run.sh |
 | darwin-arm64/performance/ | matched LLVM/direct hot loops, floats, string scans and interface dispatch | see its README.md |

@@ -1,0 +1,307 @@
+@inc json
+@inc os
+@inc strings
+
+fn mob(path:string) json.JsonValue, error
+{
+	report, e = command([tool("mob", "MOB"), "--json", path])
+	if e != nil { ret nil, e }
+	model, parseError = json.Parse(report)
+	if parseError != nil { ret nil, parseError }
+	if model.Get("schema").s != "mob/v1" { ret nil, error("unexpected mob report for " + path) }
+	ret model, nil
+}
+
+fn imageInfo(path:string, target:string) json.JsonValue, error
+{
+	model, e = mob(path)
+	if e != nil { ret nil, e }
+	machine = 16777223
+	if cpu(target) == "arm64" { machine = 16777228 }
+	if model.Get("format").s != "Mach-O" or number(model, "machine") != machine or number(model, "fileType") != 2
+	{
+		ret nil, error("expected " + target + " Mach-O executable: " + path)
+	}
+	for dependency = model.Get("dependencies").arr
+	{
+		if !strings.HasPrefix(dependency.s, "/usr/lib/") and !strings.HasPrefix(dependency.s, "/System/Library/")
+		{
+			ret nil, error("unexpected non-system dependency: " + dependency.s)
+		}
+	}
+	if codeBytes(model) == 0 or model.Get("symbols").Len() == 0 { ret nil, error("expected text and retained symbols: " + path) }
+	ret model, nil
+}
+
+fn codeBytes(model:json.JsonValue) int64
+{
+	for section = model.Get("sections").arr { if section.Get("name").s == "__text" { ret number(section, "fileBytes") } }
+	ret 0
+}
+
+fn sizeSummary(model:json.JsonValue) json.JsonValue
+{
+	out = json.NewObject()
+	setInt(out, "file", number(model, "fileBytes"))
+	setInt(out, "code", codeBytes(model))
+	setInt(out, "symbols", model.Get("symbols").Len())
+	for section = model.Get("sections").arr
+	{
+		name = section.Get("name").s
+		if name == "__eh_frame" or name == "__unwind_info" or name == "__compact_unwind"
+		{
+			setInt(out, name, number(section, "fileBytes"))
+		}
+	}
+	out.Set("dependencies", model.Get("dependencies"))
+	ret out
+}
+
+fn showSizes(before:json.JsonValue, after:json.JsonValue)
+{
+	for key = ["file", "code", "__eh_frame", "__unwind_info", "__compact_unwind", "symbols"]
+	{
+		old = number(before, key)
+		current = number(after, key)
+		println("  {} {} -> {} (delta {})", key, old, current, current - old)
+	}
+}
+
+fn codeLead(before:int64, after:int64) bool
+{
+	ret before > 0 and (before - after) * 100 < before
+}
+
+fn assemblyBodies(source:[]string, names:map[string]bool) map[string][]string
+{
+	bodies = new(map[string][]string)
+	current = ""
+	for line = source
+	{
+		t = strings.Trim(line)
+		if strings.HasPrefix(t, ".globl ") or strings.HasPrefix(t, ".section ") or strings.HasPrefix(t, ".p2align ") { current = "" }
+		if strings.HasSuffix(t, ":")
+		{
+			name = strings.Replace(strings.TrimSuffix(t, ":"), "\"", "")
+			if strings.HasPrefix(name, "_") { current = "" }
+			if names[name] { current = name; bodies[current] = new([]string) }
+		}
+		if current != "" { body = bodies[current]; append(body, line) }
+	}
+	ret bodies
+}
+
+fn instructionCount(body:[]string) int64
+{
+	count:int64
+	for line = body
+	{
+		t = strings.Trim(line)
+		if t == "" or t[0] == byte('.') or t[0] == byte('#') or t[0] == byte(';') or strings.HasPrefix(t, "//") or strings.HasSuffix(t, ":") { continue }
+		count += 1
+	}
+	ret count
+}
+
+fn linkedBytes(disassembly:string) int64
+{
+	total:int64
+	for line = strings.SplitLines(disassembly)
+	{
+		fields = strings.Fields(line)
+		if len(fields) < 3 or !strings.HasSuffix(fields[0], ":") { continue }
+		_, address = strings.ParseHex(strings.TrimSuffix(fields[0], ":"))
+		if !address { continue }
+		// ARM64 is printed as one word. AMD64 prints individual bytes.
+		if len(fields[1]) == 8
+		{
+			_, word = strings.ParseHex(fields[1])
+			if word { total += 4; continue }
+		}
+		for token = fields[1:]
+		{
+			if len(token) != 2 { break }
+			_, hex = strings.ParseHex(token)
+			if !hex { break }
+			total += 1
+		}
+	}
+	ret total
+}
+
+fn imageSymbol(name:string, amd64:bool) string
+{
+	if !amd64 { ret "_" + strings.Replace(name, ".", "_") }
+	prefix = "_meh.private.main."
+	if strings.Contains(name, ".") { prefix += "$method." }
+	ret prefix + name
+}
+
+fn showFunctions(path:string, amd64:bool, bodies:map[string][]string, disassembled:map[string]string, item:BenchCase, detailed:bool, stats:map[string]json.JsonValue) error
+{
+	for name = item.functions
+	{
+		symbol = imageSymbol(name, amd64)
+		body = bodies[symbol]
+		row = json.NewObject()
+		stats[name] = row
+		print("  {} {} emitted=", item.name, name)
+		if len(body) != 0
+		{
+			count = instructionCount(body)
+			setInt(row, "emitted", count)
+			print("{}", count)
+		}
+		else { print("unavailable") }
+		disassembly = disassembled[symbol]
+		linked = linkedBytes(disassembly)
+		if linked > 0 { setInt(row, "linked", linked); println(" linked-instruction-bytes={}", linked) }
+		else { println(" linked-instruction-bytes=unavailable") }
+		if detailed
+		{
+			println(strings.Join(body, "\n"))
+			println(disassembly)
+			record = os.PathJoin(os.Dir(path), "decisions.json")
+			key = name
+			if strings.HasPrefix(symbol, "_meh.private.") { key = strings.TrimPrefix(symbol, "_meh.private.") }
+			reason, failure = command([tool("mehdep", "MEHDEP"), "--why", key, record])
+			if failure != nil
+			{
+				// A retained method has a flattened label on some backends.
+				retry, retryError = command([tool("mehdep", "MEHDEP"), "--why", symbol[1:], record])
+				if retryError == nil { reason = retry }
+				else if disassembly != "" { eprintln("  retention unavailable for {}", name) }
+			}
+			if reason != "" { println("  retained by {}", strings.Trim(reason)) }
+		}
+	}
+	ret nil
+}
+
+fn inspectImages(opt:args.ArgParser) error
+{
+	dir = opt.getPosStr("dir")
+	name = opt.getStr("case")
+	if opt.getBool("asm") and name == "" { ret error("--asm requires --case") }
+	if opt.getBool("asm") and opt.getBool("full-asm") { ret error("select --asm or --full-asm") }
+	if name != "" { _, known = caseNamed(name); if !known { ret error("unknown case: " + name) } }
+	for target = macTargets()
+	{
+		sizes = new([]json.JsonValue)
+		functions = new([]map[string]json.JsonValue)
+		for mode = ["balanced", "size"]
+		{
+			path = imagePath(dir, target, mode)
+			model, e = imageInfo(path, target)
+			if e != nil { ret e }
+			println("{} {}", target, mode)
+			size = sizeSummary(model)
+			append(sizes, size)
+			stats = new(map[string]json.JsonValue)
+			append(functions, stats)
+			println("  dependencies {}", json.Marshal(size.Get("dependencies")))
+			if opt.getBool("full-asm")
+			{
+				// Stream the whole executable disassembly instead of capturing it.
+				pid, failure = os.Spawn([llvm("objdump"), "-d", path])
+				if failure != nil { ret failure }
+				if os.Waitpid(pid) != 0 { ret error("llvm-objdump failed for " + path) }
+			}
+			else
+			{
+				failure = inspectFunctions(path, model, target, name, opt.getBool("asm"), stats)
+				if failure != nil { ret failure }
+			}
+		}
+		println("{} balanced -> size", target)
+		showSizes(sizes[0], sizes[1])
+		showFunctionDeltas(functions[0], functions[1])
+		if codeLead(number(sizes[0], "code"), number(sizes[1], "code"))
+		{
+			println("  Investigate: code-section reduction below 1%")
+		}
+	}
+	ret nil
+}
+
+fn showFunctionDeltas(before:map[string]json.JsonValue, after:map[string]json.JsonValue)
+{
+	seen = new(map[string]bool)
+	for item = cases()
+	{
+		for name = item.functions
+		{
+			if seen[name] { continue }
+			seen[name] = true
+			a = before[name]; b = after[name]
+			if a == nil or b == nil { continue }
+			parts = new([]string)
+			for key = ["emitted", "linked"]
+			{
+				if a.Get(key).IsNumber() and b.Get(key).IsNumber()
+				{
+					delta = number(b, key) - number(a, key)
+					label = "emitted instructions"
+					if key == "linked" { label = "linked instruction bytes" }
+					append(parts, label + " " + delta.str())
+				}
+			}
+			if len(parts) != 0 { println("  {} delta {}", name, strings.Join(parts, ", ")) }
+		}
+	}
+}
+
+fn disassembleFunctions(path:string, model:json.JsonValue, names:map[string]bool) map[string]string, error
+{
+	selected = new([]string)
+	for sym = model.Get("symbols").arr
+	{
+		name = sym.Get("name").s
+		if names[name] and number(sym, "section") > 0 { append(selected, name) }
+	}
+	out = new(map[string]string)
+	if len(selected) == 0 { ret out, nil }
+	text, e = command([llvm("objdump"), "-d", "--disassemble-symbols=" + strings.Join(selected, ","), path])
+	if e != nil { ret out, e }
+	current = ""
+	body = new([]string)
+	for line = strings.SplitLines(text)
+	{
+		_, label, header = strings.Cut(line, " <")
+		if header and strings.HasSuffix(label, ">:")
+		{
+			if current != "" { out[current] = strings.Join(body, "\n") }
+			current = strings.TrimSuffix(label, ">:")
+			body = new([]string)
+		}
+		if names[current] { append(body, line) }
+	}
+	if current != "" { out[current] = strings.Join(body, "\n") }
+	ret out, nil
+}
+
+fn inspectFunctions(path:string, model:json.JsonValue, target:string, name:string, detailed:bool, stats:map[string]json.JsonValue) error
+{
+	amd64 = cpu(target) == "amd64"
+	items = new([]BenchCase)
+	names = new(map[string]bool)
+	for item = cases()
+	{
+		if name != "" and item.name != name { continue }
+		if item.target != "" and item.target != cpu(target) { continue }
+		append(items, item)
+		for fnName = item.functions { names[imageSymbol(fnName, amd64)] = true }
+	}
+	if len(items) == 0 { ret nil }
+	data, e = os.Readfile(path + ".s")
+	if e != nil { ret e }
+	bodies = assemblyBodies(strings.SplitLines(data), names)
+	disassembled, e = disassembleFunctions(path, model, names)
+	if e != nil { ret e }
+	for item = items
+	{
+		e = showFunctions(path, amd64, bodies, disassembled, item, detailed, stats)
+		if e != nil { ret e }
+	}
+	ret nil
+}

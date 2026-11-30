@@ -1,0 +1,511 @@
+@inc args
+@inc binary
+@inc json
+@inc nativeasm
+@inc object
+@inc os
+@inc strings
+
+fn artefactDir(dir:string) string, error
+{
+	path, e = os.AbsPath(dir)
+	if e != nil { ret "", e }
+	root, e = os.Realpath("/tmp/meh-build")
+	if e != nil { ret "", e }
+	if strings.HasPrefix(path, "/tmp/meh-build/") { path = root + strings.TrimPrefix(path, "/tmp/meh-build") }
+	if !strings.HasPrefix(path, root + "/") { ret "", error("artefacts must stay under /tmp/meh-build") }
+	ancestor = path
+	for !os.Exists(ancestor) { ancestor = os.Dir(ancestor) }
+	resolved, e = os.Realpath(ancestor)
+	if e != nil { ret "", e }
+	if resolved != root and !strings.HasPrefix(resolved, root + "/")
+	{
+		ret "", error("artefact path leaves /tmp/meh-build through a symlink")
+	}
+	ret path, os.Mkdirall(path, 0755)
+}
+
+fn workDir(dir:string, name:string) string, error
+{
+	parent, e = artefactDir(dir)
+	if e != nil { ret "", e }
+	text, failure = command(["/usr/bin/mktemp", "-d", os.PathJoin(parent, name + ".XXXXXX")])
+	if failure != nil { ret "", failure }
+	path = strings.Trim(text)
+	println("Artefacts {}", path)
+	ret path, nil
+}
+
+fn fixture(name:string) string, error
+{
+	ret os.Readfile(os.PathJoin(os.PathJoin(os.Envstr("ASM_BENCH_SOURCE", ""), "fixtures"), name + ".s"))
+}
+
+fn targetTriple(target:string) string
+{
+	match target
+	{
+		case "darwin-arm64": ret "arm64-apple-macosx15.0"
+		case "darwin-amd64": ret "x86_64-apple-macosx15.0"
+		case "linux-arm64": ret "aarch64-linux-gnu"
+		case "linux-amd64": ret "x86_64-linux-gnu"
+		case "windows-amd64": ret "x86_64-windows-msvc"
+	}
+	ret ""
+}
+
+fn compilerTarget(target:string) string
+{
+	if cpu(target) == "arm64" { ret strings.Replace(target, "-", "/") }
+	if target == "windows-amd64" { ret "windows/amd64" }
+	ret strings.Replace(target, "-amd64", "/x86_64")
+}
+
+fn baseBuild(source:string, target:string) []string
+{
+	stdlib = os.PathJoin(os.Envstr("MEH_COMPILER_ROOT", ""), "stdlib")
+	words = [os.Envstr("MEHC", "mehc"), "build", source, "--stdlib", stdlib, "--target", compilerTarget(target)]
+	if macTarget(target)
+	{
+		append(words, "--macos-version"); append(words, "15.0")
+		append(words, "--workers"); append(words, "1")
+		append(words, "--static-runtime"); append(words, "--static-stdlib")
+	}
+	ret words
+}
+
+fn nativeObject(path:string, source:string, target:string, defines:[]string) []byte, error
+{
+	version = 15 << 16
+	if cpu(target) == "arm64"
+	{
+		policy = "generic"
+		if target == "linux-arm64" { policy = "cortex-a76" }
+		ret nativeasm.AssembleARM64ForCPUWithDefines(path, source, macTarget(target), version, policy, defines)
+	}
+	if target == "windows-amd64" { ret nativeasm.AssembleAMD64COFF(path, source, defines) }
+	ret nativeasm.AssembleAMD64WithDefines(path, source, macTarget(target), version, defines)
+}
+
+fn writeBytes(path:string, data:[]byte) error
+{
+	file, e = os.Open(path, "w")
+	if e != nil { ret e }
+	failure = file.WriteAll(data)
+	closeError = file.close()
+	if failure != nil { ret failure }
+	ret closeError
+}
+
+fn fixtureObject(path:string, source:string, target:string, defines:[]string) error
+{
+	data, e = nativeObject(path + ".S", source, target, defines)
+	if e != nil { ret e }
+	ret writeBytes(path, data)
+}
+
+fn fixtureSource(target:string) string, error
+{
+	source, e = fixture(cpu(target))
+	if e != nil { ret "", e }
+	prefix = ""
+	if macTarget(target) { prefix = "_" }
+	source = strings.Replace(source, "BENCH_PROBE_END", prefix + "bench_probe_end")
+	source = strings.Replace(source, "BENCH_PROBE", prefix + "bench_probe")
+	source = strings.Replace(source, "BENCH_ENCODINGS", prefix + "bench_encodings")
+	source = strings.Replace(source, "BENCH_POINTER", prefix + "bench_pointer")
+	if cpu(target) != "amd64" { ret source, nil }
+	if target == "windows-amd64"
+	{
+		source = strings.Replace(source, "UNWIND_START", ".seh_proc bench_probe\n\tsubq $40, %rsp\n\t.seh_stackalloc 40\n\t.seh_endprologue")
+		source = strings.Replace(source, "UNWIND_END", "\taddq $40, %rsp")
+		source = strings.Replace(source, "UNWIND_FINISH", ".seh_endproc")
+		source = strings.Replace(strings.Replace(source, "LOC_FIRST", ""), "LOC_LAST", "")
+	}
+	else
+	{
+		source = ".file 1 \"fixture.s\"\n" + source
+		source = strings.Replace(source, "UNWIND_START", ".cfi_startproc")
+		source = strings.Replace(source, "UNWIND_FINISH", ".cfi_endproc")
+		source = strings.Replace(source, "UNWIND_END", "")
+		source = strings.Replace(strings.Replace(source, "LOC_FIRST", ".loc 1 17 0"), "LOC_LAST", ".loc 1 26 0")
+	}
+	ret source, nil
+}
+
+fn llvmObject(path:string, target:string, defines:[]string, output:string) error
+{
+	expanded = output + ".s"
+	words = [tool("clang", "CLANG"), "-E", "-P", "-x", "assembler-with-cpp", path, "-o", expanded]
+	for define = defines { append(words, "-D" + define) }
+	_, e = command(words)
+	if e != nil { ret e }
+	words = [llvm("mc"), "-triple=" + targetTriple(target), "-filetype=obj", expanded, "-o", output]
+	if cpu(target) == "arm64" { append(words, "-mattr=+aes") }
+	_, e = command(words)
+	ret e
+}
+
+class FixtureMetadata
+{
+	text:string
+	padding:string
+	lines:[]string
+	unwind:[]string
+	relocation:string
+	textAlignment:int64
+	dataAlignment:int64
+	probe:int64
+	probeEnd:int64
+	encodings:int64
+	pointer:int64
+	fileSize:int64
+}
+
+fn fixtureSymbols(path:string, out:FixtureMetadata) error
+{
+	text, e = command([llvm("nm"), "-P", "--extern-only", path])
+	if e != nil { ret e }
+	out.probe = -1
+	out.encodings = -1
+	out.pointer = -1
+	for line = strings.SplitLines(text)
+	{
+		parts = strings.Fields(line)
+		if len(parts) < 3 { continue }
+		name = strings.TrimPrefix(parts[0], "_")
+		address, ok = strings.ParseHex(parts[2])
+		if !ok { continue }
+		if name == "bench_probe" and parts[1] == "T" { out.probe = address }
+		if name == "bench_probe_end" and parts[1] == "T" { out.probeEnd = address }
+		if name == "bench_encodings" and parts[1] == "T" { out.encodings = address }
+		if name == "bench_pointer" and parts[1] == "D" { out.pointer = address }
+	}
+	if out.probe != 0 or out.probeEnd <= 0 or out.probeEnd >= 32 or out.encodings != 32 or out.pointer < 0 { ret error("unexpected fixture symbols in " + path + "\n" + text) }
+	ret nil
+}
+
+fn fixtureSections(path:string, out:FixtureMetadata) error
+{
+	// LLVM exposes alignment uniformly as either an exponent (Mach-O),
+	// AddressAlignment (ELF) or the COFF alignment flag.
+	report, e = command([llvm("readobj"), "--sections", "--relocations", "--symbols", path])
+	if e != nil { ret e }
+	e = os.Writefile(path + ".readobj", report)
+	if e != nil { ret e }
+	section = ""
+	dataAddress:int64
+	for line = strings.SplitLines(report)
+	{
+		t = strings.Trim(line)
+		if t == "Section {" or t == "}" { section = "" }
+		fields = strings.Fields(t)
+		if len(fields) < 2 { continue }
+		if fields[0] == "Name:" { section = fields[1] }
+		if section != "__text" and section != ".text" and section != "__data" and section != ".data" { continue }
+		align:int64
+		if fields[0] == "Alignment:" { align = 1 << atoi(fields[1]) }
+		else if fields[0] == "AddressAlignment:" { align = atoi(fields[1]) }
+		else if strings.HasPrefix(fields[0], "IMAGE_SCN_ALIGN_")
+		{
+			size = strings.TrimPrefix(fields[0], "IMAGE_SCN_ALIGN_")
+			numberText, _, _ = strings.Cut(size, "BYTE")
+			align = atoi(numberText)
+		}
+		if section == "__text" or section == ".text" { if align > 0 { out.textAlignment = align } }
+		else
+		{
+			if align > 0 { out.dataAlignment = align }
+			if fields[0] == "Address:" { dataAddress, _ = parseInt(fields[1]) }
+		}
+	}
+	if out.textAlignment != 32 or out.dataAlignment != 8 or out.pointer != dataAddress
+	{
+		ret error("unexpected fixture alignment or data symbol offset in " + path)
+	}
+	data, e = os.ReadfileBytes(path)
+	if e != nil { ret e }
+	out.fileSize = len(data)
+	model, parseError = object.Parse(data)
+	if parseError != nil { ret parseError }
+	sectionName = ".text"
+	if model.format == object.FormatMachO { sectionName = "__text" }
+	code, found = object.FindSection(model, "", sectionName)
+	if !found or code.size <= out.encodings { ret error("missing fixture text in " + path) }
+	// The tested relocation is in data. Compare all text bytes, and retain
+	// the unreachable alignment padding for the layout report.
+	out.text = binary.Hex(data[code.offset:code.offset + out.probeEnd]) + binary.Hex(data[code.offset + out.encodings:code.offset + code.size])
+	out.padding = binary.Hex(data[code.offset + out.probeEnd:code.offset + out.encodings])
+	ret nil
+}
+
+fn fixtureRelocation(path:string, out:FixtureMetadata) error
+{
+	relocs, e = command([llvm("objdump"), "-r", path])
+	if e != nil { ret e }
+	section = ""
+	for line = strings.SplitLines(relocs)
+	{
+		if strings.HasPrefix(line, "RELOCATION RECORDS FOR ")
+		{
+			section = strings.TrimSuffix(strings.TrimPrefix(line, "RELOCATION RECORDS FOR ["), "]:")
+		}
+		if section != "__data" and section != ".data" { continue }
+		parts = strings.Fields(line)
+		if len(parts) != 3 or strings.TrimPrefix(parts[2], "_") != "bench_probe" { continue }
+		offset, ok = strings.ParseHex(parts[0])
+		if !ok or offset != 0 or out.relocation != "" { ret error("unexpected data relocation in " + path) }
+		out.relocation = parts[1] + " bench_probe"
+	}
+	if out.relocation == "" { ret error("missing cross-section pointer relocation in " + path + "\n" + relocs) }
+	ret nil
+}
+
+fn fixtureDebug(path:string, target:string, out:FixtureMetadata) error
+{
+	if target == "windows-amd64"
+	{
+		text, e = command([llvm("readobj"), "--unwind", path])
+		if e != nil { ret e }
+		for line = strings.SplitLines(text)
+		{
+			t = strings.Trim(line)
+			if strings.Contains(t, "ALLOC_SMALL") or strings.HasPrefix(t, "PrologSize:") or strings.HasPrefix(t, "UnwindCodeCount:") { append(out.unwind, t) }
+		}
+		if len(out.unwind) != 3 or !strings.Contains(strings.Join(out.unwind, " "), "size=40") { ret error("missing SEH frame in " + path + "\n" + text) }
+		ret os.Writefile(path + ".unwind", text)
+	}
+	text, e = command([llvm("dwarfdump"), "--debug-line", "--eh-frame", path])
+	if e != nil { ret e }
+	for line = strings.SplitLines(text)
+	{
+		t = strings.Trim(line)
+		parts = strings.Fields(t)
+		if len(parts) >= 5 and strings.HasPrefix(parts[0], "0x") and !strings.Contains(t, "end_sequence")
+		{
+			_, valid = parseInt(parts[1])
+			if valid
+			{
+				append(out.lines, strings.Join(parts[:4], " "))
+			}
+		}
+		if strings.HasPrefix(t, "CFA=") { append(out.unwind, t) }
+		if strings.Contains(t, " FDE ") and strings.Contains(t, " pc=")
+		{
+			_, range, _ = strings.Cut(t, " pc=")
+			begin, end, ok = strings.Cut(range, "...")
+			start, startOK = strings.ParseHex(begin)
+			finish, endOK = strings.ParseHex(end)
+			if !ok or !startOK or !endOK or finish - start != out.probeEnd { ret error("invalid FDE range in " + path) }
+			append(out.unwind, "length=" + (finish - start).str())
+		}
+	}
+	if len(out.lines) != 2 or !strings.Contains(text, "\"fixture.s\"") { ret error("unexpected DWARF line table in " + path + "\n" + text) }
+	if macTarget(target)
+	{
+		unwind, failure = command([llvm("objdump"), "--macho", "--unwind-info", path])
+		if failure != nil { ret failure }
+		text += unwind
+		for line = strings.SplitLines(unwind)
+		{
+			t = strings.Trim(line)
+			if strings.HasPrefix(t, "length:") or strings.HasPrefix(t, "compact encoding:") { append(out.unwind, strings.Join(strings.Fields(t), " ")) }
+		}
+	}
+	if len(out.unwind) == 0 { ret error("missing unwind record in " + path + "\n" + text) }
+	ret os.Writefile(path + ".dwarf", text)
+}
+
+fn metadata(path:string, target:string) FixtureMetadata, error
+{
+	out = new FixtureMetadata
+	out.lines = new([]string)
+	out.unwind = new([]string)
+	e = fixtureSymbols(path, out)
+	if e == nil { e = fixtureSections(path, out) }
+	if e == nil { e = fixtureRelocation(path, out) }
+	if e == nil { e = fixtureDebug(path, target, out) }
+	ret out, e
+}
+
+fn compareObjects(native:string, reference:string, target:string) string, error
+{
+	left, e = metadata(native, target)
+	if e != nil { ret "", e }
+	right, failure = metadata(reference, target)
+	if failure != nil { ret "", failure }
+	println("  {} / {} bytes (native / LLVM)", left.fileSize, right.fileSize)
+	if left.probeEnd != right.probeEnd { ret "", error("probe boundary differs in " + native) }
+	if left.padding != right.padding { println("  alignment padding {} / {} (native / LLVM)", left.padding, right.padding) }
+	if left.text != right.text
+	{
+		ret "", error("instruction bytes differ in " + native + "\n  native " + left.text + "\n  LLVM   " + right.text)
+	}
+	if left.relocation != right.relocation or strings.Join(left.lines, "\n") != strings.Join(right.lines, "\n") or
+		strings.Join(left.unwind, "\n") != strings.Join(right.unwind, "\n")
+	{
+		ret "", error("relocation, DWARF or unwind semantics differ in " + native + "\n  native " +
+			left.relocation + " " + strings.Join(left.lines, " ") + " " + strings.Join(left.unwind, " ") + "\n  LLVM " +
+			right.relocation + " " + strings.Join(right.lines, " ") + " " + strings.Join(right.unwind, " "))
+	}
+	ret left.text, nil
+}
+
+fn includeSource(path:string, target:string, assembly:string) error
+{
+	source = "@asm " + compilerTarget(target) + " \"" + assembly + "\"\n" +
+		"extern fn bench_probe() int64\n" +
+		"fn main() int64 { ret bench_probe() }\n"
+	ret os.Writefile(path, source)
+}
+
+fn checkCompilerFixture(dir:string, target:string, defines:[]string, label:string, status:int64) error
+{
+	words = baseBuild(os.PathJoin(dir, "fixture.meh"), target)
+	image = os.PathJoin(dir, "compiler-" + label)
+	append(words, "--strip"); append(words, "never")
+	append(words, "-o"); append(words, image)
+	for define = defines { append(words, "-D"); append(words, define) }
+	_, e = command(words)
+	if e != nil { ret e }
+	_, e = imageInfo(image, target)
+	if e != nil { ret e }
+	result, runError = os.Run([image])
+	if runError != nil { ret runError }
+	if result[2] != status.str() { ret error("compiler fixture exited " + result[2] + ", expected " + status.str() + "\n" + result[1]) }
+	ret nil
+}
+
+fn checkFailures(dir:string, target:string) error
+{
+	for name = ["invalid", "recursive"]
+	{
+		text, e = fixture(name)
+		if e != nil { ret e }
+		path = os.PathJoin(dir, name + ".S")
+		e = os.Writefile(path, text)
+		if e != nil { ret e }
+		_, assemblyError = nativeObject(path, text, target, new([]string))
+		diagnostic = path + ":5:"
+		if assemblyError == nil or !strings.Contains(assemblyError.str(), diagnostic)
+		{
+			ret error("nativeasm did not report source line 5 for " + name)
+		}
+		if name == "recursive" and !strings.Contains(assemblyError.str(), "too many nested assembly macro expansions")
+		{
+			ret error("nativeasm did not report bounded expansion: " + assemblyError.str())
+		}
+		if macTarget(target)
+		{
+			probe = os.PathJoin(dir, name + ".meh")
+			e = includeSource(probe, target, name + ".S")
+			if e != nil { ret e }
+			words = baseBuild(probe, target)
+			append(words, "-o"); append(words, os.PathJoin(dir, "unexpected-" + name))
+			result, failure = os.Run(words)
+			if failure != nil { ret failure }
+			if result[2] == "0" or !strings.Contains(result[1], diagnostic) { ret error("mehc did not report " + diagnostic + "\n" + result[1]) }
+			e = os.Writefile(os.PathJoin(dir, name + ".log"), result[1])
+			if e != nil { ret e }
+		}
+	}
+	ret nil
+}
+
+fn checkTarget(root:string, target:string, mas:string) error
+{
+	dir = os.PathJoin(root, target)
+	e = os.Mkdirall(dir, 0755)
+	if e != nil { ret e }
+	source, failure = fixtureSource(target)
+	if failure != nil { ret failure }
+	path = os.PathJoin(dir, "fixture.S")
+	e = os.Writefile(path, source)
+	if e != nil { ret e }
+	if macTarget(target)
+	{
+		e = includeSource(os.PathJoin(dir, "fixture.meh"), target, "fixture.S")
+		if e != nil { ret e }
+	}
+	first = ""
+	for label = ["default", "defined"]
+	{
+		defines = new([]string)
+		expected = 18
+		if label == "defined" { append(defines, "VALUE=23"); expected = 30 }
+		native = os.PathJoin(dir, label + ".native.o")
+		reference = os.PathJoin(dir, label + ".llvm.o")
+		e = fixtureObject(native, source, target, defines)
+		if e == nil { e = llvmObject(path, target, defines, reference) }
+		if e != nil { ret e }
+		println("{} {}", target, label)
+		encoded, compareError = compareObjects(native, reference, target)
+		if compareError != nil { ret compareError }
+		if label == "default" { first = encoded }
+		else if first == encoded { ret error("-D did not change the fixture code for " + target) }
+		if macTarget(target)
+		{
+			e = checkCompilerFixture(dir, target, defines, label, expected)
+			if e != nil { ret e }
+		}
+		if mas != "" and target == "darwin-arm64"
+		{
+			out = os.PathJoin(dir, label + ".mas.o")
+			_, e = command([mas, "-T", "darwin/arm64", "-o", out, reference + ".s"])
+			if e != nil { ret e }
+			_, e = compareObjects(out, reference, target)
+			if e != nil { ret e }
+		}
+	}
+	if target == "windows-amd64"
+	{
+		e = peLinks(dir, os.PathJoin(dir, "defined.native.o"))
+		if e != nil { ret e }
+	}
+	e = checkFailures(dir, target)
+	if e == nil { println("PASS {}", target) }
+	ret e
+}
+
+fn checkFixtures(opt:args.ArgParser) error
+{
+	targets = opt.getStrList("target")
+	mas = opt.getStr("mas")
+	guest = opt.getStr("guest-runner")
+	if len(targets) == 0 { targets = macTargets() }
+	selected = new(map[string]bool)
+	for target = targets
+	{
+		if targetTriple(target) == "" or selected[target] { ret error("unknown or duplicate target: " + target) }
+		selected[target] = true
+	}
+	if mas != "" and !selected["darwin-arm64"] { ret error("--mas requires darwin-arm64") }
+	if guest != "" and !selected["linux-arm64"] { append(targets, "linux-arm64"); selected["linux-arm64"] = true }
+	root, e = workDir(opt.getPosStr("dir"), "check")
+	if e != nil { ret e }
+	for target = ["darwin-arm64", "darwin-amd64", "linux-amd64", "windows-amd64", "linux-arm64"]
+	{
+		if !selected[target] { println("SKIP {} (optional target not selected)", target) }
+	}
+	if guest == "" { println("SKIP ARM64 Linux guest (no --guest-runner)") }
+	if mas == "" { println("SKIP mas (standalone assembler scaffold is unsupported)") }
+	pass = new(map[string]bool)
+	failed = false
+	for target = targets
+	{
+		e = checkTarget(root, target, mas)
+		if e != nil { eprintln("FAIL {}: {}", target, e.str()); failed = true }
+		else { pass[target] = true }
+	}
+	if guest != ""
+	{
+		if pass["linux-arm64"]
+		{
+			e = guestCheck(os.PathJoin(root, "linux-arm64"), guest)
+			if e != nil { eprintln("FAIL ARM64 Linux guest: {}", e.str()); failed = true }
+		}
+		else { println("SKIP ARM64 Linux guest (static fixture check failed)") }
+	}
+	if failed { ret error("one or more requested fixture checks failed") }
+	ret nil
+}
