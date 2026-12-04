@@ -2,7 +2,7 @@
 // parse, sema, codegen and link) and the fingerprint-cache fast path on an
 // unchanged rebuild. Run with `meh bench` or `mehc bench`; the compiler to
 // time is the MEH environment variable (default: mehc from PATH).
-@inc benchmark
+@inc test/benchmark
 @inc os
 
 fn benchCompiler(b:benchmark.Bench)

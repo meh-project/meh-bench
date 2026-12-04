@@ -1,7 +1,7 @@
 // bench/strings: string stdlib hotspots — concat, split, replace, byte scan
 // and join — timed in-process with Go-style bestOf calibration. Run with
 // `mehc bench bench/strings/bench.meh`.
-@inc benchmark
+@inc test/benchmark
 @inc strings
 
 fn benchConcat(b:benchmark.Bench)

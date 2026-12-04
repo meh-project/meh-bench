@@ -1,5 +1,5 @@
 // Use the same self-hosting gate and timing runner as local releases.
-@inc benchmark
+@inc test/benchmark
 @inc os
 
 fn benchSelfhost(b:benchmark.Bench)

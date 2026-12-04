@@ -1,7 +1,7 @@
 @inc args
 @inc binary
 @inc json
-@inc nativeasm
+@inc asm/nativeasm
 @inc object
 @inc os
 @inc strings

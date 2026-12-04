@@ -1,4 +1,4 @@
-@inc gzip
+@inc compress/gzip
 @inc os
 
 // inflate-memory preloads a .gz file, times only gzip.Gunzip, then writes the

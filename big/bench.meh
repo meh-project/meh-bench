@@ -1,7 +1,7 @@
 // bench/big measures the modular-exponentiation path used by RSA signing and
 // primality testing. Run with: mehc bench bench/big/bench.meh --run modpow
-@inc benchmark
-@inc big
+@inc test/benchmark
+@inc math/big
 
 fn oddValue(bits:int64) big.BigInt
 {

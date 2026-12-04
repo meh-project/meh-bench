@@ -4,7 +4,7 @@
 // meh/go peak RSS. Both runtimes are pinned to PROCS worker threads. The
 // compiler to use is the MEHC environment variable. The shell runner is
 // `run.sh`; this source is retained for the benchmark API when available.
-@inc benchmark
+@inc test/benchmark
 @inc os
 
 fn benchCoro(b:benchmark.Bench)

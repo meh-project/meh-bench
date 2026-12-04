@@ -1,7 +1,7 @@
 // gzip/profile is a deterministic native workload for timing and external
 // CPU profiling. Build it with `mehc build bench/gzip/profile.meh` and set
 // MEH_GZIP_MODE to `compress` or `decompress`.
-@inc gzip
+@inc compress/gzip
 @inc os
 
 fn makeCorpus(size:int64) []byte

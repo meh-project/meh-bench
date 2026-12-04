@@ -1,4 +1,4 @@
-@inc benchmark
+@inc test/benchmark
 
 mut CleanupPayloadDeaths:int64
 mut CancelledDefers:int64

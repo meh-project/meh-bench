@@ -1,5 +1,5 @@
 @inc os
-@inc benchmark
+@inc test/benchmark
 
 fn Worker(start:chan[int64], arrived:waitgroup, returned:waitgroup, done:chan[int64], identities:chan[int64])
 {

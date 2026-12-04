@@ -1,7 +1,7 @@
 // bench/image: measures the canonical image representation, surface
 // conversion paths and overlap-safe copies. Run with `mehc bench
 // bench/image/bench.meh`.
-@inc benchmark
+@inc test/benchmark
 @inc image
 
 const imageBenchClone:int64 = 0

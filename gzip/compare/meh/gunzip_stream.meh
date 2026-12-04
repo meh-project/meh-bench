@@ -1,4 +1,4 @@
-@inc gzip
+@inc compress/gzip
 @inc io
 @inc os
 

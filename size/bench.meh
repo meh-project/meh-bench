@@ -4,7 +4,7 @@
 // functional, not just small, and emitting the IR checks that the
 // literal-format fast path keeps the format engine out of a literal-only
 // program. Run with `mehc bench bench/size/bench.meh`.
-@inc benchmark
+@inc test/benchmark
 @inc os
 @inc strings
 

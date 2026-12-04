@@ -1,4 +1,4 @@
-@inc gzip
+@inc compress/gzip
 @inc os
 
 // Compresses a file with the gzip module, writing the .gz to the second

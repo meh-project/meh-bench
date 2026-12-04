@@ -8,7 +8,7 @@
 // Run with `mehc bench bench/gzip/compare/bench.meh`; skipped when Go is absent. The
 // MEH, CXX, GO_BIN, REPEATS and SAMPLE_BYTES environment variables configure
 // the run (defaults: mehc from PATH, c++, go, 11, 200000).
-@inc benchmark
+@inc test/benchmark
 @inc os
 @inc strings
 

@@ -1,4 +1,4 @@
-@inc benchmark
+@inc test/benchmark
 
 fn WorkerIdentity(result:chan[int64])
 {
