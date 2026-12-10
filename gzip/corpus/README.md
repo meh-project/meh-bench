@@ -1,6 +1,6 @@
 # Compression corpora
 
-Fetch the pinned archives and extract 14 inputs (3,273,346 bytes):
+Fetch the pinned archives and extract 23 inputs (~49.6 MB):
 
 ```sh
 gzip/corpus/fetch.sh
@@ -21,6 +21,9 @@ stay outside Git. Requirements: curl, shasum, tar, unzip, iconv and Go.
 | Aozora: 萩原朔太郎, 月に吠える | 1 | 101,760 | [Card 859](https://www.aozora.gr.jp/cards/000067/card859.html) |
 | Aozora: 宮沢賢治, 『春と修羅』 | 1 | 164,025 | [Card 1058](https://www.aozora.gr.jp/cards/000081/card1058.html) |
 | ORACC: SAA01, The Correspondence of Sargon II, Part I | 1 (264 texts) | 196,777 | [Project](http://oracc.museum.upenn.edu/saao/saa01/), [JSON archive](http://oracc.museum.upenn.edu/json/saao-saa01.zip) |
+| Canterbury Large (`bible.txt`, `E.coli`, `world192.txt`) | 3 | 11,159,297 | [Official descriptions and download](https://corpus.canterbury.ac.nz/descriptions/) |
+| Silesia subset (`dickens`, `ooffice`, `xml`) | 3 | 21,690,992 | [Silesia Compression Corpus](https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia) |
+| Synthetic (`json-api.json`, `incompressible.bin`, `mixed-entropy.bin`) | 3 | 12,582,810 | Deterministic generator in `gzip/corpus/synthetic/main.go` |
 
 Canterbury's original eleven files are extracted byte for byte, including the
 spreadsheet, fax bitmap and SPARC executable. Nothing is executed. The Calgary,

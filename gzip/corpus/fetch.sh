@@ -7,7 +7,7 @@ root=$MEH_COMPILER_ROOT
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 DEST="${1:-${MEH_CORPUS_DIR:-/tmp/meh-compression-corpora}}"
-mkdir -p "$DEST/downloads" "$DEST/inputs/canterbury" "$DEST/inputs/aozora" "$DEST/inputs/oracc"
+mkdir -p "$DEST/downloads" "$DEST/inputs/canterbury" "$DEST/inputs/canterbury-large" "$DEST/inputs/aozora" "$DEST/inputs/oracc" "$DEST/inputs/silesia" "$DEST/inputs/synthetic"
 DEST="$(cd "$DEST" && pwd)"
 export GOCACHE="${GOCACHE:-$DEST/go-cache}"
 GO_BIN="${GO_BIN:-go}"
@@ -29,6 +29,13 @@ done < "$DIR/archives.tsv"
 for name in alice29.txt asyoulik.txt cp.html fields.c grammar.lsp kennedy.xls lcet10.txt plrabn12.txt ptt5 sum xargs.1; do
 	tar -xOf "$DEST/downloads/cantrbry.tar.gz" "$name" > "$DEST/inputs/canterbury/$name"
 done
+for name in bible.txt E.coli world192.txt; do
+	tar -xOf "$DEST/downloads/large.tar.gz" "$name" > "$DEST/inputs/canterbury-large/$name"
+done
+for name in dickens ooffice xml; do
+	unzip -p "$DEST/downloads/silesia.zip" "$name" > "$DEST/inputs/silesia/$name"
+done
+"$GO_BIN" run "$DIR/synthetic/main.go" "$DEST/inputs/synthetic"
 unzip -p "$DEST/downloads/aozora-859.zip" 02tsukini_hoeru.txt | "$ICONV_BIN" -f SHIFT_JIS -t UTF-8 > "$DEST/inputs/aozora/tsuki-ni-hoeru.utf8.txt"
 unzip -p "$DEST/downloads/aozora-1058.zip" haruto_shura.txt | "$ICONV_BIN" -f SHIFT_JIS -t UTF-8 > "$DEST/inputs/aozora/haru-to-shura.utf8.txt"
 "$GO_BIN" run "$DIR/oracc/main.go" "$DEST/downloads/oracc-saao-saa01.zip" "$DEST/inputs/oracc/saa01.utf8.txt"
