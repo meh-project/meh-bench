@@ -15,9 +15,6 @@ if [ -z "${MEHC:-}" ]; then
 fi
 . "$MEH_BENCH_ROOT/compiler.sh"
 bench_resolve_compiler MEHC
-if [ -z "${MEH_RUNTIME:-}" ] && [ -f "$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp" ]; then
-	export MEH_RUNTIME="$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp"
-fi
 PROCS="${PROCS:-1}"
 meh_build_args=()
 if [ "${FIXED_WORKERS:-0}" = 1 ]; then

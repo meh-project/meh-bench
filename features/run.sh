@@ -26,7 +26,6 @@ bench_report_compiler "mehc" "$MEHC"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-export MEH_RUNTIME="$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp"
 
 stat_bytes() {
 	if stat -f %z "$1" >/dev/null 2>&1; then

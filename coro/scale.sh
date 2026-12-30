@@ -26,9 +26,6 @@ TASKS="${TASKS:-10000 50000 100000 250000 500000 1000000 2000000}"
 bench_resolve_compiler MEHC
 command -v "$GO_BIN" >/dev/null 2>&1 || { echo "error: go not found (set GO_BIN)" >&2; exit 1; }
 
-if [ -z "${MEH_RUNTIME:-}" ] && [ -f "$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp" ]; then
-	export MEH_RUNTIME="$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp"
-fi
 if command -v nproc >/dev/null 2>&1; then
 	PROCS="${PROCS:-$(nproc)}"
 else

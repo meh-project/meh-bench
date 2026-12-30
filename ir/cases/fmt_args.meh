@@ -1,8 +1,0 @@
-fn main()
-{
-	x = 42
-	s = "points"
-	println("score {} {}", x, s)
-	b = true
-	print("got {} {}\n", b, x)
-}

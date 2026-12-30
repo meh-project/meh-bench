@@ -8,7 +8,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 SUITE="${1:-}"
 shift || true
-case "$SUITE" in direct|llvm) ;; *) printf 'error: expected direct or llvm suite\n' >&2; exit 2 ;; esac
+case "$SUITE" in direct) ;; *) printf 'error: expected direct suite\n' >&2; exit 2 ;; esac
 MANIFEST="$DIR/$SUITE.tsv"
 HOST_PLATFORM="$(uname -s | tr '[:upper:]' '[:lower:]')"
 HOST_ARCH="$(uname -m)"
@@ -22,7 +22,7 @@ CHECKPOINT="${MEH_ACCEPTANCE_CHECKPOINT:-}"
 fail() { printf 'error: %s\n' "$*" >&2; exit 2; }
 usage() {
 	cat <<'HELP'
-Usage: run-{direct,llvm}.sh [--list] [--test ID | --from ID]
+Usage: run-direct.sh [--list] [--test ID | --from ID]
        [--platform OS[,OS...]] [--arch ARCH[,ARCH...]] [--checkpoint FILE]
 
 Defaults select only the host target. A foreign target requires a manifest row
@@ -141,28 +141,18 @@ run_unit() {
 			[[ "$entry" =~ ^check_[a-zA-Z0-9_]+$ ]] || fail "invalid driver entry: $entry"
 			# The outer runner owns checkpoints; old driver checkpoints use other IDs.
 			MEH_CHECKPOINT_FILE= MEH_SKIP_BENCHMARKS=1 "$TIMEOUT" -k 10 "$seconds" bash "$MEH_BENCH_ROOT/darwin-arm64/run.sh" "$entry" ;;
-		bare-output)
-			[[ "$entry" == check_bare_collection_output ]] || fail 'invalid bare output entry'
-			MEH_OUTPUT_BACKENDS=llvm "$TIMEOUT" -k 10 "$seconds" bash "$MEH_BENCH_ROOT/darwin-arm64/check_bare_collection_output.sh" ;;
-		external-runtime)
-			[[ "$entry" == llvm_external_runtime_interface_dealloc ]] || fail 'invalid external runtime entry'
-			"$TIMEOUT" -k 10 "$seconds" sh "$ROOT/tests/toolchain/llvm_external_runtime_interface_dealloc_test.sh" "$MEHC" "$ROOT/stdlib" ;;
 		meh-test)
 			[[ "$entry" =~ ^tests/[a-zA-Z0-9_./-]+\.meh$ && "$entry" != *..* ]] || fail "invalid Meh test entry: $entry"
-			local backend=llvm
-			[[ "$SUITE" != direct ]] || backend=darwin-arm64
-			MEH_BACKEND="${backend#darwin-arm64}" "$TIMEOUT" -k 10 "$seconds" "$MEHC" test \
+			"$TIMEOUT" -k 10 "$seconds" "$MEHC" test \
 				--stdlib "$ROOT/stdlib" --static-runtime --static-stdlib "$ROOT/$entry" ;;
 		meh-reject)
 			[[ "$entry" == *'|'* ]] || fail 'meh-reject entry must include fixture|diagnostic'
-			local fixture="${entry%%|*}" diagnostic="${entry#*|}" backend output log
+			local fixture="${entry%%|*}" diagnostic="${entry#*|}" output log
 			[[ "$fixture" =~ ^(bench|tests)/[a-zA-Z0-9_./-]+\.meh$ && "$fixture" != *..* &&
 				-n "$diagnostic" && "$diagnostic" != *'|'* ]] || fail 'invalid meh-reject entry'
-			backend=llvm
-			[[ "$SUITE" != direct ]] || backend=darwin-arm64
-			output="$MEH_CACHE_DIR/reject-$id-$backend"
-			log="$MEH_CACHE_DIR/reject-$id-$backend.log"
-			if MEH_BACKEND="${backend#darwin-arm64}" "$TIMEOUT" -k 10 "$seconds" "$MEHC" build "$ROOT/$fixture" \
+			output="$MEH_CACHE_DIR/reject-$id"
+			log="$MEH_CACHE_DIR/reject-$id.log"
+			if "$TIMEOUT" -k 10 "$seconds" "$MEHC" build "$ROOT/$fixture" \
 				-o "$output" --force --stdlib "$ROOT/stdlib" --static-runtime --static-stdlib >"$log" 2>&1; then
 				fail "adversarial fixture unexpectedly compiled: $id"
 			fi
@@ -170,39 +160,13 @@ run_unit() {
 				cat "$log" >&2
 				fail "adversarial fixture lacked its source-labelled diagnostic: $id"
 			fi ;;
-		llvm-tuple-regression)
-			[[ "$SUITE" == llvm ]] || fail 'LLVM tuple regressions belong in the LLVM manifest'
-			case "$entry" in
-				map_tuple_values)
-					MEH_MAP_TUPLE_BACKENDS=llvm MEH_MAP_TUPLE_SANITIZERS='none address' \
-						"$TIMEOUT" -k 10 "$seconds" sh "$ROOT/tests/toolchain/map_tuple_values_test.sh" \
-						"$MEHC" "$ROOT/stdlib" ;;
-				channel_tuple_values)
-					MEH_CHANNEL_TUPLE_DIRECT=0 "$TIMEOUT" -k 10 "$seconds" sh \
-						"$ROOT/tests/toolchain/channel_tuple_values_test.sh" "$MEHC" "$ROOT/stdlib" ;;
-				*) fail "invalid LLVM tuple regression: $entry" ;;
-			esac ;;
-		llvm-cancellation-regression)
-			[[ "$SUITE" == llvm ]] || fail 'LLVM cancellation regressions belong in the LLVM manifest'
-			case "$entry" in
-				cancelled_frame_ownership)
-					MEH_CANCELLED_FRAME_BACKENDS=llvm MEH_CANCELLED_FRAME_SANITIZERS='none address' \
-						"$TIMEOUT" -k 10 "$seconds" bash \
-						"$MEH_BENCH_ROOT/darwin-arm64/cancelled_frame_ownership/check.sh" ;;
-				channel_cancellation_ownership)
-					MEH_CHANNEL_CANCELLATION_BACKENDS=llvm MEH_CHANNEL_CANCELLATION_SANITIZERS='none address' \
-						"$TIMEOUT" -k 10 "$seconds" bash \
-						"$MEH_BENCH_ROOT/darwin-arm64/check_channel_cancellation_ownership.sh" ;;
-				*) fail "invalid LLVM cancellation regression: $entry" ;;
-			esac ;;
 		meh-run-leakcheck)
 			[[ "$entry" == tests/toolchain/varargs_managed.meh ]] || fail "invalid leakcheck fixture: $entry"
-			local backend=llvm output binary
-			[[ "$SUITE" != direct ]] || backend=darwin-arm64
-			binary="$MEH_CACHE_DIR/varargs-managed-$backend"
+			local output binary
+			binary="$MEH_CACHE_DIR/varargs-managed"
 			[[ "$binary" == /* ]] || binary="$PWD/$binary"
 			output="$(mktemp "${TMPDIR:-/tmp}/meh-acceptance-leakcheck.XXXXXX")"
-			if ! MEH_BACKEND="${backend#darwin-arm64}" "$TIMEOUT" -k 10 "$seconds" "$MEHC" run \
+			if ! "$TIMEOUT" -k 10 "$seconds" "$MEHC" run \
 				--leakcheck --runtime full --static-runtime --static-stdlib -o "$binary" \
 				--stdlib "$ROOT/stdlib" "$ROOT/$entry" >"$output" 2>&1; then
 				cat "$output" >&2
@@ -219,6 +183,7 @@ run_unit() {
 		raw-string-slots)
 			[[ "$entry" == darwin-arm64-raw-string-slots && "$SUITE" == direct ]] || fail 'invalid raw string-slot check'
 			"$TIMEOUT" -k 10 "$seconds" sh "$ROOT/tests/toolchain/darwin_arm64_raw_string_slots_test.sh" "$MEHC" "$ROOT/stdlib" ;;
+		*) fail "unsupported acceptance kind: $kind" ;;
 	esac
 }
 printf '%s suite: partial acceptance coverage (%s selected units)\n' "$SUITE" "${#ROWS[@]}"

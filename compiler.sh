@@ -3,11 +3,6 @@
 # Resolve the compiler named by a benchmark variable. The default is the
 # installed/self-hosted compiler on PATH; checkout paths are deliberately not
 # used because they can be stale relative to the sources under test.
-if [ -n "${ROOT:-}" ]; then
-	if [ -z "${MEH_RUNTIME:-}" ] && [ -f "${MEH_BOOTSTRAP_ROOT:-$ROOT/../meh-bootstrap}/v0/runtime/meh_runtime.cpp" ]; then
-		export MEH_RUNTIME="${MEH_BOOTSTRAP_ROOT:-$ROOT/../meh-bootstrap}/v0/runtime/meh_runtime.cpp"
-	fi
-fi
 
 bench_resolve_compiler() {
 	local variable="$1"

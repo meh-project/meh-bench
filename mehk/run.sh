@@ -42,8 +42,7 @@ printf 'fn main() {}\n' >"$PROJECT/main.meh"
 
 timed_run_once() {
 	local cache="$1"
-	/usr/bin/time -p env MEH_RUNTIME="$MEH_RUNTIME" \
-		MEH_CACHE_DIR="$cache" MEHK_TEST_GRAPH_ONLY=1 \
+	/usr/bin/time -p env MEH_CACHE_DIR="$cache" MEHK_TEST_GRAPH_ONLY=1 \
 		"$MEH" build "$PROJECT" --force
 }
 
