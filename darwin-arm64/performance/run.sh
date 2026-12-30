@@ -57,8 +57,24 @@ date_bin=$(command -v gdate || true)
 [[ -x $time_bin ]] || fail '/usr/bin/time is required'
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 stdlib="$root/stdlib"
-objdump=$(sh "$root/scripts/llvm-tool.sh" llvm-objdump)
-size_tool=$(sh "$root/scripts/llvm-tool.sh" llvm-size)
+resolve_binary_tool() {
+	local tool="$1" fallback="$2"
+	if [[ -n ${MEH_LLVM_PREFIX:-} && -x "$MEH_LLVM_PREFIX/bin/$tool" ]]; then
+		printf '%s\n' "$MEH_LLVM_PREFIX/bin/$tool"
+		return 0
+	fi
+	if command -v "$tool" >/dev/null 2>&1; then
+		command -v "$tool"
+		return 0
+	fi
+	if command -v "$fallback" >/dev/null 2>&1; then
+		command -v "$fallback"
+		return 0
+	fi
+	xcrun --find "$fallback" 2>/dev/null || fail "$tool or $fallback is required"
+}
+objdump=$(resolve_binary_tool llvm-objdump objdump)
+size_tool=$(resolve_binary_tool llvm-size size)
 available_fixtures=(hot_loop float_math string_scan interface_dispatch numeric_arrays numeric_maps numeric_calls parse_records syntax_tool register_pressure width_branches aggregate_calls ownership_allocations)
 # Preserve the fixture set of existing prepared measurements without this file.
 fixtures=(hot_loop float_math string_scan interface_dispatch numeric_arrays numeric_maps parse_records syntax_tool)
@@ -214,7 +230,7 @@ if [[ $mode == prepare ]]; then
 			printf '%s\n' "$run_status" > "$work/run.status"
 			cmp -s "$expected" "$work/stdout" && stdout_match=yes || stdout_match=no
 			[[ ! -s $work/stderr ]] && stderr_empty=yes || stderr_empty=no
-			bytes=$(stat -f %z "$executable")
+			bytes=$(/usr/bin/stat -f %z "$executable" 2>/dev/null || stat -c %s "$executable")
 			printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$fixture" "$backend" "$build_status" \
 				"$run_status" "$bytes" "$stdout_match" "$stderr_empty" >> "$out/prepare.tsv"
 			shasum -a 256 "$executable" >> "$out/programs.sha256"

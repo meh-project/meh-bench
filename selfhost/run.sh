@@ -17,6 +17,8 @@ format_duration_ns() {
 
 MEHC="${MEHC:-mehc}"
 REPEATS="${REPEATS:-5}"
+MEMORY="${MEMORY:-arena}"
+export MEH_SELFHOST_STATIC="${MEH_SELFHOST_STATIC:-1}"
 . "$MEH_BENCH_ROOT/compiler.sh"
 bench_resolve_compiler MEHC
 bench_report_compiler "seed" "$MEHC"
@@ -42,6 +44,8 @@ measure_builds() {
 		trace="$TMP/sample-$sample/$mode-trace"
 		if [ "$mode" = "warm" ]; then
 			MEH_CACHE_DIR="$cache" "$compiler" build "$ROOT/mehc/" \
+				--stdlib "$ROOT/stdlib" --static-runtime --static-stdlib \
+				--opt=balanced --memory "$MEMORY" \
 				-o "$TMP/sample-$sample/warm-prime" --force \
 				2>"$TMP/sample-$sample/warm-prime-trace" >/dev/null
 			status=$?
@@ -50,8 +54,10 @@ measure_builds() {
 				return 1
 			fi
 		fi
-		MEH_CACHE_DIR="$cache" MEH_TRACE_PHASES=1 \
+		MEH_CACHE_DIR="$cache" \
 			"$compiler" build "$ROOT/mehc/" \
+			--stdlib "$ROOT/stdlib" --static-runtime --static-stdlib \
+			--opt=balanced --memory "$MEMORY" --trace-phases \
 			-o "$TMP/sample-$sample/$mode-mehc" --force \
 			2>"$trace" >/dev/null
 		status=$?

@@ -78,7 +78,7 @@ fn benchFeatures(b:benchmark.Bench)
 fn runOut(bin:string, outFile:string) int64
 {
 	argv = ["/bin/sh", "-c", "./" + bin + " > " + outFile + " 2>&1"]
-	stats, e = RunMeasured(argv, 0)
+	stats, e = os.RunMeasured(argv, 0)
 	if e == nil and len(stats) > 0
 	{
 		ret stats[0]

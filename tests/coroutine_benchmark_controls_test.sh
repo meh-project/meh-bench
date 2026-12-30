@@ -71,20 +71,18 @@ check_output()
 	[ ! -s "$tmp/$backend-$name-$procs.stderr" ] || fail "$backend $name wrote unexpected stderr for MEHPROCS=$procs"
 }
 
-for backend in darwin-arm64 llvm; do
+for backend in darwin-arm64; do
 	for name in poolcold poolwake; do
 		fixture="$MEH_BENCH_ROOT/coro/meh/$name.meh"
 		buildlog="$tmp/$backend-$name.build.log"
-		if ! env -u MEH_RUNTIME_LIB MEH_RUNTIME="${MEH_BOOTSTRAP_ROOT:-$root/../meh-bootstrap}/v0/runtime/meh_runtime.cpp" \
-			MEH_BACKEND="${backend#darwin-arm64}" MEH_TRACE_PHASES=1 MEH_CACHE_DIR="$tmp/cache-$backend" \
+		if ! env -u MEH_RUNTIME -u MEH_RUNTIME_LIB \
+			MEH_CACHE_DIR="$tmp/cache-$backend" \
 			"$timeout" -k 5 180 "$compiler" build "$fixture" \
 			-o "$tmp/$backend-$name" --runtime full --stdlib "$stdlib" \
-			--static-runtime --static-stdlib --force -v >"$buildlog" 2>&1; then
+			--static-runtime --static-stdlib --trace-phases --force -v >"$buildlog" 2>&1; then
 			fail "$backend $name build failed"
 		fi
-		if [ "$backend" = darwin-arm64 ]; then
-			grep -Eq '^MEH_PHASE END .* ok .* arm64-object$' "$buildlog" || fail "direct $name build did not emit a native object"
-		fi
+		grep -Eq '^MEH_PHASE END .* ok .* arm64-object$' "$buildlog" || fail "direct $name build did not emit a native object"
 		for procs in 1 4; do
 			if ! env -u MEH_ARENA -u MEH_ARENA_SIZE -u MEH_LEAK \
 				-u MEH_CORO_STATS -u MEH_CORO_TRACE -u MEH_PROFILE \

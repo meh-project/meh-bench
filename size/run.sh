@@ -26,8 +26,12 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 CACHE="$TMP/cache"
-export MEH_RUNTIME="$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp"
 export MEH_CACHE_DIR="$CACHE"
+MEMORY="${MEMORY:-}"
+build_args=()
+if [ -n "$MEMORY" ]; then
+	build_args+=(--memory "$MEMORY")
+fi
 
 stat_bytes() {
 	if stat -f %z "$1" >/dev/null 2>&1; then
@@ -38,15 +42,14 @@ stat_bytes() {
 }
 
 "$MEHC" build "$ROOT/examples/basics/hello.meh" -o "$TMP/hello" --force \
+	${build_args[@]+"${build_args[@]}"} \
 	> /dev/null 2>&1 || { echo "error: building hello failed" >&2; exit 1; }
 size="$(stat_bytes "$TMP/hello")"
 "$TMP/hello" > "$TMP/out" 2>&1 || { echo "error: hello binary did not run" >&2; exit 1; }
 # The literal-format fast path must keep the format engine out of a program
 # that only prints literals; a regression would both bloat hello and re-link
 # the renderer.
-"$MEHC" emit-ir "$ROOT/examples/basics/hello.meh" -o "$TMP/hello.ll" --force \
-	> /dev/null 2>&1 || { echo "error: emitting hello IR failed" >&2; exit 1; }
-if grep -qE 'call .*@meh_fmt\b' "$TMP/hello.ll"; then
+if command -v nm >/dev/null 2>&1 && nm "$TMP/hello" 2>/dev/null | grep -Eq '\b_?meh_fmt\b'; then
 	echo "error: hello links the format engine; the literal-format fast path regressed" >&2
 	exit 1
 fi

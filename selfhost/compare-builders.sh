@@ -39,19 +39,19 @@ out="$(cd "$out" && pwd)"
 mkdir "$out/builders" "$out/outputs"
 cp "$baseline" "$out/builders/baseline"
 cp "$candidate" "$out/builders/candidate"
-unset MEH_RUNTIME MEH_RUNTIME_LIB MEH_BACKEND MEH_BACKEND_OBJECT_ONLY
-unset MEH_TRACE_PHASES MEH_LEAK MEH_PROFILE_OUTPUT MEH_CORO_STATS
-export MEH_ARM64_PIPELINE="$pipeline"
+unset MEH_RUNTIME MEH_RUNTIME_LIB MEH_LEAK MEH_PROFILE_OUTPUT MEH_CORO_STATS
+MEMORY="${MEMORY:-arena}"
 export MEH_CACHE_DIR="$out/cache"
 SELFHOST_SCRIPTS_DIR="$ROOT/scripts"
 . "$SELFHOST_SCRIPTS_DIR/selfhost-lib.sh"
-ar_tool=$(command -v llvm-ar || xcrun --find ar)
+ar_tool=$(command -v llvm-ar || xcrun --find ar || command -v ar)
 printf '%s\n' "$ar_tool" >"$out/archive-tool"
 printf '%s\n' "$pipeline" >"$out/pipeline"
+printf '%s\n' "$MEMORY" >"$out/memory-policy"
 printf '%s\n' "$output_policy" >"$out/output-policy"
 snapshot() {
-	(cd "$ROOT"; rg --files mehc stdlib tests/toolchain/fixtures/arm64_reachability_edges.meh \
-		tests/toolchain/fixtures/arm64_coroutine_numeric_loops.meh -g '*.meh' -g '*.c' -g '*.h' -g '*.s' -g '*.ll' |
+	(cd "$ROOT"; rg --files mehc runtime stdlib tests/toolchain/fixtures/arm64_reachability_edges.meh \
+		tests/toolchain/fixtures/arm64_coroutine_numeric_loops.meh -g '*.meh' -g '*.c' -g '*.h' -g '*.s' |
 		LC_ALL=C sort | while IFS= read -r file; do shasum -a 256 "$file"; done)
 }
 snapshot >"$out/sources.sha256"
@@ -65,8 +65,8 @@ shasum -a 256 "$0" "$ROOT/scripts/selfhost-lib.sh" "$ROOT/scripts/normalise-mach
 for variant in baseline candidate; do "$out/builders/$variant" version >"$out/$variant.version"; done
 uname -a >"$out/host"
 sysctl -n machdep.cpu.brand_string >>"$out/host"
-printf 'MEH_LLVM_PREFIX=%s\nMEH_LLVM_SHARDS=%s\nMEHPROCS=%s\nCC=%s\nCXX=%s\n' \
-	"${MEH_LLVM_PREFIX:-}" "${MEH_LLVM_SHARDS:-}" "${MEHPROCS:-}" "${CC:-}" "${CXX:-}" >"$out/tool-environment"
+printf 'MEMORY=%s\nMEHPROCS=%s\nCC=%s\nCXX=%s\n' \
+	"$MEMORY" "${MEHPROCS:-}" "${CC:-}" "${CXX:-}" >"$out/tool-environment"
 printf 'state\tsample\tbuilder\twall_s\tuser_s\tsystem_s\tpeak_rss_bytes\texecutable_bytes\n' >"$out/samples.tsv"
 printf 'state\tsample\tbuilder\tnormalised_sha256\n' >"$out/normalised-hashes.tsv"
 printf 'raw objects repeat within each builder; cross-builder objects normalise only the exact wrapper filename cache key in __TEXT,__cstring\n' >"$out/runtime-output-policy"
@@ -79,7 +79,7 @@ build() {
 	echo "$state $sample $variant: building"
 	if ! /usr/bin/time -l -o "$prefix.resources" "$out/builders/$variant" build "$ROOT/mehc" \
 		--stdlib "$ROOT/stdlib" --runtime full --static-runtime --static-stdlib \
-		-Obalanced --force -o "$executable" >"$prefix.log" 2>&1; then
+		--memory "$MEMORY" -Obalanced --force -o "$executable" >"$prefix.log" 2>&1; then
 		cat "$prefix.log" >&2
 		return 1
 	fi
@@ -133,7 +133,7 @@ build() {
 		cmp "$out/smoke-expected.stderr" "$prefix.smoke.stderr"
 	fi
 	awk -v state="$state" -v sample="$sample" -v builder="$variant" \
-		-v bytes="$(stat -f %z "$executable")" '
+		-v bytes="$(/usr/bin/stat -f %z "$executable" 2>/dev/null || stat -c %s "$executable")" '
 		$2 == "real" { wall=$1; user=$3; sys=$5; seen++ }
 		$2 == "maximum" && $3 == "resident" { rss=$1; seen++ }
 		END { if (seen != 2 || rss <= 0) exit 2;

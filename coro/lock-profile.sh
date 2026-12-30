@@ -3,15 +3,16 @@ _bench_checkout="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 . "$_bench_checkout/paths.sh"
 ROOT=$MEH_COMPILER_ROOT
 root=$MEH_COMPILER_ROOT
-# Instrument only a private standard-library copy. Results are diagnostics.
+# Instrument only a private runtime copy. Results are diagnostics.
 set -euo pipefail
-[[ $# == 3 ]] || { echo "usage: $0 COMPILER STDLIB NEW_OUTPUT_DIRECTORY" >&2; exit 2; }
-compiler=$1; stdlib=$2; out=$3
+[[ $# == 3 || $# == 4 ]] || { echo "usage: $0 COMPILER STDLIB NEW_OUTPUT_DIRECTORY [RUNTIME_DIR]" >&2; exit 2; }
+compiler=$1; stdlib=$2; out=$3; runtime_dir=${4:-$root/runtime}
 [[ $(uname -sm) == 'Darwin arm64' ]] || { echo 'requires Darwin/arm64' >&2; exit 2; }
-[[ -x $compiler && -d $stdlib/runtime ]]
+[[ -x $compiler && -d $stdlib && -d $runtime_dir ]]
 mkdir "$out"
 out=$(CDPATH= cd -- "$out" && pwd)
-cc=$(sh "$root/scripts/llvm-tool.sh" clang)
+cc="${CC:-$(command -v clang || command -v cc || true)}"
+[[ -n $cc ]] || { echo 'clang or cc is required' >&2; exit 2; }
 timeout_bin=$(command -v gtimeout || command -v timeout)
 [[ -n $timeout_bin ]] || { echo 'gtimeout or timeout is required' >&2; exit 2; }
 shasum -a 256 "$compiler" "$MEH_BENCH_ROOT/coro/lock-profile.sh" "$MEH_BENCH_ROOT/coro/lock-summary.awk" \
@@ -40,15 +41,16 @@ env -u MEH_CORO_LOCK_PROFILE_RATE "$timeout_bin" -k 5 30 "$out/probe-test" \
 [[ ! -s $out/probe-disabled.stdout && ! -s $out/probe-disabled.stderr ]]
 rm "$out/probe-test"
 cp -R "$stdlib" "$out/stdlib"
+cp -R "$runtime_dir" "$out/runtime"
 mkdir -p "$out/inputs/lock_probe"
 cp "$MEH_BENCH_ROOT/coro/native/lock_probe.c" "$out/inputs/lock_probe/native.c"
-cat > "$out/stdlib/runtime/coro_lock_probe.meh" <<'MEH'
+cat > "$out/runtime/coro_lock_probe.meh" <<'MEH'
 @mod runtime
 extern fn meh_lock_probe_begin(lock:uint64, kind:int64) uint64
 extern fn meh_lock_probe_acquired(lock:uint64, started:uint64, failures:int64, polls:int64)
 extern fn meh_lock_probe_releasing(lock:uint64)
 MEH
-shasum -a 256 "$stdlib/runtime/coro_lock.meh" > "$out/original-lock.sha256"
+shasum -a 256 "$runtime_dir/coro_lock.meh" > "$out/original-lock.sha256"
 # Fail closed if the source's structure changes, retaining the original file.
 perl -0pe '
 	$n = s/fn coroLockAcquire\(lock:uint64\)\n\{\n/fn coroLockAcquire(lock:uint64)\n{\n\tkind:int64 = 6\n\tif lock == coroStateLockWord { kind = 0 }\n\telse if lock == pendingWakeLock { kind = 1 }\n\telse if lock == coroArenaLock { kind = 2 }\n\telse if lock == coroSlabLock { kind = 3 }\n\telse if lock == coroPoolGlobalLock { kind = 4 }\n\telse if lock == schedStatsLock { kind = 5 }\n\tstarted:uint64 = 0\n\tif kind < 6 { started = meh_lock_probe_begin(lock, kind) }\n\tpolls:int64 = 0\n/;
@@ -61,9 +63,9 @@ perl -0pe '
 	die "failure counter changed\n" unless $n == 1;
 	$n = s/fn coroLockRelease\(lock:uint64\)\n\{/fn coroLockRelease(lock:uint64)\n{\n\tif lock == coroStateLockWord or lock == pendingWakeLock or lock == coroArenaLock or lock == coroSlabLock or lock == coroPoolGlobalLock or lock == schedStatsLock { meh_lock_probe_releasing(lock) }/;
 	die "release signature changed\n" unless $n == 1;
-' "$out/stdlib/runtime/coro_lock.meh" > "$out/instrumented-lock.meh"
-mv "$out/instrumented-lock.meh" "$out/stdlib/runtime/coro_lock.meh"
-shasum -a 256 "$out/stdlib/runtime/coro_lock.meh" "$out/inputs/lock_probe/native.c" > "$out/instrumented.sha256"
+' "$out/runtime/coro_lock.meh" > "$out/instrumented-lock.meh"
+mv "$out/instrumented-lock.meh" "$out/runtime/coro_lock.meh"
+shasum -a 256 "$out/runtime/coro_lock.meh" "$out/inputs/lock_probe/native.c" > "$out/instrumented.sha256"
 (
 	cd "$out/stdlib"
 	rg --files -g '*.meh' -g '*.c' -g '*.h' -g '*.s' | LC_ALL=C sort |
@@ -81,8 +83,8 @@ for name in fanout spawnwarm; do
 			"$MEH_BENCH_ROOT/coro/meh/$name.meh"
 	} > "$out/inputs/$name.meh"
 	shasum -a 256 "$out/inputs/$name.meh" >> "$out/instrumented.sha256"
-	MEH_BACKEND= MEH_ARM64_PIPELINE=neon MEH_CACHE_DIR="$out/cache" \
-		"$compiler" build "$out/inputs/$name.meh" --stdlib "$out/stdlib" \
+	MEH_CACHE_DIR="$out/cache" \
+		"$compiler" build "$out/inputs/$name.meh" --stdlib "$out/stdlib" --runtime-dir "$out/runtime" \
 		--runtime full --static-runtime --static-stdlib -Obalanced --force -o "$out/$name" > "$out/$name.build.log" 2>&1 || { cat "$out/$name.build.log" >&2; exit 1; }
 	for procs in 1 2 4 10; do
 		for rate in 128 1024; do

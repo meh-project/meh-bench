@@ -34,7 +34,6 @@ fixture_root="$tmp/tree with spaces"
 mkdir -p "$fixture_root/benchmarks/darwin-arm64/performance" "$fixture_root/benchmarks/selfhost" "$fixture_root/scripts" "$fixture_root/mehc" "$fixture_root/stdlib" "$tmp/tools/bin" "$tmp/bin"
 cp "$runner" "$root/darwin-arm64/performance/medians.awk" "$root/darwin-arm64/performance/hot_loop.meh" "$root/darwin-arm64/performance/hot_loop.expected" "$fixture_root/benchmarks/darwin-arm64/performance/"
 cp "$root/selfhost/phase-summary.awk" "$fixture_root/benchmarks/selfhost/"
-cp "$MEH_COMPILER_ROOT/scripts/llvm-tool.sh" "$fixture_root/scripts/"
 printf 'fn main() int64 { ret 0 }\n' > "$fixture_root/mehc/main.meh"
 printf '@mod fixture\n' > "$fixture_root/stdlib/fixture.meh"
 git -C "$fixture_root" -c init.defaultBranch=main init -q
