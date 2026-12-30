@@ -16,10 +16,11 @@ commands written in Meh also honour `MEH_BENCH_ROOT`, defaulting to
 `../meh-bench` relative to the working directory.
 
 Compilers default to `mehc` on PATH; existing `MEH`, `MEHC` and baseline overrides
-remain available. Historical C++ compiler/runtime dependencies use
-`MEH_BOOTSTRAP_ROOT`, defaulting to the compiler's sibling `../meh-bootstrap`.
-Shared build, LLVM discovery and self-hosting helpers remain in the compiler
-checkout. No compiler installation or readiness is implied by these benchmarks.
+remain available. Active runners also accept `MEMORY=arc` or `MEMORY=arena` to
+select `--memory`, and `selfhost/run.sh` defaults to `MEMORY=arena` with static
+linkage to match `mehc/mehkfile`. Shared build and self-hosting helpers remain
+in the compiler checkout. No compiler installation or readiness is implied by
+these benchmarks.
 
 Run helper regressions with `bash tests/selfhost_phase_summary_test.sh`,
 `bash tests/performance_medians_test.sh`,
@@ -83,40 +84,14 @@ backend metadata remain to be added.
 | assembly/ | native code size, optimisation, encoding and throughput | [asm-bench](assembly/README.md) |
 | compiler/ | compiler clean build and cache fast path | compiler/run.sh |
 | selfhost/ | mehc fixpoint and self-build timing | selfhost/run.sh |
-| darwin-arm64/performance/ | matched LLVM/direct hot loops, floats, string scans and interface dispatch | see its README.md |
+| darwin-arm64/performance/ | hot loops, floats, string scans and interface dispatch | see its README.md |
 | size/ | base binary overhead | size/run.sh |
 | features/ | language feature coverage | features/run.sh |
 | strings/ | internal string stdlib hotspots | strings/run.sh |
 | gzip/ | deterministic compression and decompression workload | gzip/run.sh |
 | sort/ | comparison of in-place sorting algorithms on identical inputs | sort/run.sh |
-| parse/ | C++ and Meh parser AST parity | parse/run.sh |
-| check/ | C++ and Meh type-check parity | check/run.sh |
-| bridge/ | stage-1/stage-2 build output parity | bridge/run.sh |
-| ir/ | Meh-generated LLVM IR output parity | ir/run.sh |
 | coro/ | coroutine and scheduler speed/memory comparison | coro/run.sh |
 | mehk/ | cold interpreted/native mehk graph generation | mehk/run.sh |
-
-## Parse parity
-
-parse/ parses the corpus with both front ends and compares canonical AST
-dumps byte for byte. Files both sides reject pass; accepted files must match.
-
-## Check parity
-
-check/ compares accept/reject results from the C++ compiler and the
-Meh-written analyser. Known differences are tracked in check/known.tsv.
-
-## Compiler-stage parity
-
-bridge/ builds deterministic programs with the C++ stage-1 compiler and the
-self-hosted stage-2 compiler, then compares their output and exit status.
-Programs requiring features not present in stage 1 remain explicitly listed
-as skipped cases.
-
-## Meh-generated IR
-
-ir/ lowers supported programs through mehc-generated LLVM IR, links them
-against the runtime and compares their output with direct C++-driver builds.
 
 ## Self-hosting
 

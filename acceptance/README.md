@@ -1,9 +1,8 @@
 # Acceptance runners
 
-`run-direct.sh` and `run-llvm.sh` run small, named acceptance groups from
-their respective TSV manifests. They filter by platform and architecture,
-support selecting a test or restarting from an ID, and can record successful
-IDs in a fingerprinted checkpoint file.
+`run-direct.sh` runs small, named acceptance groups from `direct.tsv`. It
+filters by platform and architecture, supports selecting a test or restarting
+from an ID, and can record successful IDs in a fingerprinted checkpoint file.
 
 The current manifests are a pilot, not a completeness claim. The direct
 manifest includes grouped interface, channel, qualified, list, string, scalar,
@@ -32,7 +31,4 @@ separate so a failure can be selected or resumed independently. The manifests
 contain only this repository's compiler, runtime, standard library and fixtures;
 they do not invoke third-party project test suites.
 
-Run `./acceptance/run-direct.sh --list` or
-`./acceptance/run-llvm.sh --list` to see the selected host coverage. The
-direct runner is intended for Darwin/arm64; LLVM can later gain explicit
-cross-target rows when those checks are useful on this host.
+Run `./acceptance/run-direct.sh --list` to see the selected host coverage.
