@@ -31,7 +31,8 @@ func main() {
 	start := time.Now()
 	go fanout(n, &returned)
 	returned.Wait()
+	elapsed := time.Since(start).Nanoseconds()
 	fmt.Printf("fanout %d -> %d\n", n, n)
-	fmt.Printf("bench_time_ns %d\n", time.Since(start).Nanoseconds())
+	fmt.Printf("bench_time_ns %d\n", elapsed)
 	fmt.Printf("bench_peak_rss_bytes %d\n", benchutil.PeakRSSBytes())
 }

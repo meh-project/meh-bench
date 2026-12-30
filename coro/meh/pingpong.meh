@@ -14,8 +14,8 @@ fn main()
 	n = 1000000
 	ping = new(chan[int64], 1)
 	pong = new(chan[int64], 1)
-	p = co Partner(ping, pong)
 	start = nano()
+	p = co Partner(ping, pong)
 	for i=1:n
 	{
 		ping <- i
@@ -23,10 +23,11 @@ fn main()
 	}
 	ping <- -1
 	wait(p)
+	elapsed = nano() - start
 	close(ping)
+	close(pong)
 	free(ping)
 	free(pong)
-	elapsed = nano() - start
 	os.ProfileStop()
 	println("pingpong {} ok", n)
 	println("bench_time_ns {}", elapsed)

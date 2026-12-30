@@ -25,7 +25,8 @@ func main() {
 	for i := 0; i < n; i++ {
 		total += <-done
 	}
+	elapsed := time.Since(t0).Nanoseconds()
 	fmt.Printf("mass %d -> %d\n", n, total)
-	fmt.Printf("bench_time_ns %d\n", time.Since(t0).Nanoseconds())
+	fmt.Printf("bench_time_ns %d\n", elapsed)
 	fmt.Printf("bench_peak_rss_bytes %d\n", benchutil.PeakRSSBytes())
 }

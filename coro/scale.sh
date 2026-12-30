@@ -74,6 +74,9 @@ meh_build_args=()
 if [ "${FIXED_WORKERS:-0}" = 1 ]; then
 	meh_build_args=(--workers "$PROCS")
 fi
+if [ -n "${MEMORY:-}" ]; then
+	meh_build_args+=(--memory "$MEMORY")
+fi
 workloads=(spawnlocal spawnwarm mass fanout)
 labels=("local-spawn" "published-spawn" mass fanout)
 

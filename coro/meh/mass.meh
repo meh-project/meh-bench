@@ -10,7 +10,7 @@ fn Worker(start:chan[int64], done:chan[int64])
 fn main()
 {
 	n = benchmark.CoroTaskCount(100000)
-	start = new(chan[int64], 1)
+	start = new(chan[int64], 0)
 	done = new(chan[int64], n)
 	t0 = nano()
 	for i=1:n

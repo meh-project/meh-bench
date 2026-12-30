@@ -29,7 +29,8 @@ func main() {
 	}
 	ping <- -1
 	<-done
+	elapsed := time.Since(start).Nanoseconds()
 	fmt.Printf("pingpong %d ok\n", n)
-	fmt.Printf("bench_time_ns %d\n", time.Since(start).Nanoseconds())
+	fmt.Printf("bench_time_ns %d\n", elapsed)
 	fmt.Printf("bench_peak_rss_bytes %d\n", benchutil.PeakRSSBytes())
 }

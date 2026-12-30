@@ -32,7 +32,9 @@ func main() {
 			b <- 1
 		}
 	}
-	fmt.Printf("select %d -> %d\n", n, <-done)
-	fmt.Printf("bench_time_ns %d\n", time.Since(start).Nanoseconds())
+	total := <-done
+	elapsed := time.Since(start).Nanoseconds()
+	fmt.Printf("select %d -> %d\n", n, total)
+	fmt.Printf("bench_time_ns %d\n", elapsed)
 	fmt.Printf("bench_peak_rss_bytes %d\n", benchutil.PeakRSSBytes())
 }

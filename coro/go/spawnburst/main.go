@@ -17,7 +17,8 @@ func main() {
 	for i := 0; i < n; i++ {
 		total += <-c
 	}
+	elapsed := time.Since(start).Nanoseconds()
 	fmt.Printf("spawnburst %d -> %d\n", n, total)
-	fmt.Printf("bench_time_ns %d\n", time.Since(start).Nanoseconds())
+	fmt.Printf("bench_time_ns %d\n", elapsed)
 	fmt.Printf("bench_peak_rss_bytes %d\n", benchutil.PeakRSSBytes())
 }

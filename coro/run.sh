@@ -26,11 +26,6 @@ fi
 bench_resolve_compiler MEHC
 GO_BIN="${GO_BIN:-go}"
 command -v "$GO_BIN" >/dev/null 2>&1 || { echo "error: go not found on PATH (set GO_BIN to an executable)" >&2; exit 1; }
-if [ -z "${MEH_RUNTIME:-}" ] && [ -f "$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp" ]; then
-	export MEH_RUNTIME="$MEH_BOOTSTRAP_ROOT/v0/runtime/meh_runtime.cpp"
-fi
-# MEH_RUNTIME selects source only for the frozen bootstrap compiler. Stage 2
-# follows its normal standard-library/provider discovery; report that below.
 REPEATS="${REPEATS:-5}"
 TIMEOUT_S="${TIMEOUT_S:-60}"
 if command -v nproc >/dev/null 2>&1; then
@@ -133,6 +128,9 @@ if [ "${FIXED_WORKERS:-0}" = 1 ]; then
 fi
 if [ -n "${OPT:-}" ]; then
 	meh_build_args+=(-O "$OPT")
+fi
+if [ -n "${MEMORY:-}" ]; then
+	meh_build_args+=(--memory "$MEMORY")
 fi
 
 run_comparative() {
@@ -250,7 +248,7 @@ echo
 mehver="$(bench_compiler_version "$MEHC")"
 echo "mehc: $MEHC ($mehver)"
 shasum -a 256 "$MEHC"
-echo "backend selector: ${MEH_BACKEND:-default}; stdlib/providers: compiler discovery"
+echo "memory policy: ${MEMORY:-default}; stdlib/providers: compiler discovery"
 echo "runtime library override: ${MEH_RUNTIME_LIB:-none}"
 echo "go:   $("${GO_BIN}" version)"
 echo "host: $(uname -srm) ($PROCS procs)"

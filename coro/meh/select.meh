@@ -22,9 +22,9 @@ fn main()
 	a = new(chan[int64], 1)
 	b = new(chan[int64], 1)
 	d = new(chan[int64], 1)
-	r = co Receiver(a, b, d)
 	sendA = true
 	start = nano()
+	r = co Receiver(a, b, d)
 	for i=1:n
 	{
 		if sendA {
@@ -36,12 +36,13 @@ fn main()
 	}
 	wait(r)
 	t = <-d
+	elapsed = nano() - start
 	close(a)
 	close(b)
+	close(d)
 	free(a)
 	free(b)
 	free(d)
-	elapsed = nano() - start
 	os.ProfileStop()
 	println("select {} -> {}", n, t)
 	println("bench_time_ns {}", elapsed)
