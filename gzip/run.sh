@@ -17,6 +17,7 @@ format_duration_ns() {
 DIR="$(cd "$(dirname "$0")" && pwd)"
 MEHC="${MEHC:-mehc}"
 REPEATS="${REPEATS:-3}"
+MEMORY="${MEMORY:-}"
 . "$MEH_BENCH_ROOT/compiler.sh"
 bench_resolve_compiler MEHC
 bench_report_compiler "meh" "$MEHC"
@@ -30,11 +31,16 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/meh-gzip-profile.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 BIN="$TMP/gzip-profile"
 
+meh_build_args=()
+if [ -n "$MEMORY" ]; then
+	meh_build_args+=(--memory "$MEMORY")
+fi
 echo "== building =="
 (
 	cd "$ROOT"
 	MEH_CACHE_DIR="${MEH_CACHE_DIR:-$TMP/cache}" \
-	"$MEHC" build "$DIR/profile.meh" -o "$BIN" --profile-symbols --force
+	"$MEHC" build "$DIR/profile.meh" -o "$BIN" --profile-symbols --force \
+		${meh_build_args[@]+"${meh_build_args[@]}"}
 )
 
 run_mode() {

@@ -3,6 +3,7 @@
 #include <zlib.h>
 
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <sys/resource.h>
 #include <vector>
@@ -24,6 +25,15 @@ int main(int argc, char **argv) {
 	stream.avail_in = static_cast<uInt>(compressed.size());
 	if (inflateInit2(&stream, 16 + MAX_WBITS) != Z_OK) return 1;
 	std::vector<unsigned char> output;
+	if (compressed.size() >= 18) {
+		const size_t n = compressed.size();
+		const uint32_t isize =
+			static_cast<uint32_t>(compressed[n - 4]) |
+			(static_cast<uint32_t>(compressed[n - 3]) << 8) |
+			(static_cast<uint32_t>(compressed[n - 2]) << 16) |
+			(static_cast<uint32_t>(compressed[n - 1]) << 24);
+		if (isize > 0 && isize <= (256u << 20)) output.reserve(isize);
+	}
 	unsigned char buffer[65536];
 	int status;
 	do {

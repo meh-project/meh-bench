@@ -1,16 +1,24 @@
 // gunzip-stream times source reads and zlib gzip decoding while discarding
-// output. Opening and closing the source are outside the timed interval.
+// output. Opening and closing the source file descriptor are outside the
+// timed interval; reader initialisation is inside to match Meh and Go.
 #include <zlib.h>
 
 #include <chrono>
 #include <cstdio>
+#include <fcntl.h>
 #include <sys/resource.h>
+#include <unistd.h>
 
 int main(int argc, char **argv) {
 	if (argc != 2) return 2;
-	gzFile input = gzopen(argv[1], "rb");
-	if (input == nullptr) return 1;
+	int fd = open(argv[1], O_RDONLY);
+	if (fd < 0) return 1;
 	auto start = std::chrono::steady_clock::now();
+	gzFile input = gzdopen(fd, "rb");
+	if (input == nullptr) {
+		close(fd);
+		return 1;
+	}
 	char buffer[65536];
 	long long total = 0;
 	int count;

@@ -20,6 +20,7 @@ format_duration_ns() {
 DIR="$(cd "$(dirname "$0")" && pwd)"
 MEH="${MEH:-mehc}"
 REPEATS="${REPEATS:-3}"
+MEMORY="${MEMORY:-}"
 . "$MEH_BENCH_ROOT/compiler.sh"
 bench_resolve_compiler MEH
 bench_report_compiler "meh" "$MEH"
@@ -29,9 +30,14 @@ trap 'rm -rf "$TMP"' EXIT
 
 workloads=(concat split replace scan join repeat)
 
+meh_build_args=()
+if [ -n "$MEMORY" ]; then
+	meh_build_args+=(--memory "$MEMORY")
+fi
 echo "== building =="
 for name in "${workloads[@]}"; do
 	"$MEH" build "$DIR/meh/$name.meh" -o "$TMP/$name" --force \
+		${meh_build_args[@]+"${meh_build_args[@]}"} \
 		|| { echo "build failed: $name.meh"; exit 1; }
 done
 

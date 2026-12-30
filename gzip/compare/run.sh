@@ -34,6 +34,7 @@ REPEATS="${REPEATS:-11}"
 WARMUPS="${WARMUPS:-2}"
 SAMPLE_BYTES="${SAMPLE_BYTES:-8000000}"
 OPT="${OPT:-balanced}"
+MEMORY="${MEMORY:-}"
 GO_BIN="${GO_BIN:-go}"
 cd "$ROOT"
 . "$MEH_BENCH_ROOT/compiler.sh"
@@ -64,9 +65,13 @@ export GOCACHE="$TMP/go-cache"
 export GOPATH="$TMP/go-path"
 
 
+meh_build_args=("--opt=$OPT")
+if [ -n "$MEMORY" ]; then
+	meh_build_args+=(--memory "$MEMORY")
+fi
 echo "== building meh workloads =="
 for name in compress decompress gunzip_stream; do
-	"$MEHC" build "$DIR/meh/$name.meh" "--opt=$OPT" -o "$TMP/${name}_meh" --force \
+	"$MEHC" build "$DIR/meh/$name.meh" "${meh_build_args[@]}" -o "$TMP/${name}_meh" --force \
 		|| { echo "build failed: meh/$name.meh"; exit 1; }
 done
 
@@ -283,7 +288,7 @@ for lang in "${languages[@]}"; do
 	echo "  compressed size ($lang): $(cat "$TMP/csize.$lang" 2>/dev/null)"
 done
 echo
-echo "mehc: $($MEHC version 2>/dev/null | head -1) (-$OPT)"
+echo "mehc: $($MEHC version 2>/dev/null | head -1) (-$OPT, memory=${MEMORY:-default})"
 echo "c++:  $($CXX_BIN --version 2>/dev/null | head -1)"
 echo "go:   $("$GO_BIN" version 2>/dev/null)"
 host="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || true)"

@@ -21,6 +21,7 @@ format_duration_ns() {
 DIR="$(cd "$(dirname "$0")" && pwd)"
 MEH="${MEH:-mehc}"
 REPEATS="${REPEATS:-3}"
+MEMORY="${MEMORY:-}"
 . "$MEH_BENCH_ROOT/compiler.sh"
 bench_resolve_compiler MEH
 bench_report_compiler "meh" "$MEH"
@@ -47,11 +48,15 @@ best_time() {
 	printf '%s' "$best"
 }
 
+meh_build_args=()
+if [ -n "$MEMORY" ]; then
+	meh_build_args+=(--memory "$MEMORY")
+fi
 echo "== clean build (${REPEATS} repeats) =="
-clean="$(best_time /usr/bin/time -p "$MEH" build "$SRC" -o "$OUT" --force)" || exit 1
+clean="$(best_time /usr/bin/time -p "$MEH" build "$SRC" -o "$OUT" --force ${meh_build_args[@]+"${meh_build_args[@]}"})" || exit 1
 
 echo "== cached no-op rebuild (${REPEATS} repeats) =="
-cached="$(best_time /usr/bin/time -p "$MEH" build "$SRC" -o "$OUT")" || exit 1
+cached="$(best_time /usr/bin/time -p "$MEH" build "$SRC" -o "$OUT" ${meh_build_args[@]+"${meh_build_args[@]}"})" || exit 1
 
 echo
 printf "%-22s %11s\n" "phase" "best"
